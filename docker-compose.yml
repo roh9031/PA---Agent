@@ -1,0 +1,28 @@
+# Local dev stack. Services are added as each component is built.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+  hapi-fhir:
+    image: hapiproject/hapi:latest   # TODO: pin an exact version in week 2
+    ports: ["8080:8080"]             # FHIR base: http://localhost:8080/fhir
+
+  minio:
+    image: minio/minio:latest        # TODO: pin an exact version
+    command: server /data --console-address ":9001"
+    env_file: .env
+    ports: ["9000:9000", "9001:9001"]
+    volumes: ["miniodata:/data"]
+
+  # Added later: ehr-mcp, coding-mcp, policy-mcp, submit-mcp, mock-payer, api, orchestrator, ui
+
+volumes:
+  pgdata:
+  miniodata:

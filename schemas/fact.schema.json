@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fact.schema.json",
+  "title": "Fact",
+  "type": "object",
+  "required": [
+    "fact_id",
+    "type",
+    "value",
+    "source",
+    "quote"
+  ],
+  "properties": {
+    "fact_id": {
+      "type": "string",
+      "pattern": "^F[0-9]+$"
+    },
+    "type": {
+      "enum": [
+        "condition_onset",
+        "failed_therapy",
+        "medication",
+        "lab",
+        "red_flag",
+        "imaging",
+        "other"
+      ]
+    },
+    "value": {
+      "type": "object"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "doc_id",
+        "char_start",
+        "char_end"
+      ],
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "char_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "char_end": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "quote": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

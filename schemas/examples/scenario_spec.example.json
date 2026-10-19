@@ -1,0 +1,25 @@
+{
+  "case_id": "mri-0001",
+  "use_case": "mri_lumbar",
+  "symptom_onset": "2026-01-05",
+  "therapies": [
+    {
+      "name": "naproxen 500mg BID",
+      "start": "2026-01-10",
+      "end": "2026-02-24",
+      "outcome": "no_relief"
+    }
+  ],
+  "red_flags": [],
+  "doc_style": [
+    "abbreviated",
+    "copy_forward"
+  ],
+  "expected": {
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "MET",
+      "C3": "NOT_MET"
+    }
+  }
+}

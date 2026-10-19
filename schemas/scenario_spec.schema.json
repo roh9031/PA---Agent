@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scenario_spec.schema.json",
+  "title": "ScenarioSpec",
+  "type": "object",
+  "required": [
+    "case_id",
+    "use_case",
+    "symptom_onset",
+    "therapies",
+    "red_flags",
+    "doc_style",
+    "expected"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string"
+    },
+    "use_case": {
+      "enum": [
+        "mri_lumbar",
+        "step_therapy_drug"
+      ]
+    },
+    "symptom_onset": {
+      "type": "string",
+      "format": "date"
+    },
+    "therapies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "start",
+          "end",
+          "outcome"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "no_relief",
+              "partial",
+              "relief",
+              "intolerant",
+              "undocumented"
+            ]
+          }
+        }
+      }
+    },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "doc_style": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "clean",
+          "abbreviated",
+          "copy_forward",
+          "contradictory",
+          "negation",
+          "missing_info"
+        ]
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "criteria_results"
+      ],
+      "properties": {
+        "criteria_results": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

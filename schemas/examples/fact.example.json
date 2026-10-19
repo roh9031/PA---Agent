@@ -1,0 +1,15 @@
+{
+  "fact_id": "F12",
+  "type": "failed_therapy",
+  "value": {
+    "therapy": "naproxen",
+    "weeks": 6,
+    "outcome": "no_relief"
+  },
+  "source": {
+    "doc_id": "DocRef/881",
+    "char_start": 1204,
+    "char_end": 1270
+  },
+  "quote": "Pt completed 6 wk naproxen trial without relief of radicular pain."
+}

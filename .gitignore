@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+node_modules/
+.next/
+*.log
+.DS_Store
+# Synthea output and generated data can be large; regenerate with `make seed`
+data/synthea/output/
+data/notes/generated/
+# NEVER commit real patient data. This repo is synthetic-only.
+*.pptx

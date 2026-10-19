@@ -1,0 +1,24 @@
+{
+  "policy_id": "EXAMPLE-MRI-LS",
+  "version": "0.1-draft",
+  "source_url": "REPLACE_WITH_REAL_PUBLIC_POLICY_URL",
+  "reviewed_by": "unreviewed",
+  "criteria": [
+    {
+      "id": "C1",
+      "type": "duration",
+      "description": "Symptoms for at least 6 weeks (ILLUSTRATIVE)"
+    },
+    {
+      "id": "C2",
+      "type": "failed_therapy",
+      "description": "Conservative therapy tried without relief (ILLUSTRATIVE)"
+    },
+    {
+      "id": "C3",
+      "type": "red_flag",
+      "description": "Red flag present (ILLUSTRATIVE)"
+    }
+  ],
+  "logic": "(C1 AND C2) OR C3"
+}

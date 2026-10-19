@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "policy.schema.json",
+  "title": "Policy",
+  "type": "object",
+  "required": [
+    "policy_id",
+    "version",
+    "source_url",
+    "reviewed_by",
+    "criteria",
+    "logic"
+  ],
+  "properties": {
+    "policy_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "duration",
+              "failed_therapy",
+              "red_flag",
+              "lab_threshold",
+              "medication_history"
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "logic": {
+      "type": "string"
+    }
+  }
+}
