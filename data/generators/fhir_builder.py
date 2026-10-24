@@ -11,10 +11,17 @@ with these resources appended to the base transaction bundle:
 - An Encounter per evaluation; Encounter + Procedure per PT/chiropractic visit (PT: 97162 evaluation on
   the first visit, then 97110; chiropractic: 98940). An Organization for a named rehab facility.
 - A MedicationRequest per medication trial, requested by the clinician of the latest evaluation on or
-  before its start (linked to that encounter only if on the same day; otherwise by the orderer).
+  before its start (linked to that encounter only if on the same day). A trial that starts before any
+  evaluation is patient-reported (reportedBoolean, requester = the patient).
 - Observations for pain scores (LOINC 72514-3, shaped like Synthea's) and for findings documented in FHIR.
-- A ServiceRequest for the MRI, requested by the orderer.
-- Empty DocumentReference slots (documentation.notes_count) for the note writer to fill.
+  Every pain score belongs to an encounter: a score on a day with no visit gets a short PCP telephone
+  follow-up encounter that day. A FHIR-recorded finding needs an in-person visit that day.
+- A ServiceRequest for the MRI, authored at the orderer's latest in-person visit and linked to it
+  (mri_request_date remains the PA submission date).
+- documentation.notes_count empty DocumentReference slots, each with a planned note type (verified
+  LOINC), date, author and encounter for the note writer (see NOTE PLAN below). A discharge-summary slot
+  exists only when the spec's rehab course has discharge_summary: true. Bundles with empty slots must
+  not be loaded into HAPI (empty_note_slots).
 
 Rules: ids are uuid5(case_id/local key), so rebuilds are identical; every entry has a request block;
 every injected resource carries meta.tag urn:pa-agent:tag|injected and urn:pa-agent:case-id|<case_id>;
@@ -82,6 +89,53 @@ class BuildError(Exception):
     """A spec, base bundle or built bundle that must not be used."""
 
 
+# Note plan (documentation.notes_count slots), filled in priority order:
+#   1 the orderer's visit (the MRI order)   2 rehab discharge summaries (only if discharge_summary)
+#   3 rehab initial evaluations             4 every evaluation visit
+#   5 telephone follow-ups                  6 rehab progress notes, spread across the course
+#   7 ED triage / ED nursing / outpatient nursing intake notes at evaluation visits
+EVAL_NOTES = {"pcp": ("note_pcp_progress", "PCP progress note"),
+              "orthopedics": ("note_ortho_consult", "Orthopedic consult note"),
+              "emergency_medicine": ("note_ed", "ED provider note")}
+REHAB_NOTES = {  # (physical therapy?, role) -> note
+    (True, "initial"): ("note_pt_initial", "PT initial evaluation"),
+    (True, "progress"): ("note_pt_progress", "PT progress note"),
+    (True, "discharge"): ("note_pt_discharge", "PT discharge summary"),
+    (False, "initial"): ("note_chiro_initial", "Chiropractic initial evaluation"),
+    (False, "progress"): ("note_chiro_progress", "Chiropractic progress note"),
+    (False, "discharge"): ("note_chiro_discharge", "Chiropractic discharge summary"),
+}
+
+
+def _note_type(visit: dict, role: str) -> tuple[str, str] | None:
+    """(verified LOINC key, label) for a note written at `visit` in `role`, or None if n/a."""
+    kind, specialty = visit["kind"], visit["specialty"]
+    if kind == "telephone":
+        return ("note_telephone", "PCP telephone follow-up note") if role == "main" else None
+    if kind == "rehab":
+        if role == "main":
+            role = "initial" if visit["index"] == 0 else "progress"
+        return REHAB_NOTES.get((visit["pt"], role))
+    if role == "main":
+        return EVAL_NOTES.get(specialty, ("note_consult", f"{SPECIALTY_TEXT[specialty]} consult note"))
+    if specialty == "emergency_medicine":
+        return {"triage": ("note_ed_triage", "ED triage note"),
+                "nurse": ("note_ed_nurse", "ED nursing note")}[role]
+    return ("note_nurse_outpatient", "Nursing intake note") if role == "nurse" else None
+
+
+def _spread(items: list) -> list:
+    """Items reordered so any prefix is spread out: the middle first, then repeatedly the item
+    farthest from those already chosen (ties go to the later item)."""
+    if not items:
+        return []
+    chosen = [(len(items) - 1) // 2]
+    while len(chosen) < len(items):
+        rest = [i for i in range(len(items)) if i not in chosen]
+        chosen.append(max(rest, key=lambda i: (min(abs(i - c) for c in chosen), i)))
+    return [items[i] for i in chosen]
+
+
 def load_codes(path: Path = CODES) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -112,6 +166,8 @@ class Builder:
         self.entries: list[dict] = []
         self.practitioners: dict[str, str] = {}
         self.on_date: dict[date, str] = {}  # first injected encounter on each date
+        self.visits: list[dict] = []
+        self.order_visit: dict | None = None
 
     # --- helpers ---------------------------------------------------------------------------------
 
@@ -152,6 +208,9 @@ class Builder:
 
     def encounter_ref(self, d: date) -> dict:
         return {"encounter": {"reference": self.on_date[d]}} if d in self.on_date else {}
+
+    def visits_on(self, d: date) -> list[dict]:
+        return [v for v in self.visits if v["date"] == d]
 
     # --- resources -------------------------------------------------------------------------------
 
@@ -201,22 +260,75 @@ class Builder:
             return self.orderer()
         return self.practitioner(f"eval-{specialty}", "MD", specialty)
 
-    def encounter(self, key: str, d: date, practitioner: dict, service: str,
-                  provider: dict | None = None) -> dict:
+    def encounter(self, key: str, d: date, practitioner: dict, service: str, *, kind: str,
+                  specialty: str, provider: dict | None = None, **visit) -> dict:
+        """Add an Encounter and record it as a visit (kind: eval / rehab / telephone)."""
+        phone = kind == "telephone"
         ref = self.add(key, {
             "resourceType": "Encounter",
             "status": "finished",
-            "class": self.coding("v3-ActCode", "AMB"),
-            "type": [self.concept("snomed", "encounter_for_problem")],
+            "class": self.coding("v3-ActCode", "VR" if phone else "AMB"),
+            "type": [self.concept("snomed", "telephone_encounter" if phone
+                                  else "encounter_for_problem")],
             "serviceType": {"text": service},
             "subject": self.patient,
             "participant": [{"individual": practitioner}],
-            "period": {"start": self.at(d), "end": self.at(d, "09:30:00")},
+            "period": {"start": self.at(d, "14:00:00" if phone else "09:00:00"),
+                       "end": self.at(d, "14:10:00" if phone else "09:30:00")},
             "reasonReference": [self.ref("condition-lbp")],
             **({"serviceProvider": provider} if provider else {}),
         })
         self.on_date.setdefault(d, ref["reference"])
+        self.visits.append({"date": d, "kind": kind, "specialty": specialty,
+                            "practitioner": practitioner["reference"], "encounter": ref, **visit})
         return ref
+
+    def telephone(self, d: date) -> dict:
+        """A short PCP telephone follow-up, for a pain score reported on a day with no visit."""
+        return self.encounter(f"telephone-{d.isoformat()}", d, self.evaluator("pcp"),
+                              "Primary care (telephone follow-up)", kind="telephone",
+                              specialty="pcp")
+
+    def plan_notes(self, count: int) -> list[dict]:
+        """Choose `count` notes from the visits, most evidence-bearing first (see NOTE_PLAN)."""
+        visits = sorted(self.visits, key=lambda v: (v["date"], v["kind"]))
+        candidates: list[dict] = []
+
+        def offer(v: dict, role: str, priority: int) -> None:
+            note = _note_type(v, role)
+            if note and not any(c["visit"] is v and c["type"] == note[0] for c in candidates):
+                candidates.append({"visit": v, "role": role, "type": note[0], "label": note[1],
+                                   "priority": priority})
+
+        offer(self.order_visit, "main", 1)
+        rehab = [v for v in visits if v["kind"] == "rehab"]
+        courses = sorted({v["course"] for v in rehab})
+        for c in courses:
+            last = [v for v in rehab if v["course"] == c][-1]
+            if last["discharge_summary"]:
+                offer(last, "discharge", 2)
+        for c in courses:
+            offer(next(v for v in rehab if v["course"] == c), "main", 3)
+        for v in visits:
+            if v["kind"] == "eval":
+                offer(v, "main", 4)
+        for v in visits:
+            if v["kind"] == "telephone":
+                offer(v, "main", 5)
+        for c in courses:
+            course = [v for v in rehab if v["course"] == c]
+            middle = course[1:-1] if course[-1]["discharge_summary"] else course[1:]
+            for v in _spread(middle):
+                offer(v, "main", 6)
+        for v in visits:
+            if v["kind"] == "eval":
+                for role in ("triage", "nurse"):
+                    offer(v, role, 7)
+        if len(candidates) < count:
+            raise BuildError(f"{self.case}: notes_count is {count} but only {len(candidates)} "
+                             "notes can be planned from its visits")
+        chosen = candidates[:count]
+        return sorted(chosen, key=lambda c: (c["visit"]["date"], c["priority"]))
 
     def build(self) -> dict:
         spec, ep = self.spec, self.spec["episode"]
@@ -248,8 +360,9 @@ class Builder:
         for i, ev in enumerate(evaluations):
             d = self.day(ev["days_before_request"])
             prac = self.evaluator(ev["specialty"])
-            eval_encounters.append((d, prac, self.encounter(f"eval-{i}", d, prac,
-                                                            SPECIALTY_TEXT[ev["specialty"]])))
+            eval_encounters.append((d, prac, self.encounter(
+                f"eval-{i}", d, prac, SPECIALTY_TEXT[ev["specialty"]], kind="eval",
+                specialty=ev["specialty"])))
 
         first = eval_encounters[0] if eval_encounters else None
         recorded = max(onset, first[0]) if first else onset
@@ -290,9 +403,14 @@ class Builder:
                 prac = self.practitioner(f"rehab-{i}", "PT" if pt else "DC",
                                          "physical_therapy" if pt else "chiropractic", provider)
             service = "Physical therapy" if pt else "Chiropractic"
-            for j, offset in enumerate(sorted(course["visits_days_before_request"], reverse=True)):
+            offsets = sorted(course["visits_days_before_request"], reverse=True)
+            for j, offset in enumerate(offsets):
                 d = self.day(offset)
-                enc = self.encounter(f"rehab-{i}-visit-{j}", d, prac, service, provider)
+                enc = self.encounter(
+                    f"rehab-{i}-visit-{j}", d, prac, service, kind="rehab",
+                    specialty="physical_therapy" if pt else "chiropractic", provider=provider,
+                    course=i, index=j, pt=pt,
+                    discharge_summary=course["discharge_summary"] and j == len(offsets) - 1)
                 code = (("pt_eval_moderate" if j == 0 else "therapeutic_exercise") if pt
                         else "chiropractic_manipulation")
                 self.add(f"rehab-{i}-procedure-{j}", {
@@ -327,10 +445,12 @@ class Builder:
                 "medicationCodeableConcept": {"coding": [rx], "text": rx["display"]},
                 "subject": self.patient,
                 # Linked to the prescriber's encounter only when written that day (else a refill /
-                # phone prescription with no visit).
+                # phone prescription with no visit). A trial started before any evaluation is the
+                # patient's own (e.g. OTC) use, recorded as patient-reported.
                 **({"encounter": prescriber[2]} if prescriber and prescriber[0] == start else {}),
+                **({} if prescriber else {"reportedBoolean": True}),
                 "authoredOn": self.at(start),
-                "requester": prescriber[1] if prescriber else orderer,
+                "requester": prescriber[1] if prescriber else self.patient,
                 "reasonReference": [self.ref("condition-lbp")],
                 "dosageInstruction": [{"text": m["sig"] or med["name"]}],
                 "dispenseRequest": {"validityPeriod": {"start": self.at(start),
@@ -339,6 +459,9 @@ class Builder:
 
         for i, score in enumerate(sorted(ep["pain_scores"], key=lambda s: -s["days_before_request"])):
             d = self.day(score["days_before_request"])
+            if d not in self.on_date:  # every pain score belongs to an encounter
+                self.telephone(d)
+            when = "14:05:00" if self.visits_on(d)[0]["kind"] == "telephone" else "09:10:00"
             self.add(f"pain-score-{i}", {
                 "resourceType": "Observation",
                 "status": "final",
@@ -346,8 +469,8 @@ class Builder:
                 "code": self.concept("loinc", "pain_score"),
                 "subject": self.patient,
                 **self.encounter_ref(d),
-                "effectiveDateTime": self.at(d, "09:10:00"),
-                "issued": self.at(d, "09:10:00"),
+                "effectiveDateTime": self.at(d, when),
+                "issued": self.at(d, when),
                 "valueQuantity": {"value": score["score"], "unit": "{score}",
                                   "system": "http://unitsofmeasure.org", "code": "{score}"},
             })
@@ -356,6 +479,9 @@ class Builder:
             if "fhir" not in f.get("documented_in", []):
                 continue
             d = self.day(f["days_before_request"])
+            if not any(v["kind"] != "telephone" for v in self.visits_on(d)):
+                raise BuildError(f"{self.case}: finding {f['finding']} recorded in FHIR on {d}, "
+                                 "but there is no in-person visit that day to examine the patient")
             text = f["finding"].replace("_", " ")
             value = ({"valueInteger": f["value"]} if f["finding"] == "muscle_weakness"
                      else {"valueBoolean": True})
@@ -372,27 +498,45 @@ class Builder:
                 **({"note": [{"text": f"detail: {f['detail']}"}]} if f.get("detail") else {}),
             })
 
+        # The MRI is ordered at the orderer's latest in-person visit; mri_request_date stays the PA
+        # submission date.
+        ordering = [v for v in self.visits if v["practitioner"] == orderer["reference"]
+                    and v["kind"] != "telephone"]
+        if not ordering:
+            raise BuildError(f"{self.case}: the orderer has no visit at which to order the MRI")
+        self.order_visit = max(ordering, key=lambda v: v["date"])
         self.add("mri-order", {
             "resourceType": "ServiceRequest",
             "status": "active",
             "intent": "order",
             "code": self.concept("cpt", spec["cpt"]),
             "subject": self.patient,
-            "authoredOn": self.at(self.request),
+            "encounter": self.order_visit["encounter"],
+            "authoredOn": self.at(self.order_visit["date"], "09:25:00"),
             "requester": orderer,
             "reasonReference": conditions,
             "insurance": [coverage],
         })
 
-        for i in range(spec["documentation"]["notes_count"]):
+        for i, slot in enumerate(self.plan_notes(spec["documentation"]["notes_count"])):
+            v = slot["visit"]
+            author = ({"reference": v["practitioner"]} if slot["role"] in ("main", "discharge")
+                      else self.practitioner(f"nurse-{v['specialty']}", "RN", v["specialty"]))
             value = f"{self.case}:note-{i}"
             self.add(f"note-{i}", {
                 "resourceType": "DocumentReference",
                 "identifier": [{"system": LOCAL["note-slot"], "value": value}],
                 "status": "current",
                 "docStatus": "preliminary",
+                "type": self.concept("loinc", slot["type"]),
+                "category": [self.concept("us-core-docref-category", "clinical-note")],
                 "subject": self.patient,
+                "date": self.at(v["date"], "12:00:00"),
+                "author": [author],
+                "description": slot["label"],
                 "content": [{"attachment": {"contentType": "text/plain"}}],
+                "context": {"encounter": [v["encounter"]],
+                            "period": {"start": self.at(v["date"]), "end": self.at(v["date"])}},
             }, extra_tags=({"system": TAG_SYSTEM, "code": "note-slot"},))
 
         built = dict(self.base)
@@ -448,17 +592,42 @@ def validate(bundle: dict, case_id: str, request: date) -> list[str]:
     return problems
 
 
+def empty_note_slots(bundle: dict) -> list[str]:
+    """Ids of DocumentReferences with no note text (attachment without data or url).
+
+    The HAPI loader must refuse any bundle for which this is non-empty: note slots are filled by the
+    note writer before loading.
+    """
+    return [e["resource"]["id"] for e in bundle["entry"]
+            if e["resource"]["resourceType"] == "DocumentReference"
+            and not any(c.get("attachment", {}).get("data") or c.get("attachment", {}).get("url")
+                        for c in e["resource"].get("content", []))]
+
+
 def injected(bundle: dict) -> list[dict]:
     return [e for e in bundle["entry"]
             if {"system": TAG_SYSTEM, "code": "injected"} in e["resource"].get("meta", {}).get("tag", [])]
 
 
-def _describe(r: dict) -> str:
+def _person(r: dict) -> str:
+    n = r["name"][0]
+    return f"{' '.join([*n.get('prefix', []), n['given'][0], n['family']])}, " \
+           f"{r['qualification'][0]['code']['text']}"
+
+
+def _describe(r: dict, by_url: dict[str, dict]) -> str:
     t = r["resourceType"]
+    if t == "DocumentReference":
+        author = _person(by_url[r["author"][0]["reference"]])
+        enc = by_url[r["context"]["encounter"][0]["reference"]]
+        return (f"slot {r['identifier'][0]['value'].split(':')[1]}: {r['description']} "
+                f"(LOINC {r['type']['coding'][0]['code']}) by {author} @ {enc['serviceType']['text']}")
+    if t == "ServiceRequest":
+        enc = by_url[r["encounter"]["reference"]]
+        return (f"CPT {r['code']['coding'][0]['code']} (MRI) ordered at "
+                f"{enc['serviceType']['text']} visit, insurance -> Coverage")
     if t == "Practitioner":
-        n = r["name"][0]
-        name = " ".join([*n.get("prefix", []), n["given"][0], n["family"]])
-        return f"{name}, {r['qualification'][0]['code']['text']}"
+        return _person(r)
     if t == "PractitionerRole":
         return r["specialty"][0]["text"]
     if t == "Organization":
@@ -470,30 +639,30 @@ def _describe(r: dict) -> str:
         return f"{codes} ({r['code']['text']}), recorded {r['recordedDate'][:10]}"
     if t == "Encounter":
         return r["serviceType"]["text"]
-    if t in ("Procedure", "ServiceRequest"):
-        return f"CPT {r['code']['coding'][0]['code']}" + (" (MRI)" if t == "ServiceRequest" else "")
+    if t == "Procedure":
+        return f"CPT {r['code']['coding'][0]['code']}"
     if t == "MedicationRequest":
         med = r["medicationCodeableConcept"]
         return (f"RxNorm {med['coding'][0]['code']} {med['text']}, "
                 f"{r['dosageInstruction'][0]['text']}, "
-                f"until {r['dispenseRequest']['validityPeriod']['end'][:10]}")
+                f"until {r['dispenseRequest']['validityPeriod']['end'][:10]}"
+                + (" (patient-reported)" if r.get("reportedBoolean") else ""))
     if t == "Observation":
         value = r.get("valueQuantity", {}).get("value", r.get("valueInteger", r.get("valueBoolean")))
         return f"{r['code']['text']} = {value}"
-    if t == "DocumentReference":
-        return f"empty note slot {r['identifier'][0]['value']}"
     return ""
 
 
 def summarize(bundle: dict) -> list[str]:
     """One line per injected resource: date, type, what it is (undated resources first)."""
+    by_url = {e["fullUrl"]: e["resource"] for e in bundle["entry"]}
     rows = []
     for e in injected(bundle):
         r = e["resource"]
         when = (r.get("period", {}).get("start") or r.get("performedPeriod", {}).get("start")
                 or r.get("authoredOn") or r.get("effectiveDateTime") or r.get("onsetDateTime")
-                or "")[:10]
-        rows.append((when, r["resourceType"], _describe(r)))
+                or r.get("date") or "")[:10]
+        rows.append((when, r["resourceType"], _describe(r, by_url)))
     return [f"{w or '-':10s}  {t:18s}  {x}" for w, t, x in sorted(rows)]
 
 

@@ -189,8 +189,21 @@ def test_coverage_and_order(spec):
     assert cov["type"]["coding"][0]["code"] == "HIP"
     order = injected(bundle, "ServiceRequest")[0]
     assert order["code"]["coding"][0]["code"] == spec["cpt"]
-    assert order["authoredOn"].startswith("2026-06-01")
     assert order["insurance"][0]["reference"] == f"urn:uuid:{cov['id']}"
+
+
+def test_mri_ordered_at_orderers_latest_visit(spec):
+    bundle = build(spec)
+    order = injected(bundle, "ServiceRequest")[0]
+    ortho = next(e for e in injected(bundle, "Encounter") if e["serviceType"]["text"] == "Orthopedics")
+    assert order["encounter"]["reference"] == f"urn:uuid:{ortho['id']}"
+    assert order["authoredOn"].startswith("2026-05-25")  # visit 7 days before the PA submission
+
+
+def test_orderer_without_visit_fails(spec):
+    spec["order"]["orderer_specialty"] = "neurology"  # no neurology evaluation in the spec
+    with pytest.raises(fb.BuildError, match="no visit at which to order"):
+        build(spec)
 
 
 def test_medications(spec):
@@ -202,6 +215,16 @@ def test_medications(spec):
     assert cyclo["authoredOn"].startswith("2026-04-02") and "encounter" not in cyclo  # no visit
     assert cyclo["requester"] == naproxen["requester"]  # latest evaluation before start: PCP
     assert cyclo["dosageInstruction"][0]["text"] == "PO qHS"
+
+
+def test_medication_before_any_evaluation_is_patient_reported(spec):
+    spec["medication_trials"][0]["start_days_before_request"] = 97  # first evaluation is day 95
+    bundle = build(spec)
+    naproxen = next(m for m in injected(bundle, "MedicationRequest")
+                    if m["medicationCodeableConcept"]["coding"][0]["code"] == "198014")
+    assert naproxen["reportedBoolean"] is True and "encounter" not in naproxen
+    patient = next(e for e in bundle["entry"] if e["resource"]["resourceType"] == "Patient")
+    assert naproxen["requester"]["reference"] == patient["fullUrl"]
 
 
 def test_unverified_medication_fails(spec):
@@ -220,8 +243,25 @@ def test_pain_scores(spec):
     obs = [o for o in injected(build(spec), "Observation") if o["code"]["coding"][0]["code"] == "72514-3"]
     assert sorted((o["effectiveDateTime"][:10], o["valueQuantity"]["value"]) for o in obs) == [
         ("2026-02-26", 7), ("2026-04-22", 7), ("2026-05-25", 6)]
-    linked = {o["effectiveDateTime"][:10] for o in obs if "encounter" in o}
-    assert linked == {"2026-02-26", "2026-05-25"}  # visit days only
+    assert all("encounter" in o for o in obs)
+
+
+def test_pain_score_without_visit_gets_pcp_telephone_encounter(spec):
+    bundle = build(spec)
+    by_id = {f"urn:uuid:{r['id']}": r for r in injected(bundle)}
+    obs = next(o for o in injected(bundle, "Observation") if o["effectiveDateTime"].startswith("2026-04-22"))
+    phone = by_id[obs["encounter"]["reference"]]
+    assert phone["class"]["code"] == "VR"
+    assert phone["type"][0]["coding"][0]["code"] == "185317003"
+    pcp = next(e for e in injected(bundle, "Encounter") if e["serviceType"]["text"] == "Primary care")
+    assert phone["participant"] == pcp["participant"]  # the patient's PCP
+    assert phone["period"]["start"] <= obs["effectiveDateTime"] <= phone["period"]["end"]
+
+
+def test_finding_needs_in_person_visit(spec):
+    spec["findings"] = [{"finding": "clonus", "days_before_request": 40, "documented_in": ["fhir"]}]
+    with pytest.raises(fb.BuildError, match="no in-person visit"):
+        build(spec)  # day 40 only has the telephone follow-up
 
 
 def test_findings_only_when_documented_in_fhir(spec):
@@ -236,12 +276,69 @@ def test_findings_only_when_documented_in_fhir(spec):
     assert obs[0]["valueInteger"] == 3 and obs[0]["note"][0]["text"] == "detail: ankle_dorsiflexion"
 
 
-def test_note_slots(spec):
-    slots = injected(build(spec), "DocumentReference")
-    assert len(slots) == spec["documentation"]["notes_count"]
-    assert [s["identifier"][0]["value"] for s in slots] == [
-        f"mri-0001:note-{i}" for i in range(len(slots))]
-    assert all("data" not in s["content"][0]["attachment"] for s in slots)
+def _plan(bundle: dict) -> list[tuple[str, str, str]]:
+    by_id = {f"urn:uuid:{r['id']}": r for r in injected(bundle)}
+    return [(s["date"][:10], s["description"],
+             by_id[s["author"][0]["reference"]]["qualification"][0]["code"]["text"])
+            for s in injected(bundle, "DocumentReference")]
+
+
+def test_note_slot_plan(spec):
+    bundle = build(spec)
+    assert _plan(bundle) == [
+        ("2026-02-26", "PCP progress note", "MD"),
+        ("2026-03-09", "PT initial evaluation", "PT"),
+        ("2026-04-13", "PT discharge summary", "PT"),
+        ("2026-04-22", "PCP telephone follow-up note", "MD"),
+        ("2026-05-25", "Orthopedic consult note", "MD"),
+    ]
+    slots = injected(bundle, "DocumentReference")
+    assert [s["identifier"][0]["value"] for s in slots] == [f"mri-0001:note-{i}" for i in range(5)]
+    encounters = {f"urn:uuid:{e['id']}": e for e in injected(bundle, "Encounter")}
+    for s in slots:
+        enc = encounters[s["context"]["encounter"][0]["reference"]]
+        assert enc["period"]["start"][:10] == s["date"][:10]
+
+
+def test_no_discharge_summary_slot_without_discharge_summary(spec):
+    spec["rehab_courses"][0]["discharge_summary"] = False
+    labels = [p[1] for p in _plan(build(spec))]
+    assert "PT discharge summary" not in labels
+    assert labels.count("PT progress note") == 1  # the freed slot goes to a progress note
+
+
+def test_progress_notes_spread_across_course(spec):
+    spec["documentation"]["notes_count"] = 7
+    dates = [p[0] for p in _plan(build(spec)) if p[1] == "PT progress note"]
+    # Middle visits 03-16..04-06; with the initial evaluation (03-09) and discharge summary (04-13)
+    # this gives a PT note every two weeks.
+    assert dates == ["2026-03-23", "2026-04-06"]
+
+
+def test_ed_visit_gets_provider_triage_and_nursing_notes(spec):
+    spec["order"] = {"orderer_credential": "DO", "orderer_specialty": "emergency_medicine"}
+    spec["evaluations"] = [{"specialty": "emergency_medicine", "days_before_request": 0}]
+    spec["rehab_courses"], spec["medication_trials"] = [], []
+    spec["episode"]["pain_scores"] = [{"days_before_request": 0, "score": 9}]
+    spec["documentation"]["notes_count"] = 3
+    assert _plan(build(spec)) == [("2026-06-01", "ED provider note", "DO"),
+                                  ("2026-06-01", "ED triage note", "RN"),
+                                  ("2026-06-01", "ED nursing note", "RN")]
+
+
+def test_too_many_notes_for_the_visits_fails(spec):
+    spec["documentation"]["notes_count"] = 8
+    spec["rehab_courses"] = []
+    with pytest.raises(fb.BuildError, match="notes_count is 8 but only"):
+        build(spec)
+
+
+def test_empty_note_slots_detected(spec):
+    bundle = build(spec)
+    assert len(fb.empty_note_slots(bundle)) == spec["documentation"]["notes_count"]
+    for s in injected(bundle, "DocumentReference"):
+        s["content"][0]["attachment"]["data"] = "dGV4dA=="
+    assert fb.empty_note_slots(bundle) == []
 
 
 # --- validator -----------------------------------------------------------------------------------

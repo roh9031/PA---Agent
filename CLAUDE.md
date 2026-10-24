@@ -140,6 +140,23 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - Every built bundle is validated offline before it is written: unique fullUrls, a request block on
   every entry, every reference resolving in the bundle (including `#contained`) or a conditional
   reference, injected resources tagged with their case_id and dated on or before `mri_request_date`.
+- The MRI ServiceRequest is authored at, and linked to, the orderer's latest in-person visit;
+  `mri_request_date` stays the PA submission date.
+- Every pain score belongs to an encounter: a score on a day with no visit gets a short PCP telephone
+  follow-up encounter that day (spec dates are never moved). A FHIR-recorded finding needs an in-person
+  visit that day, or the build fails. A medication trial that starts before any evaluation is
+  patient-reported (`reportedBoolean`, requester = patient).
+- Note slots: `documentation.notes_count` DocumentReferences, each with a planned type (verified LOINC),
+  date, author and encounter, chosen in priority order: orderer's visit, rehab discharge summaries (only
+  if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
+  rehab progress notes spread across the course, then ED triage/nursing and outpatient nursing notes.
+  The build fails if the spec's visits cannot supply `notes_count` notes.
+- **The HAPI loader must refuse any bundle that still has empty DocumentReferences**
+  (`fhir_builder.empty_note_slots`); the note writer fills them first.
+- **Open issue:** the base Synthea Claims/EOBs show a different insurer (Humana, Medicare, Cigna, …)
+  during the injected Capital Health Plan coverage period in every case. Fix pending a decision.
+- When writing more specs, include findings recorded in FHIR (`documented_in: ["fhir", ...]`) as well as
+  notes-only ones; none of the six pilot specs records a finding in FHIR yet.
 
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
