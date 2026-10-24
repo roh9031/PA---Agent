@@ -23,7 +23,7 @@ Schema: `schemas/scenario_spec.schema.json` (v2).
 | mri-0007 | Notes disagree on onset, 8 vs 4 weeks (ADR 0009); P7's conflict starting spec | pathway:C1, outcome:NEEDS_INFO, trap:onset_conflict, source:notes | NEEDS_INFO (flag conflicting_evidence:onset_days_before_request) |
 | mri-0101 | C3 exemplar: lung cancer history (injected), suspicious lesion on bone scan | pathway:C3, outcome:APPROVED, source:both | APPROVED |
 | mri-0102 | C4 exemplar: real Synthea RA (from_base) + ongoing methotrexate | pathway:C4, outcome:APPROVED, source:both | APPROVED |
-| mri-0103 | C5 exemplar: fall 20 days ago, ED + lumbar fracture, FHIR only | pathway:C5, outcome:APPROVED, source:fhir | APPROVED |
+| mri-0103 | C5 exemplar: fall 20 days ago, ED + lumbar fracture | pathway:C5, outcome:APPROVED, source:both | APPROVED |
 | mri-0104 | C6 exemplar: IV drug use, fever, high ESR, suspected infection | pathway:C6, outcome:APPROVED, source:both | APPROVED |
 | mri-0105 | C7 exemplar: new symptoms 8 months after a laminectomy | pathway:C7, outcome:APPROVED, source:both | APPROVED |
 | mri-0106 | C8 exemplar: spondylolisthesis on X-ray, latest pain 7/10 | pathway:C8, outcome:APPROVED, source:both | APPROVED |

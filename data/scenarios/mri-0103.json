@@ -4,11 +4,11 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 103,
-  "description": "C5 exemplar (P5): low back pain since a fall from a ladder 20 days ago, seen in the ED (injury, X-ray) and followed up by orthopedics; the trauma is recorded only in FHIR. C1 fails on duration.",
+  "description": "C5 exemplar (P5): low back pain since a fall from a ladder 20 days ago, seen in the ED (injury, X-ray) and followed up by orthopedics; the trauma is in the ED Condition and the ED and orthopedic notes. C1 fails on duration.",
   "tags": [
     "pathway:C5",
     "outcome:APPROVED",
-    "source:fhir"
+    "source:both"
   ],
   "mri_request_date": "2024-11-19",
   "cpt": "72148",
@@ -72,7 +72,8 @@
       "finding": "lumbar_trauma",
       "days_before_request": 20,
       "documented_in": [
-        "fhir"
+        "fhir",
+        "note"
       ]
     }
   ],

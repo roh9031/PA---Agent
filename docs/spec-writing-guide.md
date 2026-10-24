@@ -115,14 +115,16 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 
 **All eight packs can start.** P4, P5 and P6 start from the Pathway 3-10 exemplars below: one approval
 per pathway, dev split, each keeping Pathway 1 unmet (episode under 6 weeks) so the target pathway alone
-decides, and together using every `chart_data` kind (section 5b). They are built and labelled; their
+decides, and together using every `chart_data` kind (section 5b). **FHIR-only evidence is P7's trap
+(`trap:fhir_only_evidence`, P7 #10), not something other packs build in:** it must be evidence that
+naturally has no note (a lab result), never a visit whose own notes would describe it. They are built and labelled; their
 notes are not written yet, and P3 still reviews them against the PDF.
 
 | Exemplar | Pathway | Story | chart_data used |
 |---|---|---|---|
 | mri-0101 | C3 | Axial LBP with night pain, lung cancer in remission, bone scan with a suspicious L2 lesion, suspected metastasis (notes only) | history (injected), imaging |
 | mri-0102 | C4 | RA from the **real Synthea record** (`allowed_confounders` + `history.from_base`) on ongoing methotrexate; inflammatory spine involvement suspected | history (from_base), background_meds, labs |
-| mri-0103 | C5 | Fall from a ladder 20 days ago: ED visit, lumbar fracture, X-ray; trauma recorded **only in FHIR** | injuries, imaging |
+| mri-0103 | C5 | Fall from a ladder 20 days ago: ED visit, lumbar fracture, X-ray; trauma in FHIR and the ED / orthopedic notes | injuries, imaging |
 | mri-0104 | C6 | IV drug use history, febrile in the ED with high ESR / CRP / WBC, spinal infection suspected (notes only) | history, vitals, labs |
 | mri-0105 | C7 | New radicular symptoms about 8 months after an L4-L5 laminectomy | procedures |
 | mri-0106 | C8 | X-ray grade 1 L5-S1 spondylolisthesis with pars defects; latest pain 7/10 | imaging |
@@ -265,7 +267,7 @@ would disagree, the last column says so; raise surprises with P3.
 | 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | `{"fact": "rehab_visit_count", "course": 0, "values": [6, 4], "sources": ["fhir", "notes"]}`: both are at least 3, so **A**, with a `conflicting_evidence` flag. Use `[6, 2]` for an **N** version. `trap:source_conflict` |
 | 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
-| 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; an exam finding needs an in-person visit that day, any other needs `chart_data` (section 5b). |
+| 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]` with `chart_data` (section 5b). Use evidence that naturally has no note, such as a lab result (e.g. a high ESR), never a finding from a visit whose own notes would describe it (an ED visit's notes say why the patient came in). |
 | 11 | Vague notes ("did some PT") | Missing detail | ? | `{"fact": "rehab_visits_unquantified", "course": 0}`: 1(a) INSUFFICIENT_EVIDENCE -> **N**. `trap:vague_notes` |
 | 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
 | 13 | Misspellings ("sadle anestesia") | Robustness | A | |
@@ -437,8 +439,8 @@ commits the results to `main`.
 - **Long charts** top out at 15 injected notes (P7 #14).
 - **No real-history cancer cases in v1.** The curated cancer patients are almost all on Medicare or
   Dual Eligible coverage (0 of 3 dev and 1 of 22 test pass), so they fail the commercial payer rule. P4
-  writes C3 cases with injected cancer history (`chart_data.history`, e.g. mri-0101) and uses real
-  Synthea history (`allowed_confounders` + `history.from_base`) only for rheumatoid arthritis and
-  immunosuppressant (transplant) cases, e.g. mri-0102. Those pools are small too: payer-eligible
-  patients are RA 1 dev (taken by mri-0102) / 3 test, immunosuppressant 1 dev / 3 test, HIV 0 dev /
-  3 test.
+  writes C3 cases with injected cancer history (`chart_data.history`, e.g. mri-0101).
+- **P4's dev specs use injected history** (`chart_data.history` / `background_meds`): dev has only 1
+  immunosuppressant and 0 HIV real-history patients left (its one RA patient is mri-0102's). **Real
+  history (`allowed_confounders` + `history.from_base`) is for P4's test specs:** 3 RA, 3
+  immunosuppressant (transplant) and 3 HIV patients pass the payer rule there.
