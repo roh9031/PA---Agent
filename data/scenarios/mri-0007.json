@@ -11,17 +11,17 @@
     "trap:onset_conflict",
     "source:notes"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2025-11-21",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 35,
       "max": 50
     },
-    "age_at_request": null,
+    "age_at_request": 47,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Anita473_Gabriela205_Rojo930_10b655d4-82e5-bcc9-fb57-8207ca797532.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -111,6 +111,59 @@
           "pt_note"
         ]
       }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.4",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "INSUFFICIENT_EVIDENCE",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "NEEDS_INFO",
+    "denial_reason": null,
+    "flags": [
+      "conflicting_evidence:onset_days_before_request"
+    ],
+    "explanation": [
+      "Gate age: 47 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 56 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 46 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial, cyclobenzaprine 10 mg PO qHS: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Conflicting documentation on onset_days_before_request (56 -> MET, 28 -> NOT_MET): C1 duration -> INSUFFICIENT_EVIDENCE (ADR 0009)",
+      "C1 overall after documentation conflicts -> INSUFFICIENT_EVIDENCE",
+      "Decision: NEEDS_INFO; C1 missing required documentation"
     ]
   }
 }
