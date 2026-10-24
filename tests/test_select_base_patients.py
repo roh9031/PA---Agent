@@ -217,7 +217,7 @@ def test_cli_write_leaves_locked_specs_untouched(tmp_path):
     before = {p.name: p.read_bytes() for p in tmp_path.glob("*.json")}
     index = tmp_path / "index"
     index.mkdir()
-    for name in ("curated.txt", "patients.jsonl"):
+    for name in ("curated.txt", "patients.jsonl", "payers.jsonl"):
         src = ROOT / "data" / "synthea" / "index" / name
         if not src.exists():
             pytest.skip("needs the local Synthea index (gitignored)")
@@ -296,3 +296,25 @@ def test_committed_assignments_match_age():
             age = age_on(births[s["base_patient"]["patient_file"]],
                          date.fromisoformat(s["mri_request_date"]))
             assert age == s["base_patient"]["age_at_request"], s["case_id"]
+
+
+# --- payer rule ----------------------------------------------------------------------------------
+
+def test_patient_with_public_payer_in_window_is_skipped():
+    medicare = patient("p-medicare") | {"claims": [("2026-07-01", "Medicare")]}
+    private = patient("p-private") | {"claims": [("2026-07-01", "Humana")]}
+    chosen, failures, _ = sel.select([spec("a")], [medicare, private])
+    assert chosen["a"][0]["file"] == "p-private" and not failures
+
+
+def test_no_patient_with_single_private_insurer_is_reported():
+    mixed = patient("p") | {"claims": [("2026-03-01", "Aetna"), ("2026-07-01", "Humana")]}
+    _, failures, _ = sel.select([spec("a")], [mixed])
+    assert "single private insurer" in failures["a"]
+
+
+def test_locked_patient_failing_payer_rule_reported():
+    p = patient("p0") | {"claims": [("2026-07-01", "Medicaid")]}
+    s = assigned(spec("a"), p, "2026-08-05")
+    _, failures, _ = sel.select([s], [p])
+    assert "fails the payer rule" in failures["a"] and "--reassign a" in failures["a"]

@@ -143,7 +143,7 @@ def test_pt_visits_and_procedures(spec):
                      if e["serviceType"]["text"] == "Physical therapy"]
     assert len(pt_encounters) == 6
     pracs = {p["qualification"][0]["code"]["text"] for p in injected(bundle, "Practitioner")}
-    assert pracs == {"MD", "PT"}
+    assert "PT" in pracs and pracs - {"PT"} <= {"MD", "DO"}
 
 
 def test_orderer_does_their_own_specialty_evaluation(spec):
@@ -158,6 +158,7 @@ def test_orderer_does_their_own_specialty_evaluation(spec):
 def test_chiropractor_orderer_treats_and_orders(spec):
     spec["order"] = {"orderer_credential": "DC", "orderer_specialty": "chiropractic"}
     spec["rehab_courses"][0]["kind"] = "chiropractic"
+    spec["rehab_courses"][0]["visits_days_before_request"].append(7)  # orders within 14 days
     bundle = build(spec)
     orderer = injected(bundle, "ServiceRequest")[0]["requester"]["reference"]
     procs = injected(bundle, "Procedure")
@@ -276,21 +277,25 @@ def test_findings_only_when_documented_in_fhir(spec):
     assert obs[0]["valueInteger"] == 3 and obs[0]["note"][0]["text"] == "detail: ankle_dorsiflexion"
 
 
+def _role(credential: str) -> str:
+    return "physician" if credential in ("MD", "DO") else credential
+
+
 def _plan(bundle: dict) -> list[tuple[str, str, str]]:
     by_id = {f"urn:uuid:{r['id']}": r for r in injected(bundle)}
     return [(s["date"][:10], s["description"],
-             by_id[s["author"][0]["reference"]]["qualification"][0]["code"]["text"])
+             _role(by_id[s["author"][0]["reference"]]["qualification"][0]["code"]["text"]))
             for s in injected(bundle, "DocumentReference")]
 
 
 def test_note_slot_plan(spec):
     bundle = build(spec)
     assert _plan(bundle) == [
-        ("2026-02-26", "PCP progress note", "MD"),
+        ("2026-02-26", "PCP progress note", "physician"),
         ("2026-03-09", "PT initial evaluation", "PT"),
         ("2026-04-13", "PT discharge summary", "PT"),
-        ("2026-04-22", "PCP telephone follow-up note", "MD"),
-        ("2026-05-25", "Orthopedic consult note", "MD"),
+        ("2026-04-22", "PCP telephone follow-up note", "physician"),
+        ("2026-05-25", "Orthopedic consult note", "physician"),
     ]
     slots = injected(bundle, "DocumentReference")
     assert [s["identifier"][0]["value"] for s in slots] == [f"mri-0001:note-{i}" for i in range(5)]
@@ -321,7 +326,7 @@ def test_ed_visit_gets_provider_triage_and_nursing_notes(spec):
     spec["rehab_courses"], spec["medication_trials"] = [], []
     spec["episode"]["pain_scores"] = [{"days_before_request": 0, "score": 9}]
     spec["documentation"]["notes_count"] = 3
-    assert _plan(build(spec)) == [("2026-06-01", "ED provider note", "DO"),
+    assert _plan(build(spec)) == [("2026-06-01", "ED provider note", "physician"),
                                   ("2026-06-01", "ED triage note", "RN"),
                                   ("2026-06-01", "ED nursing note", "RN")]
 
@@ -388,3 +393,106 @@ def test_mri_0001_builds_from_real_pool():
     bundle = fb.build_case(s, ROOT / "data" / "synthea" / "pool", CODES)
     counts = Counter(r["resourceType"] for r in injected(bundle))
     assert counts["Procedure"] == 6 and counts["DocumentReference"] == 5
+
+
+# --- payer relabelling ---------------------------------------------------------------------------
+
+def _with_claims(*resources) -> dict:
+    """The fixture base bundle plus extra base Claims/EOBs."""
+    base = json.loads((FIXTURES / BASE_FILE).read_text(encoding="utf-8"))
+    for i, r in enumerate(resources):
+        r = copy.deepcopy(r) | {"id": f"base-claim-{i}"}
+        base["entry"].append({"fullUrl": f"urn:uuid:base-claim-{i}", "resource": r,
+                              "request": {"method": "POST", "url": r["resourceType"]}})
+    return base
+
+
+def _build_from(spec: dict, base: dict) -> dict:
+    built = fb.Builder(spec, base, CODES).build()
+    assert fb.validate(built, spec["case_id"], date.fromisoformat(spec["mri_request_date"])) == []
+    return built
+
+
+def test_payers_relabelled_inside_window_only(spec):
+    from tests.test_payers import claim, eob
+    base = _with_claims(claim("Humana", "2026-03-01"), eob("Humana", "2026-03-01"),
+                        claim("Medicaid", "2024-06-01"))  # before the window: left alone
+    built = _build_from(spec, base)
+    claims = {e["resource"]["id"]: e["resource"] for e in built["entry"]
+              if e["resource"]["id"].startswith("base-claim")}
+    tag = {"system": fb.TAG_SYSTEM, "code": "payer-relabelled"}
+    for cid in ("base-claim-0", "base-claim-1"):
+        assert fb.payers.claim_payers(claims[cid]) == {"Capital Health Plan"}
+        assert tag in claims[cid]["meta"]["tag"]
+    assert fb.payers.claim_payers(claims["base-claim-2"]) == {"Medicaid"}
+    assert "meta" not in claims["base-claim-2"]
+    assert claims["base-claim-0"]["total"] == {"value": 120.0}  # nothing else changed
+    assert base["entry"][-1]["resource"]["insurance"][0]["coverage"]["display"] == "Medicaid"
+
+
+def test_public_payer_in_window_fails_build(spec):
+    from tests.test_payers import claim
+    with pytest.raises(fb.BuildError, match="not a private insurer"):
+        fb.Builder(spec, _with_claims(claim("Medicare", "2026-03-01")), CODES).build()
+
+
+def test_validator_flags_other_payer_in_window(spec):
+    from tests.test_payers import claim
+    built = _build_from(spec, _with_claims(claim("Humana", "2026-03-01")))
+    bad = next(e["resource"] for e in built["entry"] if e["resource"]["id"] == "base-claim-0")
+    bad["insurance"][0]["coverage"]["display"] = "Humana"
+    assert any("names ['Humana']" in p for p in fb.validate(built, "mri-0001", date(2026, 6, 1)))
+
+
+# --- roster --------------------------------------------------------------------------------------
+
+def test_roster_is_consistent():
+    people = fb.load_roster()
+    names = {}
+    for p in people:
+        key = (p["given"], p["family"])
+        assert names.setdefault(key, (p["credential"], p["specialty"])) == (p["credential"], p["specialty"])
+    assert len({p["id"] for p in people}) == len(people)
+
+
+def test_roster_rejects_duplicate_names(tmp_path):
+    people = fb.load_roster()
+    clash = people[:1] + [people[0] | {"id": "dupe", "credential": "DO"}]
+    path = tmp_path / "roster.json"
+    path.write_text(json.dumps({"people": clash}), encoding="utf-8")
+    with pytest.raises(fb.BuildError, match="duplicate names"):
+        fb.load_roster(path)
+
+
+def test_practitioners_come_from_roster_and_are_shared_across_cases(spec):
+    roster = {p["id"]: p for p in fb.load_roster()}
+    other = copy.deepcopy(spec) | {"case_id": "mri-0999"}
+    ids = []
+    for s in (spec, other):
+        for prac in injected(build(s), "Practitioner"):
+            pid = prac["identifier"][0]["value"]
+            person = roster[pid]
+            assert prac["name"][0]["family"] == person["family"]
+            assert prac["qualification"][0]["code"]["text"] == person["credential"]
+            ids.append(pid)
+    assert all(i in roster for i in ids)  # identifiers are roster ids, so HAPI dedupes across cases
+
+
+def test_missing_roster_combination_fails(spec):
+    spec["order"]["orderer_credential"] = "PA"
+    spec["order"]["orderer_specialty"] = "orthopedics"  # the roster has no orthopedic PA
+    with pytest.raises(fb.BuildError, match="no roster practitioner for orderer"):
+        build(spec)
+
+
+# --- order timing --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("day, ok", [(14, True), (15, False)])
+def test_ordering_visit_within_14_days(spec, day, ok):
+    spec["evaluations"][-1]["days_before_request"] = day  # the orthopedic (orderer) visit
+    if ok:
+        order = injected(build(spec), "ServiceRequest")[0]
+        assert order["authoredOn"].startswith("2026-05-18")
+    else:
+        with pytest.raises(fb.BuildError, match="15 days before mri_request_date"):
+            build(spec)

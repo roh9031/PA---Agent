@@ -5,7 +5,7 @@
   "split": "dev",
   "seed": 2,
   "description": "Denied: only 3 weeks of axial LBP, 2 weeks of ibuprofen, no PT, no red flags.",
-  "mri_request_date": "2026-07-22",
+  "mri_request_date": "2025-08-18",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
@@ -15,7 +15,7 @@
     "age_at_request": 37,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": "Jack927_Von197_6f7c35d9-3161-7ab3-22b1-b7db4d4f5402.json"
+    "patient_file": "Katharyn928_Irma773_Wuckert783_9067b770-e591-79e5-2ebf-e0cb2fd6a44c.json"
   },
   "order": {
     "orderer_credential": "MD",

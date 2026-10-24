@@ -8,8 +8,9 @@
    and, for dev specs, no curated flags.
 3. mri_request_date is on or after the patient's max_clinical_date, at most REQUEST_WINDOW_DAYS later,
    and the patient's age on it falls within base_patient.age_range (min == max requests an exact age).
-   The actual age is written to age_at_request. If no patient fits, the spec is reported and left
-   unassigned; the rule is never relaxed.
+   Every base Claim/EOB in the resulting coverage window (payers.coverage_start .. request date) must
+   name one private insurer (see payers.py). The actual age is written to age_at_request. If no
+   patient fits, the spec is reported and left unassigned; the rule is never relaxed.
 
 Assignments are locked: a spec that already has patient_file keeps its patient and date (they are
 re-checked and any problem is reported, but nothing is changed) unless its case_id is passed to
@@ -35,6 +36,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
+from data.generators import payers
 from data.generators.build_patient_index import age_on
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,6 +58,7 @@ def load_pool(index_dir: Path = INDEX_DIR) -> list[dict]:
     lines = [ln for ln in (index_dir / "curated.txt").read_text(encoding="utf-8").splitlines()
              if not ln.startswith("#")]
     curated = {r["file"]: r for r in csv.DictReader(lines, delimiter="\t")}
+    claims = payers.load_index(index_dir / "payers.jsonl")
     pool = []
     with (index_dir / "patients.jsonl").open(encoding="utf-8") as f:
         for line in f:
@@ -70,6 +73,7 @@ def load_pool(index_dir: Path = INDEX_DIR) -> list[dict]:
                     "birth_date": row["birth_date"],
                     "max_clinical_date": row["max_clinical_date"],
                     "split": split_of(row["file"]),
+                    "claims": claims.get(row["file"], []),
                 })
     missing = set(curated) - {p["file"] for p in pool}
     if missing:
@@ -91,6 +95,13 @@ def valid_request_dates(birth: str, max_clinical: str, min_age: int, max_age: in
     start = date.fromisoformat(max_clinical)
     days = (start + timedelta(days=d) for d in range(window + 1))
     return [d for d in days if min_age <= age_on(birth, d) <= max_age]
+
+
+def request_dates(patient: dict, min_age: int, max_age: int) -> list[date]:
+    """Valid request dates whose coverage window also has a single private insurer."""
+    return [d for d in valid_request_dates(patient["birth_date"], patient["max_clinical_date"],
+                                           min_age, max_age)
+            if not payers.window_problem(patient.get("claims", []), d)]
 
 
 def fits(spec: dict, patient: dict) -> bool:
@@ -118,6 +129,9 @@ def check_locked(spec: dict, patient: dict | None) -> str | None:
     lo, hi = bp["age_range"]["min"], bp["age_range"]["max"]
     if req not in valid_request_dates(patient["birth_date"], patient["max_clinical_date"], lo, hi):
         return "locked mri_request_date no longer fits the date window and age_range"
+    problem = payers.window_problem(patient.get("claims", []), req)
+    if problem:
+        return f"locked patient fails the payer rule ({problem})"
     if bp["age_at_request"] != age_on(patient["birth_date"], req):
         return "locked age_at_request does not match the patient's age on mri_request_date"
     return None
@@ -155,7 +169,7 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0,
         if lo > hi:
             failures[cid] = f"age_range min {lo} > max {hi}"
             continue
-        options = [(p, valid_request_dates(p["birth_date"], p["max_clinical_date"], lo, hi))
+        options = [(p, request_dates(p, lo, hi))
                    for p in pool if p["file"] not in used and fits(spec, p)]
         options = [(p, dates) for p, dates in options if dates]
         if not options:
@@ -163,7 +177,7 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0,
             failures[cid] = (f"no unused {spec['split']} patient (sex={bp['sex']}, "
                              f"confounders={bp['allowed_confounders'] or 'none'}) aged "
                              f"{ages} within {REQUEST_WINDOW_DAYS} days of their "
-                             f"max_clinical_date")
+                             f"max_clinical_date with a single private insurer")
             continue
         rng = random.Random(f"{seed}:{spec['seed']}:{cid}")
         patient, dates = rng.choice(options)

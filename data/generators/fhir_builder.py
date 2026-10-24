@@ -3,10 +3,13 @@
 For each assigned spec, reads data/synthea/pool/<patient_file> and writes data/synthea/built/<case_id>.json
 with these resources appended to the base transaction bundle:
 
-- Practitioners (with PractitionerRoles) for the orderer, evaluating specialists and PT/chiropractor,
-  with explicit credentials, as conditional creates. An evaluation by the orderer's specialty, or
-  chiropractic care by a chiropractor orderer, is done by the orderer.
-- Capital Health Plan (payor Organization, conditional) and a commercial Coverage.
+- Practitioners (with PractitionerRoles) for the orderer, evaluating specialists, PT/chiropractor and
+  nurses, taken from the fixed fictional roster (config/practitioner_roster.json; each person has one
+  credential and specialty and is reused across cases), as conditional creates. An evaluation by the
+  orderer's specialty, or chiropractic care by a chiropractor orderer, is done by the orderer.
+- Capital Health Plan (payor Organization, conditional) and a commercial Coverage from
+  payers.coverage_start. Base Claims/EOBs inside that window must all name one private insurer; their
+  payer is relabelled to Capital Health Plan (tagged payer-relabelled), nothing else in them changes.
 - Condition: low back pain (ICD-10-CM M54.50 + SNOMED 279039007); radicular cases also M54.16.
 - An Encounter per evaluation; Encounter + Procedure per PT/chiropractic visit (PT: 97162 evaluation on
   the first visit, then 97110; chiropractic: 98940). An Organization for a named rehab facility.
@@ -17,7 +20,8 @@ with these resources appended to the base transaction bundle:
   Every pain score belongs to an encounter: a score on a day with no visit gets a short PCP telephone
   follow-up encounter that day. A FHIR-recorded finding needs an in-person visit that day.
 - A ServiceRequest for the MRI, authored at the orderer's latest in-person visit and linked to it
-  (mri_request_date remains the PA submission date).
+  (mri_request_date remains the PA submission date). That visit must be at most ORDER_MAX_DAYS (14)
+  days before mri_request_date, or the build fails.
 - documentation.notes_count empty DocumentReference slots, each with a planned note type (verified
   LOINC), date, author and encounter for the note writer (see NOTE PLAN below). A discharge-summary slot
   exists only when the spec's rehab course has discharge_summary: true. Bundles with empty slots must
@@ -36,6 +40,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -44,6 +49,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
+from data.generators import payers
 from data.generators.build_patient_index import ADMIN_TYPES, walk_dates
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,16 +77,16 @@ SPECIALTY_TEXT = {
     "pain_management": "Pain management", "neurology": "Neurology", "neurosurgery": "Neurosurgery",
     "physiatry": "Physical medicine and rehabilitation", "emergency_medicine": "Emergency medicine",
     "chiropractic": "Chiropractic", "physical_therapy": "Physical therapy", "other": "Other",
+    "outpatient_nursing": "Outpatient nursing",
 }
 FACILITY_NAMES = {
     "cospt_back_neck": "Center for Orthopedic & Sports Physical Therapy (COSPT) Back and Neck Program",
     "tmh_outpatient_rehab": "Tallahassee Memorial Hospital Outpatient Rehab",
     "other_pt_clinic": "Harborview Physical Therapy",
 }
-PAYOR = {"id": "capital-health-plan", "name": "Capital Health Plan"}
-NAMES = [("Alicia", "Moreno"), ("Daniel", "Okafor"), ("Priya", "Raman"), ("Thomas", "Bergstrom"),
-         ("Grace", "Whitfield"), ("Marcus", "Delgado"), ("Hannah", "Kowalski"), ("Samuel", "Achebe"),
-         ("Laura", "Fitzgerald"), ("Kenji", "Watanabe"), ("Rosa", "Iglesias"), ("Owen", "Lindqvist")]
+PAYOR = {"id": "capital-health-plan", "name": payers.CHP}
+ROSTER = Path(__file__).resolve().parent / "config" / "practitioner_roster.json"
+ORDER_MAX_DAYS = 14  # the MRI-ordering visit must be at most this many days before mri_request_date
 CONDITIONAL_REF = re.compile(r"^[A-Z][A-Za-z]+\?identifier=[^|\s]+\|\S+$")
 MED_NAME = re.compile(r"^(?P<drug>[a-z][a-z ]*?) (?P<strength>\d+(?:\.\d+)? mg)\b\s*(?P<sig>.*)$")
 
@@ -140,6 +146,21 @@ def load_codes(path: Path = CODES) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_roster(path: Path = ROSTER) -> list[dict]:
+    """The practitioner roster, checked: unique ids and names, known credentials and specialties."""
+    people = json.loads(path.read_text(encoding="utf-8"))["people"]
+    known_credentials = set(LOCAL_CREDENTIALS) | set(load_codes()["v2-0360"])
+    for key in ("id", "name"):
+        values = [p["id"] if key == "id" else (p["given"], p["family"]) for p in people]
+        dupes = [v for v, n in Counter(values).items() if n > 1]
+        if dupes:
+            raise BuildError(f"roster has duplicate {key}s: {dupes}")
+    for p in people:
+        if p["credential"] not in known_credentials or p["specialty"] not in SPECIALTY_TEXT:
+            raise BuildError(f"roster {p['id']}: unknown credential or specialty")
+    return people
+
+
 def base_dates_after(bundle: dict, request: date) -> list[tuple[str, str]]:
     """(resourceType, date) for non-administrative base resources dated after the request date."""
     late = []
@@ -154,17 +175,21 @@ def base_dates_after(bundle: dict, request: date) -> list[tuple[str, str]]:
 
 
 class Builder:
-    def __init__(self, spec: dict, base: dict, codes: dict):
+    def __init__(self, spec: dict, base: dict, codes: dict, roster: list[dict] | None = None):
         bp = spec["base_patient"]
         if not (bp["patient_file"] and spec["mri_request_date"]):
             raise BuildError(f"{spec['case_id']}: not assigned; run select_base_patients first")
         self.spec, self.codes, self.case = spec, codes, spec["case_id"]
+        self.roster = roster if roster is not None else load_roster()
         self.request = date.fromisoformat(spec["mri_request_date"])
-        self.base = base
+        self.base = copy.deepcopy(base)  # payer relabelling edits base claims; never touch the input
         patient = next(e for e in base["entry"] if e["resource"]["resourceType"] == "Patient")
         self.patient = {"reference": patient["fullUrl"]}
         self.entries: list[dict] = []
-        self.practitioners: dict[str, str] = {}
+        self.practitioners: dict[str, str] = {}  # role -> reference
+        self.people: dict[str, str] = {}  # roster id -> reference
+        self.org_ids: dict[str, str] = {}  # injected Organization uuid -> local identifier
+        self.relabelled = 0
         self.on_date: dict[date, str] = {}  # first injected encounter on each date
         self.visits: list[dict] = []
         self.order_visit: dict | None = None
@@ -216,49 +241,68 @@ class Builder:
 
     def organization(self, ident: str, name: str) -> dict:
         system = LOCAL["organization"]
-        return self.add(f"org-{ident}", {"resourceType": "Organization",
-                                         "identifier": [{"system": system, "value": ident}],
-                                         "active": True, "name": name},
-                        if_none_exist=f"identifier={system}|{ident}")
+        ref = self.add(f"org-{ident}", {"resourceType": "Organization",
+                                        "identifier": [{"system": system, "value": ident}],
+                                        "active": True, "name": name},
+                       if_none_exist=f"identifier={system}|{ident}")
+        self.org_ids[ref["reference"].rsplit(":", 1)[-1]] = ident
+        return ref
 
-    def practitioner(self, role: str, credential: str, specialty: str,
+    def practitioner(self, role: str, credentials: set[str], specialty: str,
                      organization: dict | None = None) -> dict:
+        """The roster person playing `role` in this case (chosen deterministically from the people
+        with that specialty and one of `credentials`), added once per bundle."""
         if role in self.practitioners:
             return {"reference": self.practitioners[role]}
-        value = f"{self.case}:{role}"
-        given, family = NAMES[uuid.UUID(self.uid(role)).int % len(NAMES)]
+        pool = sorted((p for p in self.roster if p["specialty"] == specialty
+                       and p["credential"] in credentials), key=lambda p: p["id"])
+        if not pool:
+            raise BuildError(f"{self.case}: no roster practitioner for {role} "
+                             f"({'/'.join(sorted(credentials))}, {specialty}); add one to "
+                             "config/practitioner_roster.json")
+        person = pool[uuid.UUID(self.uid(f"pick/{role}")).int % len(pool)]
+        pid, credential = person["id"], person["credential"]
+        if pid in self.people:
+            self.practitioners[role] = self.people[pid]
+            return {"reference": self.people[pid]}
         if credential in LOCAL_CREDENTIALS:
             qual = {"coding": [{"system": LOCAL["credential"], "code": credential,
                                 "display": LOCAL_CREDENTIALS[credential]}], "text": credential}
         else:
             qual = self.concept("v2-0360", credential) | {"text": credential}
-        ref = self.add(role, {
+        ref = self.add(f"practitioner-{pid}", {
             "resourceType": "Practitioner",
-            "identifier": [{"system": LOCAL["practitioner"], "value": value}],
+            "identifier": [{"system": LOCAL["practitioner"], "value": pid}],
             "active": True,
-            "name": [{"family": family, "given": [given],
+            "name": [{"family": person["family"], "given": [person["given"]],
                       **({"prefix": ["Dr."]} if credential in PHYSICIAN_CREDENTIALS else {})}],
             "qualification": [{"code": qual}],
-        }, if_none_exist=f"identifier={LOCAL['practitioner']}|{value}")
-        self.add(f"{role}-role", {
+        }, if_none_exist=f"identifier={LOCAL['practitioner']}|{pid}")
+        org_id = organization["reference"].rsplit(":", 1)[-1] if organization else None
+        role_value = f"{pid}@{self.org_ids[org_id]}" if org_id else pid
+        self.add(f"practitioner-{pid}-role", {
             "resourceType": "PractitionerRole",
-            "identifier": [{"system": LOCAL["practitioner-role"], "value": value}],
+            "identifier": [{"system": LOCAL["practitioner-role"], "value": role_value}],
             "active": True,
             "practitioner": ref,
             **({"organization": organization} if organization else {}),
             "specialty": [{"text": SPECIALTY_TEXT[specialty]}],
-        }, if_none_exist=f"identifier={LOCAL['practitioner-role']}|{value}")
-        self.practitioners[role] = ref["reference"]
+        }, if_none_exist=f"identifier={LOCAL['practitioner-role']}|{role_value}")
+        self.people[pid] = self.practitioners[role] = ref["reference"]
         return ref
 
     def orderer(self) -> dict:
         o = self.spec["order"]
-        return self.practitioner("orderer", o["orderer_credential"], o["orderer_specialty"])
+        return self.practitioner("orderer", {o["orderer_credential"]}, o["orderer_specialty"])
 
     def evaluator(self, specialty: str) -> dict:
         if specialty == self.spec["order"]["orderer_specialty"]:
             return self.orderer()
-        return self.practitioner(f"eval-{specialty}", "MD", specialty)
+        return self.practitioner(f"eval-{specialty}", {"MD", "DO"}, specialty)
+
+    def nurse(self, specialty: str) -> dict:
+        setting = "emergency_medicine" if specialty == "emergency_medicine" else "outpatient_nursing"
+        return self.practitioner(f"nurse-{setting}", {"RN"}, setting)
 
     def encounter(self, key: str, d: date, practitioner: dict, service: str, *, kind: str,
                   specialty: str, provider: dict | None = None, **visit) -> dict:
@@ -330,12 +374,28 @@ class Builder:
         chosen = candidates[:count]
         return sorted(chosen, key=lambda c: (c["visit"]["date"], c["priority"]))
 
+    def relabel_payers(self) -> None:
+        """Relabel the payer on base Claims/EOBs inside the CHP coverage window to CHP and tag them
+        payer-relabelled. Nothing else in those resources changes."""
+        problem = payers.window_problem(payers.timeline(self.base), self.request)
+        if problem:
+            raise BuildError(f"{self.case}: cannot relabel payers: {problem}")
+        lo, hi = payers.coverage_start(self.request).isoformat(), self.request.isoformat()
+        for e in self.base["entry"]:
+            r = e["resource"]
+            if r["resourceType"] in payers.CLAIM_TYPES and lo <= payers.claim_date(r) <= hi:
+                payers.relabel(r)
+                r.setdefault("meta", {}).setdefault("tag", []).append(
+                    {"system": TAG_SYSTEM, "code": "payer-relabelled"})
+                self.relabelled += 1
+
     def build(self) -> dict:
         spec, ep = self.spec, self.spec["episode"]
         late = base_dates_after(self.base, self.request)
         if late:
             raise BuildError(f"{self.case}: {len(late)} base resource date(s) after "
                              f"mri_request_date {self.request}, e.g. {late[:3]}")
+        self.relabel_payers()
         onset = self.day(ep["onset_days_before_request"])
         orderer = self.orderer()
 
@@ -349,7 +409,7 @@ class Builder:
             "subscriberId": f"CHP{uuid.UUID(self.uid('coverage')).int % 10**9:09d}",
             "beneficiary": self.patient,
             "relationship": self.concept("subscriber-relationship", "self"),
-            "period": {"start": date(self.request.year - 1, 1, 1).isoformat()},
+            "period": {"start": payers.coverage_start(self.request).isoformat()},
             "payor": [payor],
             "class": [{"type": self.concept("coverage-class", "plan"), "value": "COMMERCIAL",
                        "name": "Capital Health Plan Commercial"}],
@@ -400,7 +460,7 @@ class Builder:
             if not pt and spec["order"]["orderer_specialty"] == "chiropractic":
                 prac = orderer
             else:
-                prac = self.practitioner(f"rehab-{i}", "PT" if pt else "DC",
+                prac = self.practitioner(f"rehab-{i}", {"PT"} if pt else {"DC"},
                                          "physical_therapy" if pt else "chiropractic", provider)
             service = "Physical therapy" if pt else "Chiropractic"
             offsets = sorted(course["visits_days_before_request"], reverse=True)
@@ -505,6 +565,11 @@ class Builder:
         if not ordering:
             raise BuildError(f"{self.case}: the orderer has no visit at which to order the MRI")
         self.order_visit = max(ordering, key=lambda v: v["date"])
+        gap = (self.request - self.order_visit["date"]).days
+        if gap > ORDER_MAX_DAYS:
+            raise BuildError(f"{self.case}: the MRI-ordering visit ({self.order_visit['date']}) is "
+                             f"{gap} days before mri_request_date; it must be within "
+                             f"{ORDER_MAX_DAYS} days")
         self.add("mri-order", {
             "resourceType": "ServiceRequest",
             "status": "active",
@@ -521,7 +586,7 @@ class Builder:
         for i, slot in enumerate(self.plan_notes(spec["documentation"]["notes_count"])):
             v = slot["visit"]
             author = ({"reference": v["practitioner"]} if slot["role"] in ("main", "discharge")
-                      else self.practitioner(f"nurse-{v['specialty']}", "RN", v["specialty"]))
+                      else self.nurse(v["specialty"]))
             value = f"{self.case}:note-{i}"
             self.add(f"note-{i}", {
                 "resourceType": "DocumentReference",
@@ -589,6 +654,14 @@ def validate(bundle: dict, case_id: str, request: date) -> list[str]:
                 problems.append(f"{where}: injected date(s) after request date: {late}")
     problems += [f"base {t} dated {d} after request date"
                  for t, d in base_dates_after(bundle, request)]
+    lo, hi = payers.coverage_start(request).isoformat(), request.isoformat()
+    for e in bundle["entry"]:
+        r = e["resource"]
+        if r["resourceType"] in payers.CLAIM_TYPES and lo <= payers.claim_date(r) <= hi:
+            names = payers.claim_payers(r)
+            if names and names != {payers.CHP}:
+                problems.append(f"{r['resourceType']}/{r.get('id')} in the coverage window names "
+                                f"{sorted(names)}, not {payers.CHP}")
     return problems
 
 
@@ -704,8 +777,11 @@ def main(argv: list[str] | None = None) -> int:
         out = args.out_dir / f"{cid}.json"
         out.write_text(json.dumps(built, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         counts = Counter(e["resource"]["resourceType"] for e in injected(built))
+        relabelled = sum({"system": TAG_SYSTEM, "code": "payer-relabelled"}
+                         in e["resource"].get("meta", {}).get("tag", []) for e in built["entry"])
         print(f"{cid}: {len(built['entry'])} entries ({sum(counts.values())} injected: "
-              f"{', '.join(f'{t} {n}' for t, n in sorted(counts.items()))}) -> {out}")
+              f"{', '.join(f'{t} {n}' for t, n in sorted(counts.items()))}; "
+              f"{relabelled} base claims relabelled to {payers.CHP}) -> {out}")
         if args.summary:
             for line in summarize(built):
                 print(f"    {line}")

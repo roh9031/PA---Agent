@@ -153,8 +153,19 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   The build fails if the spec's visits cannot supply `notes_count` notes.
 - **The HAPI loader must refuse any bundle that still has empty DocumentReferences**
   (`fhir_builder.empty_note_slots`); the note writer fills them first.
-- **Open issue:** the base Synthea Claims/EOBs show a different insurer (Humana, Medicare, Cigna, …)
-  during the injected Capital Health Plan coverage period in every case. Fix pending a decision.
+- **Payers (`data/generators/payers.py`):** the injected Capital Health Plan coverage runs from Jan 1 of
+  the year before `mri_request_date` to the request date. The selector only accepts patients whose base
+  Claims/EOBs in that window all name one private insurer (allowlist: Aetna, Anthem, Blue Cross Blue
+  Shield, Cigna Health, Humana, UnitedHealthcare; never Medicare, Medicaid, Dual Eligible or
+  NO_INSURANCE). The builder relabels the payer on those base Claims/EOBs to Capital Health Plan, in the
+  payer fields only, tagged `urn:pa-agent:tag|payer-relabelled`. The selector reads
+  `data/synthea/index/payers.jsonl` (gitignored); rebuild it with `python -m data.generators.payers`.
+- **Practitioners come from `data/generators/config/practitioner_roster.json`:** fixed fictional people,
+  each with one credential and one specialty, reused across cases (identifier = roster id, so HAPI
+  dedupes them). Never give a name a second credential or specialty; add a new person instead.
+- **The MRI-ordering visit must be at most 14 days before `mri_request_date`** (`ORDER_MAX_DAYS`), or the
+  build fails. Reassigning the request date cannot fix a violation (all dates are offsets from it); the
+  spec's visits must change.
 - When writing more specs, include findings recorded in FHIR (`documented_in: ["fhir", ...]`) as well as
   notes-only ones; none of the six pilot specs records a finding in FHIR yet.
 
