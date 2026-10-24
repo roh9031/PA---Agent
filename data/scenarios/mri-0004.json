@@ -5,6 +5,11 @@
   "split": "dev",
   "seed": 4,
   "description": "Approved via C2 red flag: acute LBP (10 days) with saddle anesthesia, urinary retention, and 3/5 ankle dorsiflexion weakness. C1 fails on duration.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
   "mri_request_date": "2025-04-08",
   "cpt": "72148",
   "base_patient": {

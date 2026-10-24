@@ -20,7 +20,8 @@
     "medication_trials",
     "rehab_courses",
     "findings",
-    "documentation"
+    "documentation",
+    "tags"
   ],
   "properties": {
     "schema_version": {"const": "2.0"},
@@ -29,6 +30,13 @@
     "split": {"enum": ["dev", "test"]},
     "seed": {"type": "integer", "minimum": 0},
     "description": {"type": "string"},
+    "tags": {
+      "description": "What the spec is designed to test, for scripts/coverage_report.py (see docs/spec-writing-guide.md). Exactly one outcome tag; boundary and trap names come from data/scenarios/coverage_requirements.json.",
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/tag"}
+    },
     "mri_request_date": {
       "description": "The one absolute date in the scenario. null until the base-patient selector assigns it (at or after the patient's last base encounter).",
       "type": ["string", "null"],
@@ -198,6 +206,10 @@
     }
   },
   "$defs": {
+    "tag": {
+      "type": "string",
+      "pattern": "^(pathway:C([1-9]|10)|outcome:(APPROVED|DENIED|NEEDS_INFO)|gate:(orderer|age)|boundary:[a-z0-9_]+|trap:[a-z0-9_]+|source:(fhir|notes|both))$"
+    },
     "days": {"type": "integer", "minimum": 0},
     "specialty": {
       "enum": [

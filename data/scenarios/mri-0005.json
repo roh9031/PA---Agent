@@ -5,6 +5,11 @@
   "split": "dev",
   "seed": 5,
   "description": "Denied (administrative): ordered by a chiropractor. Clinically meets C1, which must not override the failed orderer gate.",
+  "tags": [
+    "gate:orderer",
+    "outcome:DENIED",
+    "source:both"
+  ],
   "mri_request_date": "2026-09-04",
   "cpt": "72148",
   "base_patient": {

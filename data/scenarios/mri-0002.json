@@ -5,6 +5,11 @@
   "split": "dev",
   "seed": 2,
   "description": "Denied: only 3 weeks of axial LBP, 2 weeks of ibuprofen, no PT, no red flags.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
   "mri_request_date": "2025-08-18",
   "cpt": "72148",
   "base_patient": {

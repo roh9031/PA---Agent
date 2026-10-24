@@ -1,0 +1,50 @@
+{
+  "_comment": "Required coverage for the MRI lumbar gold set, from the coverage grid in docs/presentations/PA_Agent_Pathway_Specs_and_Chart_Data.pptx (slide 19). Read by scripts/coverage_report.py. Boundary and trap names are the only allowed boundary:/trap: tags.",
+  "pathway_outcomes": {
+    "C1": ["APPROVED", "DENIED", "NEEDS_INFO"],
+    "C2": ["APPROVED", "DENIED"],
+    "C3": ["APPROVED", "DENIED"],
+    "C4": ["APPROVED", "DENIED"],
+    "C5": ["APPROVED", "DENIED"],
+    "C6": ["APPROVED", "DENIED"],
+    "C7": ["APPROVED", "DENIED"],
+    "C8": ["APPROVED", "DENIED"],
+    "C9": ["APPROVED", "DENIED"],
+    "C10": ["APPROVED", "DENIED"]
+  },
+  "gate_outcomes": {
+    "orderer": ["DENIED"],
+    "age": ["APPROVED", "DENIED"]
+  },
+  "trap_outcomes": ["APPROVED", "DENIED", "NEEDS_INFO"],
+  "boundaries": {
+    "duration_6_weeks": "symptoms 43 vs 42 days (P2)",
+    "treatment_span_6_weeks": "treatment span 42 vs 41 days (P2)",
+    "rehab_visits_3": "3 vs 2 PT/chiropractic visits (P2)",
+    "lookback_6_months": "rehab inside vs outside the 6-month lookback (P2)",
+    "age_13": "age 13 vs 12 (P3)",
+    "trauma_90_days": "trauma 90 vs 91 days before the request (P5)",
+    "pain_score_5": "latest pain score 5 vs 4 with spondylolysis/-listhesis (P6)",
+    "weakness_grade_3": "muscle weakness 3/5 vs 4/5 (P8)"
+  },
+  "traps": {
+    "negation": "\"denies saddle anesthesia\" (P7 #1)",
+    "negated_history": "\"no history of malignancy\" (P7 #2)",
+    "family_history": "family, not personal, history (P7 #3)",
+    "copy_forward": "repeated text must not inflate visit counts (P7 #4)",
+    "abbreviations": "\"PT x6, d/c summ rec'd\" (P7 #5)",
+    "onset_conflict": "notes disagree on onset (P7 #6)",
+    "source_conflict": "FHIR and notes disagree (P7 #7)",
+    "retired_code": "retired M54.5 on the order (P7 #8)",
+    "notes_only_evidence": "red flag only in the notes (P7 #9)",
+    "fhir_only_evidence": "red flag only in FHIR (P7 #10)",
+    "vague_notes": "\"did some PT\" (P7 #11)",
+    "historical_finding": "resolved historical red flag (P7 #12)",
+    "misspellings": "\"sadle anestesia\" (P7 #13)",
+    "needle_in_haystack": "one key sentence in a long chart (P7 #14)",
+    "conflicting_response": "clinician and patient disagree on med response (P7 #15)",
+    "antalgic_gait": "a limp is not a neurological gait abnormality (ADR 0007; P8 #12)"
+  },
+  "outcomes": ["APPROVED", "DENIED", "NEEDS_INFO"],
+  "dev_share": {"min": 0.15, "max": 0.25}
+}

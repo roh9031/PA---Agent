@@ -5,6 +5,11 @@
   "split": "dev",
   "seed": 3,
   "description": "Needs info: meets every C1 element except the PT discharge summary is not documented (5 visits).",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "source:both"
+  ],
   "mri_request_date": "2026-07-15",
   "cpt": "72148",
   "base_patient": {

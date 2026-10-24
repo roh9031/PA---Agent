@@ -142,7 +142,9 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0,
     """Return ({case_id: (patient, request_date)}, {case_id: failure reason}, locked case_ids).
 
     A spec with patient_file already set is locked and keeps its assignment unless its case_id is in
-    `reassign`. Locked patients are reserved before anything is picked, so they are never reused.
+    `reassign`. Locked patients are reserved before anything is picked, so they are never reused. Pass
+    every spec (not only the ones being written) so all locked patients are reserved; two locked specs
+    sharing a patient (e.g. a copied spec that kept its source's assignment) are reported.
     """
     by_file = {p["file"]: p for p in pool}
     known = {p["category"] for p in pool}
@@ -150,12 +152,15 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0,
     locked = {s["case_id"] for s in ordered
               if s["base_patient"]["patient_file"] and s["case_id"] not in reassign}
     used = {s["base_patient"]["patient_file"] for s in ordered if s["case_id"] in locked}
+    owner: dict[str, str] = {}  # patient file -> first locked spec (in case_id order) holding it
     chosen, failures = {}, {}
     for spec in ordered:
         cid, bp = spec["case_id"], spec["base_patient"]
         if cid in locked:
             patient = by_file.get(bp["patient_file"])
-            problem = check_locked(spec, patient)
+            first = owner.setdefault(bp["patient_file"], cid)
+            problem = (f"patient is already locked by {first}" if first != cid
+                       else check_locked(spec, patient))
             if problem:
                 failures[cid] = f"{problem}; keeping it (use --reassign {cid} to re-pick)"
             else:
@@ -210,8 +215,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--reassign", nargs="+", default=[], metavar="CASE_ID",
                     help="re-pick these specs even though they are already assigned (put this "
                          "option after any spec paths)")
+    ap.add_argument("--scenarios-dir", type=Path, default=SCENARIOS,
+                    help="every spec here is loaded so all locked patients are reserved")
     args = ap.parse_args(argv)
-    paths = sorted(args.specs or SCENARIOS.glob("mri-*.json"))
+    every = {p.resolve() for p in args.scenarios_dir.glob("mri-*.json")}
+    selected = sorted(p.resolve() for p in args.specs) if args.specs else sorted(every)
+    paths = sorted(every | set(selected))
 
     pool = load_pool(args.index_dir)
     split_counts = Counter((p["split"], p["category"]) for p in pool)
@@ -227,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
     header = ("case_id", "patient file", "age", "sex", "mri_request_date", "max_clinical_date",
               "episode", "base encounters in episode")
     print("\n" + " | ".join(header))
-    for path, spec in specs.items():
+    for path, spec in ((p, specs[p]) for p in selected):
         cid = spec["case_id"]
         if cid in failures:
             print(f"{cid} | {'LOCKED, INVALID' if cid in locked else 'UNASSIGNED'}: {failures[cid]}")
@@ -255,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
             path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.write:
         write_splits(pool, args.index_dir / "splits.tsv")
-    return 1 if failures else 0
+    return 1 if any(specs[p]["case_id"] in failures for p in selected) else 0
 
 
 if __name__ == "__main__":

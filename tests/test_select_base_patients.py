@@ -224,8 +224,51 @@ def test_cli_write_leaves_locked_specs_untouched(tmp_path):
         (index / name).write_bytes(src.read_bytes())
     pool_dir = ROOT / "data" / "synthea" / "pool"
     assert sel.main([*map(str, sorted(tmp_path.glob("*.json"))), "--write",
-                     "--index-dir", str(index), "--pool-dir", str(pool_dir)]) == 0
+                     "--index-dir", str(index), "--pool-dir", str(pool_dir),
+                     "--scenarios-dir", str(tmp_path)]) == 0
     assert {p.name: p.read_bytes() for p in tmp_path.glob("*.json")} == before
+
+
+def test_copied_spec_keeping_its_sources_patient_is_reported():
+    pool = [patient("p0"), patient("p1")]
+    original = assigned(spec("mri-0001"), pool[0], "2026-08-05")
+    copy_ = copy.deepcopy(original) | {"case_id": "mri-1001"}  # copied without resetting
+    chosen, failures, _ = sel.select([original, copy_], pool)
+    assert chosen["mri-0001"][0]["file"] == "p0"
+    assert "mri-1001" not in chosen
+    assert "already locked by mri-0001" in failures["mri-1001"]
+    assert "--reassign mri-1001" in failures["mri-1001"]
+
+
+def test_cli_reserves_patients_of_specs_not_being_written(tmp_path):
+    """Running the selector on one new spec must not hand it a patient another spec has locked."""
+    name = "Solo1_Patient1_x.json"
+    index, pool_dir, scen = tmp_path / "index", tmp_path / "pool", tmp_path / "scenarios"
+    for d in (index, pool_dir, scen):
+        d.mkdir()
+    (pool_dir / name).write_bytes((FIXTURES / "Alan10_Clean20_aaaa.json").read_bytes())
+    (index / "curated.txt").write_text(
+        "# test\ncategory\tfile\tage_at_reference\tgender\tsize_bytes\tmax_clinical_date\tflags\n"
+        f"clean\t{name}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8")
+    (index / "patients.jsonl").write_text(json.dumps(
+        {"file": name, "gender": "male", "birth_date": "1996-03-01",
+         "max_clinical_date": "2026-05-10"}) + "\n", encoding="utf-8")
+    (index / "payers.jsonl").write_text(json.dumps({"file": name, "claims": []}) + "\n",
+                                        encoding="utf-8")
+    split = sel.split_of(name)
+    base = json.loads((ROOT / "data" / "scenarios" / "mri-0001.json").read_text(encoding="utf-8"))
+    locked = copy.deepcopy(base) | {"split": split, "mri_request_date": "2026-05-15"}
+    locked["base_patient"] |= {"age_range": {"min": 30, "max": 30}, "age_at_request": 30,
+                               "patient_file": name}
+    new = copy.deepcopy(locked) | {"case_id": "mri-1001", "mri_request_date": None}
+    new["base_patient"] |= {"age_at_request": None, "patient_file": None}
+    for s in (locked, new):
+        (scen / f"{s['case_id']}.json").write_text(json.dumps(s), encoding="utf-8")
+
+    code = sel.main([str(scen / "mri-1001.json"), "--write", "--index-dir", str(index),
+                     "--pool-dir", str(pool_dir), "--scenarios-dir", str(scen)])
+    assert code == 1  # the only patient is locked by mri-0001, so mri-1001 cannot be assigned
+    assert json.loads((scen / "mri-1001.json").read_text())["base_patient"]["patient_file"] is None
 
 
 def test_episode_encounters_counts_window():

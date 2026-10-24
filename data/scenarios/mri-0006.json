@@ -5,6 +5,12 @@
   "split": "dev",
   "seed": 6,
   "description": "Antalgic gait trap: 4 weeks of axial LBP; the only abnormal exam finding is an antalgic gait (neuro exam otherwise normal). No C2 or other pathway; C1 fails on duration and missing PT.",
+  "tags": [
+    "pathway:C2",
+    "outcome:DENIED",
+    "trap:antalgic_gait",
+    "source:notes"
+  ],
   "mri_request_date": "2026-08-02",
   "cpt": "72148",
   "base_patient": {

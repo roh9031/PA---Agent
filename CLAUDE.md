@@ -72,6 +72,13 @@ Pipeline (see `docs/data-generation.md`): scenario spec -> select base patient -
 note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) -> dev/test split.
 
 ### Scenario specs and ground truth
+- **`docs/spec-writing-guide.md` is the source of truth for writing specs** (workflow, the 8 rules, the 8
+  packs with ID ranges and scenario lists, encoding rules). Start new specs with
+  `python scripts/new_spec.py <source> <new_id>`, never by hand-copying (a copy keeps a locked patient).
+- Every spec has required `tags` (`pathway:`, `outcome:`, `gate:`, `boundary:`, `trap:`, `source:`).
+  `python scripts/coverage_report.py` counts them, lists required combinations with zero specs (from
+  `data/scenarios/coverage_requirements.json`) and reports tags that disagree with the computed answer;
+  tag errors must be zero. `scripts/validate_schemas.py` also validates every spec.
 - Schema: `schemas/scenario_spec.schema.json` (v2). Specs live in `data/scenarios/mri-NNNN.json`.
 - Specs describe chart facts (episode, evaluations, medication trials, rehab courses, findings); they never name
   criteria. `data/generators/ground_truth.py` maps facts to criteria and computes `expected`.
@@ -120,7 +127,9 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
     and left unassigned; never relax the rule.
   - **Assignments are locked.** A spec with `patient_file` set keeps its patient and date; the selector
     re-checks it and reports problems but never changes it. Re-pick deliberately with
-    `--reassign CASE_ID ...`. Locked patients are never given to another spec.
+    `--reassign CASE_ID ...`. Locked patients are never given to another spec: the selector always
+    loads every spec in `data/scenarios/` (even when given one path) and reports two locked specs that
+    share a patient.
   - New picks are deterministic per `--seed`, spec `seed` and `case_id`. Rerun `ground_truth --write`
     after selecting.
 

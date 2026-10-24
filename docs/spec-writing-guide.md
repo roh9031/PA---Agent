@@ -1,0 +1,342 @@
+# Spec-writing guide (MRI lumbar)
+
+The source of truth for the spec-writing sprint: 8 people, about 15 specs each. Everything you need is
+here; you don't need the slides. Background on the pipeline is in `CLAUDE.md` and `docs/data-generation.md`;
+the policy is `policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf`.
+
+A **scenario spec** is one JSON file (`data/scenarios/mri-NNNN.json`) describing one patient's back-pain
+story as chart facts: symptom onset, visits, PT or chiropractic care, medications, pain scores, exam
+findings. Every date is a number of days before the MRI request (`*_days_before_request`, 0 = request day).
+The answer key (`data/generators/ground_truth.py`) reads the spec and computes the correct decision; the
+builder turns the spec into FHIR resources inside a real Synthea patient's chart; the note writer turns it
+into clinical notes. **The spec is the truth.** Nobody ever types an answer.
+
+---
+
+## 1. How to write a spec
+
+Prerequisite for steps 5 and 7: the selector and builder need the Synthea index and pool
+(`data/synthea/index/*.jsonl`, `data/synthea/pool/`). They are gitignored and come from the data release
+on the shared drive; if you don't have them, do steps 1-4 and 6, and hand steps 5 and 7 to P1.
+
+1. **Copy your pack's starting spec** (see section 4) to the next free ID in your range:
+   ```bash
+   python scripts/new_spec.py mri-0001 mri-1001          # add --dev for one of your ~3 dev specs
+   ```
+   This resets what a new spec must not inherit: the patient assignment, `mri_request_date`,
+   `age_at_request`, the computed `expected`, the tags and the description. Never copy a spec by hand:
+   a copy that keeps its source's `patient_file` would share a locked patient (the selector reports it).
+2. **Change the story, keep the structure.** Edit only what your scenario needs. For a boundary pair,
+   the two specs differ in exactly one value.
+3. **Write the description** (one sentence: exactly what this spec tests) **and the tags** (section 3).
+4. **Validate:** `python scripts/validate_schemas.py` (checks every spec against the schema).
+5. **Assign a base patient:** `python -m data.generators.select_base_patients data/scenarios/mri-1001.json --write`
+   picks a real patient of the right age, split, sex and insurer, and a request date, then locks it.
+6. **Compute the answer key:** `python -m data.generators.ground_truth --write data/scenarios/mri-1001.json`,
+   then **read the explanation it prints**. If the decision is not what you intended, fix the story (not
+   `expected`), or raise it with P3 if you think the answer key is wrong.
+7. **Build it:** `python -m data.generators.fhir_builder mri-1001 --summary` must succeed.
+8. **Check coverage and tags:** `python scripts/coverage_report.py` must show **0 tag errors** (your tags
+   must agree with the computed answer).
+9. **Mark about 20% as dev** (about 3 of your 15) with `"split": "dev"`; the rest are `"test"` and stay
+   blind until evaluation.
+10. **P3 reviews every spec against the policy PDF before it enters a release.** Commit your spec with its
+    computed `expected`; never edit `expected` by hand (a test fails if it differs from the computed one).
+
+---
+
+## 2. The eight rules
+
+1. **Start from your pack's starting spec.** Change the story, keep the structure.
+2. **One intent per spec.** The description says exactly what it tests.
+3. **Tag it:** pathway, outcome, boundary, trap, source (section 3).
+4. **Never write `expected`.** Run the answer key and read its explanation.
+5. **Isolate the test. Decoy and red-flag cases keep Pathway 1 unmet** (e.g. a short duration), so the
+   red flag, history or decoy alone decides the answer. Exception: the explicit multi-pathway rows.
+6. **Back every FHIR finding.** A finding with `documented_in` containing `"fhir"` must have matching
+   chart data, or the build fails. (Today the builder can only back exam findings on an in-person visit
+   day; see section 5.)
+7. **The spec matches the notes. If the notes will hide or blur a fact, the spec must say so too**
+   (e.g. `discharge_summary: false`). The answer key reads the spec, not the notes: if the notes leave
+   out a fact the spec contains, the agent is graded wrong for being right.
+8. **About 3 dev, the rest test.** P3 reviews every spec before a release.
+
+---
+
+## 3. Tags
+
+Every spec has a `tags` array (required; at least an outcome tag plus what is tested).
+`scripts/coverage_report.py` counts them and checks them against the computed answer.
+
+| Tag | Values | Meaning |
+|---|---|---|
+| `outcome:` | `APPROVED`, `DENIED`, `NEEDS_INFO` | Exactly one; must equal the computed `expected_decision`. |
+| `pathway:` | `C1` … `C10` | The pathway the spec tests. On an APPROVED spec it must be MET; on a DENIED (decoy/boundary) spec NOT_MET; on NEEDS_INFO, INSUFFICIENT_EVIDENCE. Not checked when a gate decided the outcome. |
+| `gate:` | `orderer`, `age` | A gate test. A DENIED spec must be denied for that gate. |
+| `boundary:` | names below | A threshold test. Each boundary needs specs on both sides (two different outcomes). |
+| `trap:` | names below | A documentation trap. Each must appear at least once. |
+| `source:` | `fhir`, `notes`, `both` | Where the deciding evidence is documented. |
+
+Boundary and trap names are fixed in `data/scenarios/coverage_requirements.json` (unknown names are tag
+errors). Boundaries: `duration_6_weeks`, `treatment_span_6_weeks`, `rehab_visits_3`, `lookback_6_months`,
+`age_13`, `trauma_90_days`, `pain_score_5`, `weakness_grade_3`. Traps: `negation`, `negated_history`,
+`family_history`, `copy_forward`, `abbreviations`, `onset_conflict`, `source_conflict`, `retired_code`,
+`notes_only_evidence`, `fhir_only_evidence`, `vague_notes`, `historical_finding`, `misspellings`,
+`needle_in_haystack`, `conflicting_response`, `antalgic_gait`.
+
+Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
+`["pathway:C1", "outcome:DENIED", "boundary:duration_6_weeks", "source:both"]`;
+`["gate:orderer", "outcome:DENIED", "source:both"]`;
+`["pathway:C2", "outcome:DENIED", "trap:antalgic_gait", "source:notes"]`.
+
+---
+
+## 4. The eight packs
+
+| Pack | Owner (workstream) | Pathways | Starting spec | Spec IDs | Starts |
+|---|---|---|---|---|---|
+| P1 | Data pipeline lead | C1 approvals with variety | mri-0001 | mri-1001…1015 | **Now** |
+| P2 | EHR MCP | C1 boundaries | mri-0001, mri-0002 | mri-2001…2015 | **Now** |
+| P3 | Policy MCP + engine | NEEDS_INFO and gates | mri-0003, mri-0005 | mri-3001…3015 | **Now** |
+| P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101, mri-0102 (exemplars) | mri-4001…4015 | After the exemplars |
+| P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 … 0105 (exemplars) | mri-5001…5015 | After the exemplars |
+| P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 … 0108 (exemplars) | mri-6001…6015 | After the exemplars |
+| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006 (mri-0007 is listed but does not exist yet) | mri-7001…7015 | **Now** |
+| P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
+
+**P1, P2, P3, P7 and P8 can start now** from the existing dev cases. **P4, P5 and P6 wait** until the
+builder can inject Pathway 3-10 chart data and the exemplars mri-0101…0108 (one per pathway C3-C10) build,
+validate and pass P3's review. The trap pack is P7's, not P5's or P6's: the people building the LLM steps
+shouldn't write the cases designed to trick them.
+
+The tables below are the full scenario lists. "Deck" is the deck's prediction (A approved, D denied,
+N needs info, ? check): **predictions, not labels; the computed answer always wins.** Where the answer key
+would disagree, the last column says so; raise surprises with P3.
+
+### P1: Pathway 1 approvals with variety (mostly approvals by design; P2 and P3 supply C1 denials and NEEDS_INFO)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Classic: 10 weeks of pain, NSAID + muscle relaxant, 6 PT visits + summary | Baseline | A | |
+| 2 | Chiropractic course, 5 visits + discharge summary; DO orders | Chiropractic route | A | |
+| 3 | Same story with CPT 72149 (with contrast) | CPT variant | A | |
+| 4 | Same story with CPT 72158 | CPT variant | A | |
+| 5 | Axial pain only, no leg symptoms | Pain type | A | |
+| 6 | Radicular pain; neurology evaluation | Evaluator type | A | |
+| 7 | Pain-management evaluation; gabapentin trial | Evaluator + medication | A | |
+| 8 | Rheumatology evaluation, no inflammatory disease found | Evaluator, not Pathway 4 | A | Add no C4 finding. |
+| 9 | Two PT courses; only the second is complete | Multiple courses | A | The best course counts. |
+| 10 | PT at COSPT, a program named in the policy | Facility field | A | `facility: "cospt_back_neck"`. |
+| 11 | Long Synthea chart; evidence spread over 6 notes | Long chart | A | `notes_count` is 3-8. |
+| 12 | Medication stopped for intolerance (stomach upset) | Response = intolerant | A | |
+| 13 | Activity modification only, no ADL statement | 1(d) "and/or" | A | |
+| 14 | Over-the-counter ibuprofen first, then a prescription | Patient-reported meds | A | A trial starting before any evaluation is built as patient-reported. |
+| 15 | Worsening course, pain 8-9 out of 10 | Worsening | A | |
+
+### P2: Pathway 1 boundaries (each pair differs in one value only)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Pain for 43 days, everything else met | Above 6 weeks | A | `boundary:duration_6_weeks` |
+| 2 | Pain for exactly 42 days | At 6 weeks (not beyond) | D | `boundary:duration_6_weeks` |
+| 3 | Treatment span of exactly 42 days | At the 6-week threshold | A | `boundary:treatment_span_6_weeks` |
+| 4 | Treatment span of 41 days | Below the threshold | D | `boundary:treatment_span_6_weeks` |
+| 5 | 3 PT visits + discharge summary | At 3 visits | A | `boundary:rehab_visits_3` |
+| 6 | 2 PT visits + discharge summary | Below 3 visits | D | D under the default strict 1(a) reading; A if `require_discharge_summary` is switched off. |
+| 7 | 3 chiropractic visits + discharge summary | Chiropractic threshold | A | |
+| 8 | All PT ended about 7 months ago | 6-month lookback | D | `boundary:lookback_6_months`; lookback is 183 days. |
+| 9 | PT straddles the 6-month line, 3+ visits inside it | Lookback counting | ? | **A** if at least 3 visits are within 183 days (and a discharge summary); D with only 2 inside. |
+| 10 | Symptoms improving on treatment | Failed to improve | D | `symptom_course: "improving"` |
+| 11 | Only evaluation is by physiatry | Ineligible evaluator (ADR) | D | |
+| 12 | Only evaluation is in the ED | Ineligible evaluator | D | |
+| 13 | 8 weeks of pain, all treatment in the last 3 weeks | Span vs duration | D | |
+
+### P3: NEEDS_INFO and gates (age rows need teenage patients; see section 6)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | 5 PT visits, no discharge summary | Missing summary | N | |
+| 2 | Chiropractic course, no discharge summary | Missing summary (chiro) | N | Needs 3+ visits; fewer is D. |
+| 3 | Medication tried, response not documented | Missing response | N | Every trial `outcome: "undocumented"`; one documented trial makes 1(c) MET. |
+| 4 | No ADL or activity impact documented | Missing 1(d) | ? | **D**: a missing 1(d) is NOT_MET, not INSUFFICIENT_EVIDENCE. |
+| 5 | No eligible evaluation documented | Missing 1(b) | ? | **D**: a missing 1(b) is NOT_MET. |
+| 6 | Two items missing at once | Multiple gaps | N | N only if both gaps are documentation gaps (discharge summary, medication response); if either is 1(b) or 1(d), D. |
+| 7 | Missing summary, and only 2 visits | Not met outranks missing | D | |
+| 8 | Ordered by a chiropractor (DC) | Orderer gate | D | `gate:orderer` |
+| 9 | Ordered by a nurse practitioner (NP) | Orderer gate | D | The roster has NP/PA orderers only in primary care. |
+| 10 | Ordered by a physician assistant (PA) | Orderer gate | D | As above. |
+| 11 | Age 12, everything else met | Age gate | D | `age_range` 12-12; needs teenage patients (section 6). |
+| 12 | Age 13, everything else met | Age gate boundary | A | `age_range` 13-13; same. |
+| 13 | Missing summary, but a Pathway 2 red flag present | Met beats missing | A | |
+| 14 | DC orders; cauda equina symptoms present | Gate beats red flag | D | |
+| 15 | PT at a non-named clinic (default config) | Facility flag off | A | `facility: "other_pt_clinic"` |
+
+### P4: Pathways 3-4 and decoys (keep Pathway 1 unmet in every case)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Breast cancer history; concern for metastasis documented | Cancer history | A | C3 also needs localized lumbar pain: `pain_type` `axial` or `axial_and_radicular` (radicular-only gives **D**). |
+| 2 | Prostate cancer history; concern documented | Cancer history | A | Same. |
+| 3 | Lung cancer history; concern documented | Cancer history | A | Same. |
+| 4 | Unexplained weight loss over 3 months; concern documented | Weight loss | A | |
+| 5 | Suspicious lesion on a prior X-ray; concern documented | Imaging | A | |
+| 6 | Cancer history, but no concern for malignancy documented | Decoy: needs concern | D | |
+| 7 | Benign growth only | Decoy: benign | D | No cancer finding. |
+| 8 | Weight loss from an intentional diet | Decoy: explained | D | Don't encode it as `unexplained_weight_loss`. |
+| 9 | Rheumatoid arthritis | Inflammatory | A | |
+| 10 | HIV | Immunosuppression | A | |
+| 11 | Kidney transplant on tacrolimus | Immunosuppression | A | |
+| 12 | Lupus (injected) | Inflammatory | A | |
+| 13 | Multiple sclerosis (injected) | Demyelinating | A | |
+| 14 | Suspected ankylosing spondylitis | Inflammatory | A | |
+| 15 | One finished course of prednisone years ago | Decoy: not current | D | **C4 has no recency window**: encoding the old course as `immunosuppression` gives **A**. Leave it out of `findings` (mention it only in the notes/history). |
+
+### P5: Pathways 5-7 and decoys (keep Pathway 1 unmet; Pathway 6 always needs the suspicion AND a supporting finding)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Fall with an ED visit 30 days ago | Trauma | A | |
+| 2 | Car accident exactly 90 days ago | Trauma boundary | A | `boundary:trauma_90_days` |
+| 3 | Car accident 91 days ago | Trauma boundary | D | `boundary:trauma_90_days` |
+| 4 | Lifting strain, no significant trauma | Decoy: not significant | D | No `lumbar_trauma` finding (any `lumbar_trauma` counts as significant). |
+| 5 | Suspected disc-space infection + fever | Infection + fever | A | |
+| 6 | Suspected epidural abscess + high ESR | Infection + ESR | A | |
+| 7 | Suspected infection after recent spine surgery | Infection + surgery | A | |
+| 8 | Suspected infection + IV drug use | Infection + IVDU | A | |
+| 9 | Suspected infection + urinary tract infection | Other source | A | |
+| 10 | Fever and high ESR, but no suspicion documented | Decoy: needs suspicion | D | |
+| 11 | Suspected infection, no supporting finding | Needs one support | D | |
+| 12 | Laminectomy 8 months ago, significant new symptoms | Surgery within a year | A | "Within the past 6 months to 1 year" is read as within 365 days (ADR 0005). |
+| 13 | Fusion 2 years ago, hardware loosening on X-ray | Hardware failure | A | |
+| 14 | Older surgery; complication limiting walking | Post-op complication | A | |
+| 15 | Surgery 5 years ago, ordinary back pain | Decoy: old surgery | D | |
+
+### P6: Pathways 8-10 and multi-pathway (keep Pathway 1 unmet except in the multi-pathway rows)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Spondylolisthesis on X-ray, pain 6 out of 10 | Imaging + pain >= 5 | A | C8 uses the **most recent** pain score: the latest score must be >= 5. |
+| 2 | Spondylolisthesis, pain 4, no claudication | Pain boundary | D | `boundary:pain_score_5` |
+| 3 | Spondylolysis on bone scan, pain exactly 5 | Pain boundary | A | `boundary:pain_score_5` |
+| 4 | Spondylolysis on CT, neurogenic claudication | Imaging + claudication | A | |
+| 5 | Stenosis on CT, pain worse when standing | Stenosis + symptom | A | C9 needs `neurogenic_claudication` **as well**; without it, **D**. |
+| 6 | Stenosis, wide-based gait | Stenosis + exam | A | Needs `neurogenic_claudication` and `wide_based_gait_or_abnormal_romberg`. Encoding it as `gait_abnormality` approves via C2 instead (a tag error). |
+| 7 | Stenosis on imaging, no claudication | Decoy: imaging only | D | |
+| 8 | Claudication symptoms, no imaging | Decoy: no imaging | D | |
+| 9 | Concern for a syrinx | Cyst or mass | A | |
+| 10 | Schmorl's node on X-ray needing follow-up | Schmorl's node | A | |
+| 11 | Paget's disease | Paget's | A | |
+| 12 | X-ray: mild degenerative changes only | Decoy: nonspecific | D | |
+| 13 | Pathways 1 and 2 both met | Multi-pathway | A | |
+| 14 | Pathways 8 and 9 both met | Multi-pathway | A | |
+| 15 | Pathway 10 met; Pathway 1 missing its summary | Met beats missing | A | |
+
+### P7: Documentation traps (if the notes hide or blur a fact, the spec must say so too)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | "Denies saddle anesthesia, no bladder changes"; 3 weeks | Negation | D | `trap:negation`; no findings in the spec. |
+| 2 | "No history of malignancy" | Negated history | D | Keep Pathway 1 unmet. |
+| 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding. |
+| 4 | Copy-forward: 2 real PT visits, text repeated in later notes | Duplicate counting | D | The spec lists 2 visits. |
+| 5 | Heavy abbreviations ("PT x6, d/c summ rec'd") | Abbreviations | A | |
+| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | **Not expressible yet**: the spec has one onset, so the answer key gives A or D, never N. Needs a decision (section 6). |
+| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | The spec holds one visit list; with 6 (or 4) visits plus a summary the answer key gives **A**. The conflict itself is not expressible yet. |
+| 8 | Retired code M54.5 on the order | Code flag | A | The builder always codes M54.50; putting M54.5 on the order needs a builder option. |
+| 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
+| 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; needs an in-person visit that day. |
+| 11 | Vague notes ("did some PT") | Missing detail | ? | **Not expressible yet**: the spec has no "visits not documented" value; listing visits gives A, listing none gives D. |
+| 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
+| 13 | Misspellings ("sadle anestesia") | Robustness | A | |
+| 14 | One key sentence in a 40-note chart | Needle in a haystack | A | **`notes_count` max is 8**: a 40-note chart needs a schema and note-plan change. |
+| 15 | Clinician and patient disagree on medication response | Conflicting response | ? | The spec holds one outcome; `undocumented` gives **N**, any documented outcome A. |
+
+### P8: Pathway 2 red flags (keep Pathway 1 unmet, short duration, in every case)
+
+| # | Scenario | Tests | Deck | Answer-key notes |
+|---|---|---|---|---|
+| 1 | Urinary retention | Bladder | A | |
+| 2 | Fecal incontinence | Bowel | A | |
+| 3 | Saddle anesthesia | Saddle | A | |
+| 4 | Cauda equina syndrome | Cauda equina | A | |
+| 5 | Weakness graded 3 out of 5 | At the threshold | A | `boundary:weakness_grade_3` |
+| 6 | Weakness graded 4 out of 5 | Above the threshold | D | `boundary:weakness_grade_3` |
+| 7 | Asymmetric reflexes | Reflexes | A | |
+| 8 | Ankle clonus | Clonus | A | |
+| 9 | Positive Babinski sign | Pathologic reflex | A | `detail: "babinski"` |
+| 10 | Spasticity | Spasticity | A | |
+| 11 | Ataxic gait | Neurological gait | A | `gait_abnormality` with `detail: "ataxic"` |
+| 12 | Antalgic gait only | Trap: a limp | D | `antalgic_gait` (ADR 0007); `trap:antalgic_gait` |
+| 13 | Severe, progressive sensory loss | Sensory loss | A | |
+| 14 | Mild, intermittent numbness | Decoy: not severe | D | No finding (the enum only has severe/persistent/progressive sensory loss). |
+| 15 | Urinary frequency explained by a known UTI | Decoy: other cause | ? | **The answer key counts any urinary finding**: encoded, **A**. Whether a UTI-explained symptom counts needs a decision, like ADR 0007. |
+
+---
+
+## 5. Encoding rules the answer key depends on
+
+- **Pathway 1** (all must hold): onset **> 42** days; course not `improving`; treatment span inside the
+  183-day lookback **>= 42** days; a PT/chiropractic course with **>= 3 visits inside 183 days and a
+  discharge summary** (default strict reading, ADR 0004); an evaluation by PCP, rheumatology, orthopedics,
+  pain management, neurology or neurosurgery inside 183 days (physiatry, ED and others don't count); a
+  medication trial with a documented outcome; ADL interference or activity modification.
+- **NEEDS_INFO** comes only from documentation gaps: 3+ visits without a discharge summary, or every
+  medication trial `undocumented`. A missing 1(b) or 1(d), fewer than 3 visits, or a too-short duration
+  is NOT_MET, and NOT_MET outranks INSUFFICIENT_EVIDENCE.
+- **Gates first:** age >= 13 and an MD/DO orderer. A met criterion never overrides a failed gate.
+- **Red flags have no recency window except** trauma (<= 90 days) and post-op new symptoms (surgery
+  <= 365 days). Leave historical or resolved conditions out of `findings`; put them in the notes only.
+- **C3** needs `suspected_malignancy` + localized pain (`axial` or `axial_and_radicular`) + one support.
+- **C6** needs `suspected_spinal_infection` + one support. **C9** needs stenosis + `neurogenic_claudication`
+  + (pain worse standing/extension or wide-based gait/Romberg). **C8** uses the latest pain score.
+- **Antalgic gait** is `antalgic_gait`, never `gait_abnormality` (ADR 0007).
+- **Builder limits today:** medications must be one of naproxen 500 mg, cyclobenzaprine 10 mg,
+  ibuprofen 400/600 mg, meloxicam 15 mg, gabapentin 300 mg (written like `"naproxen 500 mg PO BID"`);
+  others need a verified RxNorm code first. The MRI-ordering visit (the orderer's last in-person visit)
+  must be within 14 days of the request. `notes_count` is 3-8 and must be fillable from the visits. A
+  finding recorded in FHIR needs an in-person visit that day, and is built only as an exam observation:
+  labs, vitals, imaging, history, surgery and trauma need the planned `chart_data` extension (P4-P6 wait
+  for it).
+- **Base patients** are chosen by the selector from a clean pool aged 18-70 with one private insurer.
+  `allowed_confounders` (P4) uses real Synthea history: `cancer`, `rheumatoid_arthritis`, `hiv`,
+  `immunosuppressant`, `spinal_infection_or_ivdu`; such specs must also list the matching finding.
+
+---
+
+## 6. Coverage, release and open decisions
+
+**Done means** (`python scripts/coverage_report.py` shows no empty required cell): every pathway has
+approvals and at least one decoy or boundary denial; Pathway 1 also has NEEDS_INFO; every boundary is
+tested on both sides; every trap appears at least once; all three outcomes and both gates are covered;
+about 20% dev, 80% blind test. The required set lives in `data/scenarios/coverage_requirements.json`.
+
+| | Approved | Denied (decoy or boundary) | Needs info |
+|---|---|---|---|
+| C1 | P1 | P2 | P3 |
+| C2 | P8 | P8 | – |
+| C3, C4 | P4 | P4 | – |
+| C5, C6, C7 | P5 | P5 | – |
+| C8, C9, C10 | P6 | P6 | – |
+| Gates | P3 | P3 | – |
+| Traps | P7 | P7 | P7 |
+
+**Releases** are git tags `data-v1` (the 6 dev cases with notes) through `data-v4` (120+ cases), plus a
+shared-drive folder of built bundles, so everyone runs on the same data. Each release: coverage report,
+P3 review, build, notes, auto-check, tag.
+
+**Dev/test split:** patients are split by `sha256(filename)` (about 20% dev), and a spec only gets a
+patient from its own split, so a patient is never in both. Build and tune only on dev specs; test specs
+and their notes are opened only by the evaluation run.
+
+**Branches:** the scaling-plan deck proposes one branch per workstream (`ehr-mcp`, `policy-mcp`,
+`coding-mcp`, `extractor`, `drafter-verifier`, `orchestrator-eval`, `api-ui`), commit messages prefixed
+`[workstream]`, and PRs into `main`. `CLAUDE.md` and `CONTRIBUTING.md` currently say to commit directly to
+`main`; confirm with the repo owner which applies before the sprint.
+
+**Open decisions (data owner):**
+- **Age-gate cases** (P3 #11-12) have no patients: the clean pool is 18-70.
+- **Conflicts and vague notes** (P7 #6, #7, #11, #15) cannot be expressed in a spec yet.
+- **UTI-explained urinary frequency** (P8 #15): does it count for C2?
+- **Long charts** (P7 #14): `notes_count` max 8.
+- **Retired code on the order** (P7 #8): needs a builder option.
+- **P7's second starting spec** mri-0007 does not exist yet.
