@@ -1,0 +1,7 @@
+00001 A00     0 Cholera                                                      Cholera
+00002 A000    1 Cholera due to Vibrio cholerae 01, biovar cholerae           Cholera due to Vibrio cholerae 01, biovar cholerae
+20074 M5416   1 Radiculopathy, lumbar region                                 Radiculopathy, lumbar region
+20086 M545    0 Low back pain                                                Low back pain
+20087 M5450   1 Low back pain, unspecified                                   Low back pain, unspecified
+57427 S72001A 1 Fracture of unsp part of neck of right femur, init           Fracture of unspecified part of neck of right femur, initial encounter for closed fracture
+33814 S06816D 1 Inj r int crtd,intcr w LOC >24 hr w/o ret consc w surv, subs Injury of right internal carotid artery, intracranial portion, not elsewhere classified with loss of consciousness greater than 24 hours without return to pre-existing conscious level with patient surviving, subsequent encounter

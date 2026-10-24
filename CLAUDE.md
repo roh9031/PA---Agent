@@ -222,7 +222,19 @@ make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
 make schemas   # validate schemas/*.schema.json against schemas/examples/
 make test      # pytest -q
 make lint      # ruff check .  (ruff pinned to 0.17.2 in pyproject.toml [dev] and CI; keep them in sync)
+make migrate   # python scripts/migrate.py: apply db/migrations/*.sql (plain SQL, recorded in schema_migrations)
+make icd10cm   # python scripts/load_icd10cm.py: download + checksum-verify + load icd10cm_codes
 ```
+`make` is not installed on the main dev machine: run the underlying commands directly. `.env` (from
+`.env.example`, gitignored) holds the Postgres credentials; scripts read it via `scripts/db.py`.
+
+## Reference data
+- **ICD-10-CM** (`icd10cm_codes`: code, code_dotted, billable, short_desc, long_desc): loaded from the CMS
+  "Code Descriptions in Tabular Order" ZIP by `scripts/load_icd10cm.py` (`--release fy2026` by default;
+  `fy2026-april` and `fy2027` are also known). The raw ZIP is cached in `data/reference/icd10cm/raw/`
+  (gitignored); its SHA-256 is committed in `data/reference/icd10cm/checksums.json`, and a download that
+  doesn't match fails unless `--accept-new-checksum`. Headers are rows with `billable = false` (e.g.
+  M54.5). No embeddings / pgvector yet.
 
 ## Repo map
 `schemas/` JSON contracts (fact, policy, scenario_spec) · `agent/` pipeline (extraction, criteria, drafting,

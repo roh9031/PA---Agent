@@ -16,3 +16,6 @@ data/synthea/*.jar
 data/notes/generated/
 # NEVER commit real patient data. This repo is synthetic-only.
 *.pptx
+
+# CMS reference downloads (checksums are committed in data/reference/*/checksums.json)
+data/reference/icd10cm/raw/
