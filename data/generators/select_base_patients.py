@@ -36,8 +36,9 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-from data.generators import payers
+from data.generators import curate_patients, payers
 from data.generators.build_patient_index import age_on
+from data.generators.chart_data import FROM_BASE
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX_DIR = ROOT / "data" / "synthea" / "index"
@@ -59,6 +60,7 @@ def load_pool(index_dir: Path = INDEX_DIR) -> list[dict]:
              if not ln.startswith("#")]
     curated = {r["file"]: r for r in csv.DictReader(lines, delimiter="\t")}
     claims = payers.load_index(index_dir / "payers.jsonl")
+    groups = {k: g for k, g in curate_patients.load_config()[0].items() if k in FROM_BASE}
     pool = []
     with (index_dir / "patients.jsonl").open(encoding="utf-8") as f:
         for line in f:
@@ -74,6 +76,10 @@ def load_pool(index_dir: Path = INDEX_DIR) -> list[dict]:
                     "max_clinical_date": row["max_clinical_date"],
                     "split": split_of(row["file"]),
                     "claims": claims.get(row["file"], []),
+                    # categories with a matching Condition, for chart_data history.from_base
+                    "base_conditions": sorted(curate_patients.match_groups(
+                        {"conditions": row.get("conditions", []), "medications": [],
+                         "procedures": []}, groups)),
                 })
     missing = set(curated) - {p["file"] for p in pool}
     if missing:
@@ -115,6 +121,10 @@ def fits(spec: dict, patient: dict) -> bool:
         return False
     if allowed and patient["category"] == "clean":
         return False  # a confounder case needs a patient who has the confounder
+    from_base = {h["from_base"] for h in (spec.get("chart_data") or {}).get("history", [])
+                 if "from_base" in h}
+    if from_base - set(patient.get("base_conditions", [])):
+        return False  # history.from_base needs a matching Condition, not just a procedure / drug
     return not (spec["split"] == "dev" and patient["flags"])  # dev cases avoid flagged patients
 
 

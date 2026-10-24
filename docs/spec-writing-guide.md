@@ -107,15 +107,27 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 | P1 | Data pipeline lead | C1 approvals with variety | mri-0001 | mri-1001…1015 | **Now** |
 | P2 | EHR MCP | C1 boundaries | mri-0001, mri-0002 | mri-2001…2015 | **Now** |
 | P3 | Policy MCP + engine | NEEDS_INFO and gates | mri-0003, mri-0005 | mri-3001…3015 | **Now** |
-| P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101, mri-0102 (exemplars) | mri-4001…4015 | After the exemplars |
-| P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 … 0105 (exemplars) | mri-5001…5015 | After the exemplars |
-| P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 … 0108 (exemplars) | mri-6001…6015 | After the exemplars |
+| P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101 (C3), mri-0102 (C4) | mri-4001…4015 | **Now** |
+| P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 (C5), mri-0104 (C6), mri-0105 (C7) | mri-5001…5015 | **Now** |
+| P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 (C8), mri-0107 (C9), mri-0108 (C10) | mri-6001…6015 | **Now** |
 | P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006, mri-0007 (conflicts) | mri-7001…7015 | **Now** |
 | P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
 
-**P1, P2, P3, P7 and P8 can start now** from the existing dev cases. The builder now injects Pathway
-3-10 chart data (section 5b); **P4, P5 and P6 wait** until the exemplars mri-0101…0108 (one per pathway
-C3-C10) build, validate and pass P3's review. The trap pack is P7's, not P5's or P6's: the people building the LLM steps
+**All eight packs can start.** P4, P5 and P6 start from the Pathway 3-10 exemplars below: one approval
+per pathway, dev split, each keeping Pathway 1 unmet (episode under 6 weeks) so the target pathway alone
+decides, and together using every `chart_data` kind (section 5b). They are built and labelled; their
+notes are not written yet, and P3 still reviews them against the PDF.
+
+| Exemplar | Pathway | Story | chart_data used |
+|---|---|---|---|
+| mri-0101 | C3 | Axial LBP with night pain, lung cancer in remission, bone scan with a suspicious L2 lesion, suspected metastasis (notes only) | history (injected), imaging |
+| mri-0102 | C4 | RA from the **real Synthea record** (`allowed_confounders` + `history.from_base`) on ongoing methotrexate; inflammatory spine involvement suspected | history (from_base), background_meds, labs |
+| mri-0103 | C5 | Fall from a ladder 20 days ago: ED visit, lumbar fracture, X-ray; trauma recorded **only in FHIR** | injuries, imaging |
+| mri-0104 | C6 | IV drug use history, febrile in the ED with high ESR / CRP / WBC, spinal infection suspected (notes only) | history, vitals, labs |
+| mri-0105 | C7 | New radicular symptoms about 8 months after an L4-L5 laminectomy | procedures |
+| mri-0106 | C8 | X-ray grade 1 L5-S1 spondylolisthesis with pars defects; latest pain 7/10 | imaging |
+| mri-0107 | C9 | CT severe L4-L5 stenosis + neurogenic claudication (notes) + pain worse on standing/extension (exam, FHIR) | imaging |
+| mri-0108 | C10 | Known Paget's disease, X-ray showing Pagetic L3, high alkaline phosphatase | history, imaging, labs | The trap pack is P7's, not P5's or P6's: the people building the LLM steps
 shouldn't write the cases designed to trick them.
 
 The tables below are the full scenario lists. "Deck" is the deck's prediction (A approved, D denied,
@@ -311,8 +323,9 @@ would disagree, the last column says so; raise surprises with P3.
   exam finding recorded in FHIR needs an in-person visit (evaluation, rehab or ED) that day; labs,
   vitals, imaging, history, surgery and trauma go in `chart_data` (section 5b).
 - **Base patients** are chosen by the selector from a clean pool aged 18-70 with one private insurer.
-  `allowed_confounders` (P4) uses real Synthea history: `cancer`, `rheumatoid_arthritis`, `hiv`,
-  `immunosuppressant`, `spinal_infection_or_ivdu`; such specs must also list the matching finding.
+  `allowed_confounders` (P4) uses real Synthea history: `rheumatoid_arthritis`, `hiv`,
+  `immunosuppressant`, `spinal_infection_or_ivdu` (not `cancer` in v1; see section 6); such specs must
+  also list the matching finding, backed by `history.from_base` when it is documented in FHIR.
 
 ### 5b. chart_data: the evidence in the chart (Pathways 3-10)
 
@@ -330,7 +343,7 @@ finding has one documentation class (`data/generators/chart_data.py`):
 | `labs`: `test` (esr, crp, alkaline_phosphatase, wbc), `days_before_request`, `value` | lab Observation with unit, reference range and H/L/N, at that day's evaluation or ED visit, else a nurse visit | `elevated_esr` if the ESR is above range (male 0-15, female 0-20 mm/h; needs a fixed `sex`). CRP, ALP and WBC are texture only. |
 | `vitals`: `body_temperature` with `value` (Celsius); `body_weight` with `change_percent` | vital-sign Observation; weight = the base patient's last Synthea weight x (1 + change) | `fever` at >= 38.0; `unexplained_weight_loss` at <= -5% |
 | `imaging`: `study` (xray_lumbar, ct_lumbar, mri_lumbar, bone_scan, spect), `impression`, `shows` | radiology Encounter + ImagingStudy + DiagnosticReport (impression as conclusion) + a radiology-report note slot | each `shows` entry: spondylolysis/-listhesis, stenosis, cyst/mass, Schmorl's node, positive bone scan/suspicious lesion, hardware failure, Paget's |
-| `history`: `condition`, `onset_days_before_request`, optional `resolved_days_before_request` | problem-list Condition asserted by the right specialist (oncology, rheumatology, neurology, PCP) | cancers -> `cancer_history`; RA, lupus, AS -> `suspected_inflammatory_process`; MS, ALS -> `suspected_demyelinating_process`; HIV -> `immunosuppression`; Paget's -> `pagets_disease`; UTI, IV drug use -> `iv_drug_use_or_other_infection_source` |
+| `history`: `condition`, `onset_days_before_request`, optional `resolved_days_before_request`; **or** `from_base` (`cancer`, `rheumatoid_arthritis`, `hiv`, `immunosuppressant`) alone | problem-list Condition asserted by the right specialist (oncology, rheumatology, neurology, PCP); `from_base` injects nothing and points at the base patient's own Synthea Condition (needs that category in `allowed_confounders`; the build fails if the base record has no such Condition, and the finding must be dated after its onset). `immunosuppressant` means transplant history. | cancers -> `cancer_history`; RA, lupus, AS -> `suspected_inflammatory_process`; MS, ALS -> `suspected_demyelinating_process`; HIV -> `immunosuppression`; Paget's -> `pagets_disease`; UTI, IV drug use -> `iv_drug_use_or_other_infection_source` |
 | `procedures`: `procedure`, `days_before_request`, optional `level` | surgical (inpatient: laminectomy/discectomy 1 day, fusion 3 days) or pain-management Encounter + Procedure + operative / procedure note slot | surgeries -> `prior_lumbar_surgery` or `recent_spinal_surgery`; injections -> `recent_invasive_procedure` |
 | `injuries`: `injury` (lower_back_injury, lumbar_fracture), `mechanism`, `days_before_request` | ED Encounter (or that day's ED evaluation) + injury Condition + ED note slot | `lumbar_trauma` (significant trauma only; no lifting strains) |
 | `background_meds`: `name` (tacrolimus, methotrexate, prednisone), start, optional end, optional `for_condition` | ongoing MedicationRequest from the prescribing specialist | `immunosuppression` while still taken on the request date; an ended course shows nothing but can back the finding while it was taken |
@@ -422,6 +435,10 @@ commits the results to `main`.
   #11-12 are skipped and `gate:age` / `boundary:age_13` are not required. The age gate (12 denied, 13
   passes) is covered by the ground-truth unit tests (`tests/test_ground_truth.py::test_age_gate_boundary`).
 - **Long charts** top out at 15 injected notes (P7 #14).
-- **Synthea-history confounders** (`allowed_confounders`, P4) are real FHIR records in the base bundle,
-  which the link rule cannot see. List their finding with `documented_in: ["note"]` for now; pointing
-  `chart_data` at a base record (`from_base`) is a planned follow-up.
+- **No real-history cancer cases in v1.** The curated cancer patients are almost all on Medicare or
+  Dual Eligible coverage (0 of 3 dev and 1 of 22 test pass), so they fail the commercial payer rule. P4
+  writes C3 cases with injected cancer history (`chart_data.history`, e.g. mri-0101) and uses real
+  Synthea history (`allowed_confounders` + `history.from_base`) only for rheumatoid arthritis and
+  immunosuppressant (transplant) cases, e.g. mri-0102. Those pools are small too: payer-eligible
+  patients are RA 1 dev (taken by mri-0102) / 3 test, immunosuppressant 1 dev / 3 test, HIV 0 dev /
+  3 test.

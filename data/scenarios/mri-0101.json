@@ -1,0 +1,169 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0101",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 101,
+  "description": "C3 exemplar (P4): 4 weeks of localized axial LBP with night pain in a patient with lung cancer treated 2.5 years ago, now in remission (injected history); a bone scan shows a suspicious L2 lesion and the orthopedist suspects metastasis. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-04-19",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 70
+    },
+    "age_at_request": 50,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Jeanelle736_Jenna662_Stark857_c848995c-bbaa-39eb-a1bf-98abc543b760.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 28,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 25,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "woken by back pain most nights"
+    ],
+    "activity_modification": [
+      "stopped gardening"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 25
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 25,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "cancer_history",
+      "days_before_request": 25,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "positive_bone_scan_or_suspicious_lesion",
+      "days_before_request": 10,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 3,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "lung_cancer",
+        "onset_days_before_request": 900,
+        "resolved_days_before_request": 600
+      }
+    ],
+    "imaging": [
+      {
+        "study": "bone_scan",
+        "days_before_request": 10,
+        "impression": "Focal intense radiotracer uptake in the L2 vertebral body, suspicious for osseous metastasis. No other suspicious foci.",
+        "shows": [
+          "positive_bone_scan_or_suspicious_lesion"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.4",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 50 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 28 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 20 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO q6h PRN: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C3 red-flag criterion -> MET",
+      "Decision: APPROVED; met C3"
+    ]
+  }
+}

@@ -281,8 +281,14 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["condition", "onset_days_before_request"],
+            "oneOf": [
+              {"required": ["condition", "onset_days_before_request"], "not": {"required": ["from_base"]}},
+              {"required": ["from_base"],
+               "not": {"anyOf": [{"required": ["condition"]}, {"required": ["onset_days_before_request"]},
+                                 {"required": ["resolved_days_before_request"]}]}}
+            ],
             "properties": {
+              "from_base": {"enum": ["cancer", "hiv", "immunosuppressant", "rheumatoid_arthritis"], "description": "Instead of condition + onset: the base patient's own Synthea Condition of this curated confounder category (also in base_patient.allowed_confounders). Nothing is injected; its onset is the earliest matching base Condition's, and the build fails if the base bundle has none."},
               "condition": {"enum": ["als", "ankylosing_spondylitis", "breast_cancer", "hiv", "iv_drug_use", "lung_cancer", "lupus", "multiple_myeloma", "multiple_sclerosis", "pagets_disease", "prostate_cancer", "rheumatoid_arthritis", "urinary_tract_infection"]},
               "onset_days_before_request": {"$ref": "#/$defs/days"},
               "resolved_days_before_request": {"$ref": "#/$defs/days", "description": "Optional: when it resolved (cancer: remission). Cancer, rheumatologic, neurologic, HIV, Paget's and IV drug use history still count after it; a UTI counts only until it resolves."}

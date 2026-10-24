@@ -13,6 +13,10 @@ evidence the answer key does not see and the answer key never relies on FHIR evi
 - exam findings (EXAM) are recorded as exam Observations at an in-person visit, as before;
 - suspicions and symptoms (NOTES_ONLY) cannot be documented in FHIR: the note writer puts them in notes.
 
+A history entry with `from_base` (a curated confounder category, FROM_BASE) points at the base
+patient's own Synthea Condition instead of injecting one; it needs that category in
+base_patient.allowed_confounders, and the builder checks it against the real onset.
+
 Normal results (a normal ESR, an afebrile temperature, stable weight, an imaging study whose `shows` is
 empty) back nothing and are allowed as distractors. ground_truth.py ignores chart_data.
 
@@ -103,6 +107,13 @@ HISTORY = {
                     True, None),
 }
 
+# history.from_base: a curated confounder category (config/confounders.yaml) whose Condition already
+# exists in the base Synthea record -> the finding it shows. Nothing is injected; the onset is the
+# earliest matching base Condition's (the builder resolves it and fails if there is none).
+FROM_BASE = {"cancer": "cancer_history", "rheumatoid_arthritis": "suspected_inflammatory_process",
+             "hiv": "immunosuppression", "immunosuppressant": "immunosuppression"}
+UNKNOWN_ONSET = 10**6  # from_base onset before the base bundle is read: any finding day can match
+
 # procedure -> verified CPT key, finding(s) it shows, performing specialty, days in hospital,
 # surgery? (operative note) or injection (procedure note)
 PROCEDURES = {
@@ -137,10 +148,12 @@ def _drug(name: str) -> str:
     return name.split(" ", 1)[0].lower()
 
 
-def shows(spec: dict) -> list[tuple[str, str, int, int, str]]:
+def shows(spec: dict, base_onsets: dict[str, int] | None = None) -> list[tuple]:
     """Every finding the spec's chart_data shows: (finding, kind, latest day, earliest day, what),
     where the finding must be dated inside [latest, earliest] days before request (a single day for
-    point-in-time items). Labs whose range depends on sex need a fixed base_patient.sex."""
+    point-in-time items). Labs whose range depends on sex need a fixed base_patient.sex.
+    `base_onsets` (from_base category -> onset days before request) comes from the builder; without
+    it a from_base history spans every day."""
     cd, out = spec.get("chart_data") or {}, []
     sex = spec["base_patient"]["sex"]
     for lab in cd.get("labs", []):
@@ -159,6 +172,11 @@ def shows(spec: dict) -> list[tuple[str, str, int, int, str]]:
         d = im["days_before_request"]
         out += [(f, "imaging", d, d, f"{im['study']} shows {f}") for f in im["shows"]]
     for h in cd.get("history", []):
+        if "from_base" in h:
+            onset = (base_onsets or {}).get(h["from_base"], UNKNOWN_ONSET)
+            out.append((FROM_BASE[h["from_base"]], "history", 0, onset,
+                        f"base {h['from_base']} history"))
+            continue
         _, finding, _, persists, _ = HISTORY[h["condition"]]
         end = 0 if persists else h.get("resolved_days_before_request", 0)
         out.append((finding, "history", end, h["onset_days_before_request"], h["condition"]))
@@ -175,11 +193,11 @@ def shows(spec: dict) -> list[tuple[str, str, int, int, str]]:
     return out
 
 
-def _backers(spec: dict) -> list[tuple[str, str, int, int]]:
+def _backers(spec: dict, base_onsets: dict[str, int] | None = None) -> list[tuple]:
     """Items that can back a FHIR finding: (finding, kind, latest day, earliest day). Like `shows`,
     plus ended immunosuppressant courses, which may back immunosuppression but don't require it."""
     out = []
-    for finding, kind, lo, hi, _ in shows(spec):
+    for finding, kind, lo, hi, _ in shows(spec, base_onsets):
         for f in (finding if isinstance(finding, tuple) else (finding,)):
             out.append((f, kind, lo, hi))
     for m in (spec.get("chart_data") or {}).get("background_meds", []):
@@ -189,8 +207,9 @@ def _backers(spec: dict) -> list[tuple[str, str, int, int]]:
     return out
 
 
-def link_problems(spec: dict) -> list[str]:
-    """Problems with the spec's findings vs chart_data (empty = consistent). See the module doc."""
+def link_problems(spec: dict, base_onsets: dict[str, int] | None = None) -> list[str]:
+    """Problems with the spec's findings vs chart_data (empty = consistent). See the module doc.
+    The builder passes `base_onsets` to check from_base history against the real onset."""
     cd = spec.get("chart_data") or {}
     problems = []
     fhir = [f for f in spec["findings"] if "fhir" in f.get("documented_in", [])]
@@ -203,14 +222,15 @@ def link_problems(spec: dict) -> list[str]:
                             "FHIR; use documented_in [\"note\"]")
         elif name in CHART_BACKED:
             kinds = CHART_BACKED[name]
-            if not any(b[0] == name and b[2] <= d <= b[3] for b in _backers(spec)):
+            if not any(b[0] == name and b[2] <= d <= b[3] for b in _backers(spec, base_onsets)):
                 problems.append(f"finding {name} ({d} days before request) is documented in FHIR "
                                 f"but no chart_data {' or '.join(kinds)} item shows it on that day")
 
-    for finding, kind, lo, hi, what in shows(spec):
+    for finding, kind, lo, hi, what in shows(spec, base_onsets):
         options = finding if isinstance(finding, tuple) else (finding,)
         if not any(f["finding"] in options and lo <= f["days_before_request"] <= hi for f in fhir):
-            span = f"{lo}" if lo == hi else f"{lo}-{hi}"
+            span = (f"{lo}" if lo == hi else f"{lo}-{hi}" if hi < UNKNOWN_ONSET
+                    else f"{lo} or more")
             problems.append(f"chart_data {kind} {what} shows {' or '.join(options)}: list it in "
                             f"findings with documented_in \"fhir\", {span} days before request")
 
@@ -218,6 +238,11 @@ def link_problems(spec: dict) -> list[str]:
         problems.append("chart_data labs with a sex-specific reference range (esr) need "
                         "base_patient.sex male or female")
     for h in cd.get("history", []):
+        if "from_base" in h:
+            if h["from_base"] not in spec["base_patient"]["allowed_confounders"]:
+                problems.append(f"chart_data history from_base {h['from_base']} needs "
+                                f"{h['from_base']!r} in base_patient.allowed_confounders")
+            continue
         need = HISTORY[h["condition"]][4]
         if need and sex != need:
             problems.append(f"chart_data history {h['condition']} needs base_patient.sex {need}")
@@ -232,7 +257,8 @@ def link_problems(spec: dict) -> list[str]:
         end = m.get("end_days_before_request")
         if end is not None and end > m["start_days_before_request"]:
             problems.append(f"chart_data background_meds {m['name']!r}: ends before it starts")
-    conditions = [h["condition"] for h in cd.get("history", [])]
+    conditions = [h.get("condition") or f"from_base {h['from_base']}"
+                  for h in cd.get("history", [])]
     problems += [f"chart_data history lists {c} more than once"
                  for c in sorted({c for c in conditions if conditions.count(c) > 1})]
     problems += [f"chart_data background_meds {m['name']!r}: for_condition {m['for_condition']} "

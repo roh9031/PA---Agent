@@ -451,3 +451,79 @@ def test_notes_and_chart_items_are_timed_inside_their_encounter(spec):
     for obs in resources(built, "Observation"):
         period = urls[obs["encounter"]["reference"]]["period"]
         assert period["start"] <= obs["effectiveDateTime"] <= period["end"], obs["code"]["text"]
+
+
+# --- history.from_base -----------------------------------------------------------------------------
+
+def with_condition(bundle: dict, text: str, onset: str) -> dict:
+    b = copy.deepcopy(bundle)
+    patient = next(e for e in b["entry"] if e["resource"]["resourceType"] == "Patient")
+    uid = "00000000-0000-4000-8000-0000000000c1"
+    b["entry"].append({"fullUrl": f"urn:uuid:{uid}", "resource": {
+        "resourceType": "Condition", "id": uid,
+        "code": {"coding": [{"system": "http://snomed.info/sct", "code": "254637007",
+                             "display": text}], "text": text},
+        "subject": {"reference": patient["fullUrl"]}, "onsetDateTime": f"{onset}T10:00:00+00:00",
+        "recordedDate": f"{onset}T10:00:00+00:00"}, "request": {"method": "POST", "url": "Condition"}})
+    return b
+
+
+@pytest.fixture
+def from_base_spec(spec) -> dict:
+    spec["base_patient"]["allowed_confounders"] = ["cancer"]
+    spec["chart_data"] = {"history": [{"from_base": "cancer"}]}
+    spec["findings"] = [fhir("cancer_history", 7)]
+    return spec
+
+
+def test_from_base_link_rule(from_base_spec):
+    assert cdm.link_problems(from_base_spec) == []  # any finding day before the base is read
+    assert cdm.link_problems(from_base_spec, {"cancer": 400}) == []
+    assert len(cdm.link_problems(from_base_spec, {"cancer": 5})) == 2  # finding before the onset
+    from_base_spec["findings"] = []
+    assert "base cancer history shows cancer_history" in cdm.link_problems(from_base_spec)[0]
+    from_base_spec["findings"] = [fhir("cancer_history", 7)]
+    from_base_spec["base_patient"]["allowed_confounders"] = []
+    assert "needs 'cancer' in base_patient.allowed_confounders" in cdm.link_problems(
+        from_base_spec)[0]
+
+
+def test_from_base_schema_forbids_injected_fields(from_base_spec):
+    from jsonschema import Draft202012Validator
+    v = Draft202012Validator(SCHEMA)
+    assert not list(v.iter_errors(from_base_spec))
+    from_base_spec["chart_data"]["history"][0]["onset_days_before_request"] = 400
+    assert list(v.iter_errors(from_base_spec))
+    from_base_spec["chart_data"]["history"] = [{"condition": "lupus"}]  # injected needs onset
+    assert list(v.iter_errors(from_base_spec))
+
+
+def test_from_base_uses_base_condition_and_injects_nothing(from_base_spec):
+    b = with_condition(base(), "Malignant neoplasm of breast (disorder)", "2022-03-01")
+    built = build(from_base_spec, b)
+    assert not [c for c in resources(built, "Condition")
+                if c["category"][0]["coding"][0]["code"] == "problem-list-item"]
+    assert fb.Builder(from_base_spec, b, CODES).base_history() == {"cancer": 1553}
+
+
+def test_from_base_missing_condition_fails(from_base_spec):
+    with pytest.raises(fb.BuildError, match="has no cancer Condition"):
+        build(from_base_spec, base())
+    benign = with_condition(base(), "Benign neoplasm of skin (disorder)", "2022-03-01")
+    with pytest.raises(fb.BuildError, match="has no cancer Condition"):  # confounders.yaml exclude
+        build(from_base_spec, benign)
+
+
+def test_from_base_finding_before_base_onset_fails(from_base_spec):
+    b = with_condition(base(), "Malignant neoplasm of breast (disorder)", "2026-05-30")
+    with pytest.raises(fb.BuildError, match="findings and chart_data disagree"):
+        build(from_base_spec, b)
+
+
+def test_selector_needs_matching_condition_for_from_base(from_base_spec):
+    from data.generators import select_base_patients as sel
+    from_base_spec["split"] = "dev"
+    patient = {"split": "dev", "gender": "male", "category": "cancer", "flags": [],
+               "base_conditions": []}  # e.g. matched only through chemotherapy procedures
+    assert not sel.fits(from_base_spec, patient)
+    assert sel.fits(from_base_spec, patient | {"base_conditions": ["cancer"]})

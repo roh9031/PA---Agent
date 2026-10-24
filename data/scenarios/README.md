@@ -21,9 +21,17 @@ Schema: `schemas/scenario_spec.schema.json` (v2).
 | mri-0005 | Chiropractor orderer, C1 otherwise met | gate:orderer, outcome:DENIED, source:both | DENIED (administrative_orderer_not_eligible) |
 | mri-0006 | Only abnormal finding is antalgic gait (ADR 0007 trap) | pathway:C2, outcome:DENIED, trap:antalgic_gait, source:notes | DENIED (criteria_not_met) |
 | mri-0007 | Notes disagree on onset, 8 vs 4 weeks (ADR 0009); P7's conflict starting spec | pathway:C1, outcome:NEEDS_INFO, trap:onset_conflict, source:notes | NEEDS_INFO (flag conflicting_evidence:onset_days_before_request) |
+| mri-0101 | C3 exemplar: lung cancer history (injected), suspicious lesion on bone scan | pathway:C3, outcome:APPROVED, source:both | APPROVED |
+| mri-0102 | C4 exemplar: real Synthea RA (from_base) + ongoing methotrexate | pathway:C4, outcome:APPROVED, source:both | APPROVED |
+| mri-0103 | C5 exemplar: fall 20 days ago, ED + lumbar fracture, FHIR only | pathway:C5, outcome:APPROVED, source:fhir | APPROVED |
+| mri-0104 | C6 exemplar: IV drug use, fever, high ESR, suspected infection | pathway:C6, outcome:APPROVED, source:both | APPROVED |
+| mri-0105 | C7 exemplar: new symptoms 8 months after a laminectomy | pathway:C7, outcome:APPROVED, source:both | APPROVED |
+| mri-0106 | C8 exemplar: spondylolisthesis on X-ray, latest pain 7/10 | pathway:C8, outcome:APPROVED, source:both | APPROVED |
+| mri-0107 | C9 exemplar: CT stenosis + claudication + pain worse on extension | pathway:C9, outcome:APPROVED, source:both | APPROVED |
+| mri-0108 | C10 exemplar: Paget's disease on history and X-ray | pathway:C10, outcome:APPROVED, source:both | APPROVED |
 
 ## Known items for the note writer
 - Base Synthea encounters can fall inside a case's episode window, and their existing notes won't mention
   back pain. Leave them; this is realistic. The selector prints the base encounters inside each episode.
 
-_Status: 7 dev specs, all assigned, built and validated; notes not written yet._
+_Status: 15 dev specs, all assigned, built and validated; notes not written yet._

@@ -63,7 +63,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from data.generators import chart_data as cdm
-from data.generators import payers
+from data.generators import curate_patients, payers
 from data.generators.build_patient_index import ADMIN_TYPES, walk_dates
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -458,6 +458,35 @@ class Builder:
                 out.append((date.fromisoformat(r["effectiveDateTime"][:10]), q["value"]))
         return sorted(out)
 
+    def base_history(self) -> dict[str, int]:
+        """history.from_base category -> days before request of the earliest base Condition that
+        matches the category's condition patterns in config/confounders.yaml. Fails if none does."""
+        wanted = {h["from_base"] for h in (self.spec.get("chart_data") or {}).get("history", [])
+                  if "from_base" in h}
+        if not wanted:
+            return {}
+        groups, _ = curate_patients.load_config()
+        onsets = {}
+        for category in sorted(wanted):
+            g, found = groups[category], []
+            for e in self.base["entry"]:
+                r = e["resource"]
+                if r["resourceType"] != "Condition":
+                    continue
+                code = r.get("code", {})
+                text = " ".join([code.get("text", "")]
+                                + [c.get("display", "") for c in code.get("coding", [])])
+                when = r.get("onsetDateTime") or r.get("recordedDate")
+                if (when and any(p.search(text) for p in g["conditions"])
+                        and not any(p.search(text) for p in g["exclude"])):
+                    found.append(date.fromisoformat(when[:10]))
+            if not found:
+                raise BuildError(f"{self.case}: chart_data history from_base {category}: the base "
+                                 f"bundle {self.spec['base_patient']['patient_file']} has no "
+                                 f"{category} Condition")
+            onsets[category] = (self.request - min(found)).days
+        return onsets
+
     def chart(self, onset: date) -> None:
         """Inject spec.chart_data. The link rule was checked before (chart_data.link_problems)."""
         cd = self.spec.get("chart_data") or {}
@@ -559,6 +588,8 @@ class Builder:
 
         asserters = {}
         for h in cd.get("history", []):
+            if "from_base" in h:  # already in the base record (base_history)
+                continue
             (system, code_key), finding, specialty, _, _ = cdm.HISTORY[h["condition"]]
             asserters[h["condition"]] = prac = self.evaluator(specialty)
             onset_d = self.day(h["onset_days_before_request"])
@@ -684,7 +715,7 @@ class Builder:
         if late:
             raise BuildError(f"{self.case}: {len(late)} base resource date(s) after "
                              f"mri_request_date {self.request}, e.g. {late[:3]}")
-        link = cdm.link_problems(spec)
+        link = cdm.link_problems(spec, self.base_history())
         if link:
             raise BuildError(f"{self.case}: findings and chart_data disagree: {'; '.join(link)}")
         if spec["base_patient"]["sex"] not in ("any", self.sex):

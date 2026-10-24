@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0103",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 103,
+  "description": "C5 exemplar (P5): low back pain since a fall from a ladder 20 days ago, seen in the ED (injury, X-ray) and followed up by orthopedics; the trauma is recorded only in FHIR. C1 fails on duration.",
+  "tags": [
+    "pathway:C5",
+    "outcome:APPROVED",
+    "source:fhir"
+  ],
+  "mri_request_date": "2024-11-19",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 60
+    },
+    "age_at_request": 28,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Bruno518_Roob72_5816df9c-a480-8bb5-b603-f326dc075923.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 20,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 8
+      },
+      {
+        "days_before_request": 8,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot lift anything heavier than a grocery bag"
+    ],
+    "activity_modification": [
+      "off work since the fall"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 8
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 8,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "lumbar_trauma",
+      "days_before_request": 20,
+      "documented_in": [
+        "fhir"
+      ]
+    }
+  ],
+  "chart_data": {
+    "injuries": [
+      {
+        "injury": "lumbar_fracture",
+        "mechanism": "fall_from_height",
+        "days_before_request": 20
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 20,
+        "impression": "Mild anterior wedging of L1, age indeterminate. No malalignment.",
+        "shows": []
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.4",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 28 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 20 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 12 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C5 red-flag criterion -> MET",
+      "Decision: APPROVED; met C5"
+    ]
+  }
+}

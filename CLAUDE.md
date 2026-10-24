@@ -176,7 +176,14 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   that shows a finding needs that finding with `"fhir"`; notes-only findings (suspicions, claudication,
   post-op symptoms) can never be in FHIR. `link_problems` is pure, so `scripts/validate_schemas.py` runs
   it on every spec; the builder also refuses chart dates before birth and weight series without a base
-  baseline weight. `ground_truth.py` ignores chart_data.
+  baseline weight. `ground_truth.py` ignores chart_data. `history.from_base` (cancer, RA, HIV,
+  immunosuppressant) points at the base patient's own Synthea Condition instead (confounders.yaml
+  patterns; needs the category in `allowed_confounders`; the build fails if none matches, and the
+  selector only picks patients with a matching Condition).
+- **No real-history cancer cases in v1:** the curated cancer patients are almost all Medicare / Dual
+  Eligible and fail the payer rule, so C3 specs inject cancer history; `from_base` is used for RA and
+  immunosuppressant (transplant) cases. Exemplars mri-0101..0108 (one approval per C3-C10, dev) are the
+  templates for packs P4-P6.
 - Note slots: `documentation.notes_count` (3-15) DocumentReferences, each with a planned type (verified LOINC),
   date, author and encounter, chosen in priority order: orderer's visit, rehab discharge summaries (only
   if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
@@ -198,7 +205,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   build fails. Reassigning the request date cannot fix a violation (all dates are offsets from it); the
   spec's visits must change.
 - When writing more specs, include findings recorded in FHIR (`documented_in: ["fhir", ...]`) as well as
-  notes-only ones; none of the seven pilot specs records a finding in FHIR yet.
+  notes-only ones (the exemplars mri-0101..0108 do both).
 
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
