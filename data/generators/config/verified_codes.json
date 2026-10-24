@@ -8,7 +8,8 @@
     "icd10cm": "NLM Clinical Tables icd10cm API; HL7 tx.fhir.org CodeSystem/$lookup (ICD-10-CM 2026-04-01)",
     "cpt": "HL7 tx.fhir.org CodeSystem/$lookup (CPT 2023)",
     "hl7": "terminology.hl7.org CodeSystem JSON",
-    "us-core": "HL7 tx.fhir.org CodeSystem/$lookup"
+    "us-core": "HL7 tx.fhir.org CodeSystem/$lookup",
+    "icd10cm_billable": "CMS FY2026 ICD-10-CM order file (data/reference/icd10cm), valid-for-HIPAA flag"
   },
   "systems": {
     "rxnorm": "http://www.nlm.nih.gov/research/umls/rxnorm",
@@ -137,11 +138,19 @@
   "icd10cm": {
     "low_back_pain": {
       "code": "M54.50",
-      "display": "Low back pain, unspecified"
+      "display": "Low back pain, unspecified",
+      "billable": true
     },
     "lumbar_radiculopathy": {
       "code": "M54.16",
-      "display": "Radiculopathy, lumbar region"
+      "display": "Radiculopathy, lumbar region",
+      "billable": true
+    },
+    "low_back_pain_retired": {
+      "code": "M54.5",
+      "display": "Low back pain",
+      "billable": false,
+      "note": "Retired 2021-10-01: a non-billable header since FY2022. Only for the retired_code trap (order.diagnosis_codes); never code a condition with it."
     }
   },
   "cpt": {

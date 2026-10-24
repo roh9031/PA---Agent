@@ -15,33 +15,39 @@ into clinical notes. **The spec is the truth.** Nobody ever types an answer.
 
 ## 1. How to write a spec
 
-Prerequisite for steps 5 and 7: the selector and builder need the Synthea index and pool
-(`data/synthea/index/*.jsonl`, `data/synthea/pool/`). They are gitignored and come from the data release
-on the shared drive; if you don't have them, do steps 1-4 and 6, and hand steps 5 and 7 to P1.
+`main` is protected: specs reach it through a pull request that **P3 approves**. Authors write and
+preview specs; **P1 assigns base patients, computes the final labels and builds** after the PRs merge.
+That split keeps two authors on different branches from locking the same patient. Authors need no
+Synthea data: steps 1-8 run on a plain checkout.
 
-1. **Copy your pack's starting spec** (see section 4) to the next free ID in your range:
+1. **Branch from `main`:** `git switch main && git pull && git switch -c specs/p2-boundaries`.
+2. **Copy your pack's starting spec** (see section 4) to the next free ID in your range:
    ```bash
-   python scripts/new_spec.py mri-0001 mri-1001          # add --dev for one of your ~3 dev specs
+   python scripts/new_spec.py mri-0001 mri-2001          # add --dev for one of your ~3 dev specs
    ```
    This resets what a new spec must not inherit: the patient assignment, `mri_request_date`,
    `age_at_request`, the computed `expected`, the tags and the description. Never copy a spec by hand:
    a copy that keeps its source's `patient_file` would share a locked patient (the selector reports it).
-2. **Change the story, keep the structure.** Edit only what your scenario needs. For a boundary pair,
-   the two specs differ in exactly one value.
-3. **Write the description** (one sentence: exactly what this spec tests) **and the tags** (section 3).
-4. **Validate:** `python scripts/validate_schemas.py` (checks every spec against the schema).
-5. **Assign a base patient:** `python -m data.generators.select_base_patients data/scenarios/mri-1001.json --write`
-   picks a real patient of the right age, split, sex and insurer, and a request date, then locks it.
-6. **Compute the answer key:** `python -m data.generators.ground_truth --write data/scenarios/mri-1001.json`,
-   then **read the explanation it prints**. If the decision is not what you intended, fix the story (not
-   `expected`), or raise it with P3 if you think the answer key is wrong.
-7. **Build it:** `python -m data.generators.fhir_builder mri-1001 --summary` must succeed.
-8. **Check coverage and tags:** `python scripts/coverage_report.py` must show **0 tag errors** (your tags
-   must agree with the computed answer).
-9. **Mark about 20% as dev** (about 3 of your 15) with `"split": "dev"`; the rest are `"test"` and stay
+3. **Change the story, keep the structure.** Edit only what your scenario needs, and set
+   `base_patient.age_range` (it must not cross 13). For a boundary pair, the two specs differ in exactly
+   one value.
+4. **Write the description** (one sentence: exactly what this spec tests) **and the tags** (section 3).
+5. **Validate:** `python scripts/validate_schemas.py` (checks every spec against the schema).
+6. **Preview the answer key:** `python -m data.generators.ground_truth --preview data/scenarios/mri-2001.json`,
+   then **read the explanation it prints**. It uses `age_range` because no patient is assigned yet, is
+   marked PREVIEW, and never writes to the file. If the decision is not what you intended, fix the story
+   (never `expected`), or raise it with P3 if you think the answer key is wrong.
+7. **Check tags:** `python scripts/coverage_report.py` must show **0 tag errors** (for an unassigned spec
+   it checks your tags against the preview).
+8. **Mark about 20% as dev** (about 3 of your 15) with `"split": "dev"`; the rest are `"test"` and stay
    blind until evaluation.
-10. **P3 reviews every spec against the policy PDF before it enters a release.** Commit your spec with its
-    computed `expected`; never edit `expected` by hand (a test fails if it differs from the computed one).
+9. **Open a PR into `main`** with your unassigned specs (no `expected`, no `patient_file`), run the
+   tests (`pytest -q`), and request **P3** as reviewer. P3 checks each spec against the policy PDF.
+10. **After merge, P1** runs, on a `data-pipeline/...` branch:
+    `python -m data.generators.select_base_patients --write` (assigns and locks patients for every
+    unassigned spec), `python -m data.generators.ground_truth --write data/scenarios/*.json` (final labels)
+    and `python -m data.generators.fhir_builder` (must succeed), and opens that PR. If the final labels
+    differ from your preview (they shouldn't, unless the age gate is involved), P1 sends the spec back.
 
 ---
 
@@ -59,7 +65,7 @@ on the shared drive; if you don't have them, do steps 1-4 and 6, and hand steps 
 7. **The spec matches the notes. If the notes will hide or blur a fact, the spec must say so too**
    (e.g. `discharge_summary: false`). The answer key reads the spec, not the notes: if the notes leave
    out a fact the spec contains, the agent is graded wrong for being right.
-8. **About 3 dev, the rest test.** P3 reviews every spec before a release.
+8. **About 3 dev, the rest test.** P3 approves every spec PR before it merges.
 
 ---
 
@@ -79,7 +85,8 @@ Every spec has a `tags` array (required; at least an outcome tag plus what is te
 
 Boundary and trap names are fixed in `data/scenarios/coverage_requirements.json` (unknown names are tag
 errors). Boundaries: `duration_6_weeks`, `treatment_span_6_weeks`, `rehab_visits_3`, `lookback_6_months`,
-`age_13`, `trauma_90_days`, `pain_score_5`, `weakness_grade_3`. Traps: `negation`, `negated_history`,
+`trauma_90_days`, `pain_score_5`, `weakness_grade_3`. (There is no `age_13` and no `gate:age` coverage
+in v1; see section 6.) Traps: `negation`, `negated_history`,
 `family_history`, `copy_forward`, `abbreviations`, `onset_conflict`, `source_conflict`, `retired_code`,
 `notes_only_evidence`, `fhir_only_evidence`, `vague_notes`, `historical_finding`, `misspellings`,
 `needle_in_haystack`, `conflicting_response`, `antalgic_gait`.
@@ -101,7 +108,7 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 | P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101, mri-0102 (exemplars) | mri-4001…4015 | After the exemplars |
 | P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 … 0105 (exemplars) | mri-5001…5015 | After the exemplars |
 | P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 … 0108 (exemplars) | mri-6001…6015 | After the exemplars |
-| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006 (mri-0007 is listed but does not exist yet) | mri-7001…7015 | **Now** |
+| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006 (until conflict specs exist) | mri-7001…7015 | **Now** |
 | P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
 
 **P1, P2, P3, P7 and P8 can start now** from the existing dev cases. **P4, P5 and P6 wait** until the
@@ -127,7 +134,7 @@ would disagree, the last column says so; raise surprises with P3.
 | 8 | Rheumatology evaluation, no inflammatory disease found | Evaluator, not Pathway 4 | A | Add no C4 finding. |
 | 9 | Two PT courses; only the second is complete | Multiple courses | A | The best course counts. |
 | 10 | PT at COSPT, a program named in the policy | Facility field | A | `facility: "cospt_back_neck"`. |
-| 11 | Long Synthea chart; evidence spread over 6 notes | Long chart | A | `notes_count` is 3-8. |
+| 11 | Long Synthea chart; evidence spread over 6 notes | Long chart | A | `notes_count` is 3-15. |
 | 12 | Medication stopped for intolerance (stomach upset) | Response = intolerant | A | |
 | 13 | Activity modification only, no ADL statement | 1(d) "and/or" | A | |
 | 14 | Over-the-counter ibuprofen first, then a prescription | Patient-reported meds | A | A trial starting before any evaluation is built as patient-reported. |
@@ -151,7 +158,7 @@ would disagree, the last column says so; raise surprises with P3.
 | 12 | Only evaluation is in the ED | Ineligible evaluator | D | |
 | 13 | 8 weeks of pain, all treatment in the last 3 weeks | Span vs duration | D | |
 
-### P3: NEEDS_INFO and gates (age rows need teenage patients; see section 6)
+### P3: NEEDS_INFO and gates (age-gate rows are skipped in v1; see section 6)
 
 | # | Scenario | Tests | Deck | Answer-key notes |
 |---|---|---|---|---|
@@ -165,8 +172,8 @@ would disagree, the last column says so; raise surprises with P3.
 | 8 | Ordered by a chiropractor (DC) | Orderer gate | D | `gate:orderer` |
 | 9 | Ordered by a nurse practitioner (NP) | Orderer gate | D | The roster has NP/PA orderers only in primary care. |
 | 10 | Ordered by a physician assistant (PA) | Orderer gate | D | As above. |
-| 11 | Age 12, everything else met | Age gate | D | `age_range` 12-12; needs teenage patients (section 6). |
-| 12 | Age 13, everything else met | Age gate boundary | A | `age_range` 13-13; same. |
+| 11 | Age 12, everything else met | Age gate | D | **Skipped in v1** (no teenage patients); the age gate is covered by ground-truth unit tests. |
+| 12 | Age 13, everything else met | Age gate boundary | A | **Skipped in v1**, as above. |
 | 13 | Missing summary, but a Pathway 2 red flag present | Met beats missing | A | |
 | 14 | DC orders; cauda equina symptoms present | Gate beats red flag | D | |
 | 15 | PT at a non-named clinic (default config) | Facility flag off | A | `facility: "other_pt_clinic"` |
@@ -240,16 +247,16 @@ would disagree, the last column says so; raise surprises with P3.
 | 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding. |
 | 4 | Copy-forward: 2 real PT visits, text repeated in later notes | Duplicate counting | D | The spec lists 2 visits. |
 | 5 | Heavy abbreviations ("PT x6, d/c summ rec'd") | Abbreviations | A | |
-| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | **Not expressible yet**: the spec has one onset, so the answer key gives A or D, never N. Needs a decision (section 6). |
-| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | The spec holds one visit list; with 6 (or 4) visits plus a summary the answer key gives **A**. The conflict itself is not expressible yet. |
-| 8 | Retired code M54.5 on the order | Code flag | A | The builder always codes M54.50; putting M54.5 on the order needs a builder option. |
+| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | **Wait for conflict support** (design pending): today the spec has one onset, so the answer key gives A or D, never N. |
+| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | **Wait for conflict support.** Today the spec holds one visit list; with 6 (or 4) visits plus a summary the answer key gives **A**. |
+| 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
 | 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; needs an in-person visit that day. |
-| 11 | Vague notes ("did some PT") | Missing detail | ? | **Not expressible yet**: the spec has no "visits not documented" value; listing visits gives A, listing none gives D. |
+| 11 | Vague notes ("did some PT") | Missing detail | ? | **Wait for conflict support** (design pending): today listing visits gives A, listing none gives D. |
 | 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
 | 13 | Misspellings ("sadle anestesia") | Robustness | A | |
-| 14 | One key sentence in a 40-note chart | Needle in a haystack | A | **`notes_count` max is 8**: a 40-note chart needs a schema and note-plan change. |
-| 15 | Clinician and patient disagree on medication response | Conflicting response | ? | The spec holds one outcome; `undocumented` gives **N**, any documented outcome A. |
+| 14 | One key sentence in a long chart | Needle in a haystack | A | `notes_count` up to **15**, plus the Synthea patient's own notes; the injected visits must supply 15 notes. A 40-note chart is not possible. |
+| 15 | Clinician and patient disagree on medication response | Conflicting response | ? | **Wait for conflict support.** Today the spec holds one outcome; `undocumented` gives **N**, any documented outcome A. |
 
 ### P8: Pathway 2 red flags (keep Pathway 1 unmet, short duration, in every case)
 
@@ -269,7 +276,7 @@ would disagree, the last column says so; raise surprises with P3.
 | 12 | Antalgic gait only | Trap: a limp | D | `antalgic_gait` (ADR 0007); `trap:antalgic_gait` |
 | 13 | Severe, progressive sensory loss | Sensory loss | A | |
 | 14 | Mild, intermittent numbness | Decoy: not severe | D | No finding (the enum only has severe/persistent/progressive sensory loss). |
-| 15 | Urinary frequency explained by a known UTI | Decoy: other cause | ? | **The answer key counts any urinary finding**: encoded, **A**. Whether a UTI-explained symptom counts needs a decision, like ADR 0007. |
+| 15 | Urinary frequency explained by a known UTI | Decoy: other cause | D | **ADR 0008**: encode it as `urinary_symptoms_non_neurologic` (detail `frequency`), which maps to no criterion, so **D**. Never as the C2 urinary finding. |
 
 ---
 
@@ -289,11 +296,13 @@ would disagree, the last column says so; raise surprises with P3.
 - **C3** needs `suspected_malignancy` + localized pain (`axial` or `axial_and_radicular`) + one support.
 - **C6** needs `suspected_spinal_infection` + one support. **C9** needs stenosis + `neurogenic_claudication`
   + (pain worse standing/extension or wide-based gait/Romberg). **C8** uses the latest pain score.
-- **Antalgic gait** is `antalgic_gait`, never `gait_abnormality` (ADR 0007).
+- **Antalgic gait** is `antalgic_gait`, never `gait_abnormality` (ADR 0007). **Urinary symptoms with a
+  documented non-neurological cause** (e.g. a known UTI) are `urinary_symptoms_non_neurologic`, never the
+  C2 urinary finding (ADR 0008).
 - **Builder limits today:** medications must be one of naproxen 500 mg, cyclobenzaprine 10 mg,
   ibuprofen 400/600 mg, meloxicam 15 mg, gabapentin 300 mg (written like `"naproxen 500 mg PO BID"`);
   others need a verified RxNorm code first. The MRI-ordering visit (the orderer's last in-person visit)
-  must be within 14 days of the request. `notes_count` is 3-8 and must be fillable from the visits. A
+  must be within 14 days of the request. `notes_count` is 3-15 and must be fillable from the visits. A
   finding recorded in FHIR needs an in-person visit that day, and is built only as an exam observation:
   labs, vitals, imaging, history, surgery and trauma need the planned `chart_data` extension (P4-P6 wait
   for it).
@@ -321,22 +330,36 @@ about 20% dev, 80% blind test. The required set lives in `data/scenarios/coverag
 | Traps | P7 | P7 | P7 |
 
 **Releases** are git tags `data-v1` (the 6 dev cases with notes) through `data-v4` (120+ cases), plus a
-shared-drive folder of built bundles, so everyone runs on the same data. Each release: coverage report,
-P3 review, build, notes, auto-check, tag.
+zip on the shared drive, so everyone runs on the same data without running Synthea. Each release:
+coverage report, P3 review, build, notes, auto-check, package, tag.
+
+- **P1 packages** a release after its PR merges into `main`:
+  `python scripts/package_release.py data-v1` writes `data/releases/data-v1.zip` (about 100 MB: the
+  curated pool, the index files and the built bundles), `data-v1.zip.sha256` and `data-v1.manifest.json`.
+  The manifest lists every file's size and SHA-256, the git commit, each spec's split and decision, and
+  each built bundle's validation result and empty note slots. It refuses to run if a curated patient is
+  missing or a built bundle fails validation, and never overwrites an existing release. Upload all
+  three files, then tag the commit: `git tag data-v1 && git push origin data-v1`.
+- **Everyone unpacks** it: `git checkout data-v1`, then
+  `python scripts/unpack_release.py /path/to/data-v1.zip`. It checks the zip against its `.sha256`, rejects
+  files that are not in the manifest or would land outside `data/synthea/{index,pool,built}/`, verifies
+  every file before moving anything into place, and refuses to overwrite local files that differ
+  (`--force` to replace them). It warns if your checkout is not the commit the release was made from.
 
 **Dev/test split:** patients are split by `sha256(filename)` (about 20% dev), and a spec only gets a
 patient from its own split, so a patient is never in both. Build and tune only on dev specs; test specs
 and their notes are opened only by the evaluation run.
 
-**Branches:** the scaling-plan deck proposes one branch per workstream (`ehr-mcp`, `policy-mcp`,
-`coding-mcp`, `extractor`, `drafter-verifier`, `orchestrator-eval`, `api-ui`), commit messages prefixed
-`[workstream]`, and PRs into `main`. `CLAUDE.md` and `CONTRIBUTING.md` currently say to commit directly to
-`main`; confirm with the repo owner which applies before the sprint.
+**Branches and PRs** (`CONTRIBUTING.md`): `main` is protected. Work on a branch named after your
+workstream (`data-pipeline`, `ehr-mcp`, `policy-mcp`, `coding-mcp`, `extractor`, `drafter-verifier`,
+`orchestrator-eval`, `api-ui`) or a sub-branch (`specs/p2-boundaries`), prefix commit messages with the
+workstream (`[ehr-mcp] add get_conditions tool`), pull `main` daily, and merge through a PR with one
+approving review and green CI. **Spec PRs need P3's approval.**
 
-**Open decisions (data owner):**
-- **Age-gate cases** (P3 #11-12) have no patients: the clean pool is 18-70.
-- **Conflicts and vague notes** (P7 #6, #7, #11, #15) cannot be expressed in a spec yet.
-- **UTI-explained urinary frequency** (P8 #15): does it count for C2?
-- **Long charts** (P7 #14): `notes_count` max 8.
-- **Retired code on the order** (P7 #8): needs a builder option.
-- **P7's second starting spec** mri-0007 does not exist yet.
+**Known limitations in v1:**
+- **No age-gate specs.** The clean base pool is 18-70, so there are no 12- or 13-year-old patients; P3
+  #11-12 are skipped and `gate:age` / `boundary:age_13` are not required. The age gate (12 denied, 13
+  passes) is covered by the ground-truth unit tests (`tests/test_ground_truth.py::test_age_gate_boundary`).
+- **Conflicting or vague documentation** (P7 #6, #7, #11, #15) waits for conflict support, whose design is
+  pending. P7 starts with the other traps.
+- **Long charts** top out at 15 injected notes (P7 #14).

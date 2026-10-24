@@ -19,3 +19,4 @@ data/notes/generated/
 
 # CMS reference downloads (checksums are committed in data/reference/*/checksums.json)
 data/reference/icd10cm/raw/
+data/releases/

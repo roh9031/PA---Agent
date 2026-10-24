@@ -8,24 +8,28 @@ correct and evaluation would be circular. tests/test_ground_truth.py enforces th
 
 Source policy: Capital Health Plan, Precertification of Outpatient Lumbar Spine MRI (CPT 72148/72149/72158),
 policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf (UMWG 12/11/25).
-Decision rules: docs/decisions/0004-criterion-1a-discharge-summary.md, 0005-ground-truth-decision-rule.md.
+Decision rules: docs/decisions/0004-criterion-1a-discharge-summary.md, 0005-ground-truth-decision-rule.md,
+0006 (named PT programs), 0007 (antalgic gait), 0008 (non-neurological urinary symptoms).
 
 All scenario dates are integer days before mri_request_date, so labels never depend on the request date.
 
 Usage:
     python -m data.generators.ground_truth data/scenarios/*.json           # print decisions
     python -m data.generators.ground_truth --write data/scenarios/*.json   # store `expected` in each spec
+    python -m data.generators.ground_truth --preview data/scenarios/mri-1001.json
+        # before a base patient is assigned: uses age_range, never writes (authors run this before a PR)
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-GROUND_TRUTH_VERSION = "1.2"
+GROUND_TRUTH_VERSION = "1.3"
 
 MET, NOT_MET, INSUFFICIENT = "MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"
 
@@ -53,6 +57,9 @@ C2_FINDINGS = {
 # Antalgic gait (limping from pain) is not an objective neurological deficit, so it never satisfies C2's
 # gait abnormality (ADR 0007). It maps to no criterion. Finding `detail` is ignored here by design.
 NON_NEUROLOGICAL_GAIT = "antalgic_gait"
+# Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are not an objective
+# neurological deficit either (ADR 0008). They map to no criterion.
+NON_NEUROLOGICAL_URINARY = "urinary_symptoms_non_neurologic"
 C3_SUPPORT = {"cancer_history", "unexplained_weight_loss", "positive_bone_scan_or_suspicious_lesion"}
 C4_FINDINGS = {
     "immunosuppression", "suspected_inflammatory_process", "suspected_demyelinating_process",
@@ -234,6 +241,9 @@ def _criteria_2_to_10(spec: dict, why: list[str]) -> dict[str, str]:
     if NON_NEUROLOGICAL_GAIT in present:
         why.append("C2 antalgic gait is pain-related, not an objective neurological deficit; "
                    "it does not count as gait abnormality (ADR 0007)")
+    if NON_NEUROLOGICAL_URINARY in present:
+        why.append("C2 urinary symptoms with a documented non-neurological cause are not an "
+                   "objective neurological deficit (ADR 0008)")
     for cid in ("C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"):
         if met[cid]:
             why.append(f"{cid} red-flag criterion -> {MET}")
@@ -289,10 +299,37 @@ def compute_expected(spec: dict, config: GroundTruthConfig | None = None) -> dic
     }
 
 
+def preview_expected(spec: dict, config: GroundTruthConfig | None = None) -> dict:
+    """`expected` for a spec whose base patient is not assigned yet, using base_patient.age_range.
+
+    A preview only: marked "preview": true and never written to a spec (the schema rejects that key).
+    Refuses an age range that crosses 13, because the age gate would then depend on the patient.
+    """
+    bp = spec["base_patient"]
+    if bp["age_at_request"] is not None:
+        exp = compute_expected(spec, config)
+    else:
+        lo, hi = bp["age_range"]["min"], bp["age_range"]["max"]
+        if lo < MIN_AGE <= hi:
+            raise ValueError(f"{spec['case_id']}: age_range {lo}-{hi} crosses {MIN_AGE}, so the age "
+                             "gate depends on the patient; narrow the range to preview")
+        trial = copy.deepcopy(spec)
+        trial["base_patient"]["age_at_request"] = lo
+        exp = compute_expected(trial, config)
+        exp["explanation"][0] = (f"Gate age: range {lo}-{hi} y, patient not assigned yet "
+                                 f"({'>=' if lo >= MIN_AGE else '<'} {MIN_AGE}) -> "
+                                 f"{exp['gates']['age']}")
+    exp["preview"] = True
+    return exp
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("specs", nargs="+", type=Path)
-    ap.add_argument("--write", action="store_true", help="store `expected` back into each spec")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="store `expected` back into each spec")
+    mode.add_argument("--preview", action="store_true",
+                      help="compute from age_range before a patient is assigned; never writes")
     ap.add_argument("--lenient-discharge-summary", action="store_true",
                     help="criterion 1(a) body-text reading (visits OR discharge summary)")
     ap.add_argument("--require-named-pt-facility", action="store_true",
@@ -303,9 +340,14 @@ def main(argv: list[str] | None = None) -> int:
 
     for path in args.specs:
         spec = json.loads(path.read_text(encoding="utf-8"))
-        expected = compute_expected(spec, cfg)
+        try:
+            expected = preview_expected(spec, cfg) if args.preview else compute_expected(spec, cfg)
+        except ValueError as exc:
+            print(f"ERROR {exc}", file=sys.stderr)
+            return 1
         reason = f" ({expected['denial_reason']})" if expected["denial_reason"] else ""
-        print(f"{spec['case_id']}: {expected['expected_decision']}{reason}")
+        tag = "PREVIEW (not written; final labels need an assigned patient) " if args.preview else ""
+        print(f"{tag}{spec['case_id']}: {expected['expected_decision']}{reason}")
         for line in expected["explanation"]:
             print(f"    {line}")
         if args.write:

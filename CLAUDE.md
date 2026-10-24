@@ -32,7 +32,9 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
      sensory loss, objective muscle weakness **<= 3** (confirmed against the PDF), asymmetric reflexes, clonus,
      pathologic reflexes, gait abnormality, cauda equina, saddle anesthesia. **Antalgic gait (limping from
      pain) is not a C2 gait abnormality** (ADR 0007); specs encode it as `antalgic_gait`, which maps to no
-     criterion, and `gait_abnormality` must name a neurological gait in `detail`.
+     criterion, and `gait_abnormality` must name a neurological gait in `detail`. **Urinary symptoms with
+     a documented non-neurological cause (e.g. a known UTI) do not count either** (ADR 0008): encode them
+     as `urinary_symptoms_non_neurologic`, which maps to no criterion.
   3. Suspected malignancy + localized lumbar pain + (cancer history/diagnosis, unexplained weight loss, or
      positive bone scan/suspicious lesion).
   4. Immunosuppression, suspected inflammatory process, or demyelinating process (immunosuppressants, RA,
@@ -87,7 +89,12 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - Never hand-edit `expected`. Regenerate: `python -m data.generators.ground_truth --write data/scenarios/*.json`.
   A test fails if a stored `expected` differs from the computed one.
 - `mri_request_date`, `base_patient.patient_file` and `base_patient.age_at_request` are `null` until the
-  selector assigns them; `ground_truth.py` refuses to label a spec without an assigned age. The selector
+  selector assigns them; `ground_truth.py` refuses to label a spec without an assigned age.
+  `ground_truth --preview` computes labels for an unassigned spec from `age_range` (refusing a range that
+  crosses 13); previews are marked `preview` and never written. Authors run it before opening a PR.
+  `order.diagnosis_codes` (optional) puts specific ICD-10-CM codes on the MRI order, e.g. the retired,
+  non-billable M54.5 for the `retired_code` trap; every code must be in `verified_codes.json`, whose
+  ICD-10-CM entries carry a `billable` flag checked against the CMS order file. The selector
   sets `mri_request_date` at or after the patient's `max_clinical_date` (from the index). Base resources are
   **never truncated**: the builder must fail with a clear error if any non-administrative base resource is
   dated after `mri_request_date`. `Claim`, `ExplanationOfBenefit` and `Provenance` are excluded from this check:
@@ -155,7 +162,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   follow-up encounter that day (spec dates are never moved). A FHIR-recorded finding needs an in-person
   visit that day, or the build fails. A medication trial that starts before any evaluation is
   patient-reported (`reportedBoolean`, requester = patient).
-- Note slots: `documentation.notes_count` DocumentReferences, each with a planned type (verified LOINC),
+- Note slots: `documentation.notes_count` (3-15) DocumentReferences, each with a planned type (verified LOINC),
   date, author and encounter, chosen in priority order: orderer's visit, rehab discharge summaries (only
   if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
   rehab progress notes spread across the course, then ED triage/nursing and outpatient nursing notes.
@@ -195,8 +202,13 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - Synthea Practitioners carry no qualification (MD/DO/DC/PT). Ordering/treating practitioners needed for the
   policy gates must be injected with explicit qualifications.
 - Bundles are large (avg ~4 MB). Don't load the whole pool into memory; build an index once and select from it.
-- Never commit `raw_synthea/`, the Synthea jar, `data/synthea/pool/`, `data/synthea/built/`, or the
-  index `*.jsonl` files (all gitignored).
+- Never commit `raw_synthea/`, the Synthea jar, `data/synthea/pool/`, `data/synthea/built/`, the
+  index `*.jsonl` files or `data/releases/` (all gitignored).
+- **Sharing the data:** `scripts/package_release.py <name>` zips the curated pool, index files and built
+  bundles into `data/releases/<name>.zip` with a manifest (git commit, per-file SHA-256, spec decisions,
+  built-bundle validation and empty note slots) and a `.sha256` file; teammates restore it with
+  `scripts/unpack_release.py <zip>`, which verifies every file and refuses unlisted or out-of-tree paths.
+  A full release is about 100 MB.
 
 ## Conventions
 - **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
@@ -216,10 +228,16 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - Python >= 3.11, ruff line length 100.
 
 ## Git workflow
-- **Commit everything directly to `main` and push**, unless the user says otherwise. No feature branches,
-  and no pull requests unless the user asks for one.
+- **`main` is protected: never commit or push to it directly.** Work on a branch named after the
+  workstream (data pipeline work: `data-pipeline/<topic>`), push the branch, and open a PR into `main`.
+  A PR merges after one approving review and green CI; **scenario-spec PRs (`data/scenarios/`) need
+  P3's approval.** See `CONTRIBUTING.md`.
+- Prefix commit messages with the workstream when committing for a teammate's workstream
+  (`[ehr-mcp] ...`); data-pipeline commits may stay unprefixed.
 - Run `make lint`, `make schemas` and `make test` before every push.
-- If a push is rejected (e.g. by branch protection), stop and tell the user; never force-push.
+- If a push is rejected, stop and tell the user; never force-push.
+- Data releases: `python scripts/package_release.py data-vN` after the release PR merges, then tag
+  `data-vN` on `main` (see `docs/spec-writing-guide.md`).
 - Commits and PRs carry no AI attribution (no `Co-Authored-By` trailer, no "Generated with" line);
   commits are authored by the repo owner's git identity.
 - Never commit the Synthea pool, raw output, jar, built bundles or index `*.jsonl` files (all gitignored).
