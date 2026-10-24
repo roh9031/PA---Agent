@@ -93,6 +93,23 @@
     }
   ],
   "findings": [],
+  "chart_data": {
+    "labs": [
+      {
+        "test": "crp",
+        "days_before_request": 7,
+        "value": 3
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 7,
+        "shows": [],
+        "impression": "No acute osseous abnormality. Mild L4-L5 disc space narrowing."
+      }
+    ]
+  },
   "documentation": {
     "doc_style": [
       "clean"

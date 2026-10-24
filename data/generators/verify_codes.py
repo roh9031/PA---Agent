@@ -22,10 +22,10 @@ TABLE = Path(__file__).resolve().parent / "config" / "verified_codes.json"
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
 TX = "https://tx.fhir.org/r4/CodeSystem/$lookup"
 THO = "https://terminology.hl7.org/CodeSystem-{}.json"
-TX_SYSTEMS = ("snomed", "loinc", "icd10cm", "cpt", "us-core-docref-category")
+TX_SYSTEMS = ("snomed", "loinc", "icd10cm", "cpt", "us-core-docref-category", "dicom-dcm")
 HL7_SYSTEMS = ("v2-0360", "v3-ActCode", "subscriber-relationship", "coverage-class",
                "observation-category", "condition-category", "condition-clinical",
-               "condition-ver-status")
+               "condition-ver-status", "v2-0074", "v3-ObservationInterpretation")
 
 
 def _get(url: str, accept: str = "application/json"):

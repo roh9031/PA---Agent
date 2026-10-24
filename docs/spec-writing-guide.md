@@ -59,9 +59,11 @@ plain checkout. (Until the sprint starts, the repo owner commits directly to `ma
 4. **Never write `expected`.** Run the answer key and read its explanation.
 5. **Isolate the test. Decoy and red-flag cases keep Pathway 1 unmet** (e.g. a short duration), so the
    red flag, history or decoy alone decides the answer. Exception: the explicit multi-pathway rows.
-6. **Back every FHIR finding.** A finding with `documented_in` containing `"fhir"` must have matching
-   chart data, or the build fails. (Today the builder can only back exam findings on an in-person visit
-   day; see section 5.)
+6. **Back every FHIR finding, and list everything the chart shows.** A lab, imaging, history, surgery
+   or trauma finding with `documented_in` containing `"fhir"` needs a `chart_data` item showing it, and
+   every `chart_data` item that shows a finding (a high ESR, a fever, a stenosis on CT, a cancer
+   history...) needs that finding with `"fhir"`; otherwise `validate_schemas.py` and the build fail
+   (section 5b). Exam findings need an in-person visit that day instead.
 7. **The spec matches the notes. If the notes will hide or blur a fact, the spec must say so too**
    (e.g. `discharge_summary: false`). The answer key reads the spec, not the notes: if the notes leave
    out a fact the spec contains, the agent is graded wrong for being right.
@@ -111,9 +113,9 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 | P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006, mri-0007 (conflicts) | mri-7001…7015 | **Now** |
 | P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
 
-**P1, P2, P3, P7 and P8 can start now** from the existing dev cases. **P4, P5 and P6 wait** until the
-builder can inject Pathway 3-10 chart data and the exemplars mri-0101…0108 (one per pathway C3-C10) build,
-validate and pass P3's review. The trap pack is P7's, not P5's or P6's: the people building the LLM steps
+**P1, P2, P3, P7 and P8 can start now** from the existing dev cases. The builder now injects Pathway
+3-10 chart data (section 5b); **P4, P5 and P6 wait** until the exemplars mri-0101…0108 (one per pathway
+C3-C10) build, validate and pass P3's review. The trap pack is P7's, not P5's or P6's: the people building the LLM steps
 shouldn't write the cases designed to trick them.
 
 The tables below are the full scenario lists. "Deck" is the deck's prediction (A approved, D denied,
@@ -251,7 +253,7 @@ would disagree, the last column says so; raise surprises with P3.
 | 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | `{"fact": "rehab_visit_count", "course": 0, "values": [6, 4], "sources": ["fhir", "notes"]}`: both are at least 3, so **A**, with a `conflicting_evidence` flag. Use `[6, 2]` for an **N** version. `trap:source_conflict` |
 | 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
-| 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; needs an in-person visit that day. |
+| 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; an exam finding needs an in-person visit that day, any other needs `chart_data` (section 5b). |
 | 11 | Vague notes ("did some PT") | Missing detail | ? | `{"fact": "rehab_visits_unquantified", "course": 0}`: 1(a) INSUFFICIENT_EVIDENCE -> **N**. `trap:vague_notes` |
 | 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
 | 13 | Misspellings ("sadle anestesia") | Robustness | A | |
@@ -292,7 +294,10 @@ would disagree, the last column says so; raise surprises with P3.
   is NOT_MET, and NOT_MET outranks INSUFFICIENT_EVIDENCE.
 - **Gates first:** age >= 13 and an MD/DO orderer. A met criterion never overrides a failed gate.
 - **Red flags have no recency window except** trauma (<= 90 days) and post-op new symptoms (surgery
-  <= 365 days). Leave historical or resolved conditions out of `findings`; put them in the notes only.
+  <= 365 days). Date each finding on the day the chart shows it, even years back, and let the answer key
+  apply the windows: a fracture 900 days ago is `lumbar_trauma` at 900 and does not meet C5; a cancer
+  history counts at any age. A resolved historical exam or symptom finding (e.g. cauda equina years ago)
+  stays out of `findings` and goes in the notes only.
 - **C3** needs `suspected_malignancy` + localized pain (`axial` or `axial_and_radicular`) + one support.
 - **C6** needs `suspected_spinal_infection` + one support. **C9** needs stenosis + `neurogenic_claudication`
   + (pain worse standing/extension or wide-based gait/Romberg). **C8** uses the latest pain score.
@@ -302,13 +307,51 @@ would disagree, the last column says so; raise surprises with P3.
 - **Builder limits today:** medications must be one of naproxen 500 mg, cyclobenzaprine 10 mg,
   ibuprofen 400/600 mg, meloxicam 15 mg, gabapentin 300 mg (written like `"naproxen 500 mg PO BID"`);
   others need a verified RxNorm code first. The MRI-ordering visit (the orderer's last in-person visit)
-  must be within 14 days of the request. `notes_count` is 3-15 and must be fillable from the visits. A
-  finding recorded in FHIR needs an in-person visit that day, and is built only as an exam observation:
-  labs, vitals, imaging, history, surgery and trauma need the planned `chart_data` extension (P4-P6 wait
-  for it).
+  must be within 14 days of the request. `notes_count` is 3-15 and must be fillable from the visits. An
+  exam finding recorded in FHIR needs an in-person visit (evaluation, rehab or ED) that day; labs,
+  vitals, imaging, history, surgery and trauma go in `chart_data` (section 5b).
 - **Base patients** are chosen by the selector from a clean pool aged 18-70 with one private insurer.
   `allowed_confounders` (P4) uses real Synthea history: `cancer`, `rheumatoid_arthritis`, `hiv`,
   `immunosuppressant`, `spinal_infection_or_ivdu`; such specs must also list the matching finding.
+
+### 5b. chart_data: the evidence in the chart (Pathways 3-10)
+
+`findings` is what the answer key reads; `chart_data` is what the builder writes into the chart. Each
+finding has one documentation class (`data/generators/chart_data.py`):
+
+| class | findings | in FHIR as |
+|---|---|---|
+| exam | the C2 deficits, `antalgic_gait`, `urinary_symptoms_non_neurologic`, `wide_based_gait_or_abnormal_romberg`, `pain_worse_standing_or_extension` | exam Observation at that day's in-person visit |
+| chart | everything below | its `chart_data` item |
+| notes only | `suspected_malignancy`, `suspected_spinal_infection`, `significant_new_postop_symptoms`, `postop_complication_affecting_adls`, `neurogenic_claudication` | never: `documented_in: ["note"]` only |
+
+| chart_data | what the builder injects | shows (needs that finding with `"fhir"`) |
+|---|---|---|
+| `labs`: `test` (esr, crp, alkaline_phosphatase, wbc), `days_before_request`, `value` | lab Observation with unit, reference range and H/L/N, at that day's evaluation or ED visit, else a nurse visit | `elevated_esr` if the ESR is above range (male 0-15, female 0-20 mm/h; needs a fixed `sex`). CRP, ALP and WBC are texture only. |
+| `vitals`: `body_temperature` with `value` (Celsius); `body_weight` with `change_percent` | vital-sign Observation; weight = the base patient's last Synthea weight x (1 + change) | `fever` at >= 38.0; `unexplained_weight_loss` at <= -5% |
+| `imaging`: `study` (xray_lumbar, ct_lumbar, mri_lumbar, bone_scan, spect), `impression`, `shows` | radiology Encounter + ImagingStudy + DiagnosticReport (impression as conclusion) + a radiology-report note slot | each `shows` entry: spondylolysis/-listhesis, stenosis, cyst/mass, Schmorl's node, positive bone scan/suspicious lesion, hardware failure, Paget's |
+| `history`: `condition`, `onset_days_before_request`, optional `resolved_days_before_request` | problem-list Condition asserted by the right specialist (oncology, rheumatology, neurology, PCP) | cancers -> `cancer_history`; RA, lupus, AS -> `suspected_inflammatory_process`; MS, ALS -> `suspected_demyelinating_process`; HIV -> `immunosuppression`; Paget's -> `pagets_disease`; UTI, IV drug use -> `iv_drug_use_or_other_infection_source` |
+| `procedures`: `procedure`, `days_before_request`, optional `level` | surgical (inpatient: laminectomy/discectomy 1 day, fusion 3 days) or pain-management Encounter + Procedure + operative / procedure note slot | surgeries -> `prior_lumbar_surgery` or `recent_spinal_surgery`; injections -> `recent_invasive_procedure` |
+| `injuries`: `injury` (lower_back_injury, lumbar_fracture), `mechanism`, `days_before_request` | ED Encounter (or that day's ED evaluation) + injury Condition + ED note slot | `lumbar_trauma` (significant trauma only; no lifting strains) |
+| `background_meds`: `name` (tacrolimus, methotrexate, prednisone), start, optional end, optional `for_condition` | ongoing MedicationRequest from the prescribing specialist | `immunosuppression` while still taken on the request date; an ended course shows nothing but can back the finding while it was taken |
+
+**Dates.** A point item (lab, vital, imaging, procedure, injury) shows its finding on its own day; a
+history condition from its onset onward (a UTI only until it resolves); a background medication from its
+start to its end. Historical items can be years before the request, but not before the patient's birth.
+Encounters before the episode's onset carry no low-back-pain reason.
+
+**Normal results are allowed** and show nothing: a normal ESR, an afebrile temperature, stable weight, an
+X-ray with `shows: []`. Use them as decoys.
+
+```json
+"findings": [{"finding": "elevated_esr", "days_before_request": 7, "documented_in": ["fhir"]},
+             {"finding": "radiologic_spinal_stenosis", "days_before_request": 20, "documented_in": ["fhir", "note"]}],
+"chart_data": {"labs": [{"test": "esr", "days_before_request": 7, "value": 48}],
+               "imaging": [{"study": "ct_lumbar", "days_before_request": 20, "shows": ["radiologic_spinal_stenosis"],
+                            "impression": "Severe central canal stenosis at L4-L5."}]}
+```
+
+Check the link rule on your branch with `python scripts/validate_schemas.py` (no pool needed).
 
 ### 5a. Conflicting documentation (ADR 0009)
 
@@ -379,3 +422,6 @@ commits the results to `main`.
   #11-12 are skipped and `gate:age` / `boundary:age_13` are not required. The age gate (12 denied, 13
   passes) is covered by the ground-truth unit tests (`tests/test_ground_truth.py::test_age_gate_boundary`).
 - **Long charts** top out at 15 injected notes (P7 #14).
+- **Synthea-history confounders** (`allowed_confounders`, P4) are real FHIR records in the base bundle,
+  which the link rule cannot see. List their finding with `documented_in: ["note"]` for now; pointing
+  `chart_data` at a base record (`from_base`) is a planned follow-up.

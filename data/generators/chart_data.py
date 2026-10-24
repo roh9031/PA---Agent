@@ -1,0 +1,248 @@
+"""chart_data: the concrete chart evidence fhir_builder injects for criteria 3-10, and the link rule.
+
+A spec's `findings` are what the answer key (ground_truth.py) reads; `chart_data` is what the builder
+writes into the chart. The link rule keeps them in sync in both directions, so the chart never shows
+evidence the answer key does not see and the answer key never relies on FHIR evidence that is not there:
+
+- every finding with documented_in "fhir" that is chart evidence (CHART_BACKED) needs a chart_data item
+  that backs it: on the same day for labs, vitals, imaging, procedures and injuries, or on a day inside
+  the item's span for history conditions (onset onward) and background medications (start to end);
+- every chart_data item that shows a finding (a high ESR, a fever, a >= 5% weight loss, an imaging
+  `shows` entry, a history condition, a procedure, an injury, an ongoing immunosuppressant) needs that
+  finding listed with documented_in "fhir" on such a day;
+- exam findings (EXAM) are recorded as exam Observations at an in-person visit, as before;
+- suspicions and symptoms (NOTES_ONLY) cannot be documented in FHIR: the note writer puts them in notes.
+
+Normal results (a normal ESR, an afebrile temperature, stable weight, an imaging study whose `shows` is
+empty) back nothing and are allowed as distractors. ground_truth.py ignores chart_data.
+
+Pure functions of the spec only (no base bundle), so `link_problems` runs on an author's branch:
+scripts/validate_schemas.py calls it for every spec. Checks that need the base bundle (dates before the
+patient's birth, the weight baseline) are in fhir_builder.
+"""
+
+from __future__ import annotations
+
+FEVER_CELSIUS = 38.0
+WEIGHT_LOSS_PERCENT = 5.0  # a reading at least this far below baseline shows unexplained weight loss
+
+# finding -> chart_data kinds that can back it when it is documented in FHIR
+CHART_BACKED = {
+    "elevated_esr": ("labs",),
+    "fever": ("vitals",),
+    "unexplained_weight_loss": ("vitals",),
+    "cancer_history": ("history",),
+    "suspected_inflammatory_process": ("history",),
+    "suspected_demyelinating_process": ("history",),
+    "immunosuppression": ("history", "background_meds"),
+    "iv_drug_use_or_other_infection_source": ("history",),
+    "pagets_disease": ("history", "imaging"),
+    "prior_lumbar_surgery": ("procedures",),
+    "recent_spinal_surgery": ("procedures",),
+    "recent_invasive_procedure": ("procedures",),
+    "lumbar_trauma": ("injuries",),
+    "radiologic_spondylolysis_or_spondylolisthesis": ("imaging",),
+    "radiologic_spinal_stenosis": ("imaging",),
+    "spinal_cyst_or_mass": ("imaging",),
+    "schmorls_node_followup": ("imaging",),
+    "positive_bone_scan_or_suspicious_lesion": ("imaging",),
+    "hardware_failure_concern": ("imaging",),
+}
+EXAM = {
+    "urinary_urgency_frequency_retention_or_overflow", "urinary_symptoms_non_neurologic",
+    "fecal_incontinence", "spasticity", "sensory_loss_severe_persistent_or_progressive",
+    "muscle_weakness", "asymmetric_reflexes", "clonus", "pathologic_reflexes", "gait_abnormality",
+    "antalgic_gait", "cauda_equina_syndrome", "saddle_anesthesia",
+    "wide_based_gait_or_abnormal_romberg", "pain_worse_standing_or_extension",
+}
+NOTES_ONLY = {
+    "suspected_malignancy", "suspected_spinal_infection", "significant_new_postop_symptoms",
+    "postop_complication_affecting_adls", "neurogenic_claudication",
+}
+
+# Each test: verified LOINC key, UCUM unit, reference range (by sex where it differs), finding shown
+# when above the range. Reference ranges are typical adult values (clinical texture, not codes).
+LABS = {
+    "esr": {"unit": "mm/h", "range": {"male": (0, 15), "female": (0, 20)}, "high": "elevated_esr"},
+    "crp": {"unit": "mg/L", "range": (0, 10), "high": None},
+    "alkaline_phosphatase": {"unit": "U/L", "range": (44, 147), "high": None},
+    "wbc": {"unit": "10*3/uL", "range": (4.5, 11.0), "high": None},
+}
+VITALS = {"body_temperature": {"unit": "Cel"}, "body_weight": {"unit": "kg"}}
+
+# study -> verified CPT key, DICOM modality, display name
+IMAGING = {
+    "xray_lumbar": ("xray_lumbar", "DX", "XR lumbar spine, 2-3 views"),
+    "ct_lumbar": ("ct_lumbar", "CT", "CT lumbar spine without contrast"),
+    "mri_lumbar": ("72148", "MR", "MRI lumbar spine without contrast"),
+    "bone_scan": ("bone_scan", "NM", "Whole-body bone scan"),
+    "spect": ("spect", "NM", "SPECT, single area"),
+}
+IMAGING_SHOWS = {f for f, kinds in CHART_BACKED.items() if "imaging" in kinds}
+
+# condition -> (verified code system, key), finding it shows, asserting specialty, persists after
+# resolution (history of cancer stays history), sex it requires
+HISTORY = {
+    "breast_cancer": (("icd10cm", "breast_cancer"), "cancer_history", "oncology", True, "female"),
+    "prostate_cancer": (("icd10cm", "prostate_cancer"), "cancer_history", "oncology", True, "male"),
+    "lung_cancer": (("icd10cm", "lung_cancer"), "cancer_history", "oncology", True, None),
+    "multiple_myeloma": (("icd10cm", "multiple_myeloma"), "cancer_history", "oncology", True, None),
+    "rheumatoid_arthritis": (("icd10cm", "rheumatoid_arthritis"), "suspected_inflammatory_process",
+                             "rheumatology", True, None),
+    "lupus": (("icd10cm", "lupus"), "suspected_inflammatory_process", "rheumatology", True, None),
+    "ankylosing_spondylitis": (("icd10cm", "ankylosing_spondylitis"),
+                               "suspected_inflammatory_process", "rheumatology", True, None),
+    "multiple_sclerosis": (("icd10cm", "multiple_sclerosis"), "suspected_demyelinating_process",
+                           "neurology", True, None),
+    "als": (("icd10cm", "als"), "suspected_demyelinating_process", "neurology", True, None),
+    "hiv": (("icd10cm", "hiv"), "immunosuppression", "pcp", True, None),
+    "pagets_disease": (("icd10cm", "pagets_disease"), "pagets_disease", "pcp", True, None),
+    "urinary_tract_infection": (("icd10cm", "urinary_tract_infection"),
+                                "iv_drug_use_or_other_infection_source", "pcp", False, None),
+    "iv_drug_use": (("snomed", "iv_drug_use"), "iv_drug_use_or_other_infection_source", "pcp",
+                    True, None),
+}
+
+# procedure -> verified CPT key, finding(s) it shows, performing specialty, days in hospital,
+# surgery? (operative note) or injection (procedure note)
+PROCEDURES = {
+    "lumbar_laminectomy": ("lumbar_laminectomy", ("prior_lumbar_surgery", "recent_spinal_surgery"),
+                           "spine_surgery", 1, True),
+    "lumbar_discectomy": ("lumbar_discectomy", ("prior_lumbar_surgery", "recent_spinal_surgery"),
+                          "spine_surgery", 1, True),
+    "lumbar_fusion": ("lumbar_fusion", ("prior_lumbar_surgery", "recent_spinal_surgery"),
+                      "spine_surgery", 3, True),
+    "lumbar_epidural_injection": ("lumbar_epidural_injection", ("recent_invasive_procedure",),
+                                  "pain_management", 0, False),
+    "lumbar_transforaminal_injection": ("lumbar_transforaminal_injection",
+                                        ("recent_invasive_procedure",), "pain_management", 0,
+                                        False),
+}
+INJURIES = {"lower_back_injury": "lower_back_injury", "lumbar_fracture": "lumbar_fracture"}
+MECHANISMS = {"fall": "Fall", "fall_from_height": "Fall from height",
+              "motor_vehicle_collision": "Motor vehicle collision",
+              "sports_injury": "Sports injury", "assault": "Assault"}
+
+# background medication drug -> prescribing specialty. All are immunosuppressants: an ongoing one shows
+# immunosuppression.
+BACKGROUND_DRUGS = {"tacrolimus": "other", "methotrexate": "rheumatology", "prednisone": "pcp"}
+
+
+def lab_range(test: str, sex: str) -> tuple[float, float]:
+    r = LABS[test]["range"]
+    return r[sex] if isinstance(r, dict) else r
+
+
+def _drug(name: str) -> str:
+    return name.split(" ", 1)[0].lower()
+
+
+def shows(spec: dict) -> list[tuple[str, str, int, int, str]]:
+    """Every finding the spec's chart_data shows: (finding, kind, latest day, earliest day, what),
+    where the finding must be dated inside [latest, earliest] days before request (a single day for
+    point-in-time items). Labs whose range depends on sex need a fixed base_patient.sex."""
+    cd, out = spec.get("chart_data") or {}, []
+    sex = spec["base_patient"]["sex"]
+    for lab in cd.get("labs", []):
+        finding = LABS[lab["test"]]["high"]
+        if finding and sex != "any" and lab["value"] > lab_range(lab["test"], sex)[1]:
+            d = lab["days_before_request"]
+            out.append((finding, "labs", d, d, f"{lab['test']} {lab['value']} (high)"))
+    for v in cd.get("vitals", []):
+        d = v["days_before_request"]
+        if v["vital"] == "body_temperature" and v.get("value", 0) >= FEVER_CELSIUS:
+            out.append(("fever", "vitals", d, d, f"temperature {v['value']} C"))
+        if v["vital"] == "body_weight" and v.get("change_percent", 0) <= -WEIGHT_LOSS_PERCENT:
+            out.append(("unexplained_weight_loss", "vitals", d, d,
+                        f"weight {v['change_percent']}% from baseline"))
+    for im in cd.get("imaging", []):
+        d = im["days_before_request"]
+        out += [(f, "imaging", d, d, f"{im['study']} shows {f}") for f in im["shows"]]
+    for h in cd.get("history", []):
+        _, finding, _, persists, _ = HISTORY[h["condition"]]
+        end = 0 if persists else h.get("resolved_days_before_request", 0)
+        out.append((finding, "history", end, h["onset_days_before_request"], h["condition"]))
+    for m in cd.get("background_meds", []):
+        if m.get("end_days_before_request") is None:  # ongoing at the request
+            out.append(("immunosuppression", "background_meds", 0, m["start_days_before_request"],
+                        m["name"]))
+    for p in cd.get("procedures", []):
+        d = p["days_before_request"]
+        out.append((PROCEDURES[p["procedure"]][1], "procedures", d, d, p["procedure"]))
+    for inj in cd.get("injuries", []):
+        d = inj["days_before_request"]
+        out.append(("lumbar_trauma", "injuries", d, d, inj["injury"]))
+    return out
+
+
+def _backers(spec: dict) -> list[tuple[str, str, int, int]]:
+    """Items that can back a FHIR finding: (finding, kind, latest day, earliest day). Like `shows`,
+    plus ended immunosuppressant courses, which may back immunosuppression but don't require it."""
+    out = []
+    for finding, kind, lo, hi, _ in shows(spec):
+        for f in (finding if isinstance(finding, tuple) else (finding,)):
+            out.append((f, kind, lo, hi))
+    for m in (spec.get("chart_data") or {}).get("background_meds", []):
+        if m.get("end_days_before_request") is not None:
+            out.append(("immunosuppression", "background_meds", m["end_days_before_request"],
+                        m["start_days_before_request"]))
+    return out
+
+
+def link_problems(spec: dict) -> list[str]:
+    """Problems with the spec's findings vs chart_data (empty = consistent). See the module doc."""
+    cd = spec.get("chart_data") or {}
+    problems = []
+    fhir = [f for f in spec["findings"] if "fhir" in f.get("documented_in", [])]
+    sex = spec["base_patient"]["sex"]
+
+    for f in fhir:
+        name, d = f["finding"], f["days_before_request"]
+        if name in NOTES_ONLY:
+            problems.append(f"finding {name} is a suspicion or symptom: it cannot be documented in "
+                            "FHIR; use documented_in [\"note\"]")
+        elif name in CHART_BACKED:
+            kinds = CHART_BACKED[name]
+            if not any(b[0] == name and b[2] <= d <= b[3] for b in _backers(spec)):
+                problems.append(f"finding {name} ({d} days before request) is documented in FHIR "
+                                f"but no chart_data {' or '.join(kinds)} item shows it on that day")
+
+    for finding, kind, lo, hi, what in shows(spec):
+        options = finding if isinstance(finding, tuple) else (finding,)
+        if not any(f["finding"] in options and lo <= f["days_before_request"] <= hi for f in fhir):
+            span = f"{lo}" if lo == hi else f"{lo}-{hi}"
+            problems.append(f"chart_data {kind} {what} shows {' or '.join(options)}: list it in "
+                            f"findings with documented_in \"fhir\", {span} days before request")
+
+    if any(LABS[lab["test"]]["high"] for lab in cd.get("labs", [])) and sex == "any":
+        problems.append("chart_data labs with a sex-specific reference range (esr) need "
+                        "base_patient.sex male or female")
+    for h in cd.get("history", []):
+        need = HISTORY[h["condition"]][4]
+        if need and sex != need:
+            problems.append(f"chart_data history {h['condition']} needs base_patient.sex {need}")
+        resolved = h.get("resolved_days_before_request")
+        if resolved is not None and resolved >= h["onset_days_before_request"]:
+            problems.append(f"chart_data history {h['condition']}: resolved_days_before_request must "
+                            "be smaller (later) than onset_days_before_request")
+    for m in cd.get("background_meds", []):
+        if _drug(m["name"]) not in BACKGROUND_DRUGS:
+            problems.append(f"chart_data background_meds {m['name']!r}: only "
+                            f"{sorted(BACKGROUND_DRUGS)} are supported")
+        end = m.get("end_days_before_request")
+        if end is not None and end > m["start_days_before_request"]:
+            problems.append(f"chart_data background_meds {m['name']!r}: ends before it starts")
+    conditions = [h["condition"] for h in cd.get("history", [])]
+    problems += [f"chart_data history lists {c} more than once"
+                 for c in sorted({c for c in conditions if conditions.count(c) > 1})]
+    problems += [f"chart_data background_meds {m['name']!r}: for_condition {m['for_condition']} "
+                 "is not in chart_data history" for m in cd.get("background_meds", [])
+                 if m.get("for_condition") and m["for_condition"] not in conditions]
+    weights = [v for v in cd.get("vitals", []) if v["vital"] == "body_weight"]
+    temps = [v for v in cd.get("vitals", []) if v["vital"] == "body_temperature"]
+    problems += [f"chart_data vitals body_weight on day {v['days_before_request']} needs "
+                 "change_percent (relative to the base patient's last weight)"
+                 for v in weights if "change_percent" not in v]
+    problems += [f"chart_data vitals body_temperature on day {v['days_before_request']} needs value"
+                 for v in temps if "value" not in v]
+    return problems

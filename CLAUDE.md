@@ -164,9 +164,19 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - The MRI ServiceRequest is authored at, and linked to, the orderer's latest in-person visit;
   `mri_request_date` stays the PA submission date.
 - Every pain score belongs to an encounter: a score on a day with no visit gets a short PCP telephone
-  follow-up encounter that day (spec dates are never moved). A FHIR-recorded finding needs an in-person
-  visit that day, or the build fails. A medication trial that starts before any evaluation is
-  patient-reported (`reportedBoolean`, requester = patient).
+  follow-up encounter that day (spec dates are never moved). A FHIR-recorded exam finding needs an
+  in-person visit (evaluation, rehab or ED) that day, or the build fails. A medication trial that starts
+  before any evaluation is patient-reported (`reportedBoolean`, requester = patient).
+- **chart_data** (`data/generators/chart_data.py`; guide section 5b): labs, vitals, imaging, history,
+  procedures, injuries and background_meds become real FHIR evidence (lab/vital Observations,
+  ImagingStudy + DiagnosticReport, problem-list Conditions, surgical/ED Encounters with Procedures or
+  Conditions, ongoing immunosuppressant MedicationRequests), with radiology-report, operative/procedure
+  and ED note slots. **Link rule, both ways:** every chart-class finding documented in FHIR needs a
+  chart_data item showing it (same day; inside the span for history and background meds), and every item
+  that shows a finding needs that finding with `"fhir"`; notes-only findings (suspicions, claudication,
+  post-op symptoms) can never be in FHIR. `link_problems` is pure, so `scripts/validate_schemas.py` runs
+  it on every spec; the builder also refuses chart dates before birth and weight series without a base
+  baseline weight. `ground_truth.py` ignores chart_data.
 - Note slots: `documentation.notes_count` (3-15) DocumentReferences, each with a planned type (verified LOINC),
   date, author and encounter, chosen in priority order: orderer's visit, rehab discharge summaries (only
   if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
@@ -188,7 +198,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   build fails. Reassigning the request date cannot fix a violation (all dates are offsets from it); the
   spec's visits must change.
 - When writing more specs, include findings recorded in FHIR (`documented_in: ["fhir", ...]`) as well as
-  notes-only ones; none of the six pilot specs records a finding in FHIR yet.
+  notes-only ones; none of the seven pilot specs records a finding in FHIR yet.
 
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus

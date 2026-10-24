@@ -9,7 +9,8 @@
     "cpt": "HL7 tx.fhir.org CodeSystem/$lookup (CPT 2023)",
     "hl7": "terminology.hl7.org CodeSystem JSON",
     "us-core": "HL7 tx.fhir.org CodeSystem/$lookup",
-    "icd10cm_billable": "CMS FY2026 ICD-10-CM order file (data/reference/icd10cm), valid-for-HIPAA flag"
+    "icd10cm_billable": "CMS FY2026 ICD-10-CM order file (data/reference/icd10cm), valid-for-HIPAA flag",
+    "dicom-dcm": "HL7 tx.fhir.org CodeSystem/$lookup (DICOM DCM 01)"
   },
   "systems": {
     "rxnorm": "http://www.nlm.nih.gov/research/umls/rxnorm",
@@ -25,7 +26,10 @@
     "condition-category": "http://terminology.hl7.org/CodeSystem/condition-category",
     "condition-clinical": "http://terminology.hl7.org/CodeSystem/condition-clinical",
     "condition-ver-status": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
-    "us-core-docref-category": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category"
+    "us-core-docref-category": "http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category",
+    "dicom-dcm": "http://dicom.nema.org/resources/ontology/DCM",
+    "v2-0074": "http://terminology.hl7.org/CodeSystem/v2-0074",
+    "v3-ObservationInterpretation": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"
   },
   "rxnorm": {
     "naproxen 500 mg": {
@@ -57,6 +61,26 @@
       "code": "310431",
       "display": "gabapentin 300 MG Oral Capsule",
       "tty": "SCD"
+    },
+    "tacrolimus 1 mg": {
+      "code": "198377",
+      "display": "tacrolimus 1 MG Oral Capsule",
+      "tty": "SCD"
+    },
+    "methotrexate 2.5 mg": {
+      "code": "105585",
+      "display": "methotrexate 2.5 MG Oral Tablet",
+      "tty": "SCD"
+    },
+    "prednisone 5 mg": {
+      "code": "312617",
+      "display": "prednisone 5 MG Oral Tablet",
+      "tty": "SCD"
+    },
+    "prednisone 20 mg": {
+      "code": "312615",
+      "display": "prednisone 20 MG Oral Tablet",
+      "tty": "SCD"
     }
   },
   "snomed": {
@@ -71,6 +95,10 @@
     "telephone_encounter": {
       "code": "185317003",
       "display": "Telephone encounter"
+    },
+    "iv_drug_use": {
+      "code": "228388006",
+      "display": "Intravenous drug user"
     }
   },
   "loinc": {
@@ -133,6 +161,42 @@
     "note_ed_nurse": {
       "code": "57053-1",
       "display": "Nurse Emergency department Note"
+    },
+    "body_temperature": {
+      "code": "8310-5",
+      "display": "Body temperature"
+    },
+    "body_weight": {
+      "code": "29463-7",
+      "display": "Body weight"
+    },
+    "esr": {
+      "code": "4537-7",
+      "display": "Erythrocyte [Sedimentation Rate] in Blood by Westergren method"
+    },
+    "crp": {
+      "code": "1988-5",
+      "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+    },
+    "alkaline_phosphatase": {
+      "code": "6768-6",
+      "display": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma"
+    },
+    "wbc": {
+      "code": "6690-2",
+      "display": "Leukocytes [#/volume] in Blood by Automated count"
+    },
+    "note_radiology": {
+      "code": "18748-4",
+      "display": "Diagnostic imaging study"
+    },
+    "note_operative": {
+      "code": "11504-8",
+      "display": "Surgical operation note"
+    },
+    "note_procedure": {
+      "code": "28570-0",
+      "display": "Procedure note"
     }
   },
   "icd10cm": {
@@ -151,6 +215,77 @@
       "display": "Low back pain",
       "billable": false,
       "note": "Retired 2021-10-01: a non-billable header since FY2022. Only for the retired_code trap (order.diagnosis_codes); never code a condition with it."
+    },
+    "breast_cancer": {
+      "code": "C50.919",
+      "display": "Malignant neoplasm of unspecified site of unspecified female breast",
+      "billable": true
+    },
+    "prostate_cancer": {
+      "code": "C61",
+      "display": "Malignant neoplasm of prostate",
+      "billable": true
+    },
+    "lung_cancer": {
+      "code": "C34.90",
+      "display": "Malignant neoplasm of unspecified part of unspecified bronchus or lung",
+      "billable": true
+    },
+    "multiple_myeloma": {
+      "code": "C90.00",
+      "display": "Multiple myeloma not having achieved remission",
+      "billable": true
+    },
+    "rheumatoid_arthritis": {
+      "code": "M06.9",
+      "display": "Rheumatoid arthritis, unspecified",
+      "billable": true
+    },
+    "lupus": {
+      "code": "M32.9",
+      "display": "Systemic lupus erythematosus, unspecified",
+      "billable": true
+    },
+    "ankylosing_spondylitis": {
+      "code": "M45.9",
+      "display": "Ankylosing spondylitis of unspecified sites in spine",
+      "billable": true
+    },
+    "multiple_sclerosis": {
+      "code": "G35.D",
+      "display": "Multiple sclerosis, unspecified",
+      "billable": true,
+      "note": "G35 is a non-billable header from FY2026; G35.D is the unspecified billable code."
+    },
+    "als": {
+      "code": "G12.21",
+      "display": "Amyotrophic lateral sclerosis",
+      "billable": true
+    },
+    "hiv": {
+      "code": "B20",
+      "display": "Human immunodeficiency virus [HIV] disease",
+      "billable": true
+    },
+    "pagets_disease": {
+      "code": "M88.1",
+      "display": "Osteitis deformans of vertebrae",
+      "billable": true
+    },
+    "urinary_tract_infection": {
+      "code": "N39.0",
+      "display": "Urinary tract infection, site not specified",
+      "billable": true
+    },
+    "lower_back_injury": {
+      "code": "S39.92XA",
+      "display": "Unspecified injury of lower back, initial encounter",
+      "billable": true
+    },
+    "lumbar_fracture": {
+      "code": "S32.009A",
+      "display": "Unspecified fracture of unspecified lumbar vertebra, initial encounter for closed fracture",
+      "billable": true
     }
   },
   "cpt": {
@@ -185,6 +320,42 @@
     "chiropractic_manipulation": {
       "code": "98940",
       "display": "Chiropractic manipulative treatment (CMT); spinal, 1-2 regions"
+    },
+    "xray_lumbar": {
+      "code": "72100",
+      "display": "Radiologic examination, spine, lumbosacral; 2 or 3 views"
+    },
+    "ct_lumbar": {
+      "code": "72131",
+      "display": "Computed tomography, lumbar spine; without contrast material"
+    },
+    "bone_scan": {
+      "code": "78306",
+      "display": "Bone and/or joint imaging; whole body"
+    },
+    "spect": {
+      "code": "78803",
+      "display": "Radiopharmaceutical localization of tumor, inflammatory process or distribution of radiopharmaceutical agent(s) (includes vascular flow and blood pool imaging, when performed); tomographic (SPECT), single area (eg, head, neck, chest, pelvis) or acquisition, single day imaging"
+    },
+    "lumbar_laminectomy": {
+      "code": "63047",
+      "display": "Laminectomy, facetectomy and foraminotomy (unilateral or bilateral with decompression of spinal cord, cauda equina and/or nerve root[s], [eg, spinal or lateral recess stenosis]), single vertebral segment; lumbar"
+    },
+    "lumbar_discectomy": {
+      "code": "63030",
+      "display": "Laminotomy (hemilaminectomy), with decompression of nerve root(s), including partial facetectomy, foraminotomy and/or excision of herniated intervertebral disc; 1 interspace, lumbar"
+    },
+    "lumbar_fusion": {
+      "code": "22612",
+      "display": "Arthrodesis, posterior or posterolateral technique, single interspace; lumbar (with lateral transverse technique, when performed)"
+    },
+    "lumbar_epidural_injection": {
+      "code": "62323",
+      "display": "Injection(s), of diagnostic or therapeutic substance(s) (eg, anesthetic, antispasmodic, opioid, steroid, other solution), not including neurolytic substances, including needle or catheter placement, interlaminar epidural or subarachnoid, lumbar or sacral (caudal); with imaging guidance (ie, fluoroscopy or CT)"
+    },
+    "lumbar_transforaminal_injection": {
+      "code": "64483",
+      "display": "Injection(s), anesthetic agent(s) and/or steroid; transforaminal epidural, with imaging guidance (fluoroscopy or CT), lumbar or sacral, single level"
     }
   },
   "v2-0360": {
@@ -221,6 +392,14 @@
     "VR": {
       "code": "VR",
       "display": "virtual"
+    },
+    "IMP": {
+      "code": "IMP",
+      "display": "inpatient encounter"
+    },
+    "EMER": {
+      "code": "EMER",
+      "display": "emergency"
     }
   },
   "subscriber-relationship": {
@@ -243,18 +422,38 @@
     "exam": {
       "code": "exam",
       "display": "Exam"
+    },
+    "laboratory": {
+      "code": "laboratory",
+      "display": "Laboratory"
+    },
+    "imaging": {
+      "code": "imaging",
+      "display": "Imaging"
     }
   },
   "condition-category": {
     "encounter-diagnosis": {
       "code": "encounter-diagnosis",
       "display": "Encounter Diagnosis"
+    },
+    "problem-list-item": {
+      "code": "problem-list-item",
+      "display": "Problem List Item"
     }
   },
   "condition-clinical": {
     "active": {
       "code": "active",
       "display": "Active"
+    },
+    "resolved": {
+      "code": "resolved",
+      "display": "Resolved"
+    },
+    "remission": {
+      "code": "remission",
+      "display": "Remission"
     }
   },
   "condition-ver-status": {
@@ -268,6 +467,44 @@
     "clinical-note": {
       "code": "clinical-note",
       "display": "Clinical Note"
+    }
+  },
+  "dicom-dcm": {
+    "DX": {
+      "code": "DX",
+      "display": "Digital Radiography"
+    },
+    "CT": {
+      "code": "CT",
+      "display": "Computed Tomography"
+    },
+    "MR": {
+      "code": "MR",
+      "display": "Magnetic Resonance"
+    },
+    "NM": {
+      "code": "NM",
+      "display": "Nuclear Medicine"
+    }
+  },
+  "v2-0074": {
+    "RAD": {
+      "code": "RAD",
+      "display": "Radiology"
+    }
+  },
+  "v3-ObservationInterpretation": {
+    "H": {
+      "code": "H",
+      "display": "High"
+    },
+    "L": {
+      "code": "L",
+      "display": "Low"
+    },
+    "N": {
+      "code": "N",
+      "display": "Normal"
     }
   }
 }

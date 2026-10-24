@@ -187,6 +187,7 @@
       "type": "array",
       "items": {"$ref": "#/$defs/finding_entry"}
     },
+    "chart_data": {"$ref": "#/$defs/chart_data"},
     "documentation": {
       "type": "object",
       "additionalProperties": false,
@@ -218,6 +219,120 @@
     }
   },
   "$defs": {
+    "chart_data": {
+      "description": "Concrete chart evidence the builder injects (data/generators/chart_data.py). The link rule: every finding documented in FHIR that is chart evidence needs a chart_data item showing it, and every item that shows a finding needs that finding listed with documented_in fhir, on the same day (inside the span for history and background_meds). Normal results show nothing and are allowed. ground_truth.py ignores chart_data.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["test", "days_before_request", "value"],
+            "properties": {
+              "test": {"enum": ["alkaline_phosphatase", "crp", "esr", "wbc"]},
+              "days_before_request": {"$ref": "#/$defs/days"},
+              "value": {"type": "number", "minimum": 0, "description": "esr mm/h, crp mg/L, alkaline_phosphatase U/L, wbc 10*3/uL. The builder adds the reference range and a high/low/normal interpretation; an ESR above the range (male 0-15, female 0-20) shows elevated_esr."}
+            }
+          }
+        },
+        "vitals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["vital", "days_before_request"],
+            "properties": {
+              "vital": {"enum": ["body_temperature", "body_weight"]},
+              "days_before_request": {"$ref": "#/$defs/days"},
+              "value": {"type": "number", "minimum": 30, "maximum": 45, "description": "body_temperature only, degrees Celsius; >= 38.0 shows fever."},
+              "change_percent": {"type": "number", "minimum": -50, "maximum": 50, "description": "body_weight only: percent change from the base patient's latest Synthea body weight before the first injected reading; <= -5 shows unexplained_weight_loss."}
+            },
+            "allOf": [
+              {"if": {"properties": {"vital": {"const": "body_temperature"}}},
+               "then": {"required": ["value"], "not": {"required": ["change_percent"]}}},
+              {"if": {"properties": {"vital": {"const": "body_weight"}}},
+               "then": {"required": ["change_percent"], "not": {"required": ["value"]}}}
+            ]
+          }
+        },
+        "imaging": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["study", "days_before_request", "impression", "shows"],
+            "properties": {
+              "study": {"enum": ["bone_scan", "ct_lumbar", "mri_lumbar", "spect", "xray_lumbar"]},
+              "days_before_request": {"$ref": "#/$defs/days"},
+              "impression": {"type": "string", "minLength": 10, "description": "The radiologist's impression: DiagnosticReport.conclusion, and the basis of the radiology report the note writer writes."},
+              "shows": {
+                "description": "Findings this study shows; each must be in findings with documented_in fhir on the same day. Empty for a normal or non-qualifying study.",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {"enum": ["hardware_failure_concern", "pagets_disease", "positive_bone_scan_or_suspicious_lesion", "radiologic_spinal_stenosis", "radiologic_spondylolysis_or_spondylolisthesis", "schmorls_node_followup", "spinal_cyst_or_mass"]}
+              }
+            }
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["condition", "onset_days_before_request"],
+            "properties": {
+              "condition": {"enum": ["als", "ankylosing_spondylitis", "breast_cancer", "hiv", "iv_drug_use", "lung_cancer", "lupus", "multiple_myeloma", "multiple_sclerosis", "pagets_disease", "prostate_cancer", "rheumatoid_arthritis", "urinary_tract_infection"]},
+              "onset_days_before_request": {"$ref": "#/$defs/days"},
+              "resolved_days_before_request": {"$ref": "#/$defs/days", "description": "Optional: when it resolved (cancer: remission). Cancer, rheumatologic, neurologic, HIV, Paget's and IV drug use history still count after it; a UTI counts only until it resolves."}
+            }
+          }
+        },
+        "procedures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["procedure", "days_before_request"],
+            "properties": {
+              "procedure": {"enum": ["lumbar_discectomy", "lumbar_epidural_injection", "lumbar_fusion", "lumbar_laminectomy", "lumbar_transforaminal_injection"]},
+              "days_before_request": {"$ref": "#/$defs/days"},
+              "level": {"enum": ["L1-L2", "L2-L3", "L3-L4", "L4-L5", "L5-S1"]}
+            }
+          }
+        },
+        "injuries": {
+          "description": "Significant lumbar trauma only (each shows lumbar_trauma), seen in the ED. Ordinary lifting strains are not injuries here.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["injury", "mechanism", "days_before_request"],
+            "properties": {
+              "injury": {"enum": ["lower_back_injury", "lumbar_fracture"]},
+              "mechanism": {"enum": ["assault", "fall", "fall_from_height", "motor_vehicle_collision", "sports_injury"]},
+              "days_before_request": {"$ref": "#/$defs/days"}
+            }
+          }
+        },
+        "background_meds": {
+          "description": "Ongoing (non-trial) immunosuppressants. One still taken on the request date shows immunosuppression.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "start_days_before_request"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^(tacrolimus|methotrexate|prednisone) [0-9]+(\\.[0-9]+)? mg( |$)", "description": "Same format as medication_trials (drug strength sig); the code comes from verified_codes.json."},
+              "start_days_before_request": {"$ref": "#/$defs/days"},
+              "end_days_before_request": {"type": ["integer", "null"], "minimum": 0, "description": "null or omitted = still taking it on the request date."},
+              "for_condition": {"enum": ["als", "ankylosing_spondylitis", "breast_cancer", "hiv", "iv_drug_use", "lung_cancer", "lupus", "multiple_myeloma", "multiple_sclerosis", "pagets_disease", "prostate_cancer", "rheumatoid_arthritis", "urinary_tract_infection"], "description": "Optional: the chart_data history condition it treats (MedicationRequest.reasonReference)."}
+            }
+          }
+        }
+      }
+    },
     "conflict": {
       "type": "object",
       "additionalProperties": false,

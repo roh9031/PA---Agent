@@ -77,7 +77,7 @@ def test_order_member_chosen_not_addenda():
 
 def test_sanity_on_parsed_rows(rows):
     checks = icd.sanity(rows)
-    assert checks[0].startswith("total codes: 7 ")
+    assert checks[0].startswith("total codes: 21 ")
     assert all(c.startswith("OK") for c in checks[1:])
     assert icd.sanity([r for r in rows if r["code"] != "M5416"])[3].startswith("MISSING")
 

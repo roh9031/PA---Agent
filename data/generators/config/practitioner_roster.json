@@ -39,6 +39,12 @@
     {"id": "rn-ed-02", "given": "Tomas", "family": "Herrera", "credential": "RN", "specialty": "emergency_medicine"},
     {"id": "rn-op-01", "given": "Rosa", "family": "Iglesias", "credential": "RN", "specialty": "outpatient_nursing"},
     {"id": "rn-op-02", "given": "Daniel", "family": "Okafor", "credential": "RN", "specialty": "outpatient_nursing"},
-    {"id": "rn-op-03", "given": "Priya", "family": "Raman", "credential": "RN", "specialty": "outpatient_nursing"}
+    {"id": "rn-op-03", "given": "Priya", "family": "Raman", "credential": "RN", "specialty": "outpatient_nursing"},
+    {"id": "rad-md-01", "given": "Celeste", "family": "Moreau", "credential": "MD", "specialty": "radiology"},
+    {"id": "rad-md-02", "given": "Samuel", "family": "Achterberg", "credential": "MD", "specialty": "radiology"},
+    {"id": "spine-md-01", "given": "Nikhil", "family": "Ramaswamy", "credential": "MD", "specialty": "spine_surgery"},
+    {"id": "spine-md-02", "given": "Ingrid", "family": "Solberg", "credential": "MD", "specialty": "spine_surgery"},
+    {"id": "onc-md-01", "given": "Beatrice", "family": "Kowalski", "credential": "MD", "specialty": "oncology"},
+    {"id": "onc-md-02", "given": "Emeka", "family": "Nwosu", "credential": "MD", "specialty": "oncology"}
   ]
 }

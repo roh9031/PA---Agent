@@ -5,3 +5,17 @@
 20087 M5450   1 Low back pain, unspecified                                   Low back pain, unspecified
 57427 S72001A 1 Fracture of unsp part of neck of right femur, init           Fracture of unspecified part of neck of right femur, initial encounter for closed fracture
 33814 S06816D 1 Inj r int crtd,intcr w LOC >24 hr w/o ret consc w surv, subs Injury of right internal carotid artery, intracranial portion, not elsewhere classified with loss of consciousness greater than 24 hours without return to pre-existing conscious level with patient surviving, subsequent encounter
+00838 B20     1 Human immunodeficiency virus [HIV] disease                   Human immunodeficiency virus [HIV] disease
+01494 C3490   1 Malignant neoplasm of unsp part of unsp bronchus or lung     Malignant neoplasm of unspecified part of unspecified bronchus or lung
+01893 C50919  1 Malignant neoplasm of unsp site of unspecified female breast Malignant neoplasm of unspecified site of unspecified female breast
+01952 C61     1 Malignant neoplasm of prostate                               Malignant neoplasm of prostate
+02687 C9000   1 Multiple myeloma not having achieved remission               Multiple myeloma not having achieved remission
+06331 G1221   1 Amyotrophic lateral sclerosis                                Amyotrophic lateral sclerosis
+06440 G35D    1 Multiple sclerosis, unspecified                              Multiple sclerosis, unspecified
+16868 M069    1 Rheumatoid arthritis, unspecified                            Rheumatoid arthritis, unspecified
+19360 M329    1 Systemic lupus erythematosus, unspecified                    Systemic lupus erythematosus, unspecified
+19625 M459    1 Ankylosing spondylitis of unspecified sites in spine         Ankylosing spondylitis of unspecified sites in spine
+23881 M881    1 Osteitis deformans of vertebrae                              Osteitis deformans of vertebrae
+25113 N390    1 Urinary tract infection, site not specified                  Urinary tract infection, site not specified
+38980 S32009A 1 Unsp fracture of unsp lumbar vertebra, init for clos fx      Unspecified fracture of unspecified lumbar vertebra, initial encounter for closed fracture
+41490 S3992XA 1 Unspecified injury of lower back, initial encounter          Unspecified injury of lower back, initial encounter

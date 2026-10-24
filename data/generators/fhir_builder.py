@@ -16,15 +16,27 @@ with these resources appended to the base transaction bundle:
 - A MedicationRequest per medication trial, requested by the clinician of the latest evaluation on or
   before its start (linked to that encounter only if on the same day). A trial that starts before any
   evaluation is patient-reported (reportedBoolean, requester = the patient).
-- Observations for pain scores (LOINC 72514-3, shaped like Synthea's) and for findings documented in FHIR.
-  Every pain score belongs to an encounter: a score on a day with no visit gets a short PCP telephone
-  follow-up encounter that day. A FHIR-recorded finding needs an in-person visit that day.
+- Observations for pain scores (LOINC 72514-3, shaped like Synthea's) and exam Observations for exam
+  findings documented in FHIR. Every pain score belongs to an encounter: a score on a day with no
+  visit gets a short PCP telephone follow-up encounter that day. A FHIR-recorded exam finding needs an
+  in-person visit (evaluation, rehab or ED) that day.
+- chart_data (see chart_data.py for the link rule, checked first; any disagreement fails the build):
+  labs (laboratory Observation with reference range and H/L/N interpretation) and vitals
+  (temperature; body weight as a percent change from the base patient's last Synthea weight), taken
+  at that day's evaluation / ED visit or else a nurse visit; imaging (radiology Encounter +
+  ImagingStudy + DiagnosticReport with the impression); procedures (surgical or pain-management
+  Encounter + Procedure; inpatient for surgery with a stay); injuries (ED Encounter, or that day's ED
+  evaluation, + injury Condition); history (problem-list Condition with onset and abatement, asserted
+  by the right specialist, may be years before the request but not before birth); background_meds
+  (ongoing immunosuppressant MedicationRequest). Encounters before the episode's onset have no
+  low-back-pain reason.
 - A ServiceRequest for the MRI, authored at the orderer's latest in-person visit and linked to it
   (mri_request_date remains the PA submission date). That visit must be at most ORDER_MAX_DAYS (14)
   days before mri_request_date, or the build fails. order.diagnosis_codes, if given, become its
   reasonCode (verified codes only; the retired M54.5 is allowed for the retired_code trap).
 - documentation.notes_count empty DocumentReference slots, each with a planned note type (verified
-  LOINC), date, author and encounter for the note writer (see NOTE PLAN below). A discharge-summary slot
+  LOINC), date, author and encounter for the note writer (see NOTE PLAN below); radiology reports and
+  operative / procedure notes point at their DiagnosticReport / Procedure (context.related). A discharge-summary slot
   exists only when the spec's rehab course has discharge_summary: true. Bundles with empty slots must
   not be loaded into HAPI (empty_note_slots).
 
@@ -50,6 +62,7 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
+from data.generators import chart_data as cdm
 from data.generators import payers
 from data.generators.build_patient_index import ADMIN_TYPES, walk_dates
 
@@ -78,8 +91,11 @@ SPECIALTY_TEXT = {
     "pain_management": "Pain management", "neurology": "Neurology", "neurosurgery": "Neurosurgery",
     "physiatry": "Physical medicine and rehabilitation", "emergency_medicine": "Emergency medicine",
     "chiropractic": "Chiropractic", "physical_therapy": "Physical therapy", "other": "Other",
-    "outpatient_nursing": "Outpatient nursing",
+    "outpatient_nursing": "Outpatient nursing", "radiology": "Radiology",
+    "spine_surgery": "Spine surgery", "oncology": "Oncology",
 }
+CLINICAL_KINDS = ("eval", "rehab", "telephone", "ed")  # visits pain scores can belong to
+EXAM_KINDS = ("eval", "rehab", "ed")  # in-person visits where the patient is examined
 FACILITY_NAMES = {
     "cospt_back_neck": "Center for Orthopedic & Sports Physical Therapy (COSPT) Back and Neck Program",
     "tmh_outpatient_rehab": "Tallahassee Memorial Hospital Outpatient Rehab",
@@ -97,7 +113,9 @@ class BuildError(Exception):
 
 
 # Note plan (documentation.notes_count slots), filled in priority order:
-#   1 the orderer's visit (the MRI order)   2 rehab discharge summaries (only if discharge_summary)
+#   1 the orderer's visit (the MRI order)   2 rehab discharge summaries (only if discharge_summary),
+#                                             radiology reports, operative / procedure notes and
+#                                             ED notes for injuries (chart_data)
 #   3 rehab initial evaluations             4 every evaluation visit
 #   5 telephone follow-ups                  6 rehab progress notes, spread across the course
 #   7 ED triage / ED nursing / outpatient nursing intake notes at evaluation visits
@@ -119,6 +137,13 @@ def _note_type(visit: dict, role: str) -> tuple[str, str] | None:
     kind, specialty = visit["kind"], visit["specialty"]
     if kind == "telephone":
         return ("note_telephone", "PCP telephone follow-up note") if role == "main" else None
+    if kind in ("imaging", "procedure", "nurse"):
+        if role != "main" or kind == "nurse":
+            return None
+        if kind == "imaging":
+            return ("note_radiology", "Radiology report")
+        return ("note_operative", "Operative note") if visit["surgery"] else (
+            "note_procedure", "Procedure note")
     if kind == "rehab":
         if role == "main":
             role = "initial" if visit["index"] == 0 else "progress"
@@ -186,6 +211,8 @@ class Builder:
         self.base = copy.deepcopy(base)  # payer relabelling edits base claims; never touch the input
         patient = next(e for e in base["entry"] if e["resource"]["resourceType"] == "Patient")
         self.patient = {"reference": patient["fullUrl"]}
+        self.sex = patient["resource"].get("gender")
+        self.birth = date.fromisoformat(patient["resource"]["birthDate"])
         self.entries: list[dict] = []
         self.practitioners: dict[str, str] = {}  # role -> reference
         self.people: dict[str, str] = {}  # roster id -> reference
@@ -316,26 +343,33 @@ class Builder:
         return self.practitioner(f"nurse-{setting}", {"RN"}, setting)
 
     def encounter(self, key: str, d: date, practitioner: dict, service: str, *, kind: str,
-                  specialty: str, provider: dict | None = None, **visit) -> dict:
-        """Add an Encounter and record it as a visit (kind: eval / rehab / telephone)."""
+                  specialty: str, provider: dict | None = None, cls: str | None = None,
+                  hours: tuple[str, str] | None = None, end: date | None = None,
+                  reason: str | None = "condition-lbp", **visit) -> dict:
+        """Add an Encounter and record it as a visit (kind: eval / rehab / telephone, or for
+        chart_data: ed / imaging / procedure / nurse). `reason` is the local key of the Condition
+        it is for (None for none)."""
         phone = kind == "telephone"
+        start_time, end_time = hours or (("14:00:00", "14:10:00") if phone
+                                         else ("09:00:00", "09:30:00"))
         ref = self.add(key, {
             "resourceType": "Encounter",
             "status": "finished",
-            "class": self.coding("v3-ActCode", "VR" if phone else "AMB"),
+            "class": self.coding("v3-ActCode", cls or ("VR" if phone else "AMB")),
             "type": [self.concept("snomed", "telephone_encounter" if phone
                                   else "encounter_for_problem")],
             "serviceType": {"text": service},
             "subject": self.patient,
             "participant": [{"individual": practitioner}],
-            "period": {"start": self.at(d, "14:00:00" if phone else "09:00:00"),
-                       "end": self.at(d, "14:10:00" if phone else "09:30:00")},
-            "reasonReference": [self.ref("condition-lbp")],
+            "period": {"start": self.at(d, start_time), "end": self.at(end or d, end_time)},
+            **({"reasonReference": [self.ref(reason)]} if reason else {}),
             **({"serviceProvider": provider} if provider else {}),
         })
-        self.on_date.setdefault(d, ref["reference"])
+        if kind in CLINICAL_KINDS:
+            self.on_date.setdefault(d, ref["reference"])
         self.visits.append({"date": d, "kind": kind, "specialty": specialty,
-                            "practitioner": practitioner["reference"], "encounter": ref, **visit})
+                            "practitioner": practitioner["reference"], "encounter": ref,
+                            "hours": (start_time, end_time), **visit})
         return ref
 
     def telephone(self, d: date) -> dict:
@@ -362,6 +396,9 @@ class Builder:
             last = [v for v in rehab if v["course"] == c][-1]
             if last["discharge_summary"]:
                 offer(last, "discharge", 2)
+        for v in visits:
+            if v["kind"] in ("imaging", "procedure", "ed"):
+                offer(v, "main", 2)
         for c in courses:
             offer(next(v for v in rehab if v["course"] == c), "main", 3)
         for v in visits:
@@ -376,7 +413,7 @@ class Builder:
             for v in _spread(middle):
                 offer(v, "main", 6)
         for v in visits:
-            if v["kind"] == "eval":
+            if v["kind"] in ("eval", "ed"):
                 for role in ("triage", "nurse"):
                     offer(v, role, 7)
         if len(candidates) < count:
@@ -384,6 +421,247 @@ class Builder:
                              "notes can be planned from its visits")
         chosen = candidates[:count]
         return sorted(chosen, key=lambda c: (c["visit"]["date"], c["priority"]))
+
+    # --- chart_data (data/generators/chart_data.py) ----------------------------------------------
+
+    def quantity(self, value: float, unit: str) -> dict:
+        return {"value": value, "unit": unit, "system": "http://unitsofmeasure.org", "code": unit}
+
+    @staticmethod
+    def later(time: str, minutes: int) -> str:
+        h, m, _ = map(int, time.split(":"))
+        total = min(h * 60 + m + minutes, 23 * 60 + 59)
+        return f"{total // 60:02d}:{total % 60:02d}:00"
+
+    def clinic_visit(self, d: date) -> dict:
+        """The visit where vitals / labs on `d` are taken: that day's evaluation or ED visit, else a
+        short outpatient nurse visit (one per day)."""
+        visit = next((v for v in self.visits_on(d) if v["kind"] in ("eval", "ed", "nurse")), None)
+        if visit is None:
+            self.encounter(f"nurse-{d.isoformat()}", d, self.nurse("outpatient"),
+                           "Nurse visit (vitals and labs)", kind="nurse",
+                           specialty="outpatient_nursing", hours=("08:00:00", "08:15:00"),
+                           reason=None)
+            visit = self.visits[-1]
+        return visit
+
+    def base_weights(self) -> list[tuple[date, float]]:
+        out = []
+        for e in self.base["entry"]:
+            r = e["resource"]
+            if (r["resourceType"] == "Observation" and r.get("effectiveDateTime")
+                    and any(c.get("code") == self.codes["loinc"]["body_weight"]["code"]
+                            for c in r.get("code", {}).get("coding", []))):
+                q = r.get("valueQuantity", {})
+                if q.get("unit") != "kg":
+                    raise BuildError(f"{self.case}: base body weight in {q.get('unit')!r}, not kg")
+                out.append((date.fromisoformat(r["effectiveDateTime"][:10]), q["value"]))
+        return sorted(out)
+
+    def chart(self, onset: date) -> None:
+        """Inject spec.chart_data. The link rule was checked before (chart_data.link_problems)."""
+        cd = self.spec.get("chart_data") or {}
+        all_days = [x[k] for items in cd.values() for x in items for k in x
+                    if k.endswith("days_before_request") and x[k] is not None]
+        if all_days and self.day(max(all_days)) < self.birth:
+            raise BuildError(f"{self.case}: chart_data dated {self.day(max(all_days))}, before the "
+                             f"patient's birth ({self.birth})")
+
+        def reason(d: date) -> str | None:
+            return "condition-lbp" if d >= onset else None
+
+        for i, inj in enumerate(cd.get("injuries", [])):
+            d = self.day(inj["days_before_request"])
+            key = f"injury-{i}"
+            ed = next((v for v in self.visits_on(d) if v["kind"] == "eval"
+                       and v["specialty"] == "emergency_medicine"), None)
+            if ed:
+                enc, prac = ed["encounter"], {"reference": ed["practitioner"]}
+            else:
+                prac = self.evaluator("emergency_medicine")
+                enc = self.encounter(f"{key}-ed", d, prac, "Emergency medicine", kind="ed",
+                                     specialty="emergency_medicine", cls="EMER",
+                                     hours=("18:00:00", "21:00:00"), reason=key)
+            recent = inj["days_before_request"] <= 90
+            self.add(key, {
+                "resourceType": "Condition",
+                "clinicalStatus": self.concept("condition-clinical",
+                                               "active" if recent else "resolved"),
+                "verificationStatus": self.concept("condition-ver-status", "confirmed"),
+                "category": [self.concept("condition-category", "encounter-diagnosis")],
+                "code": self.concept("icd10cm", cdm.INJURIES[inj["injury"]]),
+                "subject": self.patient,
+                "encounter": enc,
+                "onsetDateTime": self.at(d, "17:00:00"),
+                "recordedDate": self.at(d, "18:30:00"),
+                "asserter": prac,
+                "note": [{"text": f"Mechanism: {cdm.MECHANISMS[inj['mechanism']]}"}],
+            })
+
+        for i, im in enumerate(cd.get("imaging", [])):
+            d = self.day(im["days_before_request"])
+            cpt, modality, label = cdm.IMAGING[im["study"]]
+            rad = self.practitioner("radiologist", {"MD"}, "radiology")
+            enc = self.encounter(f"imaging-{i}", d, rad, f"Radiology ({label})", kind="imaging",
+                                 specialty="radiology", hours=("11:00:00", "11:30:00"),
+                                 reason=reason(d))
+            study = self.add(f"imaging-{i}-study", {
+                "resourceType": "ImagingStudy",
+                "status": "available",
+                "modality": [self.coding("dicom-dcm", modality)],
+                "subject": self.patient,
+                "encounter": enc,
+                "started": self.at(d, "11:05:00"),
+                "procedureCode": [self.concept("cpt", cpt)],
+                "interpreter": [rad],
+                "description": label,
+            })
+            self.visits[-1]["related"] = self.add(f"imaging-{i}-report", {
+                "resourceType": "DiagnosticReport",
+                "status": "final",
+                "category": [self.concept("v2-0074", "RAD")],
+                "code": self.concept("cpt", cpt),
+                "subject": self.patient,
+                "encounter": enc,
+                "effectiveDateTime": self.at(d, "11:05:00"),
+                "issued": self.at(d, "15:00:00"),
+                "performer": [rad],
+                "resultsInterpreter": [rad],
+                "imagingStudy": [study],
+                "conclusion": im["impression"],
+            })
+
+        for i, pr in enumerate(cd.get("procedures", [])):
+            d = self.day(pr["days_before_request"])
+            cpt, _, specialty, stay, surgery = cdm.PROCEDURES[pr["procedure"]]
+            end = d + timedelta(days=stay)
+            if end > self.request:
+                raise BuildError(f"{self.case}: {pr['procedure']} on {d} needs a {stay}-day stay, "
+                                 "which ends after mri_request_date")
+            prac = (self.practitioner("spine-surgeon", {"MD", "DO"}, specialty) if surgery
+                    else self.evaluator(specialty))
+            enc = self.encounter(f"procedure-{i}", d, prac, SPECIALTY_TEXT[specialty]
+                                 + ("" if surgery else " (procedure)"), kind="procedure",
+                                 specialty=specialty, cls="IMP" if stay else "AMB",
+                                 hours=("07:30:00", "15:00:00"), end=end, reason=reason(d),
+                                 surgery=surgery)
+            self.visits[-1]["related"] = self.add(f"procedure-{i}-procedure", {
+                "resourceType": "Procedure",
+                "status": "completed",
+                "code": self.concept("cpt", cpt),
+                "subject": self.patient,
+                "encounter": enc,
+                "performedPeriod": {"start": self.at(d, "08:00:00"),
+                                    "end": self.at(d, "10:30:00")},
+                "performer": [{"actor": prac}],
+                **({"note": [{"text": f"Level: {pr['level']}"}]} if pr.get("level") else {}),
+            })
+
+        asserters = {}
+        for h in cd.get("history", []):
+            (system, code_key), finding, specialty, _, _ = cdm.HISTORY[h["condition"]]
+            asserters[h["condition"]] = prac = self.evaluator(specialty)
+            onset_d = self.day(h["onset_days_before_request"])
+            resolved = h.get("resolved_days_before_request")
+            status = ("active" if resolved is None
+                      else "remission" if finding == "cancer_history" else "resolved")
+            c = self.coding(system, code_key)
+            self.add(f"history-{h['condition']}", {
+                "resourceType": "Condition",
+                "clinicalStatus": self.concept("condition-clinical", status),
+                "verificationStatus": self.concept("condition-ver-status", "confirmed"),
+                "category": [self.concept("condition-category", "problem-list-item")],
+                "code": {"coding": [c], "text": c["display"]},
+                "subject": self.patient,
+                "onsetDateTime": self.at(onset_d),
+                **({"abatementDateTime": self.at(self.day(resolved))}
+                   if resolved is not None else {}),
+                "recordedDate": self.at(onset_d),
+                "asserter": prac,
+            })
+
+        for i, med in enumerate(cd.get("background_meds", [])):
+            m = MED_NAME.match(med["name"])
+            key = f"{m['drug']} {m['strength']}" if m else None
+            if key not in self.codes["rxnorm"]:
+                raise BuildError(f"{self.case}: no verified RxNorm code for {med['name']!r}; add it "
+                                 "to config/verified_codes.json after checking it with RxNav")
+            rx = self.coding("rxnorm", key)
+            start = self.day(med["start_days_before_request"])
+            end_days = med.get("end_days_before_request")
+            treats = med.get("for_condition")
+            prescriber = (asserters[treats] if treats
+                          else self.evaluator(cdm.BACKGROUND_DRUGS[m["drug"]]))
+            self.add(f"background-med-{i}", {
+                "resourceType": "MedicationRequest",
+                "status": "active" if end_days is None else "completed",
+                "intent": "order",
+                "medicationCodeableConcept": {"coding": [rx], "text": rx["display"]},
+                "subject": self.patient,
+                "authoredOn": self.at(start),
+                "requester": prescriber,
+                **({"reasonReference": [self.ref(f"history-{treats}")]} if treats else {}),
+                "dosageInstruction": [{"text": m["sig"] or med["name"]}],
+                "dispenseRequest": {"validityPeriod": {
+                    "start": self.at(start),
+                    **({"end": self.at(self.day(end_days))} if end_days is not None else {})}},
+            })
+
+        for i, lab in enumerate(cd.get("labs", [])):
+            d = self.day(lab["days_before_request"])
+            unit = cdm.LABS[lab["test"]]["unit"]
+            lo, hi = cdm.lab_range(lab["test"], self.sex)
+            flag = "H" if lab["value"] > hi else "L" if lab["value"] < lo else "N"
+            visit = self.clinic_visit(d)
+            self.add(f"lab-{i}", {
+                "resourceType": "Observation",
+                "status": "final",
+                "category": [self.concept("observation-category", "laboratory")],
+                "code": self.concept("loinc", lab["test"]),
+                "subject": self.patient,
+                "encounter": visit["encounter"],
+                "effectiveDateTime": self.at(d, self.later(visit["hours"][0], 10)),
+                "issued": self.at(d, self.later(visit["hours"][0], 240)),
+                "valueQuantity": self.quantity(lab["value"], unit),
+                "interpretation": [self.concept("v3-ObservationInterpretation", flag)],
+                "referenceRange": [{"low": self.quantity(lo, unit),
+                                    "high": self.quantity(hi, unit)}],
+            })
+
+        weights = sorted((v for v in cd.get("vitals", []) if v["vital"] == "body_weight"),
+                         key=lambda v: -v["days_before_request"])
+        baseline = None
+        if weights:
+            first = self.day(weights[0]["days_before_request"])
+            base = self.base_weights()
+            before = [w for w in base if w[0] < first]
+            inside = [w for w in base if w[0] >= first]
+            if not before:
+                raise BuildError(f"{self.case}: no base body weight before {first} to use as the "
+                                 "baseline for chart_data body_weight")
+            if inside:
+                raise BuildError(f"{self.case}: base body weight(s) on {[str(w[0]) for w in inside]}"
+                                 f" fall inside the injected weight series (from {first}); start "
+                                 "the series after them")
+            baseline = before[-1][1]
+        for i, v in enumerate(cd.get("vitals", [])):
+            d = self.day(v["days_before_request"])
+            visit = self.clinic_visit(d)
+            if v["vital"] == "body_weight":
+                value = round(baseline * (1 + v["change_percent"] / 100), 1)
+            else:
+                value = v["value"]
+            self.add(f"vital-{i}", {
+                "resourceType": "Observation",
+                "status": "final",
+                "category": [self.concept("observation-category", "vital-signs")],
+                "code": self.concept("loinc", v["vital"]),
+                "subject": self.patient,
+                "encounter": visit["encounter"],
+                "effectiveDateTime": self.at(d, self.later(visit["hours"][0], 5)),
+                "issued": self.at(d, self.later(visit["hours"][0], 5)),
+                "valueQuantity": self.quantity(value, cdm.VITALS[v["vital"]]["unit"]),
+            })
 
     def relabel_payers(self) -> None:
         """Relabel the payer on base Claims/EOBs inside the CHP coverage window to CHP and tag them
@@ -406,6 +684,12 @@ class Builder:
         if late:
             raise BuildError(f"{self.case}: {len(late)} base resource date(s) after "
                              f"mri_request_date {self.request}, e.g. {late[:3]}")
+        link = cdm.link_problems(spec)
+        if link:
+            raise BuildError(f"{self.case}: findings and chart_data disagree: {'; '.join(link)}")
+        if spec["base_patient"]["sex"] not in ("any", self.sex):
+            raise BuildError(f"{self.case}: spec sex {spec['base_patient']['sex']} but base "
+                             f"patient is {self.sex}")
         self.relabel_payers()
         onset = self.day(ep["onset_days_before_request"])
         orderer = self.orderer()
@@ -495,6 +779,8 @@ class Builder:
                     "reasonReference": [self.ref("condition-lbp")],
                 })
 
+        self.chart(onset)
+
         for i, med in enumerate(spec["medication_trials"]):
             m = MED_NAME.match(med["name"])
             key = f"{m['drug']} {m['strength']}" if m else None
@@ -532,7 +818,8 @@ class Builder:
             d = self.day(score["days_before_request"])
             if d not in self.on_date:  # every pain score belongs to an encounter
                 self.telephone(d)
-            when = "14:05:00" if self.visits_on(d)[0]["kind"] == "telephone" else "09:10:00"
+            visit = next(v for v in self.visits_on(d) if v["kind"] in CLINICAL_KINDS)
+            when = {"telephone": "14:05:00", "ed": "18:10:00"}.get(visit["kind"], "09:10:00")
             self.add(f"pain-score-{i}", {
                 "resourceType": "Observation",
                 "status": "final",
@@ -547,10 +834,11 @@ class Builder:
             })
 
         for i, f in enumerate(spec["findings"]):
-            if "fhir" not in f.get("documented_in", []):
+            # chart-backed findings are recorded by their chart_data resources
+            if "fhir" not in f.get("documented_in", []) or f["finding"] not in cdm.EXAM:
                 continue
             d = self.day(f["days_before_request"])
-            if not any(v["kind"] != "telephone" for v in self.visits_on(d)):
+            if not any(v["kind"] in EXAM_KINDS for v in self.visits_on(d)):
                 raise BuildError(f"{self.case}: finding {f['finding']} recorded in FHIR on {d}, "
                                  "but there is no in-person visit that day to examine the patient")
             text = f["finding"].replace("_", " ")
@@ -572,7 +860,7 @@ class Builder:
         # The MRI is ordered at the orderer's latest in-person visit; mri_request_date stays the PA
         # submission date.
         ordering = [v for v in self.visits if v["practitioner"] == orderer["reference"]
-                    and v["kind"] != "telephone"]
+                    and v["kind"] in EXAM_KINDS]
         if not ordering:
             raise BuildError(f"{self.case}: the orderer has no visit at which to order the MRI")
         self.order_visit = max(ordering, key=lambda v: v["date"])
@@ -609,12 +897,14 @@ class Builder:
                 "type": self.concept("loinc", slot["type"]),
                 "category": [self.concept("us-core-docref-category", "clinical-note")],
                 "subject": self.patient,
-                "date": self.at(v["date"], "12:00:00"),
+                "date": self.at(v["date"], max("12:00:00", v["hours"][1])),
                 "author": [author],
                 "description": slot["label"],
                 "content": [{"attachment": {"contentType": "text/plain"}}],
                 "context": {"encounter": [v["encounter"]],
-                            "period": {"start": self.at(v["date"]), "end": self.at(v["date"])}},
+                            "period": {"start": self.at(v["date"], v["hours"][0]),
+                                       "end": self.at(v["date"], v["hours"][1])},
+                            **({"related": [v["related"]]} if v.get("related") else {})},
             }, extra_tags=({"system": TAG_SYSTEM, "code": "note-slot"},))
 
         built = dict(self.base)
@@ -729,13 +1019,21 @@ def _describe(r: dict, by_url: dict[str, dict]) -> str:
         return f"CPT {r['code']['coding'][0]['code']}"
     if t == "MedicationRequest":
         med = r["medicationCodeableConcept"]
+        end = r["dispenseRequest"]["validityPeriod"].get("end")
         return (f"RxNorm {med['coding'][0]['code']} {med['text']}, "
                 f"{r['dosageInstruction'][0]['text']}, "
-                f"until {r['dispenseRequest']['validityPeriod']['end'][:10]}"
+                + (f"until {end[:10]}" if end else "ongoing")
                 + (" (patient-reported)" if r.get("reportedBoolean") else ""))
     if t == "Observation":
-        value = r.get("valueQuantity", {}).get("value", r.get("valueInteger", r.get("valueBoolean")))
-        return f"{r['code']['text']} = {value}"
+        q = r.get("valueQuantity", {})
+        value = q.get("value", r.get("valueInteger", r.get("valueBoolean")))
+        unit = f" {q['unit']}" if q.get("unit") not in (None, "{score}") else ""
+        flag = f" ({r['interpretation'][0]['text']})" if r.get("interpretation") else ""
+        return f"{r['code']['text']} = {value}{unit}{flag}"
+    if t == "ImagingStudy":
+        return f"{r['modality'][0]['code']} {r['description']}"
+    if t == "DiagnosticReport":
+        return f"CPT {r['code']['coding'][0]['code']} report: {r['conclusion']}"
     return ""
 
 
@@ -746,6 +1044,7 @@ def summarize(bundle: dict) -> list[str]:
     for e in injected(bundle):
         r = e["resource"]
         when = (r.get("period", {}).get("start") or r.get("performedPeriod", {}).get("start")
+                or r.get("started")
                 or r.get("authoredOn") or r.get("effectiveDateTime") or r.get("onsetDateTime")
                 or r.get("date") or "")[:10]
         rows.append((when, r["resourceType"], _describe(r, by_url)))

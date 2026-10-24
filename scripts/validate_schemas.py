@@ -1,4 +1,5 @@
-"""Validate each schema, its example, and every scenario spec in data/scenarios/.
+"""Validate each schema, its example, and every scenario spec in data/scenarios/ (schema, file name,
+and the findings / chart_data link rule from data/generators/chart_data.py).
 
 Run in CI and before committing a spec: python scripts/validate_schemas.py
 """
@@ -7,6 +8,9 @@ import pathlib
 import sys
 
 from jsonschema import Draft202012Validator
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from data.generators.chart_data import link_problems
 
 root = pathlib.Path(__file__).resolve().parent.parent / "schemas"
 scenarios = root.parent / "data" / "scenarios"
@@ -31,6 +35,8 @@ for path in specs:
     errors = [e.message for e in Draft202012Validator(spec_schema).iter_errors(spec)]
     if spec.get("case_id") != path.stem:
         errors.append(f"case_id {spec.get('case_id')!r} does not match the file name")
+    if not errors:
+        errors += [f"link rule: {p}" for p in link_problems(spec)]
     for message in errors:
         print(f"FAIL {path.name}: {message}")
     bad += bool(errors)
