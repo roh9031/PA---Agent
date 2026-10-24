@@ -8,5 +8,6 @@
 
 ### Scenario specs (if this PR touches `data/scenarios/`)
 - [ ] Followed `docs/spec-writing-guide.md`; description and tags written, `expected` never hand-edited
+- [ ] Specs are unassigned (no `patient_file`, no `expected`) and checked with `ground_truth --preview`
 - [ ] `python scripts/coverage_report.py` shows 0 tag errors
 - [ ] P3 requested as reviewer (spec PRs need P3's approval)

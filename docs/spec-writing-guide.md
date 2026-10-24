@@ -15,10 +15,11 @@ into clinical notes. **The spec is the truth.** Nobody ever types an answer.
 
 ## 1. How to write a spec
 
-`main` is protected: specs reach it through a pull request that **P3 approves**. Authors write and
-preview specs; **P1 assigns base patients, computes the final labels and builds** after the PRs merge.
-That split keeps two authors on different branches from locking the same patient. Authors need no
-Synthea data: steps 1-8 run on a plain checkout.
+**During the sprint**, each author writes specs on their own branch and opens a pull request with
+**unassigned** specs; **P3 approves every spec PR**. After merge, **the repo owner runs the batch**
+(base patients, final labels, build) and commits the results to `main`. That split keeps two authors on
+different branches from locking the same patient, and authors need no Synthea data: steps 1-9 run on a
+plain checkout. (Until the sprint starts, the repo owner commits directly to `main`.)
 
 1. **Branch from `main`:** `git switch main && git pull && git switch -c specs/p2-boundaries`.
 2. **Copy your pack's starting spec** (see section 4) to the next free ID in your range:
@@ -43,11 +44,10 @@ Synthea data: steps 1-8 run on a plain checkout.
    blind until evaluation.
 9. **Open a PR into `main`** with your unassigned specs (no `expected`, no `patient_file`), run the
    tests (`pytest -q`), and request **P3** as reviewer. P3 checks each spec against the policy PDF.
-10. **After merge, P1** runs, on a `data-pipeline/...` branch:
-    `python -m data.generators.select_base_patients --write` (assigns and locks patients for every
-    unassigned spec), `python -m data.generators.ground_truth --write data/scenarios/*.json` (final labels)
-    and `python -m data.generators.fhir_builder` (must succeed), and opens that PR. If the final labels
-    differ from your preview (they shouldn't, unless the age gate is involved), P1 sends the spec back.
+10. **After merge, the repo owner runs the batch:** `python scripts/run_batch.py` assigns and locks a base
+    patient for every unassigned spec, writes the final labels, builds every spec and runs the coverage
+    report, then lists any spec whose final decision differs from its preview (it shouldn't) and any build
+    failure. The repo owner commits the results to `main`, or sends a spec back to its author.
 
 ---
 
@@ -333,7 +333,7 @@ about 20% dev, 80% blind test. The required set lives in `data/scenarios/coverag
 zip on the shared drive, so everyone runs on the same data without running Synthea. Each release:
 coverage report, P3 review, build, notes, auto-check, package, tag.
 
-- **P1 packages** a release after its PR merges into `main`:
+- **The repo owner packages** a release from `main`:
   `python scripts/package_release.py data-v1` writes `data/releases/data-v1.zip` (about 100 MB: the
   curated pool, the index files and the built bundles), `data-v1.zip.sha256` and `data-v1.manifest.json`.
   The manifest lists every file's size and SHA-256, the git commit, each spec's split and decision, and
@@ -350,11 +350,11 @@ coverage report, P3 review, build, notes, auto-check, package, tag.
 patient from its own split, so a patient is never in both. Build and tune only on dev specs; test specs
 and their notes are opened only by the evaluation run.
 
-**Branches and PRs** (`CONTRIBUTING.md`): `main` is protected. Work on a branch named after your
-workstream (`data-pipeline`, `ehr-mcp`, `policy-mcp`, `coding-mcp`, `extractor`, `drafter-verifier`,
-`orchestrator-eval`, `api-ui`) or a sub-branch (`specs/p2-boundaries`), prefix commit messages with the
-workstream (`[ehr-mcp] add get_conditions tool`), pull `main` daily, and merge through a PR with one
-approving review and green CI. **Spec PRs need P3's approval.**
+**Branches and PRs** (`CONTRIBUTING.md`): until the sprint starts, the repo owner commits directly to
+`main`. From the sprint, teammates work on their own branches (`specs/p2-boundaries`,
+`ehr-mcp/get-documents`), prefix commit messages with the workstream, pull `main` daily, and open PRs:
+**spec PRs carry unassigned specs and need P3's approval**; the repo owner then runs the batch and
+commits the results to `main`.
 
 **Known limitations in v1:**
 - **No age-gate specs.** The clean base pool is 18-70, so there are no 12- or 13-year-old patients; P3

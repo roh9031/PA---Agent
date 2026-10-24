@@ -228,16 +228,18 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - Python >= 3.11, ruff line length 100.
 
 ## Git workflow
-- **`main` is protected: never commit or push to it directly.** Work on a branch named after the
-  workstream (data pipeline work: `data-pipeline/<topic>`), push the branch, and open a PR into `main`.
-  A PR merges after one approving review and green CI; **scenario-spec PRs (`data/scenarios/`) need
-  P3's approval.** See `CONTRIBUTING.md`.
-- Prefix commit messages with the workstream when committing for a teammate's workstream
-  (`[ehr-mcp] ...`); data-pipeline commits may stay unprefixed.
-- Run `make lint`, `make schemas` and `make test` before every push.
+- **Until the spec sprint starts, the repo owner (and Claude on their behalf) commits and pushes
+  directly to `main`.** No branches or PRs unless the user asks.
+- **From the sprint:** teammates write specs on their own branches (e.g. `specs/p2-boundaries`) and open
+  PRs with **unassigned** specs (checked with `ground_truth --preview`); **P3 approves spec PRs**. After
+  merge, the repo owner runs the batch (`python scripts/run_batch.py`: selector, final labels, build,
+  coverage) and commits the results to `main`. See `CONTRIBUTING.md` and `docs/spec-writing-guide.md`.
+- Before every push, run `bash scripts/ci_check.sh`: ruff, schema validation and pytest in a fresh
+  clone **without** the gitignored local data, as CI runs them. A test that only passes because the
+  Synthea index or pool exists locally must be skipped when the data is absent.
 - If a push is rejected, stop and tell the user; never force-push.
-- Data releases: `python scripts/package_release.py data-vN` after the release PR merges, then tag
-  `data-vN` on `main` (see `docs/spec-writing-guide.md`).
+- Data releases: `python scripts/package_release.py data-vN`, then tag `data-vN` on `main` (see
+  `docs/spec-writing-guide.md`).
 - Commits and PRs carry no AI attribution (no `Co-Authored-By` trailer, no "Generated with" line);
   commits are authored by the repo owner's git identity.
 - Never commit the Synthea pool, raw output, jar, built bundles or index `*.jsonl` files (all gitignored).

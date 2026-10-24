@@ -222,15 +222,15 @@ def main(argv: list[str] | None = None) -> int:
     selected = sorted(p.resolve() for p in args.specs) if args.specs else sorted(every)
     paths = sorted(every | set(selected))
 
+    specs = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
+    unknown = set(args.reassign) - {s["case_id"] for s in specs.values()}
+    if unknown:  # checked before loading the (gitignored) index, so it works without the data
+        print(f"--reassign: unknown case IDs {sorted(unknown)}", file=sys.stderr)
+        return 2
     pool = load_pool(args.index_dir)
     split_counts = Counter((p["split"], p["category"]) for p in pool)
     print("Patient pools: " + ", ".join(
         f"{s} {sum(n for (sp, _), n in split_counts.items() if sp == s)}" for s in ("dev", "test")))
-    specs = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
-    unknown = set(args.reassign) - {s["case_id"] for s in specs.values()}
-    if unknown:
-        print(f"--reassign: unknown case IDs {sorted(unknown)}", file=sys.stderr)
-        return 2
     chosen, failures, locked = select(list(specs.values()), pool, args.seed, set(args.reassign))
 
     header = ("case_id", "patient file", "age", "sex", "mri_request_date", "max_clinical_date",
