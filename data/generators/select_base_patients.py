@@ -11,12 +11,16 @@
    The actual age is written to age_at_request. If no patient fits, the spec is reported and left
    unassigned; the rule is never relaxed.
 
-Deterministic: each spec's choices come from Random(f"{--seed}:{spec seed}:{case_id}"), and specs are
-processed in case_id order, so adding a later spec never changes earlier assignments.
-Prior assignments in the specs are ignored and recomputed.
+Assignments are locked: a spec that already has patient_file keeps its patient and date (they are
+re-checked and any problem is reported, but nothing is changed) unless its case_id is passed to
+--reassign. Locked patients are never given to another spec.
+
+Deterministic: each new pick comes from Random(f"{--seed}:{spec seed}:{case_id}"), and specs are
+processed in case_id order.
 
 Usage:
-    python -m data.generators.select_base_patients [--write] [--seed N] [specs ...]
+    python -m data.generators.select_base_patients [--write] [--seed N] [specs ...] \
+        [--reassign CASE_ID ...]
 """
 
 from __future__ import annotations
@@ -103,13 +107,46 @@ def fits(spec: dict, patient: dict) -> bool:
     return not (spec["split"] == "dev" and patient["flags"])  # dev cases avoid flagged patients
 
 
-def select(specs: list[dict], pool: list[dict], seed: int = 0) -> tuple[dict, dict]:
-    """Return ({case_id: (patient, request_date)}, {case_id: failure reason})."""
+def check_locked(spec: dict, patient: dict | None) -> str | None:
+    """Why an existing assignment no longer satisfies its spec, or None if it still holds."""
+    bp = spec["base_patient"]
+    if patient is None:
+        return f"locked patient {bp['patient_file']} is not in the curated pool"
+    if not fits(spec, patient):
+        return "locked patient no longer matches split / sex / confounders / flags"
+    req = date.fromisoformat(spec["mri_request_date"])
+    lo, hi = bp["age_range"]["min"], bp["age_range"]["max"]
+    if req not in valid_request_dates(patient["birth_date"], patient["max_clinical_date"], lo, hi):
+        return "locked mri_request_date no longer fits the date window and age_range"
+    if bp["age_at_request"] != age_on(patient["birth_date"], req):
+        return "locked age_at_request does not match the patient's age on mri_request_date"
+    return None
+
+
+def select(specs: list[dict], pool: list[dict], seed: int = 0,
+           reassign: set[str] = frozenset()) -> tuple[dict, dict, set[str]]:
+    """Return ({case_id: (patient, request_date)}, {case_id: failure reason}, locked case_ids).
+
+    A spec with patient_file already set is locked and keeps its assignment unless its case_id is in
+    `reassign`. Locked patients are reserved before anything is picked, so they are never reused.
+    """
+    by_file = {p["file"]: p for p in pool}
     known = {p["category"] for p in pool}
-    used: set[str] = set()
+    ordered = sorted(specs, key=lambda s: s["case_id"])
+    locked = {s["case_id"] for s in ordered
+              if s["base_patient"]["patient_file"] and s["case_id"] not in reassign}
+    used = {s["base_patient"]["patient_file"] for s in ordered if s["case_id"] in locked}
     chosen, failures = {}, {}
-    for spec in sorted(specs, key=lambda s: s["case_id"]):
+    for spec in ordered:
         cid, bp = spec["case_id"], spec["base_patient"]
+        if cid in locked:
+            patient = by_file.get(bp["patient_file"])
+            problem = check_locked(spec, patient)
+            if problem:
+                failures[cid] = f"{problem}; keeping it (use --reassign {cid} to re-pick)"
+            else:
+                chosen[cid] = (patient, date.fromisoformat(spec["mri_request_date"]))
+            continue
         lo, hi = bp["age_range"]["min"], bp["age_range"]["max"]
         unknown = set(bp["allowed_confounders"]) - known
         if unknown:
@@ -132,7 +169,7 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0) -> tuple[dict, di
         patient, dates = rng.choice(options)
         chosen[cid] = (patient, rng.choice(dates))
         used.add(patient["file"])
-    return chosen, failures
+    return chosen, failures, locked
 
 
 def episode_encounters(bundle: Path, start: date, end: date) -> Counter:
@@ -156,6 +193,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write", action="store_true",
                     help="write patient_file / age_at_request / mri_request_date into specs and "
                          "splits.tsv")
+    ap.add_argument("--reassign", nargs="+", default=[], metavar="CASE_ID",
+                    help="re-pick these specs even though they are already assigned (put this "
+                         "option after any spec paths)")
     args = ap.parse_args(argv)
     paths = sorted(args.specs or SCENARIOS.glob("mri-*.json"))
 
@@ -164,7 +204,11 @@ def main(argv: list[str] | None = None) -> int:
     print("Patient pools: " + ", ".join(
         f"{s} {sum(n for (sp, _), n in split_counts.items() if sp == s)}" for s in ("dev", "test")))
     specs = {p: json.loads(p.read_text(encoding="utf-8")) for p in paths}
-    chosen, failures = select(list(specs.values()), pool, args.seed)
+    unknown = set(args.reassign) - {s["case_id"] for s in specs.values()}
+    if unknown:
+        print(f"--reassign: unknown case IDs {sorted(unknown)}", file=sys.stderr)
+        return 2
+    chosen, failures, locked = select(list(specs.values()), pool, args.seed, set(args.reassign))
 
     header = ("case_id", "patient file", "age", "sex", "mri_request_date", "max_clinical_date",
               "episode", "base encounters in episode")
@@ -172,8 +216,8 @@ def main(argv: list[str] | None = None) -> int:
     for path, spec in specs.items():
         cid = spec["case_id"]
         if cid in failures:
-            print(f"{cid} | UNASSIGNED: {failures[cid]}")
-            if args.write:  # clear any stale assignment rather than keep one that no longer holds
+            print(f"{cid} | {'LOCKED, INVALID' if cid in locked else 'UNASSIGNED'}: {failures[cid]}")
+            if args.write and cid not in locked:  # clear a stale assignment that is being re-picked
                 bp = spec["base_patient"]
                 bp["patient_file"] = bp["age_at_request"] = spec["mri_request_date"] = None
                 path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n",
@@ -186,10 +230,11 @@ def main(argv: list[str] | None = None) -> int:
         enc_text = (f"{sum(enc.values())} ({', '.join(f'{k} {v}' for k, v in sorted(enc.items()))})"
                     if enc else "0")
         ar = spec["base_patient"]["age_range"]
-        print(f"{cid} | {patient['file']} | {age} (range {ar['min']}-{ar['max']}) | "
+        status = "locked" if cid in locked else "new"
+        print(f"{cid} ({status}) | {patient['file']} | {age} (range {ar['min']}-{ar['max']}) | "
               f"{patient['gender']} | {req} | {patient['max_clinical_date']} | "
               f"{onset}..{req} | {enc_text}")
-        if args.write:
+        if args.write and cid not in locked:
             spec["base_patient"]["patient_file"] = patient["file"]
             spec["base_patient"]["age_at_request"] = age
             spec["mri_request_date"] = req.isoformat()

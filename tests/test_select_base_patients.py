@@ -81,7 +81,7 @@ def test_fits(s, p, ok):
 
 
 def test_selected_date_satisfies_rule():
-    chosen, failures = sel.select([spec("a")], [patient("p")])
+    chosen, failures, _ = sel.select([spec("a")], [patient("p")])
     p, req = chosen["a"]
     assert not failures
     assert date(2026, 8, 1) <= req <= date(2026, 8, 1) + timedelta(days=sel.REQUEST_WINDOW_DAYS)
@@ -89,32 +89,32 @@ def test_selected_date_satisfies_rule():
 
 
 def test_patient_never_used_twice():
-    chosen, failures = sel.select([spec("a"), spec("b")], [patient("p")])
+    chosen, failures, _ = sel.select([spec("a"), spec("b")], [patient("p")])
     assert set(chosen) == {"a"}
     assert "no unused dev patient" in failures["b"]
 
 
 def test_age_range_picks_any_age_inside_it():
     pool = [patient("p40", birth="1986-01-01"), patient("p60", birth="1966-01-01")]
-    chosen, failures = sel.select([spec("a", ages=(35, 45))], pool)
+    chosen, failures, _ = sel.select([spec("a", ages=(35, 45))], pool)
     p, req = chosen["a"]
     assert not failures and p["file"] == "p40" and age_on(p["birth_date"], req) == 40
 
 
 def test_exact_age_failure_is_reported_not_bent():
-    chosen, failures = sel.select([spec("a", ages=(50, 50))], [patient("p")])
+    chosen, failures, _ = sel.select([spec("a", ages=(50, 50))], [patient("p")])
     assert not chosen and "aged 50 within 30 days" in failures["a"]
-    _, failures = sel.select([spec("a", ages=(50, 60))], [patient("p")])
+    _, failures, _ = sel.select([spec("a", ages=(50, 60))], [patient("p")])
     assert "aged 50-60 within 30 days" in failures["a"]
 
 
 def test_inverted_age_range_reported():
-    _, failures = sel.select([spec("a", ages=(50, 40))], [patient("p")])
+    _, failures, _ = sel.select([spec("a", ages=(50, 40))], [patient("p")])
     assert failures["a"] == "age_range min 50 > max 40"
 
 
 def test_unknown_confounder_category_reported():
-    _, failures = sel.select([spec("a", allowed=["lupus"])], [patient("p")])
+    _, failures, _ = sel.select([spec("a", allowed=["lupus"])], [patient("p")])
     assert "unknown confounder categories ['lupus']" in failures["a"]
 
 
@@ -131,9 +131,101 @@ def test_deterministic_and_seed_sensitive():
 
 def test_adding_a_later_spec_keeps_earlier_assignments():
     pool = [patient(f"p{i}") for i in range(30)]
-    before, _ = sel.select([spec("c1"), spec("c2")], pool)
-    after, _ = sel.select([spec("c1"), spec("c2"), spec("c3")], pool)
+    before, _, _ = sel.select([spec("c1"), spec("c2")], pool)
+    after, _, _ = sel.select([spec("c1"), spec("c2"), spec("c3")], pool)
     assert {k: after[k] for k in before} == before
+
+
+# --- locking -------------------------------------------------------------------------------------
+
+def assigned(s: dict, p: dict, req: str) -> dict:
+    """Mark spec `s` as already assigned to patient `p` on `req`."""
+    s["base_patient"] |= {"patient_file": p["file"],
+                          "age_at_request": age_on(p["birth_date"], date.fromisoformat(req))}
+    s["mri_request_date"] = req
+    return s
+
+
+def test_assigned_spec_is_locked():
+    pool = [patient(f"p{i}") for i in range(10)]
+    s = assigned(spec("a"), pool[7], "2026-08-05")
+    chosen, failures, locked = sel.select([s], pool, seed=99)
+    assert locked == {"a"} and not failures
+    assert chosen["a"] == (pool[7], date(2026, 8, 5))
+
+
+def test_locked_patient_never_given_to_another_spec():
+    pool = [patient("p0"), patient("p1")]
+    a = assigned(spec("b-late"), pool[0], "2026-08-05")  # sorts after "a", still reserves p0
+    chosen, failures, _ = sel.select([spec("a"), a], pool)
+    assert chosen["a"][0]["file"] == "p1" and not failures
+    _, failures, _ = sel.select([spec("a"), a], [pool[0]])
+    assert "no unused dev patient" in failures["a"]
+
+
+def test_invalid_locked_assignment_reported_but_kept():
+    pool = [patient("p0", gender="female")]
+    s = assigned(spec("a", sex="male"), pool[0], "2026-08-05")  # spec edited after assignment
+    chosen, failures, locked = sel.select([s], pool)
+    assert "a" in locked and "a" not in chosen
+    assert "--reassign a" in failures["a"]
+    assert s["base_patient"]["patient_file"] == "p0"  # select() never mutates specs
+
+
+@pytest.mark.parametrize("req, problem", [
+    ("2026-07-01", "date window"),  # before max_clinical_date
+    ("2026-08-20", "date window"),  # patient is 46 by then, outside 45-45
+])
+def test_locked_date_and_age_rechecked(req, problem):
+    pool = [patient("p0")]
+    s = assigned(spec("a"), pool[0], "2026-08-05")
+    s["mri_request_date"] = req
+    _, failures, _ = sel.select([s], pool)
+    assert problem in failures["a"]
+
+
+def test_locked_patient_missing_from_pool():
+    s = assigned(spec("a"), patient("gone"), "2026-08-05")
+    _, failures, _ = sel.select([s], [patient("p0")])
+    assert "not in the curated pool" in failures["a"]
+
+
+def test_reassign_repicks_only_named_specs():
+    pool = [patient(f"p{i}") for i in range(20)]
+    a = assigned(spec("a"), pool[0], "2026-08-05")
+    b = assigned(spec("b"), pool[1], "2026-08-05")
+    chosen, failures, locked = sel.select([a, b], pool, reassign={"b"})
+    assert locked == {"a"} and not failures
+    assert chosen["a"][0]["file"] == "p0"
+    assert chosen["b"][0]["file"] != "p0"  # the locked patient is reserved
+    fresh, _, _ = sel.select([a, spec("b")], pool)
+    assert chosen["b"] == fresh["b"]  # a re-pick is the same as picking an unassigned spec
+
+
+def test_cli_rejects_unknown_reassign_ids(tmp_path, capsys):
+    path = tmp_path / "mri-0001.json"
+    path.write_text((ROOT / "data" / "scenarios" / "mri-0001.json").read_text(encoding="utf-8"),
+                    encoding="utf-8")
+    assert sel.main([str(path), "--reassign", "mri-9999"]) == 2
+    assert "unknown case IDs ['mri-9999']" in capsys.readouterr().err
+
+
+def test_cli_write_leaves_locked_specs_untouched(tmp_path):
+    for c in range(1, 7):
+        src = ROOT / "data" / "scenarios" / f"mri-000{c}.json"
+        (tmp_path / src.name).write_bytes(src.read_bytes())
+    before = {p.name: p.read_bytes() for p in tmp_path.glob("*.json")}
+    index = tmp_path / "index"
+    index.mkdir()
+    for name in ("curated.txt", "patients.jsonl"):
+        src = ROOT / "data" / "synthea" / "index" / name
+        if not src.exists():
+            pytest.skip("needs the local Synthea index (gitignored)")
+        (index / name).write_bytes(src.read_bytes())
+    pool_dir = ROOT / "data" / "synthea" / "pool"
+    assert sel.main([*map(str, sorted(tmp_path.glob("*.json"))), "--write",
+                     "--index-dir", str(index), "--pool-dir", str(pool_dir)]) == 0
+    assert {p.name: p.read_bytes() for p in tmp_path.glob("*.json")} == before
 
 
 def test_episode_encounters_counts_window():

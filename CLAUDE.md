@@ -118,8 +118,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
     the patient's age on that date inside the range; the selector writes that age to `age_at_request`
     (null until assigned), which `ground_truth.py` uses for the age gate. No fit -> the spec is reported
     and left unassigned; never relax the rule.
-  - Deterministic per `--seed`, spec `seed` and `case_id`; specs are processed in case_id order, so adding a
-    later spec does not change earlier assignments. Rerun `ground_truth --write` after selecting.
+  - **Assignments are locked.** A spec with `patient_file` set keeps its patient and date; the selector
+    re-checks it and reports problems but never changes it. Re-pick deliberately with
+    `--reassign CASE_ID ...`. Locked patients are never given to another spec.
+  - New picks are deterministic per `--seed`, spec `seed` and `case_id`. Rerun `ground_truth --write`
+    after selecting.
 
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
