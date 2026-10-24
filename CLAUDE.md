@@ -124,6 +124,23 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   - New picks are deterministic per `--seed`, spec `seed` and `case_id`. Rerun `ground_truth --write`
     after selecting.
 
+### FHIR builder
+- `data/generators/fhir_builder.py [CASE_ID ...] [--summary]` reads each assigned spec's base bundle from
+  `data/synthea/pool/` and writes `data/synthea/built/<case_id>.json` (gitignored). See its docstring
+  for the injected resources. Nothing is loaded into HAPI by the builder.
+- Practitioners, PractitionerRoles and Organizations are conditional creates (`ifNoneExist` on a
+  `urn:pa-agent:*` identifier). The orderer does their own specialty's evaluation and, for a chiropractor
+  orderer, the chiropractic care. PT visits: 97162 on the first visit, then 97110; chiropractic: 98940.
+- **Standard codes come only from `data/generators/config/verified_codes.json`**, each verified online
+  (RxNav for RxNorm; tx.fhir.org / terminology.hl7.org for SNOMED, LOINC, ICD-10-CM, CPT and HL7 codes).
+  Never type a code from memory: add new ones to the table only after checking them, and re-check the
+  whole table with `python -m data.generators.verify_codes`. A medication with no verified code fails the
+  build. Where no standard code exists (DC/PT credentials, clinical findings) use a `urn:pa-agent:*`
+  local system.
+- Every built bundle is validated offline before it is written: unique fullUrls, a request block on
+  every entry, every reference resolving in the bundle (including `#contained`) or a conditional
+  reference, injected resources tagged with their case_id and dated on or before `mri_request_date`.
+
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
   `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command

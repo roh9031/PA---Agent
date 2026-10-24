@@ -8,4 +8,8 @@
   `data/synthea/index/curated.txt` and lists every confounder code it matched in `confounder_matches.txt`.
 - `select_base_patients.py`: splits the curated pool into dev/test (`data/synthea/index/splits.tsv`) and assigns
   each spec an exact-age base patient and `mri_request_date`.
-- Planned: fhir_builder, note_writer, noise_injector, auto_check.
+- `fhir_builder.py`: injects each assigned spec's lumbar resources into its base bundle and writes
+  `data/synthea/built/<case_id>.json`, validated offline. Codes come from `config/verified_codes.json`.
+- `verify_codes.py`: re-checks every code in `config/verified_codes.json` against RxNav / tx.fhir.org /
+  terminology.hl7.org (needs network; manual, not CI).
+- Planned: note_writer, noise_injector, auto_check, HAPI loading.

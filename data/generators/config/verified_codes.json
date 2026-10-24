@@ -1,0 +1,76 @@
+{
+  "_comment": "Every standard code fhir_builder.py may emit. Each was looked up online on verified_on, never typed from memory. Re-check with: python -m data.generators.verify_codes",
+  "verified_on": "2026-10-24",
+  "sources": {
+    "rxnorm": "NLM RxNav REST API (rxnav.nlm.nih.gov, data version 05-Oct-2026): rxcui by exact name, then properties (name, tty=SCD) and historystatus (Active)",
+    "snomed": "HL7 tx.fhir.org CodeSystem/$lookup, SNOMED CT International 20250201",
+    "loinc": "HL7 tx.fhir.org CodeSystem/$lookup, LOINC 2.82; NLM Clinical Tables",
+    "icd10cm": "NLM Clinical Tables icd10cm API; HL7 tx.fhir.org CodeSystem/$lookup (ICD-10-CM 2026-04-01)",
+    "cpt": "HL7 tx.fhir.org CodeSystem/$lookup (CPT 2023)",
+    "hl7": "terminology.hl7.org CodeSystem JSON"
+  },
+  "systems": {
+    "rxnorm": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "snomed": "http://snomed.info/sct",
+    "loinc": "http://loinc.org",
+    "icd10cm": "http://hl7.org/fhir/sid/icd-10-cm",
+    "cpt": "http://www.ama-assn.org/go/cpt",
+    "v2-0360": "http://terminology.hl7.org/CodeSystem/v2-0360",
+    "v3-ActCode": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "subscriber-relationship": "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
+    "coverage-class": "http://terminology.hl7.org/CodeSystem/coverage-class",
+    "observation-category": "http://terminology.hl7.org/CodeSystem/observation-category",
+    "condition-category": "http://terminology.hl7.org/CodeSystem/condition-category",
+    "condition-clinical": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+    "condition-ver-status": "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+  },
+  "rxnorm": {
+    "naproxen 500 mg": {"code": "198014", "display": "naproxen 500 MG Oral Tablet", "tty": "SCD"},
+    "cyclobenzaprine 10 mg": {"code": "828348", "display": "cyclobenzaprine hydrochloride 10 MG Oral Tablet", "tty": "SCD"},
+    "ibuprofen 400 mg": {"code": "197805", "display": "ibuprofen 400 MG Oral Tablet", "tty": "SCD"},
+    "ibuprofen 600 mg": {"code": "197806", "display": "ibuprofen 600 MG Oral Tablet", "tty": "SCD"},
+    "meloxicam 15 mg": {"code": "152695", "display": "meloxicam 15 MG Oral Tablet", "tty": "SCD"},
+    "gabapentin 300 mg": {"code": "310431", "display": "gabapentin 300 MG Oral Capsule", "tty": "SCD"}
+  },
+  "snomed": {
+    "low_back_pain": {"code": "279039007", "display": "Low back pain"},
+    "encounter_for_problem": {"code": "185347001", "display": "Encounter for problem"}
+  },
+  "loinc": {
+    "pain_score": {"code": "72514-3", "display": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"}
+  },
+  "icd10cm": {
+    "low_back_pain": {"code": "M54.50", "display": "Low back pain, unspecified"},
+    "lumbar_radiculopathy": {"code": "M54.16", "display": "Radiculopathy, lumbar region"}
+  },
+  "cpt": {
+    "72148": {"code": "72148", "display": "Magnetic resonance (eg, proton) imaging, spinal canal and contents, lumbar; without contrast material"},
+    "72149": {"code": "72149", "display": "Magnetic resonance (eg, proton) imaging, spinal canal and contents, lumbar; with contrast material(s)"},
+    "72158": {"code": "72158", "display": "Magnetic resonance (eg, proton) imaging, spinal canal and contents, without contrast material, followed by contrast material(s) and further sequences; lumbar"},
+    "pt_eval_low": {"code": "97161", "display": "Physical therapy evaluation: low complexity, requiring these components: A history with no personal factors and/or comorbidities that impact the plan of care; An examination of body system(s) using standardized tests and measures addressing 1-2 elements from any of the following: body structures and functions, activity limitations, and/or participation restrictions; A clinical presentation with stable and/or uncomplicated characteristics; and Clinical decision making of low complexity using standardized patient assessment instrument and/or measurable assessment of functional outcome. Typically, 20 minutes are spent face-to-face with the patient and/or family."},
+    "pt_eval_moderate": {"code": "97162", "display": "Physical therapy evaluation: moderate complexity, requiring these components: A history of present problem with 1-2 personal factors and/or comorbidities that impact the plan of care; An examination of body systems using standardized tests and measures in addressing a total of 3 or more elements from any of the following: body structures and functions, activity limitations, and/or participation restrictions; An evolving clinical presentation with changing characteristics; and Clinical decision making of moderate complexity using standardized patient assessment instrument and/or measurable assessment of functional outcome. Typically, 30 minutes are spent face-to-face with the patient and/or family."},
+    "pt_eval_high": {"code": "97163", "display": "Physical therapy evaluation: high complexity, requiring these components: A history of present problem with 3 or more personal factors and/or comorbidities that impact the plan of care; An examination of body systems using standardized tests and measures addressing a total of 4 or more elements from any of the following: body structures and functions, activity limitations, and/or participation restrictions; A clinical presentation with unstable and unpredictable characteristics; and Clinical decision making of high complexity using standardized patient assessment instrument and/or measurable assessment of functional outcome. Typically, 45 minutes are spent face-to-face with the patient and/or family."},
+    "therapeutic_exercise": {"code": "97110", "display": "Therapeutic procedure, 1 or more areas, each 15 minutes; therapeutic exercises to develop strength and endurance, range of motion and flexibility"},
+    "chiropractic_manipulation": {"code": "98940", "display": "Chiropractic manipulative treatment (CMT); spinal, 1-2 regions"}
+  },
+  "v2-0360": {
+    "MD": {"code": "MD", "display": "Doctor of Medicine"},
+    "DO": {"code": "DO", "display": "Doctor of Osteopathy"},
+    "NP": {"code": "NP", "display": "Nurse Practitioner"},
+    "PA": {"code": "PA", "display": "Physician Assistant"}
+  },
+  "v3-ActCode": {
+    "AMB": {"code": "AMB", "display": "ambulatory"},
+    "HIP": {"code": "HIP", "display": "health insurance plan policy"}
+  },
+  "subscriber-relationship": {"self": {"code": "self", "display": "Self"}},
+  "coverage-class": {"plan": {"code": "plan", "display": "Plan"}},
+  "observation-category": {
+    "vital-signs": {"code": "vital-signs", "display": "Vital Signs"},
+    "exam": {"code": "exam", "display": "Exam"}
+  },
+  "condition-category": {"encounter-diagnosis": {"code": "encounter-diagnosis", "display": "Encounter Diagnosis"}},
+  "condition-clinical": {"active": {"code": "active", "display": "Active"}},
+  "condition-ver-status": {"confirmed": {"code": "confirmed", "display": "Confirmed"}},
+  "_not_found": "v2-0360 has no code for DC (chiropractor) or PT (physical therapist); fhir_builder uses the local system urn:pa-agent:credential for those."
+}

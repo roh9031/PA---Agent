@@ -50,7 +50,7 @@ def _name_key(display: str) -> str:
     return " ".join(w for w in display.lower().split() if w != "dr.")
 
 
-def _walk_dates(node, key: str | None, found: list[str], npis: dict[str, str]) -> None:
+def walk_dates(node, key: str | None, found: list[str], npis: dict[str, str]) -> None:
     """Collect event dates, and NPI -> practitioner display name from conditional references."""
     if isinstance(node, dict):
         ref = node.get("reference")
@@ -59,10 +59,10 @@ def _walk_dates(node, key: str | None, found: list[str], npis: dict[str, str]) -
             if node.get("display") or npi not in npis:  # EOB references carry no display
                 npis[npi] = _name_key(node.get("display", ""))
         for k, v in node.items():
-            _walk_dates(v, k, found, npis)
+            walk_dates(v, k, found, npis)
     elif isinstance(node, list):
         for v in node:
-            _walk_dates(v, key, found, npis)
+            walk_dates(v, key, found, npis)
     elif isinstance(node, str) and key not in NON_EVENT_DATE_KEYS and DATE_RE.match(node):
         found.append(node[:10])
 
@@ -91,7 +91,7 @@ def index_patient(path: Path) -> dict:
         r = e["resource"]
         rt = r["resourceType"]
         dates: list[str] = []
-        _walk_dates(r, None, dates, npis)
+        walk_dates(r, None, dates, npis)
         if dates and max(dates) > max_date:
             max_date, max_type = max(dates), rt
         if dates and rt not in ADMIN_TYPES and max(dates) > max_clinical:
