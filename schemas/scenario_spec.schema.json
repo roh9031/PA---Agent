@@ -83,7 +83,14 @@
       "required": ["orderer_credential", "orderer_specialty"],
       "properties": {
         "orderer_credential": {"enum": ["MD", "DO", "DC", "NP", "PA"]},
-        "orderer_specialty": {"$ref": "#/$defs/specialty"}
+        "orderer_specialty": {"$ref": "#/$defs/specialty"},
+        "diagnosis_codes": {
+          "description": "ICD-10-CM codes written on the MRI order (dotted, e.g. M54.50). Omitted = the builder codes the order from the injected conditions. Each code must be in data/generators/config/verified_codes.json; a retired / non-billable code such as M54.5 is allowed on purpose for the retired_code trap. ground_truth.py ignores this field.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z][0-9][0-9A-Z](\\.[0-9A-Z]{1,4})?$"}
+        }
       }
     },
     "episode": {
@@ -191,7 +198,7 @@
             "enum": ["clean", "abbreviated", "copy_forward", "contradictory", "negation", "missing_info"]
           }
         },
-        "notes_count": {"type": "integer", "minimum": 3, "maximum": 8}
+        "notes_count": {"type": "integer", "minimum": 3, "maximum": 15}
       }
     },
     "expected": {"$ref": "#/$defs/expected"}
@@ -229,6 +236,7 @@
     "finding": {
       "enum": [
         "urinary_urgency_frequency_retention_or_overflow",
+        "urinary_symptoms_non_neurologic",
         "fecal_incontinence",
         "spasticity",
         "sensory_loss_severe_persistent_or_progressive",
@@ -269,7 +277,7 @@
       ]
     },
     "finding_entry": {
-      "description": "One finding. `detail` is optional clinical texture for the note writer (ground_truth.py ignores it); its allowed values depend on `finding`, and findings without a vocabulary below take no detail. gait_abnormality means a neurological gait only and requires `detail`; limping from pain is `antalgic_gait`, which is not an objective neurological deficit (ADR 0007).",
+      "description": "One finding. `detail` is optional clinical texture for the note writer (ground_truth.py ignores it); its allowed values depend on `finding`, and findings without a vocabulary below take no detail. gait_abnormality means a neurological gait only and requires `detail`; limping from pain is `antalgic_gait`, which is not an objective neurological deficit (ADR 0007). Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are `urinary_symptoms_non_neurologic`, which does not count for C2 (ADR 0008).",
       "type": "object",
       "additionalProperties": false,
       "required": ["finding", "days_before_request"],
@@ -310,7 +318,7 @@
           "then": {"properties": {"detail": {"enum": ["babinski", "chaddock", "oppenheim", "grasp", "hoffmann"]}}}
         },
         {
-          "if": {"properties": {"finding": {"const": "urinary_urgency_frequency_retention_or_overflow"}}},
+          "if": {"properties": {"finding": {"enum": ["urinary_urgency_frequency_retention_or_overflow", "urinary_symptoms_non_neurologic"]}}},
           "then": {"properties": {"detail": {"enum": ["urgency", "frequency", "retention", "overflow_incontinence"]}}}
         },
         {
@@ -361,6 +369,7 @@
                   "enum": [
                     "muscle_weakness", "gait_abnormality", "pathologic_reflexes",
                     "urinary_urgency_frequency_retention_or_overflow",
+                    "urinary_symptoms_non_neurologic",
                     "sensory_loss_severe_persistent_or_progressive", "asymmetric_reflexes",
                     "cancer_history", "immunosuppression", "suspected_inflammatory_process",
                     "suspected_demyelinating_process", "suspected_spinal_infection",

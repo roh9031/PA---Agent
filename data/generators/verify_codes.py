@@ -69,6 +69,26 @@ def hl7_codes(name: str) -> dict[str, str]:
     return found
 
 
+def check_icd_billable(table: dict, release: str = "fy2026") -> list[str]:
+    """Each ICD-10-CM entry's `billable` flag against the CMS order file (scripts/load_icd10cm.py)."""
+    from scripts import load_icd10cm as icd
+
+    path = icd.RAW_DIR / icd.RELEASES[release].rsplit("/", 1)[1]
+    if not path.exists():
+        print(f"skipped ICD-10-CM billable check: {path} not downloaded "
+              "(python scripts/load_icd10cm.py --parse-only)")
+        return []
+    rows = {r["code_dotted"]: r for r in icd.parse_order_file(icd.order_text(path.read_bytes())[1])}
+    problems = []
+    for key, entry in table["icd10cm"].items():
+        row = rows.get(entry["code"])
+        if row is None:
+            problems.append(f"icd10cm {key} ({entry['code']}): not in the CMS {release} order file")
+        elif row["billable"] != entry["billable"]:
+            problems.append(f"icd10cm {key} ({entry['code']}): CMS says billable={row['billable']}")
+    return problems
+
+
 def main() -> int:
     table = json.loads(TABLE.read_text(encoding="utf-8"))
     problems = []
@@ -85,6 +105,7 @@ def main() -> int:
             if official.get(entry["code"]) != entry["display"]:
                 problems.append(f"{name} {key}: official display is "
                                 f"{official.get(entry['code'], 'NOT FOUND')!r}")
+    problems += check_icd_billable(table)
     for p in problems:
         print("MISMATCH", p)
     total = sum(len(table[n]) for n in ("rxnorm", *TX_SYSTEMS, *HL7_SYSTEMS))

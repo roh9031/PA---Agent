@@ -306,8 +306,12 @@ def test_committed_assignments_follow_the_rules():
     curated = _curated()
     specs = [json.loads(p.read_text(encoding="utf-8"))
              for p in sorted((ROOT / "data" / "scenarios").glob("mri-*.json"))]
-    # Stored labels need an assigned age, so every committed spec must be assigned.
-    assert all(s["base_patient"]["patient_file"] for s in specs)
+    # Unassigned specs (merged from authors' PRs, awaiting P1's selector run) carry no assignment at all.
+    for s in specs:
+        bp = s["base_patient"]
+        if not bp["patient_file"]:
+            assert bp["age_at_request"] is None and s["mri_request_date"] is None, s["case_id"]
+    specs = [s for s in specs if s["base_patient"]["patient_file"]]
     files = [s["base_patient"]["patient_file"] for s in specs]
     assert len(files) == len(set(files)), "a patient is used by two specs"
     for s in specs:

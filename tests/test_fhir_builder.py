@@ -496,3 +496,41 @@ def test_ordering_visit_within_14_days(spec, day, ok):
     else:
         with pytest.raises(fb.BuildError, match="15 days before mri_request_date"):
             build(spec)
+
+
+# --- order diagnosis codes (retired_code trap) ---------------------------------------------------
+
+def test_order_carries_retired_code_while_condition_stays_current(spec):
+    spec["order"]["diagnosis_codes"] = ["M54.5"]
+    bundle = build(spec)
+    order = injected(bundle, "ServiceRequest")[0]
+    assert [r["coding"][0]["code"] for r in order["reasonCode"]] == ["M54.5"]
+    lbp = next(c for c in injected(bundle, "Condition") if c["code"]["text"] == "Low back pain")
+    assert lbp["code"]["coding"][0]["code"] == "M54.50"
+    assert CODES["icd10cm"]["low_back_pain_retired"]["billable"] is False
+
+
+def test_order_without_diagnosis_codes_has_no_reason_code(spec):
+    assert "reasonCode" not in injected(build(spec), "ServiceRequest")[0]
+
+
+def test_unverified_order_diagnosis_code_fails(spec):
+    spec["order"]["diagnosis_codes"] = ["M51.26"]
+    with pytest.raises(fb.BuildError, match="M51.26 is not in"):
+        build(spec)
+
+
+# --- notes_count up to 15 ------------------------------------------------------------------------
+
+def test_fifteen_note_slots(spec):
+    spec["rehab_courses"][0]["visits_days_before_request"] = [84, 80, 77, 73, 70, 66, 63, 59, 56, 52, 49]
+    spec["documentation"]["notes_count"] = 15
+    assert len(injected(build(spec), "DocumentReference")) == 15
+
+
+@pytest.mark.parametrize("count, ok", [(15, True), (16, False)])
+def test_notes_count_schema_limit(spec, count, ok):
+    from jsonschema import Draft202012Validator
+    schema = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+    spec["documentation"]["notes_count"] = count
+    assert (not list(Draft202012Validator(schema).iter_errors(spec))) is ok

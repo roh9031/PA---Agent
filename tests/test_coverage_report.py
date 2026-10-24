@@ -22,7 +22,7 @@ def test_committed_specs_have_no_tag_errors():
 
 @pytest.mark.parametrize("tags, ok", [
     (["pathway:C1", "outcome:APPROVED"], True),
-    (["pathway:C10", "outcome:DENIED", "boundary:age_13", "trap:negation", "source:both"], True),
+    (["pathway:C10", "outcome:DENIED", "boundary:trauma_90_days", "trap:negation", "source:both"], True),
     (["pathway:C11", "outcome:APPROVED"], False),
     (["pathway:C1", "outcome:approved"], False),
     (["gate:payer", "outcome:DENIED"], False),
@@ -62,9 +62,23 @@ def test_unknown_boundary_and_trap_names():
     assert any("unknown trap 'sarcasm'" in e for e in errors)
 
 
-def test_unlabelled_spec_reported():
-    s = {k: v for k, v in load("mri-0001").items() if k != "expected"}
-    assert any("no computed expected yet" in e for e in cr.tag_errors(s, REQ))
+def _unassigned(case_id: str, tags: list[str], lo: int = 40, hi: int = 55) -> dict:
+    s = {k: v for k, v in load(case_id).items() if k != "expected"} | {"tags": tags,
+                                                                         "mri_request_date": None}
+    s["base_patient"] = s["base_patient"] | {"age_range": {"min": lo, "max": hi},
+                                             "age_at_request": None, "patient_file": None}
+    return s
+
+
+def test_unassigned_spec_checked_against_preview():
+    assert cr.tag_errors(_unassigned("mri-0001", ["pathway:C1", "outcome:APPROVED"]), REQ) == []
+    wrong = _unassigned("mri-0001", ["pathway:C1", "outcome:DENIED"])
+    assert any("answer key says APPROVED" in e for e in cr.tag_errors(wrong, REQ))
+
+
+def test_unassigned_spec_with_unpreviewable_age_range():
+    s = _unassigned("mri-0001", ["pathway:C1", "outcome:APPROVED"], lo=12, hi=20)
+    assert any("cannot preview the answer key" in e for e in cr.tag_errors(s, REQ))
 
 
 def _spec(case_id, tags, split="test"):
@@ -72,10 +86,10 @@ def _spec(case_id, tags, split="test"):
 
 
 def test_boundary_needs_both_sides():
-    one_side = [_spec("a", ["boundary:age_13", "outcome:APPROVED"])]
-    assert "boundary:age_13 on both sides (only APPROVED)" in cr.coverage(one_side, REQ)["gaps"]
-    both = one_side + [_spec("b", ["boundary:age_13", "outcome:DENIED"])]
-    assert not any(g.startswith("boundary:age_13") for g in cr.coverage(both, REQ)["gaps"])
+    one_side = [_spec("a", ["boundary:trauma_90_days", "outcome:APPROVED"])]
+    assert "boundary:trauma_90_days on both sides (only APPROVED)" in cr.coverage(one_side, REQ)["gaps"]
+    both = one_side + [_spec("b", ["boundary:trauma_90_days", "outcome:DENIED"])]
+    assert not any(g.startswith("boundary:trauma_90_days") for g in cr.coverage(both, REQ)["gaps"])
 
 
 def test_pathway_cells_and_needs_info_only_where_allowed():
@@ -118,3 +132,9 @@ def test_new_spec_cli(tmp_path):
         ns.main(["mri-0001", "mri-1001", "--scenarios", str(tmp_path)])
     with pytest.raises(SystemExit, match="not a case ID"):
         ns.main(["mri-0001", "1001", "--scenarios", str(tmp_path)])
+
+
+def test_age_gate_not_required_in_v1():
+    assert "age" not in REQ["gate_outcomes"] and "age_13" not in REQ["boundaries"]
+    cov = cr.coverage([], REQ)
+    assert not any("age" in g for g in cov["gaps"])

@@ -6,6 +6,7 @@ import pathlib
 import pytest
 from jsonschema import Draft202012Validator
 
+from data.generators import ground_truth as gt
 from data.generators.ground_truth import (
     INSUFFICIENT,
     MET,
@@ -56,8 +57,12 @@ def test_spec_validates_against_schema(path):
 @pytest.mark.parametrize("path", SPEC_FILES, ids=lambda p: p.stem)
 def test_stored_expected_matches_computed(path):
     # Stored labels must never be hand-edited; regenerate with `python -m data.generators.ground_truth --write`.
+    # A spec merged from an author's PR is unassigned and has no `expected` until P1 assigns it.
     spec = json.loads(path.read_text("utf-8"))
-    assert spec["expected"] == compute_expected(spec)
+    assigned = bool(spec["base_patient"]["patient_file"])
+    assert ("expected" in spec) == assigned, "assigned specs need expected; unassigned specs must not"
+    if assigned:
+        assert spec["expected"] == compute_expected(spec)
 
 
 def test_red_flag_case_reports_c1_not_met_and_c2_met():
@@ -410,3 +415,73 @@ def test_ground_truth_is_independent_of_agent_policy_engine():
     for pkg in ("agent", "mcp_servers"):
         for py in (ROOT / pkg).rglob("*.py"):
             assert not any("ground_truth" in m for m in _imported_modules(py)), py
+
+
+# --- ADR 0008: non-neurological urinary symptoms -------------------------------------------------
+
+def test_uti_explained_urinary_symptoms_do_not_meet_c2(approved):
+    exp = _red_flag_only(approved, [{"finding": "urinary_symptoms_non_neurologic",
+                                     "days_before_request": 0, "detail": "frequency"}])
+    assert exp["criteria_results"]["C2"] == NOT_MET
+    assert exp["expected_decision"] == "DENIED"
+    assert any("ADR 0008" in line for line in exp["explanation"])
+
+
+def test_neurological_urinary_finding_still_meets_c2(approved):
+    exp = _red_flag_only(approved, [
+        {"finding": "urinary_symptoms_non_neurologic", "days_before_request": 5},
+        {"finding": "urinary_urgency_frequency_retention_or_overflow", "days_before_request": 0,
+         "detail": "retention"},
+    ])
+    assert exp["criteria_results"]["C2"] == MET
+
+
+# --- preview mode --------------------------------------------------------------------------------
+
+def _unassigned(spec: dict, lo: int, hi: int) -> dict:
+    s = copy.deepcopy(spec)
+    s["base_patient"] |= {"age_range": {"min": lo, "max": hi}, "age_at_request": None,
+                          "patient_file": None}
+    s["mri_request_date"] = None
+    return s
+
+
+def test_preview_matches_assigned_labels(approved):
+    preview = gt.preview_expected(_unassigned(approved, 40, 55))
+    assigned = gt.compute_expected(approved)
+    assert preview["preview"] is True
+    for key in ("gates", "criteria_results", "c1_components", "expected_decision", "denial_reason"):
+        assert preview[key] == assigned[key]
+    assert preview["explanation"][0].startswith("Gate age: range 40-55 y, patient not assigned yet")
+
+
+def test_preview_refuses_range_crossing_13(approved):
+    with pytest.raises(ValueError, match="crosses 13"):
+        gt.preview_expected(_unassigned(approved, 12, 14))
+
+
+def test_preview_range_wholly_below_13_fails_age_gate(approved):
+    exp = gt.preview_expected(_unassigned(approved, 10, 12))
+    assert exp["denial_reason"] == "administrative_age_not_eligible"
+
+
+def test_preview_is_never_written_and_is_exclusive_with_write(approved, tmp_path):
+    path = tmp_path / "mri-1001.json"
+    text = json.dumps(_unassigned(approved, 40, 55) | {"case_id": "mri-1001"})
+    path.write_text(text, encoding="utf-8")
+    assert gt.main(["--preview", str(path)]) == 0
+    assert path.read_text(encoding="utf-8") == text
+    with pytest.raises(SystemExit):
+        gt.main(["--preview", "--write", str(path)])
+    assert gt.main([str(path)]) == 1  # normal mode refuses an unassigned spec
+
+
+def test_normal_mode_still_refuses_unassigned(approved, tmp_path):
+    with pytest.raises(ValueError, match="age_at_request is unassigned"):
+        gt.compute_expected(_unassigned(approved, 40, 55))
+
+
+def test_preview_key_rejected_by_schema(approved):
+    s = copy.deepcopy(approved)
+    s["expected"] = gt.preview_expected(s)
+    assert list(Draft202012Validator(SCHEMA).iter_errors(s))

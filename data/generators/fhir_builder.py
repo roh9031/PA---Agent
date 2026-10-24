@@ -21,7 +21,8 @@ with these resources appended to the base transaction bundle:
   follow-up encounter that day. A FHIR-recorded finding needs an in-person visit that day.
 - A ServiceRequest for the MRI, authored at the orderer's latest in-person visit and linked to it
   (mri_request_date remains the PA submission date). That visit must be at most ORDER_MAX_DAYS (14)
-  days before mri_request_date, or the build fails.
+  days before mri_request_date, or the build fails. order.diagnosis_codes, if given, become its
+  reasonCode (verified codes only; the retired M54.5 is allowed for the retired_code trap).
 - documentation.notes_count empty DocumentReference slots, each with a planned note type (verified
   LOINC), date, author and encounter for the note writer (see NOTE PLAN below). A discharge-summary slot
   exists only when the spec's rehab course has discharge_summary: true. Bundles with empty slots must
@@ -230,6 +231,16 @@ class Builder:
             request["ifNoneExist"] = if_none_exist
         self.entries.append({"fullUrl": f"urn:uuid:{rid}", "resource": resource, "request": request})
         return {"reference": f"urn:uuid:{rid}"}
+
+    def order_diagnosis(self, code: str) -> dict:
+        """A reasonCode for an ICD-10-CM code written on the MRI order; it must be in the verified table
+        (which records whether it is billable, e.g. the retired M54.5 is not)."""
+        key = next((k for k, v in self.codes["icd10cm"].items() if v["code"] == code), None)
+        if key is None:
+            raise BuildError(f"{self.case}: order diagnosis code {code} is not in "
+                             "config/verified_codes.json; verify it and add it first")
+        c = self.coding("icd10cm", key)
+        return {"coding": [c], "text": c["display"]}
 
     def encounter_ref(self, d: date) -> dict:
         return {"encounter": {"reference": self.on_date[d]}} if d in self.on_date else {}
@@ -579,6 +590,8 @@ class Builder:
             "encounter": self.order_visit["encounter"],
             "authoredOn": self.at(self.order_visit["date"], "09:25:00"),
             "requester": orderer,
+            **({"reasonCode": [self.order_diagnosis(c) for c in spec["order"]["diagnosis_codes"]]}
+               if spec["order"].get("diagnosis_codes") else {}),
             "reasonReference": conditions,
             "insurance": [coverage],
         })

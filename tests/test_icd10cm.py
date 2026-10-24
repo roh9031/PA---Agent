@@ -104,3 +104,25 @@ def test_committed_checksum_present():
     sums = json.loads(icd.CHECKSUMS.read_text(encoding="utf-8"))
     assert sums["fy2026"]["url"] == icd.RELEASES["fy2026"]
     assert len(sums["fy2026"]["sha256"]) == 64
+
+
+def test_verify_codes_checks_icd_billable_flags(tmp_path, monkeypatch):
+    from data.generators import verify_codes as vc
+    zipped = _zip({"icd10cm_order_2026.txt": SAMPLE.read_text(encoding="ascii")})
+    monkeypatch.setattr(icd, "RAW_DIR", tmp_path)
+    (tmp_path / icd.RELEASES["fy2026"].rsplit("/", 1)[1]).write_bytes(zipped)
+    table = {"icd10cm": {"retired": {"code": "M54.5", "billable": False},
+                         "lbp": {"code": "M54.50", "billable": True}}}
+    assert vc.check_icd_billable(table) == []
+    table["icd10cm"]["retired"]["billable"] = True
+    assert vc.check_icd_billable(table) == ["icd10cm retired (M54.5): CMS says billable=False"]
+    table["icd10cm"]["missing"] = {"code": "Z99.99", "billable": True}
+    assert any("not in the CMS fy2026 order file" in p for p in vc.check_icd_billable(table))
+
+
+def test_committed_icd_billable_flags_match_cms_sample():
+    from data.generators import verify_codes as vc
+    rows = {r["code_dotted"]: r for r in icd.parse_order_file(SAMPLE.read_text(encoding="ascii"))}
+    table = json.loads(vc.TABLE.read_text(encoding="utf-8"))
+    for entry in table["icd10cm"].values():
+        assert rows[entry["code"]]["billable"] == entry["billable"], entry["code"]

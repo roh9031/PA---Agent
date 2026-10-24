@@ -26,6 +26,8 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 ROOT = Path(__file__).resolve().parent.parent
 SCENARIOS = ROOT / "data" / "scenarios"
 REQUIREMENTS = SCENARIOS / "coverage_requirements.json"
@@ -55,8 +57,13 @@ def tag_errors(spec: dict, req: dict) -> list[str]:
     if len(t["outcome"]) != 1:
         return errors + [f"{cid}: needs exactly one outcome tag, has {len(t['outcome'])}"]
     outcome, exp = t["outcome"][0], spec.get("expected")
-    if exp is None:
-        return errors + [f"{cid}: no computed expected yet (run selector, then ground_truth --write)"]
+    if exp is None:  # unassigned (e.g. an author's PR): check the tags against the preview instead
+        from data.generators.ground_truth import preview_expected
+
+        try:
+            exp = preview_expected(spec)
+        except (ValueError, KeyError) as exc:
+            return errors + [f"{cid}: cannot preview the answer key: {exc}"]
     if outcome != exp["expected_decision"]:
         errors.append(f"{cid}: tagged outcome:{outcome} but the answer key says "
                       f"{exp['expected_decision']}")

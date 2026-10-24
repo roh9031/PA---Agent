@@ -13,16 +13,15 @@
     "C10": ["APPROVED", "DENIED"]
   },
   "gate_outcomes": {
-    "orderer": ["DENIED"],
-    "age": ["APPROVED", "DENIED"]
+    "orderer": ["DENIED"]
   },
+  "_age_gate": "Age-gate specs are skipped in v1: the clean base pool is 18-70, so there are no 12/13-year-old patients. The age gate is covered by ground-truth unit tests (tests/test_ground_truth.py::test_age_gate_boundary).",
   "trap_outcomes": ["APPROVED", "DENIED", "NEEDS_INFO"],
   "boundaries": {
     "duration_6_weeks": "symptoms 43 vs 42 days (P2)",
     "treatment_span_6_weeks": "treatment span 42 vs 41 days (P2)",
     "rehab_visits_3": "3 vs 2 PT/chiropractic visits (P2)",
     "lookback_6_months": "rehab inside vs outside the 6-month lookback (P2)",
-    "age_13": "age 13 vs 12 (P3)",
     "trauma_90_days": "trauma 90 vs 91 days before the request (P5)",
     "pain_score_5": "latest pain score 5 vs 4 with spondylolysis/-listhesis (P6)",
     "weakness_grade_3": "muscle weakness 3/5 vs 4/5 (P8)"
