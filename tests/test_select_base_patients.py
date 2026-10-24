@@ -1,0 +1,171 @@
+import copy
+import csv
+import json
+import pathlib
+from datetime import date, timedelta
+
+import pytest
+
+from data.generators import select_base_patients as sel
+from data.generators.build_patient_index import age_on
+from data.generators.ground_truth import compute_expected
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "synthea" / "fhir"
+
+
+def patient(file, *, gender="female", birth="1980-08-15", max_clinical="2026-08-01",
+            category="clean", flags=(), split="dev") -> dict:
+    return {"file": file, "gender": gender, "birth_date": birth, "max_clinical_date": max_clinical,
+            "category": category, "flags": list(flags), "split": split}
+
+
+def spec(case_id, *, age=45, sex="any", allowed=(), split="dev", seed=1) -> dict:
+    return {"case_id": case_id, "seed": seed, "split": split,
+            "base_patient": {"age_at_request": age, "sex": sex, "allowed_confounders": list(allowed),
+                             "patient_file": None}}
+
+
+# --- split ---------------------------------------------------------------------------------------
+
+def test_split_is_stable_and_about_twenty_percent():
+    names = [f"Patient{i}_x.json" for i in range(2000)]
+    first = [sel.split_of(n) for n in names]
+    assert first == [sel.split_of(n) for n in names]
+    assert 0.17 < first.count("dev") / len(names) < 0.23
+
+
+def test_split_does_not_depend_on_pool_order():
+    names = ["a.json", "b.json", "c.json"]
+    assert {n: sel.split_of(n) for n in names} == {n: sel.split_of(n) for n in reversed(names)}
+
+
+# --- request date --------------------------------------------------------------------------------
+
+def test_request_dates_respect_window_and_age():
+    dates = sel.valid_request_dates("1980-08-15", "2026-08-01", 45)
+    assert dates[0] == date(2026, 8, 1) and dates[-1] == date(2026, 8, 14)  # turns 46 on 8/15
+    assert all(age_on("1980-08-15", d) == 45 for d in dates)
+    after = sel.valid_request_dates("1980-08-15", "2026-08-01", 46)
+    assert after[0] == date(2026, 8, 15) and after[-1] == date(2026, 8, 31)
+
+
+def test_no_request_date_when_age_unreachable_in_window():
+    assert sel.valid_request_dates("1980-08-15", "2026-08-01", 47) == []
+
+
+# --- matching ------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("s, p, ok", [
+    (spec("a"), patient("p"), True),
+    (spec("a", sex="male"), patient("p", gender="female"), False),
+    (spec("a", split="test"), patient("p", split="dev"), False),
+    (spec("a"), patient("p", category="cancer"), False),  # clean spec, confounded patient
+    (spec("a", allowed=["cancer"]), patient("p", category="cancer"), True),
+    (spec("a", allowed=["cancer"]), patient("p"), False),  # confounder spec needs the confounder
+    (spec("a", allowed=["cancer"]), patient("p", category="hiv"), False),
+    (spec("a"), patient("p", flags=["seizure_or_concussion_history"]), False),  # dev avoids flags
+    (spec("a", split="test"), patient("p", split="test", flags=["seizure_or_concussion_history"]),
+     True),
+])
+def test_fits(s, p, ok):
+    assert sel.fits(s, p) is ok
+
+
+def test_selected_date_satisfies_rule():
+    chosen, failures = sel.select([spec("a")], [patient("p")])
+    p, req = chosen["a"]
+    assert not failures
+    assert date(2026, 8, 1) <= req <= date(2026, 8, 1) + timedelta(days=sel.REQUEST_WINDOW_DAYS)
+    assert age_on(p["birth_date"], req) == 45
+
+
+def test_patient_never_used_twice():
+    chosen, failures = sel.select([spec("a"), spec("b")], [patient("p")])
+    assert set(chosen) == {"a"}
+    assert "no unused dev patient" in failures["b"]
+
+
+def test_exact_age_failure_is_reported_not_bent():
+    chosen, failures = sel.select([spec("a", age=50)], [patient("p")])
+    assert not chosen and "who is 50 within 30 days" in failures["a"]
+
+
+def test_unknown_confounder_category_reported():
+    _, failures = sel.select([spec("a", allowed=["lupus"])], [patient("p")])
+    assert "unknown confounder categories ['lupus']" in failures["a"]
+
+
+def test_deterministic_and_seed_sensitive():
+    pool = [patient(f"p{i}") for i in range(30)]
+    specs = [spec(f"c{i}") for i in range(5)]
+
+    def run(seed):
+        return {k: (p["file"], d) for k, (p, d) in sel.select(specs, pool, seed)[0].items()}
+
+    assert run(0) == run(0)
+    assert run(0) != run(1)
+
+
+def test_adding_a_later_spec_keeps_earlier_assignments():
+    pool = [patient(f"p{i}") for i in range(30)]
+    before, _ = sel.select([spec("c1"), spec("c2")], pool)
+    after, _ = sel.select([spec("c1"), spec("c2"), spec("c3")], pool)
+    assert {k: after[k] for k in before} == before
+
+
+def test_episode_encounters_counts_window():
+    counts = sel.episode_encounters(FIXTURES / "Alan10_Clean20_aaaa.json",
+                                    date(2026, 2, 1), date(2026, 4, 30))
+    assert sum(counts.values()) == 3  # Feb, Mar, Apr visits
+
+
+def test_assignment_does_not_change_ground_truth():
+    s = json.loads((ROOT / "data" / "scenarios" / "mri-0001.json").read_text(encoding="utf-8"))
+    unassigned = copy.deepcopy(s)
+    unassigned["mri_request_date"] = unassigned["base_patient"]["patient_file"] = None
+    assert compute_expected(s) == compute_expected(unassigned)
+
+
+# --- invariants on the committed specs -----------------------------------------------------------
+
+def _curated() -> dict[str, dict]:
+    lines = [ln for ln in (ROOT / "data" / "synthea" / "index" / "curated.txt")
+             .read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
+    return {r["file"]: r for r in csv.DictReader(lines, delimiter="\t")}
+
+
+def test_committed_assignments_follow_the_rules():
+    curated = _curated()
+    specs = [json.loads(p.read_text(encoding="utf-8"))
+             for p in sorted((ROOT / "data" / "scenarios").glob("mri-*.json"))]
+    assigned = [s for s in specs if s["base_patient"]["patient_file"]]
+    files = [s["base_patient"]["patient_file"] for s in assigned]
+    assert len(files) == len(set(files)), "a patient is used by two specs"
+    for s in assigned:
+        row = curated[s["base_patient"]["patient_file"]]
+        req = date.fromisoformat(s["mri_request_date"])
+        floor = date.fromisoformat(row["max_clinical_date"])
+        assert floor <= req <= floor + timedelta(days=sel.REQUEST_WINDOW_DAYS), s["case_id"]
+        assert sel.split_of(row["file"]) == s["split"], s["case_id"]
+        assert (row["category"] == "clean") == (not s["base_patient"]["allowed_confounders"])
+        if s["split"] == "dev":
+            assert row["flags"] == "-", s["case_id"]
+        if s["base_patient"]["sex"] != "any":
+            assert row["gender"] == s["base_patient"]["sex"]
+
+
+@pytest.mark.skipif(not (ROOT / "data" / "synthea" / "index" / "patients.jsonl").exists(),
+                    reason="needs the local Synthea index (gitignored)")
+def test_committed_assignments_match_age():
+    births = {}
+    with (ROOT / "data" / "synthea" / "index" / "patients.jsonl").open(encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            births[r["file"]] = r["birth_date"]
+    for p in sorted((ROOT / "data" / "scenarios").glob("mri-*.json")):
+        s = json.loads(p.read_text(encoding="utf-8"))
+        if s["base_patient"]["patient_file"]:
+            age = age_on(births[s["base_patient"]["patient_file"]],
+                         date.fromisoformat(s["mri_request_date"]))
+            assert age == s["base_patient"]["age_at_request"], s["case_id"]

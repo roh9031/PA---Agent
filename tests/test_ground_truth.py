@@ -1,0 +1,406 @@
+import ast
+import copy
+import json
+import pathlib
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from data.generators.ground_truth import (
+    INSUFFICIENT,
+    MET,
+    NOT_MET,
+    GroundTruthConfig,
+    compute_expected,
+)
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SCENARIOS = ROOT / "data" / "scenarios"
+SCHEMA = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+SPEC_FILES = sorted(SCENARIOS.glob("mri-*.json"))
+
+
+def load(case_id: str) -> dict:
+    return json.loads((SCENARIOS / f"{case_id}.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def approved() -> dict:
+    """mri-0001 without its stored labels: a clean C1 approval to mutate in edge-case tests."""
+    spec = load("mri-0001")
+    spec.pop("expected")
+    return spec
+
+
+# --- sample specs -------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("case_id, decision, reason", [
+    ("mri-0001", "APPROVED", None),
+    ("mri-0002", "DENIED", "criteria_not_met"),
+    ("mri-0003", "NEEDS_INFO", None),
+    ("mri-0004", "APPROVED", None),
+    ("mri-0005", "DENIED", "administrative_orderer_not_eligible"),
+    ("mri-0006", "DENIED", "criteria_not_met"),
+])
+def test_sample_spec_decisions(case_id, decision, reason):
+    exp = compute_expected(load(case_id))
+    assert (exp["expected_decision"], exp["denial_reason"]) == (decision, reason)
+
+
+@pytest.mark.parametrize("path", SPEC_FILES, ids=lambda p: p.stem)
+def test_spec_validates_against_schema(path):
+    errors = list(Draft202012Validator(SCHEMA).iter_errors(json.loads(path.read_text("utf-8"))))
+    assert not errors, [e.message for e in errors]
+
+
+@pytest.mark.parametrize("path", SPEC_FILES, ids=lambda p: p.stem)
+def test_stored_expected_matches_computed(path):
+    # Stored labels must never be hand-edited; regenerate with `python -m data.generators.ground_truth --write`.
+    spec = json.loads(path.read_text("utf-8"))
+    assert spec["expected"] == compute_expected(spec)
+
+
+def test_red_flag_case_reports_c1_not_met_and_c2_met():
+    crit = compute_expected(load("mri-0004"))["criteria_results"]
+    assert crit["C1"] == NOT_MET and crit["C2"] == MET
+
+
+# --- gates --------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("cred", ["DC", "NP", "PA"])
+def test_ineligible_orderer_denied_even_when_criteria_met(approved, cred):
+    approved["order"]["orderer_credential"] = cred
+    exp = compute_expected(approved)
+    assert exp["criteria_results"]["C1"] == MET
+    assert exp["expected_decision"] == "DENIED"
+    assert exp["denial_reason"] == "administrative_orderer_not_eligible"
+
+
+def test_gate_overrides_red_flag(approved):
+    approved["order"]["orderer_credential"] = "NP"
+    approved["findings"] = [{"finding": "cauda_equina_syndrome", "days_before_request": 0}]
+    exp = compute_expected(approved)
+    assert exp["criteria_results"]["C2"] == MET
+    assert exp["expected_decision"] == "DENIED"
+
+
+@pytest.mark.parametrize("cred", ["MD", "DO"])
+def test_md_and_do_pass_orderer_gate(approved, cred):
+    approved["order"]["orderer_credential"] = cred
+    assert compute_expected(approved)["gates"]["orderer"] == MET
+
+
+@pytest.mark.parametrize("age, gate", [(12, NOT_MET), (13, MET)])
+def test_age_gate_boundary(approved, age, gate):
+    approved["base_patient"]["age_at_request"] = age
+    exp = compute_expected(approved)
+    assert exp["gates"]["age"] == gate
+    if gate == NOT_MET:
+        assert exp["denial_reason"] == "administrative_age_not_eligible"
+
+
+# --- criterion 1 --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("onset, result", [(42, NOT_MET), (43, MET)])
+def test_duration_must_exceed_six_weeks(approved, onset, result):
+    approved["episode"]["onset_days_before_request"] = onset
+    assert compute_expected(approved)["c1_components"]["duration"] == result
+
+
+def test_improving_symptoms_fail_c1(approved):
+    approved["episode"]["symptom_course"] = "improving"
+    exp = compute_expected(approved)
+    assert exp["criteria_results"]["C1"] == NOT_MET
+    assert exp["expected_decision"] == "DENIED"
+
+
+def test_treatment_shorter_than_six_weeks_fails(approved):
+    approved["medication_trials"] = [{"name": "naproxen", "start_days_before_request": 30,
+                                      "end_days_before_request": 5, "outcome": "no_relief"}]
+    approved["rehab_courses"][0]["visits_days_before_request"] = [28, 21, 14]
+    assert compute_expected(approved)["c1_components"]["treatment_6_weeks"] == NOT_MET
+
+
+def test_missing_discharge_summary_strict_is_needs_info(approved):
+    approved["rehab_courses"][0]["discharge_summary"] = False
+    exp = compute_expected(approved)
+    assert exp["c1_components"]["1a_rehab"] == INSUFFICIENT
+    assert exp["expected_decision"] == "NEEDS_INFO"
+
+
+def test_missing_discharge_summary_lenient_is_met(approved):
+    approved["rehab_courses"][0]["discharge_summary"] = False
+    exp = compute_expected(approved, GroundTruthConfig(require_discharge_summary=False))
+    assert exp["c1_components"]["1a_rehab"] == MET
+    assert exp["config"] == {"require_discharge_summary": False, "require_named_pt_facility": False}
+
+
+@pytest.mark.parametrize("strict", [True, False])
+def test_fewer_than_three_visits_not_met_even_with_discharge_summary(approved, strict):
+    approved["rehab_courses"][0]["visits_days_before_request"] = [60, 53]
+    exp = compute_expected(approved, GroundTruthConfig(require_discharge_summary=strict))
+    # Strict: < 3 sessions fails outright. Lenient: a discharge summary alone satisfies 1(a).
+    assert exp["c1_components"]["1a_rehab"] == (NOT_MET if strict else MET)
+
+
+def test_rehab_visits_older_than_six_months_do_not_count(approved):
+    approved["rehab_courses"][0]["visits_days_before_request"] = [200, 195, 190, 60, 53]
+    assert compute_expected(approved)["c1_components"]["1a_rehab"] == NOT_MET
+
+
+def test_no_rehab_course_fails_1a(approved):
+    approved["rehab_courses"] = []
+    assert compute_expected(approved)["c1_components"]["1a_rehab"] == NOT_MET
+
+
+NAMED_FACILITY = GroundTruthConfig(require_named_pt_facility=True)
+
+
+@pytest.mark.parametrize("facility", ["cospt_back_neck", "tmh_outpatient_rehab", "other_pt_clinic", None])
+def test_facility_ignored_by_default(approved, facility):
+    approved["rehab_courses"][0].pop("facility", None)
+    if facility:
+        approved["rehab_courses"][0]["facility"] = facility
+    exp = compute_expected(approved)
+    assert exp["config"]["require_named_pt_facility"] is False
+    assert exp["c1_components"]["1a_rehab"] == MET
+
+
+@pytest.mark.parametrize("facility, result, decision", [
+    ("cospt_back_neck", MET, "APPROVED"),
+    ("tmh_outpatient_rehab", MET, "APPROVED"),
+    ("other_pt_clinic", NOT_MET, "DENIED"),
+    (None, INSUFFICIENT, "NEEDS_INFO"),  # facility not documented: fixable gap
+])
+def test_named_facility_required(approved, facility, result, decision):
+    approved["rehab_courses"][0].pop("facility", None)
+    if facility:
+        approved["rehab_courses"][0]["facility"] = facility
+    exp = compute_expected(approved, NAMED_FACILITY)
+    assert exp["c1_components"]["1a_rehab"] == result
+    assert exp["expected_decision"] == decision
+
+
+def test_named_facility_flag_does_not_restrict_chiropractic(approved):
+    approved["rehab_courses"][0]["kind"] = "chiropractic"
+    approved["rehab_courses"][0].pop("facility", None)
+    assert compute_expected(approved, NAMED_FACILITY)["c1_components"]["1a_rehab"] == MET
+
+
+def test_named_facility_any_qualifying_course_counts(approved):
+    other = copy.deepcopy(approved["rehab_courses"][0]) | {"facility": "other_pt_clinic"}
+    named = copy.deepcopy(other) | {"facility": "cospt_back_neck"}
+    approved["rehab_courses"] = [other, named]
+    assert compute_expected(approved, NAMED_FACILITY)["c1_components"]["1a_rehab"] == MET
+
+
+def test_both_flags_strict_non_named_clinic_outranks_missing_summary(approved):
+    approved["rehab_courses"][0] |= {"facility": "other_pt_clinic", "discharge_summary": False}
+    cfg = GroundTruthConfig(require_discharge_summary=True, require_named_pt_facility=True)
+    assert compute_expected(approved, cfg)["c1_components"]["1a_rehab"] == NOT_MET
+
+
+def test_ineligible_evaluator_fails_1b(approved):
+    approved["evaluations"] = [{"specialty": "physiatry", "days_before_request": 30}]
+    assert compute_expected(approved)["c1_components"]["1b_evaluation"] == NOT_MET
+
+
+def test_undocumented_medication_response_is_insufficient(approved):
+    for med in approved["medication_trials"]:
+        med["outcome"] = "undocumented"
+    exp = compute_expected(approved)
+    assert exp["c1_components"]["1c_medication"] == INSUFFICIENT
+    assert exp["expected_decision"] == "NEEDS_INFO"
+
+
+def test_no_functional_impact_fails_1d(approved):
+    approved["episode"]["adl_interference"] = []
+    approved["episode"]["activity_modification"] = []
+    assert compute_expected(approved)["c1_components"]["1d_function"] == NOT_MET
+
+
+def test_not_met_outranks_insufficient_within_c1(approved):
+    approved["episode"]["onset_days_before_request"] = 30
+    approved["rehab_courses"][0]["discharge_summary"] = False
+    exp = compute_expected(approved)
+    assert exp["criteria_results"]["C1"] == NOT_MET
+    assert exp["expected_decision"] == "DENIED"
+
+
+# --- criteria 2-10 ------------------------------------------------------------------------------
+
+def _red_flag_only(spec: dict, findings: list[dict], **episode) -> dict:
+    spec["episode"]["onset_days_before_request"] = 10  # C1 fails on duration
+    spec["episode"].update(episode)
+    spec["findings"] = findings
+    return compute_expected(spec)
+
+
+@pytest.mark.parametrize("grade, result", [(2, MET), (3, MET), (4, NOT_MET)])
+def test_muscle_weakness_threshold(approved, grade, result):
+    exp = _red_flag_only(approved, [{"finding": "muscle_weakness", "days_before_request": 0,
+                                     "value": grade}])
+    assert exp["criteria_results"]["C2"] == result
+
+
+def test_antalgic_gait_case_not_approved_via_c2():
+    exp = compute_expected(load("mri-0006"))
+    assert exp["criteria_results"]["C2"] == NOT_MET
+    assert exp["expected_decision"] != "APPROVED"
+    assert any("antalgic" in line for line in exp["explanation"])
+
+
+def test_antalgic_gait_alone_does_not_meet_c2(approved):
+    exp = _red_flag_only(approved, [{"finding": "antalgic_gait", "days_before_request": 0}])
+    assert exp["criteria_results"]["C2"] == NOT_MET
+    assert exp["expected_decision"] == "DENIED"
+
+
+def test_neurological_gait_meets_c2_even_alongside_antalgic(approved):
+    exp = _red_flag_only(approved, [
+        {"finding": "antalgic_gait", "days_before_request": 0},
+        {"finding": "gait_abnormality", "days_before_request": 0, "detail": "steppage_foot_drop"},
+    ])
+    assert exp["criteria_results"]["C2"] == MET
+
+
+def test_detail_is_ignored_by_ground_truth(approved):
+    approved["findings"] = [{"finding": "pathologic_reflexes", "days_before_request": 0}]
+    without = compute_expected(approved)
+    approved["findings"][0]["detail"] = "babinski"
+    assert compute_expected(approved) == without
+
+
+@pytest.mark.parametrize("days, result", [(90, MET), (91, NOT_MET)])
+def test_trauma_within_three_months(approved, days, result):
+    exp = _red_flag_only(approved, [{"finding": "lumbar_trauma", "days_before_request": days}])
+    assert exp["criteria_results"]["C5"] == result
+
+
+def test_malignancy_needs_concern_and_support(approved):
+    support = {"finding": "cancer_history", "days_before_request": 0}
+    concern = {"finding": "suspected_malignancy", "days_before_request": 0}
+    assert _red_flag_only(approved, [support])["criteria_results"]["C3"] == NOT_MET
+    assert _red_flag_only(approved, [concern])["criteria_results"]["C3"] == NOT_MET
+    assert _red_flag_only(approved, [concern, support])["criteria_results"]["C3"] == MET
+
+
+def test_infection_needs_suspicion_and_support(approved):
+    fever = {"finding": "fever", "days_before_request": 0}
+    suspicion = {"finding": "suspected_spinal_infection", "days_before_request": 0}
+    assert _red_flag_only(approved, [fever])["criteria_results"]["C6"] == NOT_MET
+    assert _red_flag_only(approved, [suspicion, fever])["criteria_results"]["C6"] == MET
+
+
+@pytest.mark.parametrize("surgery_days, result", [(300, MET), (400, NOT_MET)])
+def test_postop_new_symptoms_window(approved, surgery_days, result):
+    exp = _red_flag_only(approved, [
+        {"finding": "prior_lumbar_surgery", "days_before_request": surgery_days},
+        {"finding": "significant_new_postop_symptoms", "days_before_request": 5},
+    ])
+    assert exp["criteria_results"]["C7"] == result
+
+
+@pytest.mark.parametrize("score, result", [(4, NOT_MET), (5, MET)])
+def test_spondylolisthesis_pain_threshold_uses_latest_score(approved, score, result):
+    exp = _red_flag_only(
+        approved,
+        [{"finding": "radiologic_spondylolysis_or_spondylolisthesis", "days_before_request": 20}],
+        pain_scores=[{"days_before_request": 30, "score": 9},
+                     {"days_before_request": 1, "score": score}],
+    )
+    assert exp["criteria_results"]["C8"] == result
+
+
+def test_stenosis_needs_claudication_and_one_feature(approved):
+    stenosis = {"finding": "radiologic_spinal_stenosis", "days_before_request": 20}
+    claud = {"finding": "neurogenic_claudication", "days_before_request": 5}
+    romberg = {"finding": "wide_based_gait_or_abnormal_romberg", "days_before_request": 5}
+    assert _red_flag_only(approved, [stenosis, claud])["criteria_results"]["C9"] == NOT_MET
+    assert _red_flag_only(approved, [stenosis, claud, romberg])["criteria_results"]["C9"] == MET
+
+
+@pytest.mark.parametrize("finding, cid", [
+    ("immunosuppression", "C4"),
+    ("pagets_disease", "C10"),
+])
+def test_single_finding_criteria(approved, finding, cid):
+    exp = _red_flag_only(approved, [{"finding": finding, "days_before_request": 0}])
+    assert exp["criteria_results"][cid] == MET
+    assert exp["expected_decision"] == "APPROVED"
+
+
+# --- finding detail schema ----------------------------------------------------------------------
+
+def _schema_errors(spec: dict, finding: dict) -> list[str]:
+    spec["findings"] = [finding]
+    return [e.message for e in Draft202012Validator(SCHEMA).iter_errors(spec)]
+
+
+@pytest.mark.parametrize("finding", [
+    {"finding": "pathologic_reflexes", "days_before_request": 0, "detail": "hoffmann"},
+    {"finding": "pathologic_reflexes", "days_before_request": 0},  # detail is optional
+    {"finding": "gait_abnormality", "days_before_request": 0, "detail": "ataxic"},
+    {"finding": "muscle_weakness", "days_before_request": 0, "value": 3,
+     "detail": "ankle_dorsiflexion"},
+    {"finding": "antalgic_gait", "days_before_request": 0},
+])
+def test_schema_accepts_valid_detail(approved, finding):
+    assert not _schema_errors(approved, finding)
+
+
+@pytest.mark.parametrize("finding", [
+    {"finding": "gait_abnormality", "days_before_request": 0, "detail": "antalgic"},
+    {"finding": "gait_abnormality", "days_before_request": 0},  # must name a neurological gait
+    {"finding": "pathologic_reflexes", "days_before_request": 0, "detail": "ataxic"},
+    {"finding": "clonus", "days_before_request": 0, "detail": "ankle"},  # no vocabulary
+    {"finding": "antalgic_gait", "days_before_request": 0, "detail": "left"},
+])
+def test_schema_rejects_invalid_detail(approved, finding):
+    assert _schema_errors(approved, finding)
+
+
+@pytest.mark.parametrize("kind, facility, valid", [
+    ("physical_therapy", "cospt_back_neck", True),
+    ("physical_therapy", "other_pt_clinic", True),
+    ("physical_therapy", "some_gym", False),
+    ("chiropractic", "other_pt_clinic", False),  # facility is PT-only
+])
+def test_schema_rehab_facility(approved, kind, facility, valid):
+    approved["rehab_courses"][0] |= {"kind": kind, "facility": facility}
+    errors = list(Draft202012Validator(SCHEMA).iter_errors(approved))
+    assert (not errors) == valid
+
+
+# --- integrity ----------------------------------------------------------------------------------
+
+def test_medication_ending_before_start_is_rejected(approved):
+    approved["medication_trials"][0]["end_days_before_request"] = 200
+    with pytest.raises(ValueError):
+        compute_expected(approved)
+
+
+def test_compute_expected_does_not_mutate_spec(approved):
+    before = copy.deepcopy(approved)
+    compute_expected(approved)
+    assert approved == before
+
+
+def _imported_modules(path: pathlib.Path) -> set[str]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names.add(node.module)
+    return names
+
+
+def test_ground_truth_is_independent_of_agent_policy_engine():
+    """The answer key must not share code with what it grades (see module docstring)."""
+    gt_imports = _imported_modules(ROOT / "data" / "generators" / "ground_truth.py")
+    assert not {m for m in gt_imports if m.split(".")[0] in {"agent", "mcp_servers", "policies"}}
+    for pkg in ("agent", "mcp_servers"):
+        for py in (ROOT / pkg).rglob("*.py"):
+            assert not any("ground_truth" in m for m in _imported_modules(py)), py

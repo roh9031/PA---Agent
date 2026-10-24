@@ -1,0 +1,64 @@
+{
+ "resourceType": "Bundle",
+ "type": "batch",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:prac-9000000001",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "prac-9000000001",
+    "identifier": [
+     {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "9000000001"
+     }
+    ],
+    "name": [
+     {
+      "family": "Kim2",
+      "given": [
+       "Bob2"
+      ],
+      "prefix": [
+       "Dr."
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Practitioner",
+    "ifNoneExist": "identifier=http://hl7.org/fhir/sid/us-npi|9000000001"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:prac-9000000002",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "prac-9000000002",
+    "identifier": [
+     {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "9000000002"
+     }
+    ],
+    "name": [
+     {
+      "family": "Day3",
+      "given": [
+       "Cat3"
+      ],
+      "prefix": [
+       "Dr."
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Practitioner",
+    "ifNoneExist": "identifier=http://hl7.org/fhir/sid/us-npi|9000000002"
+   }
+  }
+ ]
+}

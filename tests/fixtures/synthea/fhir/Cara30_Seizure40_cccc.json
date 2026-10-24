@@ -1,0 +1,219 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:cccc",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "cccc",
+    "gender": "female",
+    "birthDate": "2001-01-10"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Patient"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-enc1",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cccc-enc1",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001",
+       "display": "Dr. Bob2 Kim2"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-01-10T09:00:00+00:00",
+     "end": "2026-01-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-enc2",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cccc-enc2",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001",
+       "display": "Dr. Bob2 Kim2"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-02-10T09:00:00+00:00",
+     "end": "2026-02-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-enc3",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cccc-enc3",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001",
+       "display": "Dr. Bob2 Kim2"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-03-10T09:00:00+00:00",
+     "end": "2026-03-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-enc4",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cccc-enc4",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001",
+       "display": "Dr. Bob2 Kim2"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-04-10T09:00:00+00:00",
+     "end": "2026-04-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-enc5",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "cccc-enc5",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001",
+       "display": "Dr. Bob2 Kim2"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-05-10T09:00:00+00:00",
+     "end": "2026-05-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-eob",
+   "resource": {
+    "resourceType": "ExplanationOfBenefit",
+    "id": "cccc-eob",
+    "provider": {
+     "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000001"
+    },
+    "billablePeriod": {
+     "start": "2026-05-10T09:00:00+00:00",
+     "end": "2027-05-10T09:00:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "ExplanationOfBenefit"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-prov",
+   "resource": {
+    "resourceType": "Provenance",
+    "id": "cccc-prov",
+    "recorded": "2026-10-28T00:00:00+00:00"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Provenance"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:cccc-x0",
+   "resource": {
+    "id": "cccc-x0",
+    "subject": {
+     "reference": "urn:uuid:cccc"
+    },
+    "resourceType": "Condition",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "84757009",
+       "display": "Epilepsy (disorder)"
+      }
+     ],
+     "text": "Epilepsy (disorder)"
+    },
+    "onsetDateTime": "2010-01-01T00:00:00+00:00",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active",
+       "display": "active"
+      }
+     ],
+     "text": "active"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Condition"
+   }
+  }
+ ]
+}

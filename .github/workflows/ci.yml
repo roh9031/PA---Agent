@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install jsonschema ruff pytest
+      - run: pip install jsonschema pytest pyyaml ruff==0.17.2  # ruff pin matches pyproject.toml [dev]
       - run: ruff check .
       - run: python scripts/validate_schemas.py
       - run: pytest -q

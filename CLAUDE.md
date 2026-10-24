@@ -1,0 +1,163 @@
+# CLAUDE.md
+
+Project context and conventions for AI assistants and teammates working in this repo.
+
+## What this is
+A prior-authorization (PA) agent for NU Launch Labs. Given an order, it gathers evidence from a synthetic
+EHR (HAPI FHIR), checks it against structured payer criteria, drafts a cited PA packet, verifies it
+(deterministic code + a second LLM from a different family), and routes it to a nurse before submitting to a
+**mock** payer. Synthetic data only, no real PHI. It is administrative decision support, not clinical decision-making.
+
+Core rule: **the LLM never invents facts.** It extracts quotes with character offsets, and code verifies every
+quote, date, lab value, drug, and code. `INSUFFICIENT_EVIDENCE` is always a valid answer.
+
+Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/data-generation.md`,
+`docs/timeline.md`, `docs/decisions/`. Project deck: `project_plan/PA_Agent_Presentation.pptx` (gitignored).
+
+## Use case A: outpatient lumbar spine MRI (built first)
+- CPT **72148** (w/o contrast), **72149** (with contrast), **72158** (w/o then with).
+- Policy: Capital Health Plan, *Precertification of Outpatient Lumbar Spine MRI*, Commercial, last UMWG
+  approval 12/11/25. Source PDF: `policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf`.
+  The live agent only reads the reviewed JSON encoding in `policies/`, never the PDF.
+- **Gates (apply before the criteria):** member age >= 13; MRI ordered by an **M.D. or D.O.** who is managing
+  the patient (a chiropractor cannot order it).
+- **Criteria:** low back pain complicated by ANY ONE of criteria 1-10.
+  1. Persistent LBP and/or radicular pain > 6 weeks, AND in the last 6 months symptoms failed to improve
+     despite 6 weeks of conservative treatment including ALL of:
+     (a) PT or chiropractic-directed care, >= 3 visits and/or a discharge summary;
+     (b) evaluation by PCP, rheumatology, ortho, pain management, neurology, or neurosurgery;
+     (c) trial of analgesics/other meds **with documented response**;
+     (d) interference with ADLs and/or activity modification.
+  2. Objective neuro deficit: bladder symptoms, fecal incontinence, spasticity, severe/persistent/progressive
+     sensory loss, objective muscle weakness **<= 3** (confirmed against the PDF), asymmetric reflexes, clonus,
+     pathologic reflexes, gait abnormality, cauda equina, saddle anesthesia. **Antalgic gait (limping from
+     pain) is not a C2 gait abnormality** (ADR 0007); specs encode it as `antalgic_gait`, which maps to no
+     criterion, and `gait_abnormality` must name a neurological gait in `detail`.
+  3. Suspected malignancy + localized lumbar pain + (cancer history/diagnosis, unexplained weight loss, or
+     positive bone scan/suspicious lesion).
+  4. Immunosuppression, suspected inflammatory process, or demyelinating process (immunosuppressants, RA,
+     lupus, MS, ALS, HIV/AIDS, ankylosing spondylitis).
+  5. Significant lumbar trauma within the last 3 months.
+  6. Suspected spinal infection + (fever, elevated ESR, recent spinal surgery, positive bone scan, IV drug use,
+     other infection source, or recent invasive procedure).
+  7. Prior lumbar surgery + (surgery 6-12 months ago with significant new symptoms, post-op complication
+     interfering with ADLs, or hardware failure concern).
+  8. Radiologic spondylolysis/spondylolisthesis + (pain >= 5/10 or neurogenic claudication).
+  9. Radiologic spinal stenosis + progressive/debilitating neurogenic claudication with (pain worse with standing
+     or extension, or wide-based gait/abnormal Romberg).
+  10. Evaluation of spinal cyst/mass (e.g. syrinx), Schmorl's node follow-up, or Paget's disease.
+- **Criterion 1(a) ambiguity, decided (ADR 0004):** the body says "at least 3 visits **and/or** a discharge
+  summary"; the footnote requires >= 3 sessions in the past 6 months that **includes** one. We use the strict
+  footnote reading via `require_discharge_summary` (default `true`). Specs record visits and discharge-summary
+  presence separately so labels can be recomputed under either reading.
+- **Criterion 1(a) named PT programs, decided (ADR 0006):** the COSPT Back and Neck / TMH Outpatient Rehab
+  names are treated as **examples only** by default (`require_named_pt_facility`, default `false`), because the
+  chiropractic alternative names no facility. Specs may record `rehab_courses[].facility`.
+- **Decision rule (ADR 0005):** gates first; a met criterion never overrides a failed gate. DC/NP/PA orderer ->
+  `DENIED` / `administrative_orderer_not_eligible`; age < 13 -> `DENIED` / `administrative_age_not_eligible`.
+  Then any criterion `MET` -> `APPROVED`; else any `INSUFFICIENT_EVIDENCE` -> `NEEDS_INFO`; else `DENIED` /
+  `criteria_not_met`. **`DENIED` is the agent's recommendation ("criteria not met, route to physician
+  reviewer"), not a final determination.**
+- **Background conditions matter:** Synthea history can independently satisfy criteria 3, 4, 6, or 7 (cancer,
+  RA, lupus, MS, HIV, immunosuppressants, spinal surgery). Base-patient selection must account for this or the
+  ground truth is wrong.
+
+## Synthetic data approach
+Synthea has no lumbar workup or MRI pathway (it only records *Chronic low back pain* as a finding), so
+Synthea patients are **realistic background records only**. All lumbar-specific FHIR resources and clinical notes are injected from
+a **scenario spec**, so every test case has a known ground truth. The spec is the truth; gold labels are
+computed from it, never hand-labeled.
+
+Pipeline (see `docs/data-generation.md`): scenario spec -> select base patient -> fhir_builder (inject) ->
+note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) -> dev/test split.
+
+### Scenario specs and ground truth
+- Schema: `schemas/scenario_spec.schema.json` (v2). Specs live in `data/scenarios/mri-NNNN.json`.
+- Specs describe chart facts (episode, evaluations, medication trials, rehab courses, findings); they never name
+  criteria. `data/generators/ground_truth.py` maps facts to criteria and computes `expected`.
+- **`ground_truth.py` must stay independent of the agent's policy engine** (`agent/`, `mcp_servers/`,
+  `policies/` JSON): no imports either way. Otherwise evaluation is circular. A test enforces this.
+- Never hand-edit `expected`. Regenerate: `python -m data.generators.ground_truth --write data/scenarios/*.json`.
+  A test fails if a stored `expected` differs from the computed one.
+- `mri_request_date` and `base_patient.patient_file` are `null` until the selector assigns them. The selector
+  sets `mri_request_date` at or after the patient's `max_clinical_date` (from the index). Base resources are
+  **never truncated**: the builder must fail with a clear error if any non-administrative base resource is
+  dated after `mri_request_date`. `Claim`, `ExplanationOfBenefit` and `Provenance` are excluded from this check:
+  EOB `billablePeriod.end` runs a year past the encounter and `Provenance.recorded` is the generation date.
+- Findings take an optional `detail` from a per-finding vocabulary in the schema (e.g. `pathologic_reflexes`:
+  babinski, chaddock, ...). It is clinical texture for the note writer only; `ground_truth.py` ignores it.
+- If a spec allows a Synthea confounder (e.g. cancer history), it must also list the matching finding so the
+  ground truth sees it.
+- **Lupus, MS, spinal surgery and IV drug use do not exist usably in the pool**, so the builder injects them
+  into clean patients. Synthea's "Dependent drug abuse" / "Opioid abuse" / "Misuses drugs" are only a proxy
+  for IV drug use; specs built on those patients must still inject IV use and the suspected infection.
+
+### Base-patient index and curation
+- `data/generators/build_patient_index.py` -> `data/synthea/index/patients.jsonl` (one row per bundle) and
+  `support_bundles.jsonl` (hospital/practitioner bundles). Rebuild only when the pool changes (~4 min).
+- `data/generators/curate_patients.py` + `data/generators/config/confounders.yaml` ->
+  `data/synthea/index/curated.txt` (TSV: category, file, age, gender, size, max_clinical_date, flags).
+  Clean = alive, 18-70, >= 5 encounters, one in the last 2 years, no confounder group. Curated confounder
+  patients match exactly one category. `flags` (e.g. `seizure_or_concussion_history`) never exclude; the
+  selector can use them to avoid patients for specific cases.
+- `data/synthea/pool/` (gitignored) holds the curated bundles the builder reads from.
+- `data/generators/select_base_patients.py` assigns `patient_file` + `mri_request_date` to every spec:
+  - Patient split: `sha256(filename) % 100 < 20` -> dev, else test (recorded in `data/synthea/index/splits.tsv`).
+    A patient is never in both splits, and a spec only draws from its own split.
+  - Match on sex and confounder category (clean unless `allowed_confounders`); dev specs avoid flagged patients;
+    no patient serves two specs.
+  - `mri_request_date` in `[max_clinical_date, max_clinical_date + 30 d]` with age on that date ==
+    `age_at_request`. No exact fit -> the spec is reported and left unassigned; never relax the rule.
+  - Deterministic per `--seed`, spec `seed` and `case_id`; specs are processed in case_id order, so adding a
+    later spec does not change earlier assignments. Rerun `ground_truth --write` after selecting.
+
+### Synthea pool facts
+- Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
+  `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command
+  are in `data/synthea/README.md`.
+- Two runs (seeds `1792638146059`, 120 patients; `1792640124438`, 5,000 patients), Massachusetts,
+  referenceTime/endTime **2026-10-22**, 10 years of history, all modules, Synthea build `bd8a52b`.
+- **Use only the 5,000-patient run (`1792640124438`).** 146 practitioner NPIs name different people in the two
+  runs, so loading both would mis-resolve references. Curate only patients consistent with that run and load
+  only `hospitalInformation1792640124438.json` and `practitionerInformation1792640124438.json` into HAPI.
+- Synthea does generate *Chronic low back pain* (SNOMED 278860009, 1,055 patients); those patients are
+  excluded from the clean pool because their existing back pain would conflict with injected onset dates.
+- Patient bundles are **transaction** bundles. Hospital/practitioner bundles are **batch** bundles and must be
+  loaded into HAPI first, because patient resources use conditional references
+  (`Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|...`, `Location?identifier=...`).
+- Synthea Practitioners carry no qualification (MD/DO/DC/PT). Ordering/treating practitioners needed for the
+  policy gates must be injected with explicit qualifications.
+- Bundles are large (avg ~4 MB). Don't load the whole pool into memory; build an index once and select from it.
+- Never commit `raw_synthea/`, the Synthea jar, `data/synthea/pool/`, `data/synthea/built/`, or the
+  index `*.jsonl` files (all gitignored).
+
+## Conventions
+- **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
+  **279039007** (Low back pain). Never use **M54.5**; it was retired 2021-10-01. Use the ICD-10 system
+  `http://hl7.org/fhir/sid/icd-10-cm` and SNOMED system `http://snomed.info/sct`.
+- **Injected FHIR entries** go into Synthea transaction bundles, so every injected entry must have:
+  - `fullUrl` set to a real `urn:uuid:<uuid4>` (and `resource.id` matching the uuid);
+  - a `request` block (`{"method": "POST", "url": "<ResourceType>"}`);
+  - internal references (`subject`, `encounter`, etc.) pointing at the `urn:uuid:` fullUrls in the same bundle.
+  UUIDs must be deterministic per case (e.g. uuid5 from case_id + local key) so rebuilds are reproducible.
+- **Dates:** each scenario spec has one fixed `mri_request_date`. Every other date in the scenario is an integer
+  `*days_before_request` offset (0 = request day), converted to absolute dates by code. No free-floating
+  absolute dates inside a scenario.
+- **`expected_decision`** is one of `APPROVED`, `DENIED`, `NEEDS_INFO`.
+- Criterion results use `MET`, `NOT_MET`, `INSUFFICIENT_EVIDENCE`.
+- Schema changes require updating `schemas/examples/` and docs (see `CONTRIBUTING.md`).
+- Python >= 3.11, ruff line length 100. Branches: `feat/<area>-<topic>`; `main` is protected.
+
+## Commands
+```bash
+make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
+make schemas   # validate schemas/*.schema.json against schemas/examples/
+make test      # pytest -q
+make lint      # ruff check .  (ruff pinned to 0.17.2 in pyproject.toml [dev] and CI; keep them in sync)
+```
+
+## Repo map
+`schemas/` JSON contracts (fact, policy, scenario_spec) · `agent/` pipeline (extraction, criteria, drafting,
+verification, routing, orchestrator, deid) · `mcp_servers/` EHR, Coding, Payer Policy, Submission ·
+`policies/` reviewed criteria JSON + source PDFs · `data/` Synthea pool, scenarios, generators, notes, gold
+dev/test · `mock_payer/` · `api/` · `ui/` · `eval/` · `infra/` · `docs/`.

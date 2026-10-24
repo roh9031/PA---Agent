@@ -2,90 +2,406 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "scenario_spec.schema.json",
   "title": "ScenarioSpec",
+  "description": "Ground-truth scenario for one synthetic PA case (v2, mri_lumbar). Every scenario date is an integer offset in days before mri_request_date (0 = request day). `expected` is computed by data/generators/ground_truth.py and must never be typed by hand.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
+    "schema_version",
     "case_id",
     "use_case",
-    "symptom_onset",
-    "therapies",
-    "red_flags",
-    "doc_style",
-    "expected"
+    "split",
+    "seed",
+    "mri_request_date",
+    "cpt",
+    "base_patient",
+    "order",
+    "episode",
+    "evaluations",
+    "medication_trials",
+    "rehab_courses",
+    "findings",
+    "documentation"
   ],
   "properties": {
-    "case_id": {
-      "type": "string"
-    },
-    "use_case": {
-      "enum": [
-        "mri_lumbar",
-        "step_therapy_drug"
-      ]
-    },
-    "symptom_onset": {
-      "type": "string",
+    "schema_version": {"const": "2.0"},
+    "case_id": {"type": "string", "pattern": "^mri-[0-9]{4}$"},
+    "use_case": {"const": "mri_lumbar"},
+    "split": {"enum": ["dev", "test"]},
+    "seed": {"type": "integer", "minimum": 0},
+    "description": {"type": "string"},
+    "mri_request_date": {
+      "description": "The one absolute date in the scenario. null until the base-patient selector assigns it (at or after the patient's last base encounter).",
+      "type": ["string", "null"],
       "format": "date"
     },
-    "therapies": {
+    "cpt": {"enum": ["72148", "72149", "72158"]},
+    "base_patient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["age_at_request", "sex", "allowed_confounders", "patient_file"],
+      "properties": {
+        "age_at_request": {
+          "description": "Member age in whole years on mri_request_date. The selector must pick a patient with this age.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 110
+        },
+        "sex": {"enum": ["male", "female", "any"]},
+        "allowed_confounders": {
+          "description": "Background-condition groups the selector may keep on purpose (default: none, i.e. a clean patient).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "patient_file": {
+          "description": "Synthea bundle filename chosen by the selector; null until selected.",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["orderer_credential", "orderer_specialty"],
+      "properties": {
+        "orderer_credential": {"enum": ["MD", "DO", "DC", "NP", "PA"]},
+        "orderer_specialty": {"$ref": "#/$defs/specialty"}
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "onset_days_before_request",
+        "pain_type",
+        "laterality",
+        "symptom_course",
+        "pain_scores",
+        "adl_interference",
+        "activity_modification"
+      ],
+      "properties": {
+        "onset_days_before_request": {"$ref": "#/$defs/days"},
+        "pain_type": {"enum": ["axial", "radicular", "axial_and_radicular"]},
+        "laterality": {"enum": ["left", "right", "bilateral", "none"]},
+        "symptom_course": {
+          "description": "Course of symptoms despite treatment. Anything but 'improving' counts as failure to improve.",
+          "enum": ["improving", "unchanged", "worsening"]
+        },
+        "pain_scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["days_before_request", "score"],
+            "properties": {
+              "days_before_request": {"$ref": "#/$defs/days"},
+              "score": {"type": "integer", "minimum": 0, "maximum": 10}
+            }
+          }
+        },
+        "adl_interference": {"type": "array", "items": {"type": "string"}},
+        "activity_modification": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "evaluations": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "name",
-          "start",
-          "end",
-          "outcome"
-        ],
+        "additionalProperties": false,
+        "required": ["specialty", "days_before_request"],
         "properties": {
-          "name": {
-            "type": "string"
-          },
-          "start": {
-            "type": "string"
-          },
-          "end": {
-            "type": "string"
-          },
-          "outcome": {
-            "enum": [
-              "no_relief",
-              "partial",
-              "relief",
-              "intolerant",
-              "undocumented"
-            ]
-          }
+          "specialty": {"$ref": "#/$defs/specialty"},
+          "days_before_request": {"$ref": "#/$defs/days"}
         }
       }
     },
-    "red_flags": {
+    "medication_trials": {
       "type": "array",
       "items": {
-        "type": "string"
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "start_days_before_request", "end_days_before_request", "outcome"],
+        "properties": {
+          "name": {"type": "string"},
+          "rxnorm": {"type": "string", "pattern": "^[0-9]+$"},
+          "start_days_before_request": {"$ref": "#/$defs/days"},
+          "end_days_before_request": {"$ref": "#/$defs/days"},
+          "outcome": {"$ref": "#/$defs/outcome"}
+        }
       }
     },
-    "doc_style": {
+    "rehab_courses": {
       "type": "array",
       "items": {
-        "enum": [
-          "clean",
-          "abbreviated",
-          "copy_forward",
-          "contradictory",
-          "negation",
-          "missing_info"
-        ]
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "visits_days_before_request", "discharge_summary", "outcome"],
+        "properties": {
+          "kind": {"enum": ["physical_therapy", "chiropractic"]},
+          "visits_days_before_request": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/days"}
+          },
+          "discharge_summary": {
+            "description": "Whether a PT/chiropractor discharge summary is documented.",
+            "type": "boolean"
+          },
+          "facility": {
+            "description": "PT program. Optional; omitted means not documented. Only physical_therapy courses take a facility. Whether 1(a) requires a named program is a ground-truth config flag (ADR 0006).",
+            "enum": ["cospt_back_neck", "tmh_outpatient_rehab", "other_pt_clinic"]
+          },
+          "outcome": {"$ref": "#/$defs/outcome"}
+        },
+        "if": {"properties": {"kind": {"const": "chiropractic"}}},
+        "then": {"not": {"required": ["facility"]}}
       }
     },
+    "findings": {
+      "description": "Clinical findings relevant to criteria 2-10. ground_truth.py maps findings to criteria; specs never name criteria.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/finding_entry"}
+    },
+    "documentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["doc_style", "notes_count"],
+      "properties": {
+        "doc_style": {
+          "type": "array",
+          "items": {
+            "enum": ["clean", "abbreviated", "copy_forward", "contradictory", "negation", "missing_info"]
+          }
+        },
+        "notes_count": {"type": "integer", "minimum": 3, "maximum": 8}
+      }
+    },
+    "expected": {"$ref": "#/$defs/expected"}
+  },
+  "if": {
+    "properties": {"base_patient": {"properties": {"patient_file": {"type": "string"}}}}
+  },
+  "then": {
+    "properties": {"mri_request_date": {"type": "string"}}
+  },
+  "$defs": {
+    "days": {"type": "integer", "minimum": 0},
+    "specialty": {
+      "enum": [
+        "pcp",
+        "rheumatology",
+        "orthopedics",
+        "pain_management",
+        "neurology",
+        "neurosurgery",
+        "physiatry",
+        "emergency_medicine",
+        "chiropractic",
+        "other"
+      ]
+    },
+    "outcome": {"enum": ["no_relief", "partial", "relief", "intolerant", "undocumented"]},
+    "finding": {
+      "enum": [
+        "urinary_urgency_frequency_retention_or_overflow",
+        "fecal_incontinence",
+        "spasticity",
+        "sensory_loss_severe_persistent_or_progressive",
+        "muscle_weakness",
+        "asymmetric_reflexes",
+        "clonus",
+        "pathologic_reflexes",
+        "gait_abnormality",
+        "antalgic_gait",
+        "cauda_equina_syndrome",
+        "saddle_anesthesia",
+        "suspected_malignancy",
+        "cancer_history",
+        "unexplained_weight_loss",
+        "positive_bone_scan_or_suspicious_lesion",
+        "immunosuppression",
+        "suspected_inflammatory_process",
+        "suspected_demyelinating_process",
+        "lumbar_trauma",
+        "suspected_spinal_infection",
+        "fever",
+        "elevated_esr",
+        "recent_spinal_surgery",
+        "iv_drug_use_or_other_infection_source",
+        "recent_invasive_procedure",
+        "prior_lumbar_surgery",
+        "significant_new_postop_symptoms",
+        "postop_complication_affecting_adls",
+        "hardware_failure_concern",
+        "radiologic_spondylolysis_or_spondylolisthesis",
+        "neurogenic_claudication",
+        "radiologic_spinal_stenosis",
+        "pain_worse_standing_or_extension",
+        "wide_based_gait_or_abnormal_romberg",
+        "spinal_cyst_or_mass",
+        "schmorls_node_followup",
+        "pagets_disease"
+      ]
+    },
+    "finding_entry": {
+      "description": "One finding. `detail` is optional clinical texture for the note writer (ground_truth.py ignores it); its allowed values depend on `finding`, and findings without a vocabulary below take no detail. gait_abnormality means a neurological gait only and requires `detail`; limping from pain is `antalgic_gait`, which is not an objective neurological deficit (ADR 0007).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finding", "days_before_request"],
+      "properties": {
+        "finding": {"$ref": "#/$defs/finding"},
+        "days_before_request": {"$ref": "#/$defs/days"},
+        "value": {
+          "description": "Required for muscle_weakness (MRC grade 0-5).",
+          "type": "number"
+        },
+        "detail": {"type": "string"},
+        "documented_in": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["fhir", "note"]}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"finding": {"const": "muscle_weakness"}}},
+          "then": {
+            "required": ["value"],
+            "properties": {
+              "value": {"type": "integer", "minimum": 0, "maximum": 5},
+              "detail": {"enum": ["ankle_dorsiflexion", "great_toe_extension", "ankle_plantarflexion", "knee_extension", "hip_flexion"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"finding": {"const": "gait_abnormality"}}},
+          "then": {
+            "required": ["detail"],
+            "properties": {"detail": {"enum": ["ataxic", "steppage_foot_drop", "spastic", "wide_based"]}}
+          }
+        },
+        {
+          "if": {"properties": {"finding": {"const": "pathologic_reflexes"}}},
+          "then": {"properties": {"detail": {"enum": ["babinski", "chaddock", "oppenheim", "grasp", "hoffmann"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "urinary_urgency_frequency_retention_or_overflow"}}},
+          "then": {"properties": {"detail": {"enum": ["urgency", "frequency", "retention", "overflow_incontinence"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "sensory_loss_severe_persistent_or_progressive"}}},
+          "then": {"properties": {"detail": {"enum": ["l4_dermatome", "l5_dermatome", "s1_dermatome", "multidermatomal"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "asymmetric_reflexes"}}},
+          "then": {"properties": {"detail": {"enum": ["patellar_hyporeflexia", "achilles_hyporeflexia", "patellar_hyperreflexia", "achilles_hyperreflexia"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "cancer_history"}}},
+          "then": {"properties": {"detail": {"enum": ["breast", "lung", "prostate", "lymphoma", "sarcoma", "kidney", "other"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "immunosuppression"}}},
+          "then": {"properties": {"detail": {"enum": ["immunosuppressive_medication", "hiv_aids"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "suspected_inflammatory_process"}}},
+          "then": {"properties": {"detail": {"enum": ["rheumatoid_arthritis", "lupus", "ankylosing_spondylitis"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "suspected_demyelinating_process"}}},
+          "then": {"properties": {"detail": {"enum": ["multiple_sclerosis", "als"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "suspected_spinal_infection"}}},
+          "then": {"properties": {"detail": {"enum": ["vertebral_osteomyelitis", "disc_space_infection", "epidural_abscess"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "iv_drug_use_or_other_infection_source"}}},
+          "then": {"properties": {"detail": {"enum": ["iv_drug_use", "other_infection_source"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "radiologic_spondylolysis_or_spondylolisthesis"}}},
+          "then": {"properties": {"detail": {"enum": ["spondylolysis", "spondylolisthesis"]}}}
+        },
+        {
+          "if": {"properties": {"finding": {"const": "spinal_cyst_or_mass"}}},
+          "then": {"properties": {"detail": {"enum": ["syrinx", "cyst", "mass"]}}}
+        },
+        {
+          "if": {
+            "properties": {
+              "finding": {
+                "not": {
+                  "enum": [
+                    "muscle_weakness", "gait_abnormality", "pathologic_reflexes",
+                    "urinary_urgency_frequency_retention_or_overflow",
+                    "sensory_loss_severe_persistent_or_progressive", "asymmetric_reflexes",
+                    "cancer_history", "immunosuppression", "suspected_inflammatory_process",
+                    "suspected_demyelinating_process", "suspected_spinal_infection",
+                    "iv_drug_use_or_other_infection_source",
+                    "radiologic_spondylolysis_or_spondylolisthesis", "spinal_cyst_or_mass"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {"not": {"required": ["detail"]}}
+        }
+      ]
+    },
+    "result": {"enum": ["MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"]},
     "expected": {
       "type": "object",
+      "additionalProperties": false,
       "required": [
-        "criteria_results"
+        "ground_truth_version",
+        "config",
+        "gates",
+        "criteria_results",
+        "c1_components",
+        "expected_decision",
+        "denial_reason",
+        "explanation"
       ],
       "properties": {
+        "ground_truth_version": {"type": "string"},
+        "config": {
+          "type": "object",
+          "required": ["require_discharge_summary", "require_named_pt_facility"],
+          "properties": {
+            "require_discharge_summary": {"type": "boolean"},
+            "require_named_pt_facility": {"type": "boolean"}
+          }
+        },
+        "gates": {
+          "type": "object",
+          "required": ["age", "orderer"],
+          "additionalProperties": {"$ref": "#/$defs/result"}
+        },
         "criteria_results": {
-          "type": "object"
-        }
+          "type": "object",
+          "propertyNames": {"pattern": "^C([1-9]|10)$"},
+          "minProperties": 10,
+          "additionalProperties": {"$ref": "#/$defs/result"}
+        },
+        "c1_components": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/result"}
+        },
+        "expected_decision": {
+          "description": "Agent recommendation, not a final determination. DENIED means 'criteria not met (or a gate failed); route to a physician reviewer'.",
+          "enum": ["APPROVED", "DENIED", "NEEDS_INFO"]
+        },
+        "denial_reason": {
+          "enum": [
+            null,
+            "administrative_orderer_not_eligible",
+            "administrative_age_not_eligible",
+            "criteria_not_met"
+          ]
+        },
+        "explanation": {"type": "array", "items": {"type": "string"}}
       }
     }
   }

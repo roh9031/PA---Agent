@@ -1,0 +1,131 @@
+# Background-history groups that would satisfy (or muddy) an MRI lumbar criterion on their own.
+#
+# A "clean" base patient matches NO group. Groups with a `category` can also be curated on purpose to
+# build criterion 3/4/6/7 cases from real Synthea history; groups without one are exclude-only.
+#
+# Matching is case-insensitive regex against the display text of conditions / medications /
+# procedures in data/synthea/index/patients.jsonl (Synthea uses SNOMED CT and RxNorm displays).
+# `exclude` drops false positives. curate_patients.py prints every distinct code each group matched;
+# review that list, not just these patterns.
+#
+# window: ever            any time in the record
+#         active          condition currently active / medication request currently active
+#         within_days: N  active, or last recorded within N days of the reference date (2026-10-22)
+#         {conditions: .., medications: .., procedures: ..}  a different window per record kind
+
+
+# Flags never exclude a patient; they are recorded in curated.txt so the selector can avoid them
+# for specific cases (e.g. dev cases where any neuro history could distract the extractor).
+flags:
+  seizure_or_concussion_history:
+    window: ever
+    conditions: ['seizure', 'epilepsy', 'concussion']
+
+groups:
+  # --- curated categories --------------------------------------------------------------------------
+  cancer:
+    criterion: C3
+    category: true
+    window: ever  # policy: "personal history or concurrent diagnosis of cancer"
+    conditions: ['malignant', 'carcinoma', 'cancer', 'neoplasm of', 'leukemia', 'lymphoma',
+                 'sarcoma', 'myeloma', 'melanoma', 'metasta']
+    procedures: ['chemotherapy', 'radiation therapy']
+    medications: ['leuprolide', 'fulvestrant']
+    exclude: ['benign', 'polyp', 'screening', 'history of .*screening']
+
+  rheumatoid_arthritis:
+    criterion: C4
+    category: true
+    window: ever
+    conditions: ['rheumatoid arthritis']
+
+  lupus:
+    criterion: C4
+    category: true
+    window: ever
+    conditions: ['lupus erythematosus']
+
+  multiple_sclerosis:
+    criterion: C4
+    category: true
+    window: ever
+    conditions: ['multiple sclerosis', 'demyelinating']
+
+  hiv:
+    criterion: C4
+    category: true
+    window: ever
+    conditions: ['human immunodeficiency virus', '\bhiv\b', 'acquired immune deficiency',
+                 '\baids\b']
+
+  immunosuppressant:
+    criterion: C4
+    category: true
+    # Recent drugs only, but transplant recipients stay immunosuppressed for life.
+    window: {medications: {within_days: 730}, conditions: ever, procedures: ever}
+    medications: ['methotrexate', 'tacrolimus', 'cyclosporine', 'mycophenolate', 'azathioprine',
+                  'sirolimus', 'everolimus', 'adalimumab', 'etanercept', 'infliximab',
+                  'leflunomide', 'rituximab', 'tofacitinib', 'certolizumab', 'golimumab',
+                  'abatacept', 'tocilizumab', 'anakinra']
+    # Transplant recipients only. "Awaiting transplantation" / pretransplant evaluation patients are
+    # not yet immunosuppressed, so they are not matched.
+    conditions: ['history of .*transplant', 'transplant failure']
+    procedures: ['^transplant of', 'transplantation of (heart|lung|liver|kidney)\b(?! regime)',
+                 'bone marrow transplant', 'stem cell transplant']
+
+  spinal_infection_or_ivdu:
+    criterion: C6
+    category: true
+    window: ever
+    # Synthea has no IV-specific drug-use code; "Dependent drug abuse" / "Opioid abuse" / "Misuses
+    # drugs" are a proxy. Specs built on these must still inject IV use and a suspected infection.
+    conditions: ['osteomyelitis', 'discitis', 'epidural abscess', 'endocarditis',
+                 'injection drug', 'intravenous drug', 'opioid abuse', 'opioid use disorder',
+                 'heroin', 'drug abuse', 'misuses drugs']
+
+  spinal_surgery:
+    criterion: C7
+    category: true
+    window: ever
+    procedures: ['spinal fusion', 'fusion of spine', 'arthrodesis of .*spine', 'laminectomy',
+                 'laminotomy', 'discectomy', 'diskectomy', 'foraminotomy', 'vertebroplasty',
+                 'kyphoplasty', 'spinal decompression']
+    exclude: ['referral']
+
+  # --- exclude-only --------------------------------------------------------------------------------
+  existing_spine:
+    criterion: C1/C5/C8/C9/C10
+    window: ever
+    conditions: ['back pain', 'lumbar', 'sciatica', 'spinal', '\bspine\b', 'vertebra',
+                 'intervertebral', 'radiculopathy', 'spondyl', 'stenosis of .*spin',
+                 'scoliosis', 'kyphosis', 'cauda equina', 'paget', 'syringomyelia',
+                 "schmorl", 'sacroiliac', 'spina bifida']
+    # Prior spine imaging or a spine-surgery referral implies an earlier spine workup.
+    procedures: ['spine', 'spinal', 'lumbar', 'vertebr']
+
+  baseline_neuro_deficit:
+    criterion: C2  # base findings an extractor could read as an objective neuro deficit
+    window: ever
+    # Concussion, seizure and epilepsy history are deliberately not listed: they are not objective
+    # motor/sensory/sphincter deficits and would exclude ~600 otherwise clean patients.
+    conditions: ['neuropathy', 'stroke', 'cerebrovascular', 'hemipleg', 'parapleg', 'quadripleg',
+                 'tetrapleg', 'cerebral palsy', 'parkinson', 'incontinence', 'spinal cord',
+                 'myelopathy', 'ataxia', 'paralysis', 'brain injury']
+
+  systemic_steroid:
+    criterion: C4  # recent systemic corticosteroids can be argued as immunosuppression
+    window: {within_days: 365}
+    medications: ['prednisone', 'prednisolone', 'methylprednisolone', 'dexamethasone',
+                  'hydrocortisone .*oral', 'cortisone']
+    exclude: ['inhal', 'topical', 'ophthalmic', 'otic', 'nasal', 'cream', 'ointment']
+
+  chronic_pain:
+    criterion: null  # chronic pain history muddies symptom onset and failed-therapy facts
+    window: ever
+    conditions: ['chronic pain', 'chronic intractable pain']
+
+  recent_opioid:
+    criterion: null  # Synthea prescribes opioids after injuries/surgery; only recent use muddies C1(c)
+    window: {within_days: 365}
+    medications: ['oxycodone', 'hydrocodone', 'fentanyl', 'morphine', 'tramadol', 'methadone',
+                  'buprenorphine', 'hydromorphone', 'tapentadol']

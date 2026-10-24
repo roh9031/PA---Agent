@@ -1,0 +1,35 @@
+{
+ "resourceType": "Bundle",
+ "type": "batch",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:prac-9000000001",
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "prac-9000000001",
+    "identifier": [
+     {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "9000000001"
+     }
+    ],
+    "name": [
+     {
+      "family": "Lee1",
+      "given": [
+       "Ann1"
+      ],
+      "prefix": [
+       "Dr."
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "POST",
+    "url": "Practitioner",
+    "ifNoneExist": "identifier=http://hl7.org/fhir/sid/us-npi|9000000001"
+   }
+  }
+ ]
+}

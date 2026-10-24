@@ -1,0 +1,334 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "fullUrl": "urn:uuid:aaaa",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "aaaa",
+    "gender": "male",
+    "birthDate": "1996-03-01"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Patient"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-enc1",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "aaaa-enc1",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002",
+       "display": "Dr. Cat3 Day3"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-01-10T09:00:00+00:00",
+     "end": "2026-01-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-enc2",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "aaaa-enc2",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002",
+       "display": "Dr. Cat3 Day3"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-02-10T09:00:00+00:00",
+     "end": "2026-02-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-enc3",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "aaaa-enc3",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002",
+       "display": "Dr. Cat3 Day3"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-03-10T09:00:00+00:00",
+     "end": "2026-03-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-enc4",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "aaaa-enc4",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002",
+       "display": "Dr. Cat3 Day3"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-04-10T09:00:00+00:00",
+     "end": "2026-04-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-enc5",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "aaaa-enc5",
+    "status": "finished",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "participant": [
+     {
+      "individual": {
+       "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002",
+       "display": "Dr. Cat3 Day3"
+      }
+     }
+    ],
+    "period": {
+     "start": "2026-05-10T09:00:00+00:00",
+     "end": "2026-05-10T09:30:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Encounter"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-eob",
+   "resource": {
+    "resourceType": "ExplanationOfBenefit",
+    "id": "aaaa-eob",
+    "provider": {
+     "reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9000000002"
+    },
+    "billablePeriod": {
+     "start": "2026-05-10T09:00:00+00:00",
+     "end": "2027-05-10T09:00:00+00:00"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "ExplanationOfBenefit"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-prov",
+   "resource": {
+    "resourceType": "Provenance",
+    "id": "aaaa-prov",
+    "recorded": "2026-10-28T00:00:00+00:00"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Provenance"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-x0",
+   "resource": {
+    "id": "aaaa-x0",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "resourceType": "Condition",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "73595000",
+       "display": "Stress (finding)"
+      }
+     ],
+     "text": "Stress (finding)"
+    },
+    "onsetDateTime": "2020-01-01T00:00:00+00:00",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active",
+       "display": "active"
+      }
+     ],
+     "text": "active"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Condition"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-x1",
+   "resource": {
+    "id": "aaaa-x1",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "resourceType": "Condition",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "195662009",
+       "display": "Acute viral pharyngitis (disorder)"
+      }
+     ],
+     "text": "Acute viral pharyngitis (disorder)"
+    },
+    "onsetDateTime": "2022-01-01T00:00:00+00:00",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "resolved",
+       "display": "resolved"
+      }
+     ],
+     "text": "resolved"
+    },
+    "abatementDateTime": "2022-01-10T00:00:00+00:00"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Condition"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-x2",
+   "resource": {
+    "id": "aaaa-x2",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "resourceType": "Condition",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "195662009",
+       "display": "Acute viral pharyngitis (disorder)"
+      }
+     ],
+     "text": "Acute viral pharyngitis (disorder)"
+    },
+    "onsetDateTime": "2025-03-01T00:00:00+00:00",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "resolved",
+       "display": "resolved"
+      }
+     ],
+     "text": "resolved"
+    },
+    "abatementDateTime": "2025-03-10T00:00:00+00:00"
+   },
+   "request": {
+    "method": "POST",
+    "url": "Condition"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-x3",
+   "resource": {
+    "id": "aaaa-med",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "resourceType": "Medication",
+    "code": {
+     "coding": [
+      {
+       "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+       "code": "313782",
+       "display": "Acetaminophen 325 MG Oral Tablet"
+      }
+     ],
+     "text": "Acetaminophen 325 MG Oral Tablet"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "Medication"
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:aaaa-x4",
+   "resource": {
+    "id": "aaaa-x4",
+    "subject": {
+     "reference": "urn:uuid:aaaa"
+    },
+    "resourceType": "MedicationRequest",
+    "status": "active",
+    "authoredOn": "2026-04-10T09:00:00+00:00",
+    "medicationReference": {
+     "reference": "urn:uuid:aaaa-x3"
+    }
+   },
+   "request": {
+    "method": "POST",
+    "url": "MedicationRequest"
+   }
+  }
+ ]
+}

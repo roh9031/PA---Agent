@@ -2,6 +2,11 @@
 name = "pa-agent"
 version = "0.1.0"
 requires-python = ">=3.11"
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+# Keep the ruff pin in sync with .github/workflows/ci.yml; new ruff releases add default rules.
+dev = ["jsonschema", "pytest", "ruff==0.17.2"]
 
 [tool.ruff]
 line-length = 100

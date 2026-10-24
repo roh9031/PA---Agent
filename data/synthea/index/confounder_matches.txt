@@ -1,0 +1,113 @@
+# Every distinct record item each confounder group matched across the whole pool.
+# Columns: group, patients in group | item count, kind, code, display
+
+[cancer] 331 patients
+     106  procedures  703423002  Combined chemotherapy and radiation therapy (procedure)
+      87  conditions  254837009  Malignant neoplasm of breast (disorder)
+      86  conditions  126906006  Neoplasm of prostate (disorder)
+      80  conditions  92691004  Carcinoma in situ of prostate (disorder)
+      67  conditions  315268008  Suspected prostate cancer (situation)
+      46  conditions  363406005  Malignant neoplasm of colon (disorder)
+      44  conditions  162573006  Suspected lung cancer (situation)
+      41  medications 752899  0.25 ML Leuprolide Acetate 30 MG/ML Prefilled Syringe
+      38  conditions  424132000  Non-small cell carcinoma of lung, TNM stage 1 (disorder)
+      38  conditions  254637007  Non-small cell lung cancer (disorder)
+      36  conditions  109838007  Overlapping malignant neoplasm of colon (disorder)
+      28  procedures  367336001  Chemotherapy (procedure)
+      16  procedures  33195004  External beam radiation therapy procedure (procedure)
+      13  conditions  93761005  Primary malignant neoplasm of colon (disorder)
+      12  procedures  394894008  Pre-operative chemotherapy (procedure)
+      12  conditions  94503003  Metastatic malignant neoplasm to prostate (disorder)
+      10  conditions  93143009  Leukemia, disease (disorder)
+       9  conditions  109989006  Multiple myeloma (disorder)
+       7  medications 727762  5 ML fulvestrant 50 MG/ML Prefilled Syringe
+       6  conditions  94260004  Metastatic malignant neoplasm to colon (disorder)
+       6  conditions  67811000119102  Primary small cell malignant neoplasm of lung, TNM stage 1 (disorder)
+       6  conditions  254632001  Small cell carcinoma of lung (disorder)
+       3  conditions  91861009  Acute myeloid leukemia (disorder)
+       3  procedures  385798007  Radiation therapy care (regime/therapy)
+
+[rheumatoid_arthritis] 15 patients
+      15  conditions  69896004  Rheumatoid arthritis (disorder)
+
+[lupus] 2 patients
+       2  conditions  200936003  Lupus erythematosus (disorder)
+
+[multiple_sclerosis] 0 patients
+
+[hiv] 19 patients
+      14  conditions  86406008  Human immunodeficiency virus infection (disorder)
+       5  conditions  62479008  Acquired immune deficiency syndrome (disorder)
+
+[immunosuppressant] 206 patients
+     169  conditions  161665007  History of renal transplant (situation)
+     155  medications 1664463  24 HR tacrolimus 1 MG Extended Release Oral Tablet [Envarsus]
+     132  procedures  70536003  Transplant of kidney (procedure)
+      16  medications 1431987  24 HR tacrolimus 5 MG Extended Release Oral Capsule [Astagraf]
+      14  medications 108515  1 ML tacrolimus 5 MG/ML Injection [Prograf]
+      14  conditions  213150003  Kidney transplant failure and rejection (disorder)
+      11  procedures  88039007  Transplant of lung (procedure)
+       9  conditions  108631000119101  History of autologous bone marrow transplant (situation)
+       7  conditions  153351000119102  History of peripheral stem cell transplant (situation)
+       6  procedures  58776007  Autologous bone marrow transplant (procedure)
+       6  medications 241834  cycloSPORINE, modified 100 MG Oral Capsule
+       5  conditions  152621000119105  History of allotransplantation of bone marrow (situation)
+       3  medications 105585  Methotrexate 2.5 MG Oral Tablet
+       3  procedures  58390007  Allogeneic bone marrow transplantation (procedure)
+       3  procedures  234336002  Hemopoietic stem cell transplant (procedure)
+       1  procedures  32413006  Transplantation of heart (procedure)
+
+[spinal_infection_or_ivdu] 794 patients
+     456  conditions  361055000  Misuses drugs (finding)
+     303  conditions  6525002  Dependent drug abuse (disorder)
+      61  conditions  5602001  Opioid abuse
+
+[spinal_surgery] 0 patients
+
+[existing_spine] 1200 patients
+    1055  conditions  278860009  Chronic low back pain (finding)
+     171  conditions  203646004  Adolescent idiopathic scoliosis (disorder)
+      23  procedures  1290953004  Plain X-ray of spine and pelvis (procedure)
+      11  conditions  262521009  Traumatic injury of spinal cord and/or vertebral column (disorder)
+       6  conditions  1734006  Fracture of vertebral column with spinal cord injury (disorder)
+       5  conditions  15724005  Fracture of vertebral column without spinal cord injury (disorder)
+       2  conditions  698754002  Chronic paralysis due to lesion of spinal cord (disorder)
+       1  procedures  770695002  Referral to spinal surgery service (procedure)
+       1  conditions  298382003  Scoliosis deformity of spine (disorder)
+       1  conditions  76916001  Spina bifida occulta (disorder)
+
+[baseline_neuro_deficit] 218 patients
+     137  conditions  368581000119106  Neuropathy due to type 2 diabetes mellitus (disorder)
+      43  conditions  127294003  Traumatic or nontraumatic brain injury (disorder)
+      21  conditions  230690007  Cerebrovascular accident (disorder)
+      11  conditions  262521009  Traumatic injury of spinal cord and/or vertebral column (disorder)
+       8  conditions  128188000  Cerebral palsy (disorder)
+       6  conditions  1734006  Fracture of vertebral column with spinal cord injury (disorder)
+       5  conditions  15724005  Fracture of vertebral column without spinal cord injury (disorder)
+       2  conditions  127295002  Traumatic brain injury (disorder)
+       2  conditions  698754002  Chronic paralysis due to lesion of spinal cord (disorder)
+
+[systemic_steroid] 7 patients
+       7  medications 312617  predniSONE 5 MG Oral Tablet
+
+[chronic_pain] 1443 patients
+    1443  conditions  82423001  Chronic pain (finding)
+
+[recent_opioid] 754 patients
+     436  medications 856987  Acetaminophen 300 MG / Hydrocodone Bitartrate 5 MG Oral Tablet
+     207  medications 1049625  Acetaminophen 325 MG / Oxycodone Hydrochloride 10 MG Oral Tablet [Percocet]
+     163  medications 245134  72 HR Fentanyl 0.025 MG/HR Transdermal System
+     125  medications 835603  tramadol hydrochloride 50 MG Oral Tablet
+     120  medications 1049504  Abuse-Deterrent 12 HR Oxycodone Hydrochloride 10 MG Extended Release Oral Tablet [Oxycontin]
+     116  medications 1860491  12 HR Hydrocodone Bitartrate 10 MG Extended Release Oral Capsule
+      57  medications 857005  Acetaminophen 325 MG / HYDROcodone Bitartrate 7.5 MG Oral Tablet
+      42  medications 1049221  Acetaminophen 325 MG / oxyCODONE Hydrochloride 5 MG Oral Tablet
+      28  medications 351266  buprenorphine 2 MG / naloxone 0.5 MG Sublingual Tablet
+      16  medications 856980  acetaminophen 300 MG / hydrocodone bitartrate 10 MG Oral Tablet
+      10  medications 1728805  2 ML morphine sulfate 1 MG/ML Injection
+       9  medications 856987  Acetaminophen 300 MG / HYDROcodone Bitartrate 5 MG Oral Tablet
+       7  medications 1049221  Acetaminophen 325 MG / Oxycodone Hydrochloride 5 MG Oral Tablet
+       4  medications 1860154  Abuse-Deterrent 12 HR Oxycodone Hydrochloride 15 MG Extended Release Oral Tablet
+       4  medications 1735006  10 ML Fentanyl 0.05 MG/ML Injection
+       2  medications 1732136  1 ML Morphine Sulfate 5 MG/ML Injection
+       1  medications 864706  methadone hydrochloride 10 MG Oral Tablet
