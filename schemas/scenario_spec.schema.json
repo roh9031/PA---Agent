@@ -198,7 +198,12 @@
             "enum": ["clean", "abbreviated", "copy_forward", "contradictory", "negation", "missing_info"]
           }
         },
-        "notes_count": {"type": "integer", "minimum": 3, "maximum": 15}
+        "notes_count": {"type": "integer", "minimum": 3, "maximum": 15},
+        "conflicts": {
+          "description": "Facts the documentation disagrees on (ADR 0009). The spec's own field stays the value the builder writes to FHIR and must be one of `values`; the note writer writes the others into the notes. ground_truth.py re-evaluates only that fact's criterion step once per value: if the results differ it becomes INSUFFICIENT_EVIDENCE, and every conflict adds a conflicting_evidence flag either way.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/conflict"}
+        }
       }
     },
     "expected": {"$ref": "#/$defs/expected"}
@@ -213,6 +218,33 @@
     }
   },
   "$defs": {
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact"],
+      "properties": {
+        "fact": {"enum": ["onset_days_before_request", "rehab_visit_count", "rehab_visits_unquantified",
+                          "medication_outcome", "finding_present"]},
+        "values": {"type": "array", "minItems": 2, "uniqueItems": true},
+        "course": {"type": "integer", "minimum": 0, "description": "Index into rehab_courses."},
+        "trial": {"type": "integer", "minimum": 0, "description": "Index into medication_trials."},
+        "finding": {"$ref": "#/$defs/finding", "description": "A C2 finding (finding_present only)."},
+        "sources": {"type": "array", "items": {"type": "string"},
+                    "description": "Where each value is documented, in the order of `values` (e.g. pcp_note, pt_note, fhir, patient)."}
+      },
+      "allOf": [
+        {"if": {"properties": {"fact": {"const": "onset_days_before_request"}}},
+         "then": {"required": ["values"], "properties": {"values": {"items": {"$ref": "#/$defs/days"}}}}},
+        {"if": {"properties": {"fact": {"const": "rehab_visit_count"}}},
+         "then": {"required": ["values", "course"], "properties": {"values": {"items": {"type": "integer", "minimum": 0}}}}},
+        {"if": {"properties": {"fact": {"const": "rehab_visits_unquantified"}}},
+         "then": {"required": ["course"], "not": {"required": ["values"]}}},
+        {"if": {"properties": {"fact": {"const": "medication_outcome"}}},
+         "then": {"required": ["values", "trial"], "properties": {"values": {"items": {"$ref": "#/$defs/outcome"}}}}},
+        {"if": {"properties": {"fact": {"const": "finding_present"}}},
+         "then": {"required": ["values", "finding"], "properties": {"values": {"items": {"type": "boolean"}}}}}
+      ]
+    },
     "tag": {
       "type": "string",
       "pattern": "^(pathway:C([1-9]|10)|outcome:(APPROVED|DENIED|NEEDS_INFO)|gate:(orderer|age)|boundary:[a-z0-9_]+|trap:[a-z0-9_]+|source:(fhir|notes|both))$"
@@ -396,6 +428,7 @@
         "c1_components",
         "expected_decision",
         "denial_reason",
+        "flags",
         "explanation"
       ],
       "properties": {
@@ -434,6 +467,11 @@
             "administrative_age_not_eligible",
             "criteria_not_met"
           ]
+        },
+        "flags": {
+          "description": "conflicting_evidence:<fact>[:<course/trial/finding>] for each documentation conflict (ADR 0009), whether or not it changed a result.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^conflicting_evidence:[a-z_]+(:[a-z0-9_]+)?$"}
         },
         "explanation": {"type": "array", "items": {"type": "string"}}
       }

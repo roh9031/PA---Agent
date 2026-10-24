@@ -55,6 +55,11 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
 - **Criterion 1(a) named PT programs, decided (ADR 0006):** the COSPT Back and Neck / TMH Outpatient Rehab
   names are treated as **examples only** by default (`require_named_pt_facility`, default `false`), because the
   chiropractic alternative names no facility. Specs may record `rehab_courses[].facility`.
+- **Conflicting documentation (ADR 0009):** `documentation.conflicts` records facts the notes disagree on
+  (onset, a course's visit count, unquantified visits, a trial's response, a C2 finding's presence).
+  Ground truth re-evaluates only that fact's own step per value; differing results make it
+  `INSUFFICIENT_EVIDENCE`, and every conflict adds an `expected.flags` entry
+  (`conflicting_evidence:...`) even when nothing changes. Not yet for C3-C10.
 - **Decision rule (ADR 0005):** gates first; a met criterion never overrides a failed gate. DC/NP/PA orderer ->
   `DENIED` / `administrative_orderer_not_eligible`; age < 13 -> `DENIED` / `administrative_age_not_eligible`.
   Then any criterion `MET` -> `APPROVED`; else any `INSUFFICIENT_EVIDENCE` -> `NEEDS_INFO`; else `DENIED` /

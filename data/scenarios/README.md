@@ -20,6 +20,7 @@ Schema: `schemas/scenario_spec.schema.json` (v2).
 | mri-0004 | Acute red flags (C2) | pathway:C2, outcome:APPROVED, source:notes | APPROVED |
 | mri-0005 | Chiropractor orderer, C1 otherwise met | gate:orderer, outcome:DENIED, source:both | DENIED (administrative_orderer_not_eligible) |
 | mri-0006 | Only abnormal finding is antalgic gait (ADR 0007 trap) | pathway:C2, outcome:DENIED, trap:antalgic_gait, source:notes | DENIED (criteria_not_met) |
+| mri-0007 | Notes disagree on onset, 8 vs 4 weeks (ADR 0009); P7's conflict starting spec | pathway:C1, outcome:NEEDS_INFO, trap:onset_conflict, source:notes | NEEDS_INFO (preview; unassigned until the batch runs) |
 
 ## Known items for the note writer
 - Base Synthea encounters can fall inside a case's episode window, and their existing notes won't mention

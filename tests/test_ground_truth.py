@@ -485,3 +485,105 @@ def test_preview_key_rejected_by_schema(approved):
     s = copy.deepcopy(approved)
     s["expected"] = gt.preview_expected(s)
     assert list(Draft202012Validator(SCHEMA).iter_errors(s))
+
+
+# --- ADR 0009: conflicting documentation ---------------------------------------------------------
+
+def _with_conflict(spec: dict, **conflict) -> dict:
+    s = copy.deepcopy(spec)
+    s["documentation"]["conflicts"] = s["documentation"].get("conflicts", []) + [conflict]
+    return s
+
+
+def test_onset_conflict_across_threshold_is_insufficient(approved):
+    s = _with_conflict(approved, fact="onset_days_before_request", values=[98, 28])
+    exp = compute_expected(s)
+    assert exp["c1_components"]["duration"] == INSUFFICIENT
+    assert exp["criteria_results"]["C1"] == INSUFFICIENT
+    assert exp["expected_decision"] == "NEEDS_INFO"
+    assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]
+
+
+def test_conflict_with_same_result_is_flagged_only(approved):
+    s = _with_conflict(approved, fact="onset_days_before_request", values=[98, 60])
+    exp = compute_expected(s)
+    assert exp["expected_decision"] == "APPROVED" and exp["c1_components"]["duration"] == MET
+    assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]
+    assert any("flagged only" in line for line in exp["explanation"])
+
+
+@pytest.mark.parametrize("values, result", [([6, 4], MET), ([6, 2], INSUFFICIENT)])
+def test_visit_count_conflict(approved, values, result):
+    exp = compute_expected(_with_conflict(approved, fact="rehab_visit_count", course=0,
+                                          values=values))
+    assert exp["c1_components"]["1a_rehab"] == result
+    assert exp["flags"] == ["conflicting_evidence:rehab_visit_count:0"]
+
+
+def test_unquantified_visits_are_insufficient(approved):
+    exp = compute_expected(_with_conflict(approved, fact="rehab_visits_unquantified", course=0))
+    assert exp["c1_components"]["1a_rehab"] == INSUFFICIENT
+    assert exp["expected_decision"] == "NEEDS_INFO"
+    assert exp["flags"] == ["conflicting_evidence:rehab_visits_unquantified:0"]
+
+
+def test_medication_conflict_affects_1c_only(approved):
+    for m in approved["medication_trials"][1:]:
+        m["outcome"] = "undocumented"  # only trial 0 documents a response
+    exp = compute_expected(_with_conflict(approved, fact="medication_outcome", trial=0,
+                                          values=["partial", "undocumented"]))
+    assert exp["c1_components"]["1c_medication"] == INSUFFICIENT
+    assert exp["c1_components"]["failed_to_improve"] == MET  # not touched
+    relief = compute_expected(_with_conflict(approved, fact="medication_outcome", trial=0,
+                                             values=["partial", "relief"]))
+    assert relief["c1_components"]["1c_medication"] == MET  # documented either way
+    assert relief["expected_decision"] == "APPROVED"
+    assert relief["flags"] == ["conflicting_evidence:medication_outcome:0"]
+
+
+def test_c2_finding_conflict_is_insufficient(approved):
+    s = copy.deepcopy(approved)
+    s["episode"]["onset_days_before_request"] = 10  # C1 fails on duration
+    s["findings"] = [{"finding": "saddle_anesthesia", "days_before_request": 0}]
+    exp = compute_expected(_with_conflict(s, fact="finding_present", finding="saddle_anesthesia",
+                                          values=[True, False]))
+    assert exp["criteria_results"]["C2"] == INSUFFICIENT
+    assert exp["expected_decision"] == "NEEDS_INFO"
+    assert exp["flags"] == ["conflicting_evidence:finding_present:saddle_anesthesia"]
+
+
+def test_c2_conflict_does_not_override_another_met_finding(approved):
+    s = copy.deepcopy(approved)
+    s["episode"]["onset_days_before_request"] = 10
+    s["findings"] = [{"finding": "saddle_anesthesia", "days_before_request": 0},
+                     {"finding": "clonus", "days_before_request": 0}]
+    exp = compute_expected(_with_conflict(s, fact="finding_present", finding="saddle_anesthesia",
+                                          values=[True, False]))
+    assert exp["criteria_results"]["C2"] == MET  # clonus meets C2 either way: flagged only
+
+
+@pytest.mark.parametrize("conflict, message", [
+    ({"fact": "onset_days_before_request", "values": [50, 28]}, "must be one of"),
+    ({"fact": "rehab_visit_count", "course": 3, "values": [6, 4]}, "does not exist"),
+    ({"fact": "medication_outcome", "trial": 9, "values": ["relief", "partial"]}, "does not exist"),
+    ({"fact": "finding_present", "finding": "radiologic_spinal_stenosis", "values": [True, False]},
+     "only C2 findings"),
+])
+def test_invalid_conflicts_rejected(approved, conflict, message):
+    with pytest.raises(ValueError, match=message):
+        compute_expected(_with_conflict(approved, **conflict))
+
+
+def test_conflicts_never_change_unaffected_specs():
+    for p in SPEC_FILES:
+        s = json.loads(p.read_text("utf-8"))
+        if "expected" in s and not s["documentation"].get("conflicts"):
+            assert s["expected"]["flags"] == []
+
+
+def test_mri_0007_previews_needs_info_from_onset_conflict():
+    s = json.loads((ROOT / "data" / "scenarios" / "mri-0007.json").read_text(encoding="utf-8"))
+    exp = gt.preview_expected(s)
+    assert exp["expected_decision"] == "NEEDS_INFO"
+    assert exp["c1_components"]["duration"] == INSUFFICIENT
+    assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]

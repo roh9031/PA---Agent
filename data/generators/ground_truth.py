@@ -9,7 +9,8 @@ correct and evaluation would be circular. tests/test_ground_truth.py enforces th
 Source policy: Capital Health Plan, Precertification of Outpatient Lumbar Spine MRI (CPT 72148/72149/72158),
 policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf (UMWG 12/11/25).
 Decision rules: docs/decisions/0004-criterion-1a-discharge-summary.md, 0005-ground-truth-decision-rule.md,
-0006 (named PT programs), 0007 (antalgic gait), 0008 (non-neurological urinary symptoms).
+0006 (named PT programs), 0007 (antalgic gait), 0008 (non-neurological urinary symptoms),
+0009 (conflicting documentation).
 
 All scenario dates are integer days before mri_request_date, so labels never depend on the request date.
 
@@ -29,7 +30,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-GROUND_TRUTH_VERSION = "1.3"
+GROUND_TRUTH_VERSION = "1.4"
 
 MET, NOT_MET, INSUFFICIENT = "MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"
 
@@ -60,6 +61,9 @@ NON_NEUROLOGICAL_GAIT = "antalgic_gait"
 # Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are not an objective
 # neurological deficit either (ADR 0008). They map to no criterion.
 NON_NEUROLOGICAL_URINARY = "urinary_symptoms_non_neurologic"
+# Documentation conflicts (ADR 0009): each fact is re-evaluated only within its own criterion step.
+CONFLICT_C1_COMPONENT = {"onset_days_before_request": "duration", "rehab_visit_count": "1a_rehab",
+                         "medication_outcome": "1c_medication"}
 C3_SUPPORT = {"cancer_history", "unexplained_weight_loss", "positive_bone_scan_or_suspicious_lesion"}
 C4_FINDINGS = {
     "immunosuppression", "suspected_inflammatory_process", "suspected_demyelinating_process",
@@ -102,9 +106,104 @@ def _best(results: list[str]) -> str:
 
 
 def _validate(spec: dict) -> None:
+    cid = spec["case_id"]
     for med in spec["medication_trials"]:
         if med["start_days_before_request"] < med["end_days_before_request"]:
-            raise ValueError(f"{spec['case_id']}: medication {med['name']!r} ends before it starts")
+            raise ValueError(f"{cid}: medication {med['name']!r} ends before it starts")
+    for c in _conflicts(spec):
+        fact, values = c["fact"], c.get("values", [])
+        if fact in ("rehab_visit_count", "rehab_visits_unquantified") and not (
+                0 <= c["course"] < len(spec["rehab_courses"])):
+            raise ValueError(f"{cid}: conflict {fact} names rehab course {c['course']}, "
+                             "which does not exist")
+        if fact == "medication_outcome" and not 0 <= c["trial"] < len(spec["medication_trials"]):
+            raise ValueError(f"{cid}: conflict {fact} names trial {c['trial']}, which does not exist")
+        if fact == "finding_present" and c["finding"] not in C2_FINDINGS:
+            raise ValueError(f"{cid}: conflict on {c['finding']}: only C2 findings (not muscle "
+                             "weakness) may conflict in v1")
+        primary = _primary(spec, c)
+        if fact != "rehab_visits_unquantified" and primary not in values:
+            raise ValueError(f"{cid}: conflict {fact}: the spec's own value {primary!r} must be one "
+                             f"of {values} (it is what the builder writes to FHIR)")
+
+
+def _conflicts(spec: dict) -> list[dict]:
+    return spec.get("documentation", {}).get("conflicts", [])
+
+
+def _in_window(course: dict) -> list[int]:
+    return sorted((v for v in course["visits_days_before_request"] if v <= LOOKBACK_DAYS),
+                  reverse=True)
+
+
+def _primary(spec: dict, c: dict):
+    """The value the spec itself records for a conflicting fact."""
+    fact = c["fact"]
+    if fact == "onset_days_before_request":
+        return spec["episode"]["onset_days_before_request"]
+    if fact == "rehab_visit_count":
+        return len(_in_window(spec["rehab_courses"][c["course"]]))
+    if fact == "medication_outcome":
+        return spec["medication_trials"][c["trial"]]["outcome"]
+    if fact == "finding_present":
+        return any(f["finding"] == c["finding"] for f in spec["findings"])
+    return None
+
+
+def _flag(c: dict) -> str:
+    where = {"rehab_visit_count": c.get("course"), "rehab_visits_unquantified": c.get("course"),
+             "medication_outcome": c.get("trial"), "finding_present": c.get("finding")}.get(c["fact"])
+    return f"conflicting_evidence:{c['fact']}" + ("" if where is None else f":{where}")
+
+
+def _variant(spec: dict, c: dict, value) -> dict:
+    """A copy of the spec with one conflicting fact set to `value`."""
+    s = copy.deepcopy(spec)
+    fact = c["fact"]
+    if fact == "onset_days_before_request":
+        s["episode"]["onset_days_before_request"] = value
+    elif fact == "rehab_visit_count":
+        course = s["rehab_courses"][c["course"]]
+        visits = _in_window(course) or [1]
+        # Only the count matters for 1(a): keep the most recent visits, or repeat the last one.
+        course["visits_days_before_request"] = (visits + [visits[-1]] * value)[:value]
+    elif fact == "medication_outcome":
+        s["medication_trials"][c["trial"]]["outcome"] = value
+    elif fact == "finding_present":
+        s["findings"] = [f for f in s["findings"] if f["finding"] != c["finding"]]
+        if value:
+            s["findings"].append({"finding": c["finding"], "days_before_request": 0})
+    return s
+
+
+def _resolve_conflicts(spec: dict, cfg: GroundTruthConfig, c1_components: dict, criteria: dict,
+                       why: list[str]) -> list[str]:
+    """Apply ADR 0009 in place: a conflicting fact whose values lead to different results makes its own
+    criterion step INSUFFICIENT_EVIDENCE. Returns the flags (one per conflict, changed or not)."""
+    flags = []
+    for c in _conflicts(spec):
+        flags.append(_flag(c))
+        if c["fact"] == "rehab_visits_unquantified":
+            continue  # applied inside 1(a) (see _criterion_1)
+        if c["fact"] == "finding_present":
+            results = {v: _criteria_2_to_10(_variant(spec, c, v), [])["C2"] for v in c["values"]}
+            target = "C2"
+        else:
+            key = CONFLICT_C1_COMPONENT[c["fact"]]
+            results = {v: _criterion_1(_variant(spec, c, v), cfg, [])[1][key] for v in c["values"]}
+            target = f"C1 {key}"
+        shown = ", ".join(f"{v} -> {r}" for v, r in results.items())
+        if len(set(results.values())) > 1:
+            if target == "C2":
+                criteria["C2"] = INSUFFICIENT
+            else:
+                c1_components[CONFLICT_C1_COMPONENT[c["fact"]]] = INSUFFICIENT
+            why.append(f"Conflicting documentation on {c['fact']} ({shown}): {target} -> "
+                       f"{INSUFFICIENT} (ADR 0009)")
+        else:
+            why.append(f"Conflicting documentation on {c['fact']} ({shown}): same result either "
+                       "way, flagged only (ADR 0009)")
+    return flags
 
 
 def _gates(spec: dict, why: list[str]) -> dict[str, str]:
@@ -145,9 +244,11 @@ def _criterion_1(spec: dict, cfg: GroundTruthConfig, why: list[str]) -> tuple[st
     why.append(f"C1 treatment span in last 6 months: {span} d (need >= {MIN_TREATMENT_DAYS}) "
                f"-> {c['treatment_6_weeks']}")
 
-    # 1(a): judged per rehab course; the best course counts.
+    # 1(a): judged per rehab course; the best course counts. A course whose visits the notes never
+    # quantify ("did some PT") cannot be verified: INSUFFICIENT_EVIDENCE (ADR 0009).
+    unquantified = {c["course"] for c in _conflicts(spec) if c["fact"] == "rehab_visits_unquantified"}
     course_results = []
-    for r in spec["rehab_courses"]:
+    for i, r in enumerate(spec["rehab_courses"]):
         n = sum(1 for v in r["visits_days_before_request"] if v <= LOOKBACK_DAYS)
         ds = r["discharge_summary"]
         if n == 0:
@@ -163,9 +264,12 @@ def _criterion_1(spec: dict, cfg: GroundTruthConfig, why: list[str]) -> tuple[st
                 res = combine([res, INSUFFICIENT])
             elif facility not in NAMED_PT_FACILITIES:
                 res = NOT_MET
+        if i in unquantified and n:
+            res = INSUFFICIENT
         course_results.append(res)
+        note = ", visits not quantified in the notes" if i in unquantified else ""
         why.append(f"C1(a) {r['kind']}: {n} visits in last 6 months, discharge summary "
-                   f"{'yes' if ds else 'no'}, facility {facility or 'not documented'} -> {res}")
+                   f"{'yes' if ds else 'no'}, facility {facility or 'not documented'}{note} -> {res}")
     c["1a_rehab"] = _best(course_results)
     if not course_results:
         why.append(f"C1(a) no PT or chiropractic course -> {NOT_MET}")
@@ -261,6 +365,10 @@ def compute_expected(spec: dict, config: GroundTruthConfig | None = None) -> dic
     gates = _gates(spec, why)
     c1, c1_components = _criterion_1(spec, cfg, why)
     criteria = {"C1": c1, **_criteria_2_to_10(spec, why)}
+    flags = _resolve_conflicts(spec, cfg, c1_components, criteria, why)
+    if combine(list(c1_components.values())) != c1:
+        criteria["C1"] = combine(list(c1_components.values()))
+        why.append(f"C1 overall after documentation conflicts -> {criteria['C1']}")
 
     # Gates are evaluated first; a met criterion never overrides a failed gate. Criteria are still
     # reported so the agent's criteria agreement can be scored on gate-failure cases too.
@@ -295,6 +403,7 @@ def compute_expected(spec: dict, config: GroundTruthConfig | None = None) -> dic
         "c1_components": c1_components,
         "expected_decision": decision,
         "denial_reason": reason,
+        "flags": flags,
         "explanation": why,
     }
 

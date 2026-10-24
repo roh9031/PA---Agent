@@ -1,0 +1,116 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0007",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 7,
+  "description": "P7 conflict starting spec: the PCP note dates onset to 8 weeks ago, the PT note to 4 weeks; everything else in Pathway 1 is met, so the onset conflict alone decides (NEEDS_INFO).",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "trap:onset_conflict",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 56,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 54,
+        "score": 7
+      },
+      {
+        "days_before_request": 30,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit longer than 20 minutes at work",
+      "difficulty putting on shoes"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 54
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 54,
+      "end_days_before_request": 20,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 30,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        48,
+        41,
+        34,
+        27,
+        20,
+        13
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 5,
+    "conflicts": [
+      {
+        "fact": "onset_days_before_request",
+        "values": [
+          56,
+          28
+        ],
+        "sources": [
+          "pcp_note",
+          "pt_note"
+        ]
+      }
+    ]
+  }
+}

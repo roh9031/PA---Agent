@@ -108,7 +108,7 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 | P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101, mri-0102 (exemplars) | mri-4001…4015 | After the exemplars |
 | P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 … 0105 (exemplars) | mri-5001…5015 | After the exemplars |
 | P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 … 0108 (exemplars) | mri-6001…6015 | After the exemplars |
-| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006 (until conflict specs exist) | mri-7001…7015 | **Now** |
+| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006, mri-0007 (conflicts) | mri-7001…7015 | **Now** |
 | P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
 
 **P1, P2, P3, P7 and P8 can start now** from the existing dev cases. **P4, P5 and P6 wait** until the
@@ -247,16 +247,16 @@ would disagree, the last column says so; raise surprises with P3.
 | 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding. |
 | 4 | Copy-forward: 2 real PT visits, text repeated in later notes | Duplicate counting | D | The spec lists 2 visits. |
 | 5 | Heavy abbreviations ("PT x6, d/c summ rec'd") | Abbreviations | A | |
-| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | **Wait for conflict support** (design pending): today the spec has one onset, so the answer key gives A or D, never N. |
-| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | **Wait for conflict support.** Today the spec holds one visit list; with 6 (or 4) visits plus a summary the answer key gives **A**. |
+| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | Start from **mri-0007**: `conflicts: [{"fact": "onset_days_before_request", "values": [56, 28]}]` -> duration INSUFFICIENT_EVIDENCE -> **N** (ADR 0009). `trap:onset_conflict` |
+| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | `{"fact": "rehab_visit_count", "course": 0, "values": [6, 4], "sources": ["fhir", "notes"]}`: both are at least 3, so **A**, with a `conflicting_evidence` flag. Use `[6, 2]` for an **N** version. `trap:source_conflict` |
 | 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
 | 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]`; needs an in-person visit that day. |
-| 11 | Vague notes ("did some PT") | Missing detail | ? | **Wait for conflict support** (design pending): today listing visits gives A, listing none gives D. |
+| 11 | Vague notes ("did some PT") | Missing detail | ? | `{"fact": "rehab_visits_unquantified", "course": 0}`: 1(a) INSUFFICIENT_EVIDENCE -> **N**. `trap:vague_notes` |
 | 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
 | 13 | Misspellings ("sadle anestesia") | Robustness | A | |
 | 14 | One key sentence in a long chart | Needle in a haystack | A | `notes_count` up to **15**, plus the Synthea patient's own notes; the injected visits must supply 15 notes. A 40-note chart is not possible. |
-| 15 | Clinician and patient disagree on medication response | Conflicting response | ? | **Wait for conflict support.** Today the spec holds one outcome; `undocumented` gives **N**, any documented outcome A. |
+| 15 | Clinician and patient disagree on medication response | Conflicting response | ? | `{"fact": "medication_outcome", "trial": 0, "values": ["no_relief", "relief"]}`: a response is documented either way, so 1(c) stays MET -> **A**, flagged. It affects 1(c) only. `trap:conflicting_response` |
 
 ### P8: Pathway 2 red flags (keep Pathway 1 unmet, short duration, in every case)
 
@@ -287,8 +287,8 @@ would disagree, the last column says so; raise surprises with P3.
   discharge summary** (default strict reading, ADR 0004); an evaluation by PCP, rheumatology, orthopedics,
   pain management, neurology or neurosurgery inside 183 days (physiatry, ED and others don't count); a
   medication trial with a documented outcome; ADL interference or activity modification.
-- **NEEDS_INFO** comes only from documentation gaps: 3+ visits without a discharge summary, or every
-  medication trial `undocumented`. A missing 1(b) or 1(d), fewer than 3 visits, or a too-short duration
+- **NEEDS_INFO** comes only from documentation gaps: 3+ visits without a discharge summary, every
+  medication trial `undocumented`, or a documentation conflict that changes a result (section 5a). A missing 1(b) or 1(d), fewer than 3 visits, or a too-short duration
   is NOT_MET, and NOT_MET outranks INSUFFICIENT_EVIDENCE.
 - **Gates first:** age >= 13 and an MD/DO orderer. A met criterion never overrides a failed gate.
 - **Red flags have no recency window except** trauma (<= 90 days) and post-op new symptoms (surgery
@@ -309,6 +309,24 @@ would disagree, the last column says so; raise surprises with P3.
 - **Base patients** are chosen by the selector from a clean pool aged 18-70 with one private insurer.
   `allowed_confounders` (P4) uses real Synthea history: `cancer`, `rheumatoid_arthritis`, `hiv`,
   `immunosuppressant`, `spinal_infection_or_ivdu`; such specs must also list the matching finding.
+
+### 5a. Conflicting documentation (ADR 0009)
+
+When the notes will disagree, the spec must say so (rule 7): add `documentation.conflicts`. The spec's own
+field stays the value written to FHIR and must be one of `values`; the note writer puts the others in the
+notes.
+
+| fact | extra keys | affects | example |
+|---|---|---|---|
+| `onset_days_before_request` | `values` (days) | C1 duration | `[56, 28]` |
+| `rehab_visit_count` | `course`, `values` (visit counts) | C1(a) | `[6, 4]` |
+| `rehab_visits_unquantified` | `course` | C1(a) | "did some PT" |
+| `medication_outcome` | `trial`, `values` (outcomes) | C1(c) only | `["no_relief", "relief"]` |
+| `finding_present` | `finding` (a C2 finding), `values: [true, false]` | C2 | saddle anesthesia documented, then denied |
+
+The answer key re-evaluates only that step for each value: **different results make it
+INSUFFICIENT_EVIDENCE** (usually NEEDS_INFO overall); identical results change nothing. **Every conflict is
+flagged** in `expected.flags` either way. Conflicts on C3-C10 findings are not supported yet.
 
 ---
 
@@ -360,6 +378,4 @@ commits the results to `main`.
 - **No age-gate specs.** The clean base pool is 18-70, so there are no 12- or 13-year-old patients; P3
   #11-12 are skipped and `gate:age` / `boundary:age_13` are not required. The age gate (12 denied, 13
   passes) is covered by the ground-truth unit tests (`tests/test_ground_truth.py::test_age_gate_boundary`).
-- **Conflicting or vague documentation** (P7 #6, #7, #11, #15) waits for conflict support, whose design is
-  pending. P7 starts with the other traps.
 - **Long charts** top out at 15 injected notes (P7 #14).
