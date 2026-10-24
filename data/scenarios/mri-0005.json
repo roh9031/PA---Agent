@@ -1,0 +1,127 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0005",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 5,
+  "description": "Denied (administrative): ordered by a chiropractor. Clinically meets C1, which must not override the failed orderer gate.",
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_at_request": 41,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DC",
+    "orderer_specialty": "chiropractic"
+  },
+  "episode": {
+    "onset_days_before_request": 90,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 85,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty sleeping due to pain"
+    ],
+    "activity_modification": [
+      "avoids lifting at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 85
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 85,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        80,
+        73,
+        66,
+        59,
+        52,
+        45,
+        38
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.2",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "NOT_MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "administrative_orderer_not_eligible",
+    "explanation": [
+      "Gate age: 41 y (>= 13) -> MET",
+      "Gate orderer: DC (not MD/DO) -> NOT_MET",
+      "C1 duration: symptoms 90 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 50 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 7 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (administrative_orderer_not_eligible); gate failure overrides criteria C1 met. Route to physician reviewer."
+    ]
+  }
+}

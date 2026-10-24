@@ -8,6 +8,9 @@ node_modules/
 .DS_Store
 # Synthea output and generated data can be large; regenerate with `make seed`
 data/synthea/output/
+data/synthea/raw_synthea/
+data/synthea/built/
+data/synthea/*.jar
 data/notes/generated/
 # NEVER commit real patient data. This repo is synthetic-only.
 *.pptx

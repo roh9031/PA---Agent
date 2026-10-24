@@ -1,0 +1,132 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0004",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 4,
+  "description": "Approved via C2 red flag: acute LBP (10 days) with saddle anesthesia, urinary retention, and 3/5 ankle dorsiflexion weakness. C1 fails on duration.",
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_at_request": 52,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "emergency_medicine"
+  },
+  "episode": {
+    "onset_days_before_request": 10,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 0,
+        "score": 9
+      }
+    ],
+    "adl_interference": [
+      "unable to walk without assistance"
+    ],
+    "activity_modification": []
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 0
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 9,
+      "end_days_before_request": 1,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "saddle_anesthesia",
+      "days_before_request": 0,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "urinary_urgency_frequency_retention_or_overflow",
+      "days_before_request": 0,
+      "documented_in": [
+        "note"
+      ],
+      "detail": "retention"
+    },
+    {
+      "finding": "muscle_weakness",
+      "days_before_request": 0,
+      "value": 3,
+      "documented_in": [
+        "note"
+      ],
+      "detail": "ankle_dorsiflexion"
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 3
+  },
+  "expected": {
+    "ground_truth_version": "1.2",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "NOT_MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "explanation": [
+      "Gate age: 52 y (>= 13) -> MET",
+      "Gate orderer: DO (MD/DO) -> MET",
+      "C1 duration: symptoms 10 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 8 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: none -> NOT_MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO q6h PRN: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2 objective neuro deficit: saddle_anesthesia, urinary_urgency_frequency_retention_or_overflow, muscle_weakness 3/5 -> MET",
+      "Decision: APPROVED; met C2"
+    ]
+  }
+}
