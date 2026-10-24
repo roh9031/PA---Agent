@@ -102,6 +102,9 @@ def _validate(spec: dict) -> None:
 
 def _gates(spec: dict, why: list[str]) -> dict[str, str]:
     age = spec["base_patient"]["age_at_request"]
+    if age is None:
+        raise ValueError(f"{spec['case_id']}: age_at_request is unassigned; run "
+                         "data.generators.select_base_patients --write first")
     cred = spec["order"]["orderer_credential"]
     age_ok = age >= MIN_AGE
     cred_ok = cred in ELIGIBLE_ORDERERS

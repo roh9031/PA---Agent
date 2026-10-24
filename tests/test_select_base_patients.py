@@ -5,6 +5,7 @@ import pathlib
 from datetime import date, timedelta
 
 import pytest
+from jsonschema import Draft202012Validator
 
 from data.generators import select_base_patients as sel
 from data.generators.build_patient_index import age_on
@@ -20,9 +21,10 @@ def patient(file, *, gender="female", birth="1980-08-15", max_clinical="2026-08-
             "category": category, "flags": list(flags), "split": split}
 
 
-def spec(case_id, *, age=45, sex="any", allowed=(), split="dev", seed=1) -> dict:
+def spec(case_id, *, ages=(45, 45), sex="any", allowed=(), split="dev", seed=1) -> dict:
     return {"case_id": case_id, "seed": seed, "split": split,
-            "base_patient": {"age_at_request": age, "sex": sex, "allowed_confounders": list(allowed),
+            "base_patient": {"age_range": {"min": ages[0], "max": ages[1]}, "age_at_request": None,
+                             "sex": sex, "allowed_confounders": list(allowed),
                              "patient_file": None}}
 
 
@@ -42,16 +44,22 @@ def test_split_does_not_depend_on_pool_order():
 
 # --- request date --------------------------------------------------------------------------------
 
-def test_request_dates_respect_window_and_age():
-    dates = sel.valid_request_dates("1980-08-15", "2026-08-01", 45)
+def test_exact_age_request_dates_respect_birthday():
+    dates = sel.valid_request_dates("1980-08-15", "2026-08-01", 45, 45)
     assert dates[0] == date(2026, 8, 1) and dates[-1] == date(2026, 8, 14)  # turns 46 on 8/15
     assert all(age_on("1980-08-15", d) == 45 for d in dates)
-    after = sel.valid_request_dates("1980-08-15", "2026-08-01", 46)
+    after = sel.valid_request_dates("1980-08-15", "2026-08-01", 46, 46)
     assert after[0] == date(2026, 8, 15) and after[-1] == date(2026, 8, 31)
 
 
-def test_no_request_date_when_age_unreachable_in_window():
-    assert sel.valid_request_dates("1980-08-15", "2026-08-01", 47) == []
+def test_age_range_covers_whole_window_across_birthday():
+    dates = sel.valid_request_dates("1980-08-15", "2026-08-01", 40, 50)
+    assert dates[0] == date(2026, 8, 1) and dates[-1] == date(2026, 8, 31)
+
+
+def test_no_request_date_when_range_unreachable_in_window():
+    assert sel.valid_request_dates("1980-08-15", "2026-08-01", 47, 60) == []
+    assert sel.valid_request_dates("1980-08-15", "2026-08-01", 30, 44) == []
 
 
 # --- matching ------------------------------------------------------------------------------------
@@ -86,9 +94,23 @@ def test_patient_never_used_twice():
     assert "no unused dev patient" in failures["b"]
 
 
+def test_age_range_picks_any_age_inside_it():
+    pool = [patient("p40", birth="1986-01-01"), patient("p60", birth="1966-01-01")]
+    chosen, failures = sel.select([spec("a", ages=(35, 45))], pool)
+    p, req = chosen["a"]
+    assert not failures and p["file"] == "p40" and age_on(p["birth_date"], req) == 40
+
+
 def test_exact_age_failure_is_reported_not_bent():
-    chosen, failures = sel.select([spec("a", age=50)], [patient("p")])
-    assert not chosen and "who is 50 within 30 days" in failures["a"]
+    chosen, failures = sel.select([spec("a", ages=(50, 50))], [patient("p")])
+    assert not chosen and "aged 50 within 30 days" in failures["a"]
+    _, failures = sel.select([spec("a", ages=(50, 60))], [patient("p")])
+    assert "aged 50-60 within 30 days" in failures["a"]
+
+
+def test_inverted_age_range_reported():
+    _, failures = sel.select([spec("a", ages=(50, 40))], [patient("p")])
+    assert failures["a"] == "age_range min 50 > max 40"
 
 
 def test_unknown_confounder_category_reported():
@@ -127,6 +149,16 @@ def test_assignment_does_not_change_ground_truth():
     assert compute_expected(s) == compute_expected(unassigned)
 
 
+def test_schema_requires_age_once_patient_assigned():
+    schema = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+    s = json.loads((ROOT / "data" / "scenarios" / "mri-0001.json").read_text(encoding="utf-8"))
+    assert not list(Draft202012Validator(schema).iter_errors(s))
+    s["base_patient"]["age_at_request"] = None
+    assert list(Draft202012Validator(schema).iter_errors(s))
+    s["base_patient"]["patient_file"] = s["mri_request_date"] = None  # fully unassigned is valid
+    assert not list(Draft202012Validator(schema).iter_errors(s))
+
+
 # --- invariants on the committed specs -----------------------------------------------------------
 
 def _curated() -> dict[str, dict]:
@@ -139,11 +171,14 @@ def test_committed_assignments_follow_the_rules():
     curated = _curated()
     specs = [json.loads(p.read_text(encoding="utf-8"))
              for p in sorted((ROOT / "data" / "scenarios").glob("mri-*.json"))]
-    assigned = [s for s in specs if s["base_patient"]["patient_file"]]
-    files = [s["base_patient"]["patient_file"] for s in assigned]
+    # Stored labels need an assigned age, so every committed spec must be assigned.
+    assert all(s["base_patient"]["patient_file"] for s in specs)
+    files = [s["base_patient"]["patient_file"] for s in specs]
     assert len(files) == len(set(files)), "a patient is used by two specs"
-    for s in assigned:
-        row = curated[s["base_patient"]["patient_file"]]
+    for s in specs:
+        bp = s["base_patient"]
+        assert bp["age_range"]["min"] <= bp["age_at_request"] <= bp["age_range"]["max"]
+        row = curated[bp["patient_file"]]
         req = date.fromisoformat(s["mri_request_date"])
         floor = date.fromisoformat(row["max_clinical_date"])
         assert floor <= req <= floor + timedelta(days=sel.REQUEST_WINDOW_DAYS), s["case_id"]

@@ -5,13 +5,17 @@
   "split": "dev",
   "seed": 3,
   "description": "Needs info: meets every C1 element except the PT discharge summary is not documented (5 visits).",
-  "mri_request_date": null,
+  "mri_request_date": "2026-07-15",
   "cpt": "72148",
   "base_patient": {
-    "age_at_request": 58,
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": 51,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Veda284_Catharine355_Schultz619_98dc137c-5942-9e28-5795-477d2cd5ab17.json"
   },
   "order": {
     "orderer_credential": "DO",
@@ -124,7 +128,7 @@
     "expected_decision": "NEEDS_INFO",
     "denial_reason": null,
     "explanation": [
-      "Gate age: 58 y (>= 13) -> MET",
+      "Gate age: 51 y (>= 13) -> MET",
       "Gate orderer: DO (MD/DO) -> MET",
       "C1 duration: symptoms 120 d (need > 42) -> MET",
       "C1 failed to improve: course worsening -> MET",

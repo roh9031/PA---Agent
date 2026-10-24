@@ -5,13 +5,17 @@
   "split": "dev",
   "seed": 4,
   "description": "Approved via C2 red flag: acute LBP (10 days) with saddle anesthesia, urinary retention, and 3/5 ankle dorsiflexion weakness. C1 fails on duration.",
-  "mri_request_date": "2026-07-04",
+  "mri_request_date": "2025-04-08",
   "cpt": "72148",
   "base_patient": {
-    "age_at_request": 52,
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": 46,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": "Samuel331_Rentería94_02c8c7ec-7f84-7864-b282-cc614b9cf948.json"
+    "patient_file": "Milissa240_Yuri475_Lind531_d4133b80-952d-31b6-fa79-6baa6cf3a947.json"
   },
   "order": {
     "orderer_credential": "DO",
@@ -115,7 +119,7 @@
     "expected_decision": "APPROVED",
     "denial_reason": null,
     "explanation": [
-      "Gate age: 52 y (>= 13) -> MET",
+      "Gate age: 46 y (>= 13) -> MET",
       "Gate orderer: DO (MD/DO) -> MET",
       "C1 duration: symptoms 10 d (need > 42) -> NOT_MET",
       "C1 failed to improve: course worsening -> MET",

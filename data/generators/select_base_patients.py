@@ -7,8 +7,9 @@
    base_patient: sex, confounder category (clean unless allowed_confounders names curated categories),
    and, for dev specs, no curated flags.
 3. mri_request_date is on or after the patient's max_clinical_date, at most REQUEST_WINDOW_DAYS later,
-   and the patient's age on it equals age_at_request. If no patient fits exactly the spec is reported
-   and left unassigned; the rule is never relaxed.
+   and the patient's age on it falls within base_patient.age_range (min == max requests an exact age).
+   The actual age is written to age_at_request. If no patient fits, the spec is reported and left
+   unassigned; the rule is never relaxed.
 
 Deterministic: each spec's choices come from Random(f"{--seed}:{spec seed}:{case_id}"), and specs are
 processed in case_id order, so adding a later spec never changes earlier assignments.
@@ -81,11 +82,11 @@ def write_splits(pool: list[dict], path: Path) -> None:
             f.write(f"{p['split']}\t{p['category']}\t{p['file']}\n")
 
 
-def valid_request_dates(birth: str, max_clinical: str, age: int,
+def valid_request_dates(birth: str, max_clinical: str, min_age: int, max_age: int,
                         window: int = REQUEST_WINDOW_DAYS) -> list[date]:
     start = date.fromisoformat(max_clinical)
     days = (start + timedelta(days=d) for d in range(window + 1))
-    return [d for d in days if age_on(birth, d) == age]
+    return [d for d in days if min_age <= age_on(birth, d) <= max_age]
 
 
 def fits(spec: dict, patient: dict) -> bool:
@@ -109,19 +110,23 @@ def select(specs: list[dict], pool: list[dict], seed: int = 0) -> tuple[dict, di
     chosen, failures = {}, {}
     for spec in sorted(specs, key=lambda s: s["case_id"]):
         cid, bp = spec["case_id"], spec["base_patient"]
+        lo, hi = bp["age_range"]["min"], bp["age_range"]["max"]
         unknown = set(bp["allowed_confounders"]) - known
         if unknown:
             failures[cid] = f"unknown confounder categories {sorted(unknown)}"
             continue
-        options = [(p, valid_request_dates(p["birth_date"], p["max_clinical_date"],
-                                           bp["age_at_request"]))
+        if lo > hi:
+            failures[cid] = f"age_range min {lo} > max {hi}"
+            continue
+        options = [(p, valid_request_dates(p["birth_date"], p["max_clinical_date"], lo, hi))
                    for p in pool if p["file"] not in used and fits(spec, p)]
         options = [(p, dates) for p, dates in options if dates]
         if not options:
+            ages = str(lo) if lo == hi else f"{lo}-{hi}"
             failures[cid] = (f"no unused {spec['split']} patient (sex={bp['sex']}, "
-                             f"confounders={bp['allowed_confounders'] or 'none'}) who is "
-                             f"{bp['age_at_request']} within {REQUEST_WINDOW_DAYS} days of "
-                             f"their max_clinical_date")
+                             f"confounders={bp['allowed_confounders'] or 'none'}) aged "
+                             f"{ages} within {REQUEST_WINDOW_DAYS} days of their "
+                             f"max_clinical_date")
             continue
         rng = random.Random(f"{seed}:{spec['seed']}:{cid}")
         patient, dates = rng.choice(options)
@@ -149,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pool-dir", type=Path, default=POOL_DIR)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--write", action="store_true",
-                    help="write patient_file / mri_request_date into specs and splits.tsv")
+                    help="write patient_file / age_at_request / mri_request_date into specs and "
+                         "splits.tsv")
     args = ap.parse_args(argv)
     paths = sorted(args.specs or SCENARIOS.glob("mri-*.json"))
 
@@ -168,20 +174,24 @@ def main(argv: list[str] | None = None) -> int:
         if cid in failures:
             print(f"{cid} | UNASSIGNED: {failures[cid]}")
             if args.write:  # clear any stale assignment rather than keep one that no longer holds
-                spec["base_patient"]["patient_file"] = spec["mri_request_date"] = None
+                bp = spec["base_patient"]
+                bp["patient_file"] = bp["age_at_request"] = spec["mri_request_date"] = None
                 path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n",
                                 encoding="utf-8")
             continue
         patient, req = chosen[cid]
+        age = age_on(patient["birth_date"], req)
         onset = req - timedelta(days=spec["episode"]["onset_days_before_request"])
         enc = episode_encounters(args.pool_dir / patient["file"], onset, req)
         enc_text = (f"{sum(enc.values())} ({', '.join(f'{k} {v}' for k, v in sorted(enc.items()))})"
                     if enc else "0")
-        print(f"{cid} | {patient['file']} | {age_on(patient['birth_date'], req)} | "
+        ar = spec["base_patient"]["age_range"]
+        print(f"{cid} | {patient['file']} | {age} (range {ar['min']}-{ar['max']}) | "
               f"{patient['gender']} | {req} | {patient['max_clinical_date']} | "
               f"{onset}..{req} | {enc_text}")
         if args.write:
             spec["base_patient"]["patient_file"] = patient["file"]
+            spec["base_patient"]["age_at_request"] = age
             spec["mri_request_date"] = req.isoformat()
             path.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.write:

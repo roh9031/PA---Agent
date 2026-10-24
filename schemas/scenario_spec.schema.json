@@ -38,11 +38,21 @@
     "base_patient": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["age_at_request", "sex", "allowed_confounders", "patient_file"],
+      "required": ["age_range", "age_at_request", "sex", "allowed_confounders", "patient_file"],
       "properties": {
+        "age_range": {
+          "description": "Author input: acceptable member age in whole years on mri_request_date, inclusive. Set min == max to request an exact age (e.g. gate-boundary cases).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min", "max"],
+          "properties": {
+            "min": {"type": "integer", "minimum": 0, "maximum": 110},
+            "max": {"type": "integer", "minimum": 0, "maximum": 110}
+          }
+        },
         "age_at_request": {
-          "description": "Member age in whole years on mri_request_date. The selector must pick a patient with this age.",
-          "type": "integer",
+          "description": "Selector-filled: the assigned patient's actual age on mri_request_date (within age_range). null until assigned.",
+          "type": ["integer", "null"],
           "minimum": 0,
           "maximum": 110
         },
@@ -182,7 +192,10 @@
     "properties": {"base_patient": {"properties": {"patient_file": {"type": "string"}}}}
   },
   "then": {
-    "properties": {"mri_request_date": {"type": "string"}}
+    "properties": {
+      "mri_request_date": {"type": "string"},
+      "base_patient": {"properties": {"age_at_request": {"type": "integer"}}}
+    }
   },
   "$defs": {
     "days": {"type": "integer", "minimum": 0},

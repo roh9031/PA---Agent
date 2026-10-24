@@ -79,7 +79,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   `policies/` JSON): no imports either way. Otherwise evaluation is circular. A test enforces this.
 - Never hand-edit `expected`. Regenerate: `python -m data.generators.ground_truth --write data/scenarios/*.json`.
   A test fails if a stored `expected` differs from the computed one.
-- `mri_request_date` and `base_patient.patient_file` are `null` until the selector assigns them. The selector
+- `mri_request_date`, `base_patient.patient_file` and `base_patient.age_at_request` are `null` until the
+  selector assigns them; `ground_truth.py` refuses to label a spec without an assigned age. The selector
   sets `mri_request_date` at or after the patient's `max_clinical_date` (from the index). Base resources are
   **never truncated**: the builder must fail with a clear error if any non-administrative base resource is
   dated after `mri_request_date`. `Claim`, `ExplanationOfBenefit` and `Provenance` are excluded from this check:
@@ -91,6 +92,12 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - **Lupus, MS, spinal surgery and IV drug use do not exist usably in the pool**, so the builder injects them
   into clean patients. Synthea's "Dependent drug abuse" / "Opioid abuse" / "Misuses drugs" are only a proxy
   for IV drug use; specs built on those patients must still inject IV use and the suspected infection.
+
+- **Known item for the note writer:** base Synthea encounters often fall inside a case's episode window
+  (e.g. mri-0002's general exam 17 days after onset; mri-0001's ED visit on 2026-01-18, which was a
+  wellness-type screening, not an injury). Their existing notes won't mention back pain. That is realistic (patients often don't
+  raise new back pain at an unrelated visit), so leave those notes as they are; the injected notes should
+  not contradict them.
 
 ### Base-patient index and curation
 - `data/generators/build_patient_index.py` -> `data/synthea/index/patients.jsonl` (one row per bundle) and
@@ -106,8 +113,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
     A patient is never in both splits, and a spec only draws from its own split.
   - Match on sex and confounder category (clean unless `allowed_confounders`); dev specs avoid flagged patients;
     no patient serves two specs.
-  - `mri_request_date` in `[max_clinical_date, max_clinical_date + 30 d]` with age on that date ==
-    `age_at_request`. No exact fit -> the spec is reported and left unassigned; never relax the rule.
+  - Authors set `base_patient.age_range` (`{"min", "max"}`, inclusive; `min == max` for an exact age, e.g.
+    gate-boundary cases). `mri_request_date` falls in `[max_clinical_date, max_clinical_date + 30 d]` with
+    the patient's age on that date inside the range; the selector writes that age to `age_at_request`
+    (null until assigned), which `ground_truth.py` uses for the age gate. No fit -> the spec is reported
+    and left unassigned; never relax the rule.
   - Deterministic per `--seed`, spec `seed` and `case_id`; specs are processed in case_id order, so adding a
     later spec does not change earlier assignments. Rerun `ground_truth --write` after selecting.
 

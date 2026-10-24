@@ -5,13 +5,17 @@
   "split": "dev",
   "seed": 6,
   "description": "Antalgic gait trap: 4 weeks of axial LBP; the only abnormal exam finding is an antalgic gait (neuro exam otherwise normal). No C2 or other pathway; C1 fails on duration and missing PT.",
-  "mri_request_date": "2026-09-04",
+  "mri_request_date": "2026-08-02",
   "cpt": "72148",
   "base_patient": {
-    "age_at_request": 39,
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": 34,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": "Johnnie679_Marquardt819_aece6c28-3845-ff21-3e83-b7481dd83d6e.json"
+    "patient_file": "Joan322_Dell305_Adams676_c0b6adf7-688a-848a-b9d4-dc777443ce5f.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -108,7 +112,7 @@
     "expected_decision": "DENIED",
     "denial_reason": "criteria_not_met",
     "explanation": [
-      "Gate age: 39 y (>= 13) -> MET",
+      "Gate age: 34 y (>= 13) -> MET",
       "Gate orderer: MD (MD/DO) -> MET",
       "C1 duration: symptoms 28 d (need > 42) -> NOT_MET",
       "C1 failed to improve: course unchanged -> MET",

@@ -5,13 +5,17 @@
   "split": "dev",
   "seed": 5,
   "description": "Denied (administrative): ordered by a chiropractor. Clinically meets C1, which must not override the failed orderer gate.",
-  "mri_request_date": null,
+  "mri_request_date": "2026-09-04",
   "cpt": "72148",
   "base_patient": {
-    "age_at_request": 41,
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": 39,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Johnnie679_Marquardt819_aece6c28-3845-ff21-3e83-b7481dd83d6e.json"
   },
   "order": {
     "orderer_credential": "DC",
@@ -110,7 +114,7 @@
     "expected_decision": "DENIED",
     "denial_reason": "administrative_orderer_not_eligible",
     "explanation": [
-      "Gate age: 41 y (>= 13) -> MET",
+      "Gate age: 39 y (>= 13) -> MET",
       "Gate orderer: DC (not MD/DO) -> NOT_MET",
       "C1 duration: symptoms 90 d (need > 42) -> MET",
       "C1 failed to improve: course unchanged -> MET",

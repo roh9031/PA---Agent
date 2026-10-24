@@ -90,6 +90,12 @@ def test_md_and_do_pass_orderer_gate(approved, cred):
     assert compute_expected(approved)["gates"]["orderer"] == MET
 
 
+def test_unassigned_age_is_rejected(approved):
+    approved["base_patient"]["age_at_request"] = None
+    with pytest.raises(ValueError, match="run data.generators.select_base_patients"):
+        compute_expected(approved)
+
+
 @pytest.mark.parametrize("age, gate", [(12, NOT_MET), (13, MET)])
 def test_age_gate_boundary(approved, age, gate):
     approved["base_patient"]["age_at_request"] = age
