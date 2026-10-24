@@ -67,7 +67,8 @@
         59,
         52,
         45,
-        38
+        38,
+        10
       ],
       "discharge_summary": true,
       "outcome": "no_relief"
@@ -118,8 +119,8 @@
       "Gate orderer: DC (not MD/DO) -> NOT_MET",
       "C1 duration: symptoms 90 d (need > 42) -> MET",
       "C1 failed to improve: course unchanged -> MET",
-      "C1 treatment span in last 6 months: 50 d (need >= 42) -> MET",
-      "C1(a) chiropractic: 7 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1 treatment span in last 6 months: 75 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 8 visits in last 6 months, discharge summary yes, facility not documented -> MET",
       "C1(b) eligible evaluation in last 6 months: pcp -> MET",
       "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief -> MET",
       "C1(d) ADL interference / activity modification -> MET",
