@@ -156,7 +156,17 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - **`expected_decision`** is one of `APPROVED`, `DENIED`, `NEEDS_INFO`.
 - Criterion results use `MET`, `NOT_MET`, `INSUFFICIENT_EVIDENCE`.
 - Schema changes require updating `schemas/examples/` and docs (see `CONTRIBUTING.md`).
-- Python >= 3.11, ruff line length 100. Branches: `feat/<area>-<topic>`; `main` is protected.
+- Python >= 3.11, ruff line length 100.
+
+## Git workflow
+- **Commit everything directly to `main` and push**, unless the user says otherwise. No feature branches,
+  and no pull requests unless the user asks for one.
+- Run `make lint`, `make schemas` and `make test` before every push.
+- If a push is rejected (e.g. by branch protection), stop and tell the user; never force-push.
+- Commits and PRs carry no AI attribution (no `Co-Authored-By` trailer, no "Generated with" line);
+  commits are authored by the repo owner's git identity.
+- Never commit the Synthea pool, raw output, jar, built bundles or index `*.jsonl` files (all gitignored).
+  `.gitignore` only stops untracked files, so check `git status` before every commit.
 
 ## Commands
 ```bash
