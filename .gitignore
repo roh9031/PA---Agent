@@ -14,6 +14,8 @@ data/synthea/pool/
 data/synthea/index/*.jsonl
 data/synthea/*.jar
 data/notes/generated/
+# rejected note drafts are raw LLM output (accepted notes in data/notes/<case_id>/ are committed)
+data/notes/.rejected/
 # NEVER commit real patient data. This repo is synthetic-only.
 *.pptx
 

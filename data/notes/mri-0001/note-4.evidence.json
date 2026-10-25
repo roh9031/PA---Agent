@@ -1,0 +1,283 @@
+{
+  "case_id": "mri-0001",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0001:note-4",
+    "docref": "urn:uuid:3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+    "date": "2026-02-23",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Ian McAllister",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 45,
+    "sex": "male",
+    "birth_date": "1980-10-12",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 11/24/25, ~13 wks ago (91 days)",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "sx despite tx: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-27",
+      "text": "pain 7/10 on 11/27/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-21",
+      "text": "pain 7/10 on 01/21/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-02-23",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-11-27:pcp",
+      "text": "seen by PCP 11/27/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: 01/01/26-01/31/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "cyclobenzaprine -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits 12/08/25-01/12/26, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "PT d/c summary 01/12/26 on file, reviewed",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine (CPT 72148), prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 11/24/25, ~13 wks ago (91 days)",
+      "start": 284,
+      "end": 325
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ radicular pain radiating down L leg",
+      "start": 348,
+      "end": 390
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx despite tx: unchanged, not improving",
+      "start": 544,
+      "end": 583
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 minutes at work",
+      "start": 613,
+      "end": 654
+    },
+    {
+      "fact": "adl:1",
+      "quote": "difficulty putting on shoes",
+      "start": 668,
+      "end": 695
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped running",
+      "start": 723,
+      "end": 738
+    },
+    {
+      "fact": "pain_score:2025-11-27",
+      "quote": "pain 7/10 on 11/27/25",
+      "start": 451,
+      "end": 472
+    },
+    {
+      "fact": "pain_score:2026-01-21",
+      "quote": "pain 7/10 on 01/21/26",
+      "start": 484,
+      "end": 505
+    },
+    {
+      "fact": "pain_score:2026-02-23",
+      "quote": "pain 6/10 today",
+      "start": 517,
+      "end": 532
+    },
+    {
+      "fact": "evaluation:2025-11-27:pcp",
+      "quote": "seen by PCP 11/27/25 for LBP",
+      "start": 410,
+      "end": 438
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
+      "start": 783,
+      "end": 833
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen provided partial relief only",
+      "start": 846,
+      "end": 883
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS: 01/01/26-01/31/26, stopped",
+      "start": 887,
+      "end": 943
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "cyclobenzaprine provided no relief",
+      "start": 954,
+      "end": 988
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 12/08/25-01/12/26, completed",
+      "start": 992,
+      "end": 1033
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT resulted in no relief",
+      "start": 1035,
+      "end": 1059
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "PT d/c summary 01/12/26 on file, reviewed",
+      "start": 1061,
+      "end": 1102
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine (CPT 72148), prior auth requested",
+      "start": 1902,
+      "end": 1947
+    }
+  ],
+  "generation": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "model_version": "gemini-3.8-flash",
+    "prompt_version": "note-writer-3",
+    "prompt_sha256": "a5cee9b361ba37e67f5a4a1e2efa34c6306e7722a212f855fbb9c966c26f1019",
+    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 4242,
+        "output_tokens": 1408,
+        "thinking_tokens": 6630,
+        "attempts": 1,
+        "latency_s": 51.43
+      },
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 4996,
+        "output_tokens": 1394,
+        "thinking_tokens": 2091,
+        "attempts": 1,
+        "latency_s": 42.52
+      }
+    ],
+    "generated_at": "2026-10-25T01:59:08+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

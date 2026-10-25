@@ -207,6 +207,33 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - When writing more specs, include findings recorded in FHIR (`documented_in: ["fhir", ...]`) as well as
   notes-only ones (the exemplars mri-0101..0108 do both).
 
+### LLM client, note writer and auto-check
+- **Every LLM step uses `agent/llm/client.py`** (`LLMClient.for_step("<step>")`): provider and model per
+  step from `.env` (`NOTE_WRITER_PROVIDER` / `NOTE_WRITER_MODEL`, likewise `EXTRACTOR_`, `DRAFTER_`,
+  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local) and `anthropic`
+  (ANTHROPIC_API_KEY), plain HTTPS with the standard library. Structured JSON output only, retry with
+  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
+  recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
+  `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
+- Note writer default: **`gemini-3.8-flash`** (free tier; Google publishes free-tier limits only in AI
+  Studio, and developers report about 20 requests/day for it, so a full dataset needs several days or
+  a paid tier; `gemini-3.5-flash-lite` has a much larger free quota but writes weaker notes).
+- `data/generators/note_facts.py` derives, per note slot, the facts known on its date (MUST / MAY), the
+  criterion-topic lexicon (`TOPICS`) and which topics a spec permits. `note_writer.py` prompts with it;
+  `auto_check.py` checks against it, so the two cannot drift apart.
+- `python -m data.generators.note_writer <case_id>` fills a built bundle's slots: each draft must pass
+  `auto_check.check_note` (else it is sent back with the problems, up to `--max-attempts`, and rejected
+  drafts go to the gitignored `data/notes/.rejected/`). Accepted notes are saved and **committed** as
+  `data/notes/<case_id>/note-N.txt` + `note-N.evidence.json` (slot, patient context, facts, evidence
+  `{fact, quote, start, end}`, provider / model / prompt version / prompt hash / usage). **Notes are not
+  reproducible: an existing note is never regenerated without `--force`;** rerunning without it only
+  re-embeds the saved text (needed after every rebuild, which empties the slots).
+- `python -m data.generators.auto_check <case_id>`: evidence quotes verbatim and stating their fact;
+  numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only
+  content; no note negates a spec finding; discharge summaries and conflicts as specified.
+  `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
+- Write notes one case at a time and have them reviewed before doing more (mri-0001 first).
+
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
   `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command

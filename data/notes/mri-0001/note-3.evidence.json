@@ -1,0 +1,227 @@
+{
+  "case_id": "mri-0001",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0001:note-3",
+    "docref": "urn:uuid:28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
+    "date": "2026-01-21",
+    "label": "PCP telephone follow-up note",
+    "kind": "telephone",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care (telephone follow-up)",
+      "start": "14:00",
+      "end": "14:10",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 45,
+    "sex": "male",
+    "birth_date": "1980-10-12",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Acute bronchitis",
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 11/24/25, ~8 wks ago (58 days)",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "sx despite tx: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": false
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-21",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits 12/08/25-01/12/26, completed",
+      "required": false
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 11/24/25, ~8 wks ago (58 days)",
+      "start": 614,
+      "end": 654
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ radicular pain radiating down L leg",
+      "start": 553,
+      "end": 595
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx despite tx: unchanged, not improving",
+      "start": 689,
+      "end": 728
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 minutes at work",
+      "start": 982,
+      "end": 1023
+    },
+    {
+      "fact": "adl:1",
+      "quote": "difficulty putting on shoes",
+      "start": 1048,
+      "end": 1075
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped running",
+      "start": 1103,
+      "end": 1118
+    },
+    {
+      "fact": "pain_score:2026-01-21",
+      "quote": "pain 7/10",
+      "start": 662,
+      "end": 671
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
+      "start": 316,
+      "end": 366
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen offered partial relief only",
+      "start": 856,
+      "end": 892
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
+      "start": 263,
+      "end": 313
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 12/08/25-01/12/26, completed",
+      "start": 750,
+      "end": 791
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT resulted in no relief",
+      "start": 802,
+      "end": 826
+    }
+  ],
+  "generation": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "model_version": "gemini-3.8-flash",
+    "prompt_version": "note-writer-3",
+    "prompt_sha256": "a81b7a26989d10d41f3d44987f17226cfeae4b9af207aea62063451908f1696f",
+    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
+    "attempts": 3,
+    "usage": [
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 3499,
+        "output_tokens": 974,
+        "thinking_tokens": 3429,
+        "attempts": 1,
+        "latency_s": 25.36
+      },
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 4141,
+        "output_tokens": 928,
+        "thinking_tokens": 2785,
+        "attempts": 1,
+        "latency_s": 27.18
+      },
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 4002,
+        "output_tokens": 952,
+        "thinking_tokens": 3142,
+        "attempts": 1,
+        "latency_s": 28.43
+      }
+    ],
+    "generated_at": "2026-10-25T01:57:34+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

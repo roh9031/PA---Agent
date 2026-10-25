@@ -12,4 +12,12 @@
   `data/synthea/built/<case_id>.json`, validated offline. Codes come from `config/verified_codes.json`.
 - `verify_codes.py`: re-checks every code in `config/verified_codes.json` against RxNav / tx.fhir.org /
   terminology.hl7.org (needs network; manual, not CI).
-- Planned: note_writer, noise_injector, auto_check, HAPI loading.
+- `note_facts.py`: what each note slot may, must and must not say (facts by date, the criterion-topic lexicon),
+  shared by the note writer and the auto-check.
+- `note_writer.py`: writes each built case's notes with the LLM client (`agent/llm/client.py`, step
+  NOTE_WRITER), saves them with their evidence maps to `data/notes/<case_id>/` and embeds them in the built
+  bundle. Never regenerates a saved note without `--force`.
+- `auto_check.py`: checks saved notes against the spec (evidence verbatim, numbers / dates / drugs, forbidden
+  and FHIR-only content, negated findings, discharge summaries, conflicts).
+- Planned: HAPI loading. (The noise injector of docs/data-generation.md is folded into the note writer:
+  texture is written in, and the auto-check keeps it from changing facts.)

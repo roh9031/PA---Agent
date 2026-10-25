@@ -1,0 +1,2 @@
+# evidence offsets are character positions in the LF text: never convert line endings
+data/notes/** -text

@@ -1,0 +1,280 @@
+import base64
+import json
+import pathlib
+import re
+from datetime import date
+
+import pytest
+
+from agent.llm.client import FakeProvider, LLMClient, LLMError
+from data.generators import auto_check as ac
+from data.generators import fhir_builder as fb
+from data.generators import note_facts as nf
+from data.generators import note_writer as nw
+from data.generators import select_base_patients as sel
+from scripts import run_batch as rb
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "synthea" / "fhir"
+PATIENT = "Alan10_Clean20_aaaa.json"
+FACT_LINE = re.compile(r"^- (\S+) \| (MUST|MAY) \| (.+)$", re.MULTILINE)
+
+
+@pytest.fixture
+def case(tmp_path) -> dict:
+    """mri-0001's story built on the fixture patient (case mri-1001)."""
+    index, pool, scen, out = (tmp_path / d for d in ("index", "pool", "scenarios", "built"))
+    for d in (index, pool, scen):
+        d.mkdir()
+    (pool / PATIENT).write_bytes((FIXTURES / PATIENT).read_bytes())
+    (index / "curated.txt").write_text(
+        "# test\ncategory\tfile\tage_at_reference\tgender\tsize_bytes\tmax_clinical_date\tflags\n"
+        f"clean\t{PATIENT}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8")
+    (index / "patients.jsonl").write_text(json.dumps(
+        {"file": PATIENT, "gender": "male", "birth_date": "1996-03-01",
+         "max_clinical_date": "2026-05-10"}) + "\n", encoding="utf-8")
+    (index / "payers.jsonl").write_text(json.dumps({"file": PATIENT, "claims": []}) + "\n",
+                                        encoding="utf-8")
+    s = json.loads((ROOT / "data" / "scenarios" / "mri-0001.json").read_text(encoding="utf-8"))
+    s = {k: v for k, v in s.items() if k != "expected"} | {
+        "case_id": "mri-1001", "split": sel.split_of(PATIENT), "mri_request_date": None}
+    s["base_patient"] |= {"age_range": {"min": 25, "max": 35}, "age_at_request": None,
+                          "patient_file": None}
+    (scen / "mri-1001.json").write_text(json.dumps(s), encoding="utf-8")
+    r = rb.run(scen, index, pool, out)
+    assert not (r["build_failures"] or r["unassigned"])
+    return {"scen": scen, "built": out, "notes": tmp_path / "notes"}
+
+
+def chart(text: str) -> str:
+    """The briefing text with its non-clinical wording dropped, as a writer must."""
+    return ac.BRIEFING.sub("", text.replace("Response to ", "").replace("Result of ", ""))
+
+
+def echo_note(system: str, prompt: str, schema: dict) -> dict:
+    """A fake LLM that charts each MUST fact as one line and quotes it."""
+    must = [(fid, chart(text)) for fid, kind, text in FACT_LINE.findall(prompt) if kind == "MUST"]
+    lines = [f"{text}." for _, text in must]
+    return {"note_text": "Note\n" + "\n".join(lines) + "\nROS: denies fever, chills.\n"
+                         "pt hx w/ LBP, f/u prn, bilat LE ok.\n",
+            "evidence": [{"fact": fid, "quote": text} for fid, text in must]}
+
+
+def run(case: dict, provider: FakeProvider, **kw):
+    client = LLMClient("note_writer", provider, "fake-model")
+    return nw.run_case("mri-1001", force=kw.get("force", False), max_attempts=3, dry_run=False,
+                       scenarios=case["scen"], built_dir=case["built"], notes_dir=case["notes"],
+                       client=client, log=lambda *a: None), client
+
+
+def test_writes_checks_saves_and_embeds(case):
+    r, _ = run(case, FakeProvider(echo_note))
+    assert r["written"] == r["embedded"] == r["slots"] == 5
+    case_dir = case["notes"] / "mri-1001"
+    notes = ac.load_notes(case_dir)
+    assert len(notes) == 5
+    for n in notes:
+        meta = n["meta"]
+        for ev in meta["evidence"]:
+            assert n["text"][ev["start"]:ev["end"]] == ev["quote"]
+        gen = meta["generation"]
+        assert gen["provider"] == "fake" and gen["model"] == "fake-model"
+        assert gen["prompt_version"] == nw.PROMPT_VERSION and len(gen["prompt_sha256"]) == 64
+        assert gen["usage"][0]["input_tokens"]
+    spec = json.loads((case["scen"] / "mri-1001.json").read_text(encoding="utf-8"))
+    assert ac.check_case(spec, notes)["errors"] == 0
+    bundle = json.loads((case["built"] / "mri-1001.json").read_text(encoding="utf-8"))
+    assert fb.empty_note_slots(bundle) == []
+    assert fb.validate(bundle, "mri-1001", date.fromisoformat(spec["mri_request_date"])) == []
+    docs = [e["resource"] for e in bundle["entry"] if e["resource"]["resourceType"] ==
+            "DocumentReference" and fb.TAG_SYSTEM in json.dumps(e["resource"]["meta"])]
+    texts = {base64.b64decode(d["content"][0]["attachment"]["data"]).decode() for d in docs}
+    assert texts == {n["text"] for n in notes}
+    # the orderer's note was given the full history and the MRI order
+    order = next(n for n in notes if n["meta"]["slot"]["order_visit"])
+    assert {"mri_order", "medication:0:outcome", "rehab:0:visits", "rehab:0:discharge_summary",
+            "evaluation:" + notes[0]["meta"]["slot"]["date"] + ":pcp"} <= {
+        e["fact"] for e in order["meta"]["evidence"]}
+
+
+def test_existing_notes_are_not_regenerated_without_force(case):
+    run(case, FakeProvider(echo_note))
+    before = {p.name: p.read_text(encoding="utf-8")
+              for p in (case["notes"] / "mri-1001").iterdir()}
+    # a rebuild empties the slots; rerunning only re-embeds (the fake has no replies to give)
+    spec = json.loads((case["scen"] / "mri-1001.json").read_text(encoding="utf-8"))
+    built = fb.build_case(spec, case["scen"].parent / "pool", fb.load_codes())
+    (case["built"] / "mri-1001.json").write_text(json.dumps(built), encoding="utf-8")
+    r, client = run(case, FakeProvider([]))
+    assert (r["written"], r["embedded"], client.calls) == (0, 5, [])
+    after = {p.name: p.read_text(encoding="utf-8") for p in (case["notes"] / "mri-1001").iterdir()}
+    assert before == after
+    r, _ = run(case, FakeProvider(echo_note), force=True)
+    assert r["written"] == 5
+
+
+def test_a_rejected_draft_is_retried_with_feedback(case):
+    calls = []
+
+    def first_bad(system, prompt, schema):
+        calls.append(prompt)
+        note = echo_note(system, prompt, schema)
+        if len(calls) == 1:
+            note["note_text"] += "Pt had a fall last week; BP 130/85.\n"
+        return note
+    run(case, FakeProvider(first_bad))
+    assert "YOUR PREVIOUS DRAFT WAS REJECTED" in calls[1] and "'fall'" in calls[1]
+    meta = ac.load_notes(case["notes"] / "mri-1001")[0]["meta"]
+    assert meta["generation"]["attempts"] == 2 and len(meta["generation"]["usage"]) == 2
+    rejected = list((case["notes"] / ".rejected").iterdir())
+    assert len(rejected) == 1 and "BP 130/85" in rejected[0].read_text(encoding="utf-8")
+
+
+def test_gives_up_after_max_attempts(case):
+    def always_bad(system, prompt, schema):
+        return {"note_text": "pain 9/10", "evidence": []}
+    with pytest.raises(LLMError, match="no draft passed auto_check in 3 attempts"):
+        run(case, FakeProvider(always_bad))
+    assert not (case["notes"] / "mri-1001").exists()
+
+
+def test_saved_note_for_a_different_slot_is_refused(case):
+    run(case, FakeProvider(echo_note))
+    meta_path = case["notes"] / "mri-1001" / "note-0.evidence.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["slot"]["date"] = "2020-01-01"
+    meta_path.write_text(json.dumps(meta), encoding="utf-8")
+    with pytest.raises(LLMError, match="different slot"):
+        run(case, FakeProvider([]))
+
+
+def test_locate_maps_whitespace_variants_onto_the_note():
+    text = "Pain  7/10\ntoday, worse w/ sitting"
+    assert nw.locate(text, "Pain 7/10 today") == ("Pain  7/10\ntoday", 0, 16)
+    assert nw.locate(text, "not there") is None
+
+
+def test_patient_context_drops_criterion_topics_and_employment():
+    bundle = {"entry": [
+        {"fullUrl": "urn:uuid:p", "resource": {"resourceType": "Patient", "gender": "male",
+                                                "birthDate": "1980-10-12"}},
+        *[{"fullUrl": f"urn:uuid:c{i}", "resource": {
+            "resourceType": "Condition", "onsetDateTime": "2020-01-01T00:00:00Z",
+            "code": {"text": t}}} for i, t in enumerate([
+                "Hypertension (disorder)", "Acute bronchitis (disorder)", "Stress (finding)",
+                "Full-time employment (finding)", "Gingivitis (disorder)"])],
+        {"fullUrl": "urn:uuid:m", "resource": {
+            "resourceType": "MedicationRequest", "status": "active", "authoredOn": "2021-01-01",
+            "medicationCodeableConcept": {"text": "lisinopril 10 MG Oral Tablet"}}},
+    ]}
+    ctx = nw.patient_context({}, bundle, date(2026, 1, 1))
+    assert ctx["age"] == 45 and ctx["problems"] == ["Hypertension"]
+    assert ctx["social_history"] == ["Stress"] and ctx["omitted"] == ["Acute bronchitis"]
+    assert ctx["medications"] == ["lisinopril 10 MG Oral Tablet"]
+
+
+# --- auto_check ----------------------------------------------------------------------------------
+
+def spec_of(case_id: str) -> dict:
+    return json.loads((ROOT / "data" / "scenarios" / f"{case_id}.json").read_text(encoding="utf-8"))
+
+
+def slot(spec: dict, days_before: int, **kw) -> dict:
+    d = nf.day(spec, days_before).isoformat()
+    s = {"index": 0, "slot_id": f"{spec['case_id']}:note-0", "date": d, "label": "PCP progress note",
+         "kind": "provider", "source": "pcp_note", "order_visit": False,
+         "author": {"name": "Dr. A", "credential": "MD", "specialty": "Primary care"},
+         "encounter": {"service": "Primary care", "start": "09:00", "end": "09:30"},
+         "related": None, "related_key": None, "first_note": False, "first_after": {}}
+    return s | kw
+
+
+CTX = {"age": 45, "sex": "male", "birth_date": "1980-10-12", "problems": [], "medications": []}
+
+
+def problems(spec: dict, s: dict, text: str, ctx: dict = CTX) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for p in ac.check_note(spec, {"text": text, "meta": {"slot": s, "patient": ctx,
+                                                         "evidence": []}}):
+        if p["check"] != "required_fact":
+            out.setdefault(p["check"], []).append(p["message"])
+    return out
+
+
+def test_auto_check_catches_invented_facts():
+    spec = spec_of("mri-0001")
+    s = slot(spec, 95)
+    text = ("46 yo M, fell last week. BP 128/82. Tried ibuprofen 800 mg. Pain 8/10 on 12/01/2025 "
+            "shooting into R leg. Some numbness L foot. Lumbar xrays neg. Symptoms x 2 years. "
+            "PT x 4 done. Wt 210 lbs. ODI 40.")
+    got = problems(spec, s, text)
+    assert set(got) == {"age", "invented_measurement", "medication", "dose", "pain_score", "date",
+                        "laterality", "forbidden_content", "duration", "visit_count"}
+    assert any("'fell'" in m for m in got["forbidden_content"])
+    assert any("xrays" in m for m in got["forbidden_content"])  # a negative result is still a test
+
+
+def test_auto_check_accepts_templated_negatives_and_spec_facts():
+    spec = spec_of("mri-0001")
+    text = ("45 yo M w/ LBP x 3 days, onset 11/24/2025, radiating down L leg. Pain 7/10. "
+            "Started naproxen 500 mg PO BID.\nROS: denies fever, chills, wt loss, B/B changes, "
+            "saddle anesthesia. No numbness/tingling. Fever: neg.\nNo prior imaging.\n"
+            "Strength 5/5 bilat, DTRs 2+ symmetric, sensation intact. F/u in 4 wks.")
+    assert problems(spec, slot(spec, 95), text) == {}
+
+
+def test_auto_check_flags_pasted_briefing_and_machine_clean_notes():
+    spec = spec_of("mri-0001")
+    got = problems(spec, slot(spec, 95), "Back pain onset 11/24/2025, 3 days before this note.")
+    assert "pasted_briefing" in got
+    clean = ("The patient reports low back pain radiating down the left leg. " * 12).strip()
+    assert "too_clean" in problems(spec, slot(spec, 95), clean)
+    messy = clean + " pt w/ LBP, hx neg, f/u prn."
+    assert "too_clean" not in problems(spec, slot(spec, 95), messy)
+
+
+def test_auto_check_discharge_summary_only_if_spec_has_one():
+    spec = spec_of("mri-0001")
+    assert "discharge_summary" not in problems(spec, slot(spec, 7), "PT discharge summary reviewed.")
+    spec["rehab_courses"][0]["discharge_summary"] = False
+    assert "discharge_summary" in problems(spec, slot(spec, 7), "PT discharge summary reviewed.")
+
+
+def test_auto_check_fhir_only_findings_and_negated_findings():
+    spec = spec_of("mri-0104")  # elevated ESR is documented only in FHIR
+    fhir_only = [f["finding"] for f in nf.fhir_only_findings(spec)]
+    assert fhir_only == ["elevated_esr"]
+    got = problems(spec, slot(spec, 0), "ESR pending.")
+    assert "fhir_only_in_note" in got
+    spec = spec_of("mri-0107")  # neurogenic claudication documented in notes
+    got = problems(spec, slot(spec, 0), "Pt denies claudication.")
+    assert "negates_spec_finding" in got
+
+
+def test_facts_follow_documentation_conflicts():
+    spec = spec_of("mri-0007")  # onset 56 d per the PCP note, 28 d per the PT note
+    pcp = {f["id"]: f for f in nf.facts_for(spec, slot(spec, 20), CTX)}
+    pt = {f["id"]: f for f in nf.facts_for(spec, slot(spec, 20, source="pt_note",
+                                                     kind="rehab_progress"), CTX)}
+    assert pcp["conflict:0:0"]["check"]["onset"] == nf.day(spec, 56).isoformat()
+    assert pt["conflict:0:1"]["check"]["onset"] == nf.day(spec, 28).isoformat()
+    assert "onset" not in pcp and "onset" not in pt
+
+
+def test_facts_never_state_future_outcomes():
+    spec = spec_of("mri-0001")
+    early = {f["id"] for f in nf.facts_for(spec, slot(spec, 60), CTX)}
+    assert "medication:0:outcome" not in early  # naproxen ends 50 days before the request
+    late = {f["id"]: f for f in nf.facts_for(spec, slot(spec, 7, order_visit=True), CTX)}
+    assert late["medication:0:outcome"]["required"] and late["mri_order"]["required"]
+
+
+NOTES_DIR = ROOT / "data" / "notes"
+
+
+@pytest.mark.parametrize("case_dir", sorted(p for p in NOTES_DIR.glob("mri-*") if p.is_dir()),
+                         ids=lambda p: p.name)
+def test_committed_notes_pass_auto_check(case_dir):
+    spec = spec_of(case_dir.name)
+    report = ac.check_case(spec, ac.load_notes(case_dir))
+    assert report["errors"] == 0, ac.render(report)

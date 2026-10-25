@@ -1,0 +1,40 @@
+PHYSICAL THERAPY DISCHARGE SUMMARY
+Date of Service: 01/12/26, 09:00-09:30
+Author: Kenji Watanabe, PT
+Setting: Physical therapy
+
+PATIENT:
+45 yo male
+PMH: None significant
+Social Hx: Educated to high school level, reports work stress
+Meds:
+- naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped
+- cyclobenzaprine 10 mg PO qHS: on it since 01/01/26
+Allergies: NKDA
+
+SUBJECTIVE:
+Pt presents for PT visit #6 today; prior visits 12/08/25, 12/15/25, 12/22/25, 12/29/25, 01/05/26. Completing plan of care for LBP w/ radicular pain radiating down L leg following initial LBP onset 11/24/25, ~7 wks ago (49 days). Patient reports sx despite tx remain unchanged, not improving. Regarding medications, he notes naproxen offered partial relief only prior to being stopped yesterday; currently taking cyclobenzaprine.
+Functional limitations (ADLs): pt cannot sit longer than 20 minutes at work, and endorses persistent difficulty putting on shoes. Activity mod: pt stopped running due to discomfort.
+ROS: Denies numbness, weakness, bladder or bowel symptoms.
+
+OBJECTIVE:
+Physical exam:
+- Lumbar spine: Moderate tenderness and muscle guarding over left lumbar paraspinals. Lumbar flexion limited and painful.
+- Special tests: SLR positive on left reproducing radicular symptoms down leg; negative on right.
+- Neurological screening: Strength 5/5 bilaterally throughout lower extremities. Sensation intact. DTRs 2+ and symmetric. Normal gait.
+
+INTERVENTIONS & ATTENDANCE:
+Care summary: PT x6 visits total, 12/08/25-01/12/26.
+Interventions provided: Lumbar stabilization, therapeutic exercise, soft tissue mobilization, core strengthening, postural re-education, and HEP progression.
+
+GOALS & OUTCOME:
+- Goal 1 (Increase sitting tolerance to 45 min): Not met.
+- Goal 2 (Independent shoe/LE dressing): Not met.
+- Goal 3 (Return to running progression): Not met.
+Outcome: Overall course of PT resulted in no relief.
+
+DISCHARGE PLAN:
+PT discharge summary: d/c from PT 01/12/26 due to lack of functional improvement and plateau in rehab.
+Recommendations:
+1. Pt advised to continue gentle HEP as tolerated.
+2. Pt directed to return to referring MD for reassessment and next steps.

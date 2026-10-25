@@ -1,0 +1,26 @@
+Primary Care Progress Note
+Date of Service: 11/27/25, 09:00-09:30
+Provider: Dr. Sofia Brennan, DO
+
+S:
+CC: Low back pain
+HPI: 45 yo male presents to clinic evaluating acute low back pain. pt notes LBP onset 11/24/25, 3 days ago. Describes acute LBP w/ radicular pain radiating down L leg. Pain 7/10 today. Symptoms impact daily functioning: pt cannot sit longer than 20 minutes at work, and endorses difficulty putting on shoes. Activity modification: pt stopped running due to symptoms. Denies fever, numbness, weakness, or bladder or bowel symptoms.
+
+PMH: None significant.
+Meds: None.
+Allergies: NKDA.
+Social Hx: Educated to high school level. Reports work-related stress.
+ROS: Pertinent negatives documented in HPI; 10-system ROS otherwise noncontributory.
+
+O:
+Exam:
+Lumbar spine: TTP and moderate spasm over lumbar paraspinals, left greater than right. Lumbar flexion and extension are painful and limited. Positive straight-leg raise on the left.
+Neuro: Strength 5/5 bilaterally throughout lower extremities. Sensation intact. DTRs 2+ and symmetric. Normal gait.
+
+A:
+Acute low back pain with radicular symptoms.
+
+P:
+- New prescription: naproxen 500 mg PO BID with meals.
+- Discussed posture and gentle movement.
+- f/u in 2-3 weeks, return sooner prn worsening pain.

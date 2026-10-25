@@ -1,5 +1,18 @@
 # data/notes
 
-Generated and hand-written clinical notes (synthetic only).
+Generated clinical notes (synthetic only), one folder per case, written by
+`data/generators/note_writer.py` and checked by `data/generators/auto_check.py`.
 
-_Status: not started._
+- `<case_id>/note-N.txt`: the note text, for slot N of the built bundle (`<case_id>:note-N`).
+- `<case_id>/note-N.evidence.json`: the slot (type, date, author, setting), the patient context the
+  writer was given, the facts (MUST / MAY), the **evidence map** `[{fact, quote, start, end}]` (each quote
+  is an exact substring of the note at those offsets; these are the gold evidence labels the agent is
+  graded against) and the provenance (provider, model, model version, prompt version, prompt SHA-256,
+  attempts, token usage, time).
+- `.rejected/` (gitignored): drafts that failed the auto-check, kept for debugging only.
+
+Notes are not reproducible, so they are committed and never regenerated unless `note_writer --force`
+is passed. After a rebuild of the bundle, rerun `note_writer <case_id>` (no `--force`) to embed the
+saved text again.
+
+_Status: mri-0001 written (Gemini `gemini-3.8-flash`), awaiting review; other cases not started._

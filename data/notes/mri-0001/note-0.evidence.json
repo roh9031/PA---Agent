@@ -1,0 +1,161 @@
+{
+  "case_id": "mri-0001",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0001:note-0",
+    "docref": "urn:uuid:e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
+    "date": "2025-11-27",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 45,
+    "sex": "male",
+    "birth_date": "1980-10-12",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 11/24/25, 3 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-27",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 11/24/25, 3 days ago",
+      "start": 196,
+      "end": 226
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ radicular pain radiating down L leg",
+      "start": 244,
+      "end": 286
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 minutes at work",
+      "start": 343,
+      "end": 384
+    },
+    {
+      "fact": "adl:1",
+      "quote": "difficulty putting on shoes",
+      "start": 399,
+      "end": 426
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped running",
+      "start": 454,
+      "end": 469
+    },
+    {
+      "fact": "pain_score:2025-11-27",
+      "quote": "Pain 7/10 today",
+      "start": 288,
+      "end": 303
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID",
+      "start": 1141,
+      "end": 1163
+    }
+  ],
+  "generation": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "model_version": "gemini-3.8-flash",
+    "prompt_version": "note-writer-3",
+    "prompt_sha256": "1b9170968adae3f61287db1a93fa2f6f46c6bef927aa6e0d4451242513b6c646",
+    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 1677,
+        "output_tokens": 589,
+        "thinking_tokens": 3961,
+        "attempts": 1,
+        "latency_s": 29.3
+      },
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 2059,
+        "output_tokens": 624,
+        "thinking_tokens": 1502,
+        "attempts": 1,
+        "latency_s": 44.38
+      }
+    ],
+    "generated_at": "2026-10-25T01:54:29+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

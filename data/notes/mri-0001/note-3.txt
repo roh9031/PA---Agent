@@ -1,0 +1,33 @@
+PRIMARY CARE TELEPHONE ENCOUNTER NOTE
+Date of Service: 01/21/26, 14:00-14:10
+Provider: Dr. Sofia Brennan, DO
+Setting: Primary care (telephone follow-up)
+Pt: 45 yo male
+PMH: None significant
+Social Hx: Educated to high school level
+Allergies: NKDA
+
+Medications:
+- cyclobenzaprine 10 mg PO qHS: on it since 01/01/26
+- naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped
+
+Call Reason:
+Telephone follow-up regarding persistent back and leg symptoms following completion of PT.
+
+What Patient Reports:
+Spoke directly w/ pt via telephone. Pt reports persistent LBP w/ radicular pain radiating down L leg following initial LBP onset 11/24/25, ~8 wks ago (58 days). Rates pain 7/10 today. Pt states sx despite tx: unchanged, not improving.
+PT course: finished PT x6 visits 12/08/25-01/12/26, completed. Pt notes PT resulted in no relief.
+Medication history: reports naproxen offered partial relief only before being stopped; continues cyclobenzaprine 10 mg PO qHS.
+Functional limitations: pt cannot sit longer than 20 minutes at work, and reports persistent difficulty putting on shoes. Activity modification: pt stopped running due to symptoms.
+Pt denies fever, numbness, weakness, bladder or bowel symptoms.
+
+Assessment:
+45 yo male with ongoing LBP w/ radicular pain radiating down L leg, unchanged despite completed therapy.
+
+Plan:
+- Discussed current status and lack of improvement.
+- Continue cyclobenzaprine 10 mg PO qHS.
+- Schedule clinic follow-up for in-person evaluation.
+- Return prn worsening.
+
+Call duration: 10 minutes (14:00-14:10).

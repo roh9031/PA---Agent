@@ -1,0 +1,183 @@
+{
+  "case_id": "mri-0001",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-0001:note-1",
+    "docref": "urn:uuid:89d8a24a-fcba-5d72-b644-62f9b690fd38",
+    "date": "2025-12-08",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 45,
+    "sex": "male",
+    "birth_date": "1980-10-12",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 11/24/25, ~2 wks ago (14 days)",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-27",
+      "text": "pain 7/10 on 11/27/25",
+      "required": false
+    },
+    {
+      "id": "evaluation:2025-11-27:pcp",
+      "text": "seen by PCP 11/27/25 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: on it since 11/27/25",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-12-08",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 1x/wk, 6 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 11/24/25, ~2 wks ago (14 days)",
+      "start": 317,
+      "end": 357
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ radicular pain radiating down L leg",
+      "start": 380,
+      "end": 422
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 minutes at work",
+      "start": 531,
+      "end": 572
+    },
+    {
+      "fact": "adl:1",
+      "quote": "difficulty putting on shoes",
+      "start": 584,
+      "end": 611
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped running",
+      "start": 639,
+      "end": 654
+    },
+    {
+      "fact": "pain_score:2025-11-27",
+      "quote": "pain 7/10 on 11/27/25",
+      "start": 282,
+      "end": 303
+    },
+    {
+      "fact": "evaluation:2025-11-27:pcp",
+      "quote": "seen by PCP 11/27/25 for LBP",
+      "start": 241,
+      "end": 269
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID (on it since 11/27/25)",
+      "start": 760,
+      "end": 805
+    },
+    {
+      "fact": "rehab:0:visit:2025-12-08",
+      "quote": "PT IE (visit 1)",
+      "start": 198,
+      "end": 213
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "PT 1x/wk, 6 visits",
+      "start": 2254,
+      "end": 2272
+    }
+  ],
+  "generation": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "model_version": "gemini-3.8-flash",
+    "prompt_version": "note-writer-3",
+    "prompt_sha256": "7bf9d87b33758c6222a0500efd5cdae25579b8e1f74206f51efe4f6a98f7fcd8",
+    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "note_writer",
+        "provider": "gemini",
+        "model": "gemini-3.8-flash",
+        "model_version": "gemini-3.8-flash",
+        "input_tokens": 2187,
+        "output_tokens": 1090,
+        "thinking_tokens": 2198,
+        "attempts": 1,
+        "latency_s": 30.78
+      }
+    ],
+    "generated_at": "2026-10-25T01:55:00+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
