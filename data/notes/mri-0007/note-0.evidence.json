@@ -1,0 +1,169 @@
+{
+  "case_id": "mri-0007",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0007:note-0",
+    "docref": "urn:uuid:0acd5ec9-dfcb-5137-9a41-bfe8d503f4f0",
+    "date": "2025-09-28",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1978-10-09",
+    "problems": [
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Refugee (person)"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "conflict:0:0",
+      "text": "LBP onset 09/26/25, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-09-28",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "conflict:0:0",
+      "quote": "LBP since Fri 09/26/25, 2 days ago",
+      "start": 175,
+      "end": 209
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain low back w/ radiation down the L leg",
+      "start": 229,
+      "end": 270
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 min at work",
+      "start": 362,
+      "end": 399
+    },
+    {
+      "fact": "adl:1",
+      "quote": "Difficulty putting her shoes on",
+      "start": 425,
+      "end": 456
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped running since this started",
+      "start": 537,
+      "end": 575
+    },
+    {
+      "fact": "pain_score:2025-09-28",
+      "quote": "7/10 today",
+      "start": 307,
+      "end": 317
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID w/ food, Rx today",
+      "start": 1016,
+      "end": 1056
+    }
+  ],
+  "typos": [
+    {
+      "typo": "referal",
+      "correct": "referral"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "2c98a585eb4b7b5ba93b3f44e6bf0307211a5bb79ebbfe29c722c2dd9fafab37",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:55:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

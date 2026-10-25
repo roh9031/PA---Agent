@@ -234,16 +234,25 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   get to `note-N[.k].prompt.txt` and exits 3; write the draft from that prompt and rerun (drafts are
   files, so earlier slots are re-checked at no cost). Everything else is shared: auto-check, retry
   feedback, saving, provenance (provider `claude-code-session`, `--session-model`), embedding. Keep
-  drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001 (prompt
-  `note-writer-4`) was written this way.
+  drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001..0007 were
+  written this way (prompt `note-writer-5`, except mri-0001 notes 0-2 and 4: `note-writer-4`). A
+  review fix to some notes: `--force --slots N ...` rewrites only those slots and keeps the rest.
 - `python -m data.generators.auto_check <case_id>`: evidence quotes verbatim and stating their fact;
   numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only
   content; no note negates a spec finding; discharge summaries and conflicts as specified; no pasted
   briefing wording ("(91 days)", "on it since", "ADLs:", "->", lists of every visit date, CPT /
-  billing lines); declared typos real and never in a drug name or number. Warnings: a note over 800
+  billing lines); declared typos real and never in a drug name or number; no texture that changes a
+  treatment response or the symptom course (`response_drift`: "sleeping better" on a drug that gave
+  no relief, "a bit better since PT", improving pain when the course is unchanged; each improvement
+  word is attributed to the nearest treatment named before it). Warnings: a note over 800
   characters with no typos, and (without copy_forward) a long sentence repeated from an earlier note.
   `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
-- Write notes one case at a time and have them reviewed before doing more (mri-0001 first).
+- Write notes one case at a time and have them reviewed before doing more (mri-0001, then
+  mri-0002..0007; mri-0101..0108 next, after review).
+- **Onset conflicts later than the start of care** (mri-0007: the PT value, 28 days, postdates the PT
+  start) can only be a charting error, so the note writer is briefed to put that value in the note's
+  templated onset-date field with no narrated duration and no comment; it never reaches a note dated
+  before it (the PT initial evaluation then states no onset).
 
 ### Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus

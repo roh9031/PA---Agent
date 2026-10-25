@@ -1,0 +1,284 @@
+{
+  "case_id": "mri-0007",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0007:note-4",
+    "docref": "urn:uuid:385e010f-5097-5532-a5e7-7c78a8767647",
+    "date": "2025-11-16",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Victor Anand",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1978-10-09",
+    "problems": [
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Refugee (person)"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/26/25, ~7 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-09-28",
+      "text": "pain 7/10 on 09/28/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-10-22",
+      "text": "pain 7/10 on 10/22/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-11-16",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-09-28:pcp",
+      "text": "seen by PCP 09/28/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 09/28/25-11/01/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: 10/22/25-11/13/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "cyclobenzaprine -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits 10/04/25-11/08/25, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "PT d/c summary 11/08/25 on file, reviewed",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "since 09/26/25, now ~7 wks",
+      "start": 329,
+      "end": 355
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Low back pain w/ radiation down the L leg",
+      "start": 246,
+      "end": 287
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "not improving despite treatment",
+      "start": 533,
+      "end": 564
+    },
+    {
+      "fact": "adl:0",
+      "quote": "she cannot sit longer than 20 minutes at work",
+      "start": 585,
+      "end": 630
+    },
+    {
+      "fact": "adl:1",
+      "quote": "has difficulty putting on her shoes",
+      "start": 635,
+      "end": 670
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "She has stopped running",
+      "start": 672,
+      "end": 695
+    },
+    {
+      "fact": "pain_score:2025-09-28",
+      "quote": "she reported 7/10 at the PCP visit",
+      "start": 413,
+      "end": 447
+    },
+    {
+      "fact": "pain_score:2025-11-16",
+      "quote": "Today 6/10",
+      "start": 401,
+      "end": 411
+    },
+    {
+      "fact": "evaluation:2025-09-28:pcp",
+      "quote": "Initially evaluated by her PCP on 09/28/25",
+      "start": 357,
+      "end": 399
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 09/28/25-11/01/25",
+      "start": 719,
+      "end": 759
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 09/28/25-11/01/25: partial relief only",
+      "start": 719,
+      "end": 780
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS 10/22/25-11/13/25",
+      "start": 783,
+      "end": 829
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "cyclobenzaprine 10 mg PO qHS 10/22/25-11/13/25: no relief",
+      "start": 783,
+      "end": 840
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 10/04/25-11/08/25",
+      "start": 852,
+      "end": 882
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x6 visits 10/04/25-11/08/25: no relief",
+      "start": 852,
+      "end": 893
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "PT discharge summary dated 11/08/25 reviewed",
+      "start": 895,
+      "end": 939
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered",
+      "start": 1856,
+      "end": 1888
+    }
+  ],
+  "typos": [
+    {
+      "typo": "persistant",
+      "correct": "persistent"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "660ec9311fcbe7efc04d3f894463f0fe9ced03434424ae2d3c56fbd08a68c23a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:55:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

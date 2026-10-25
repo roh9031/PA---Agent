@@ -1,0 +1,208 @@
+{
+  "case_id": "mri-0002",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-0002:note-2",
+    "docref": "urn:uuid:9e48e028-4086-579a-94fc-5c33d4868a94",
+    "date": "2025-08-18",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 37,
+    "sex": "female",
+    "birth_date": "1988-05-12",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/28/25, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty lifting groceries",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-07-31",
+      "text": "pain 6/10 on 07/31/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-08-18",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-07-31:pcp",
+      "text": "seen by PCP 07/31/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 07/31/25-08/14/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 07/28/25, ~3 wks now",
+      "start": 163,
+      "end": 189
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Still central low back, nothing into the legs",
+      "start": 191,
+      "end": 236
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "No better, no worse - basically unchanged since onset",
+      "start": 430,
+      "end": 483
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still has difficulty lifting groceries",
+      "start": 485,
+      "end": 523
+    },
+    {
+      "fact": "pain_score:2025-08-18",
+      "quote": "Pain 6/10 today",
+      "start": 393,
+      "end": 408
+    },
+    {
+      "fact": "evaluation:2025-07-31:pcp",
+      "quote": "Last PCP OV 07/31/25",
+      "start": 116,
+      "end": 136
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 07/31/25-08/14/25",
+      "start": 251,
+      "end": 292
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 07/31/25-08/14/25 as prescribed, took it w/ meals - says it did nothing, no relief",
+      "start": 251,
+      "end": 357
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast - ordered",
+      "start": 1008,
+      "end": 1042
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stoped",
+      "correct": "stopped"
+    },
+    {
+      "typo": "cant",
+      "correct": "can't"
+    },
+    {
+      "typo": "limted",
+      "correct": "limited"
+    },
+    {
+      "typo": "persistant",
+      "correct": "persistent"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4d17748b526bbc162ab3d35ba07fe6fef835f9f0fbef2226e0c5044eead09539",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:42:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

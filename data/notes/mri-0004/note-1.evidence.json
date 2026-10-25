@@ -1,0 +1,218 @@
+{
+  "case_id": "mri-0004",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-0004:note-1",
+    "docref": "urn:uuid:53811bde-e726-5d62-8cb3-b62a235cb6c0",
+    "date": "2025-04-08",
+    "label": "ED triage note",
+    "kind": "nursing",
+    "source": "ed_note",
+    "order_visit": true,
+    "author": {
+      "name": "Grace Whitfield",
+      "credential": "RN",
+      "specialty": "Emergency medicine"
+    },
+    "encounter": {
+      "service": "Emergency medicine",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-02-07",
+    "problems": [
+      "Osteoarthritis of hip",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Only received primary school education",
+      "Stress"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/29/25, 10 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to walk without assistance",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-04-08",
+      "text": "pain 9/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 03/30/25-04/07/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/08/25: saddle anesthesia",
+      "required": true
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 04/08/25: urinary urgency frequency retention or overflow, retention",
+      "required": true
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 04/08/25: muscle weakness (MRC grade 3/5), ankle dorsiflexion",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "since 03/29/25",
+      "start": 185,
+      "end": 199
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP into both legs",
+      "start": 166,
+      "end": 184
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "worse each day per pt",
+      "start": 201,
+      "end": 222
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Unable to walk w/o assistance",
+      "start": 496,
+      "end": 525
+    },
+    {
+      "fact": "pain_score:2025-04-08",
+      "quote": "Rates pain 9/10",
+      "start": 224,
+      "end": 239
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 mg q6h PRN 03/30/25-04/07/25",
+      "start": 246,
+      "end": 288
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg q6h PRN 03/30/25-04/07/25, no relief",
+      "start": 246,
+      "end": 299
+    },
+    {
+      "fact": "finding:0",
+      "quote": "numb feeling in groin/seat area",
+      "start": 333,
+      "end": 364
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Reports retention",
+      "start": 383,
+      "end": 400
+    },
+    {
+      "fact": "finding:2",
+      "quote": "ankle DF strength 3/5",
+      "start": 833,
+      "end": 854
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered by MD",
+      "start": 715,
+      "end": 753
+    }
+  ],
+  "typos": [
+    {
+      "typo": "reviewd",
+      "correct": "reviewed"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6429a19bbdb030d93f732f51a39d39b7615dd92536f3e4f230a75835d1f10495",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:47:27+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,33 @@
+Primary Care Progress Note
+Date of service: 08/02/2026
+Provider: Elena Marchetti, MD
+
+Subjective:
+CC: follow-up of low back pain.
+34 y/o woman returning for her back. I first saw her in primary care clinic for this on 07/08/26. The pain began 07/05/26 and has now been going on for about 4 weeks. It is still central low back pain with no radiation into the legs. Today she rates it 7/10, the same as at the first visit. She feels it has stayed the same - it is not getting better despite the medication. She took naproxen 500 mg PO BID from 07/08/26 until 07/30/26, which gave partial relief only; she stopped it on 07/30. She still has difficulty walking more than one block and still has not gone back to playing basketball.
+
+PMH: hx tubal ligation
+Meds: none currently
+Allergies: NKDA
+Social: master's degree, finance job, ongoing work stress.
+
+ROS:
+Constitutional: no fever/chills/night sweats, no wt loss.
+GU/GI: no bladder or bowel changes. No saddle anesthesia.
+Neuro: no numbness, tingling or leg weakness.
+MSK: no trauma, no falls since last visit.
+Heme/Onc: no cancer hx.
+
+Objective:
+Appears uncomfortable. She walks w/ an antalgic gait, slow and guarded, shortened steps because of the back pain.
+Back: tenderness bilat lower lumbar paraspinals, spasm persists. Flexion limited by pain.
+SLR neg bilat.
+Neuro: strength 5/5 bilat LE, DTR 2+ and symmetric, sensation intact.
+
+Assessment:
+Axial LBP ~4 wks, unchanged, only partial response to NSAID, now w/ antalgic gait.
+
+Plan:
+1. MRI lumbar spine w/o contrast ordered given persistant pain and gait change; prior auth request will be submitted.
+2. Heat, activity as tolerated.
+3. F/u after MRI to reveiw results.

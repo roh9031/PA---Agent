@@ -1,0 +1,174 @@
+{
+  "case_id": "mri-0007",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-0007:note-2",
+    "docref": "urn:uuid:16b6465a-ca4a-5d96-ab1b-5a5f20a554fe",
+    "date": "2025-10-22",
+    "label": "PCP telephone follow-up note",
+    "kind": "telephone",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care (telephone follow-up)",
+      "start": "14:00",
+      "end": "14:10",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1978-10-09",
+    "problems": [
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Refugee (person)"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "conflict:0:0",
+      "text": "LBP onset 09/26/25, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": false
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-10-22",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: started 09/28/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "medication:1:start",
+      "text": "new Rx this visit: cyclobenzaprine 10 mg PO qHS",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x3 visits 10/04/25-10/18/25, ongoing",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "conflict:0:0",
+      "quote": "Back pain since 09/26/25, ~4 wks now",
+      "start": 194,
+      "end": 230
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Still radiating down L leg",
+      "start": 232,
+      "end": 258
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Pain about the same as when she was seen, no change yet",
+      "start": 272,
+      "end": 327
+    },
+    {
+      "fact": "pain_score:2025-10-22",
+      "quote": "7/10 today",
+      "start": 260,
+      "end": 270
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT, 3 visits so far 10/04/25-10/18/25",
+      "start": 338,
+      "end": 375
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Taking naproxen BID as prescribed",
+      "start": 406,
+      "end": 439
+    },
+    {
+      "fact": "medication:1:start",
+      "quote": "add cyclobenzaprine 10 mg PO qHS, sent to pharmacy",
+      "start": 513,
+      "end": 563
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "still not running",
+      "start": 485,
+      "end": 502
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a5ffba4a807fafe9bbeb9c4deb941dfcb96e4489c46de2f821476ba1ae20191e",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:55:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "case_id": "mri-0007",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-0007:note-1",
+    "docref": "urn:uuid:a2b200e6-59ac-5105-bd35-55e922919257",
+    "date": "2025-10-04",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1978-10-09",
+    "problems": [
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Refugee (person)"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-09-28",
+      "text": "pain 7/10 on 09/28/25",
+      "required": false
+    },
+    {
+      "id": "evaluation:2025-09-28:pcp",
+      "text": "seen by PCP 09/28/25 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: started 09/28/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-10-04",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 1x/wk, 6 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2025-10-04",
+      "quote": "Visit 1 - Initial Evaluation",
+      "start": 58,
+      "end": 86
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain in low back that shoots down the back of her L leg",
+      "start": 299,
+      "end": 354
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit longer than 20 minutes at her machine",
+      "start": 481,
+      "end": 529
+    },
+    {
+      "fact": "adl:1",
+      "quote": "difficulty putting on shoes",
+      "start": 562,
+      "end": 589
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped running",
+      "start": 628,
+      "end": 647
+    },
+    {
+      "fact": "pain_score:2025-09-28",
+      "quote": "At her PCP visit pain was 7/10",
+      "start": 405,
+      "end": 435
+    },
+    {
+      "fact": "evaluation:2025-09-28:pcp",
+      "quote": "Dr. S. Brennan (PCP), seen 09/28/25",
+      "start": 127,
+      "end": 162
+    },
+    {
+      "fact": "medication:0",
+      "quote": "On naproxen BID from PCP, taking it as directed",
+      "start": 356,
+      "end": 403
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "1x/wk x6 visits",
+      "start": 1345,
+      "end": 1360
+    }
+  ],
+  "typos": [
+    {
+      "typo": "tolerence",
+      "correct": "tolerance"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "ba6220d3197ff2ae7a73696661cc7aaa879d615938e9a9fb84ce57d514310015",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:55:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,33 @@
+ORTHOPAEDICS - NEW PATIENT CONSULT
+DOS: 11/16/25
+Physician: Victor Anand, MD
+Requesting: Sofia Brennan, DO
+Interpreter: phone, used throughout
+
+REASON FOR CONSULT: L-sided low back and leg pain, failed conservative tx
+
+HPI: 47 y/o F, seamstress. Low back pain w/ radiation down the L leg (buttock, posterior thigh, lateral calf) since 09/26/25, now ~7 wks. Initially evaluated by her PCP on 09/28/25. Today 6/10; she reported 7/10 at the PCP visit and again on a phone f/u 10/22/25. Overall she describes her symptoms as unchanged - not improving despite treatment. Functional impact: she cannot sit longer than 20 minutes at work and has difficulty putting on her shoes. She has stopped running.
+
+Treatment to date:
+- naproxen 500 mg PO BID 09/28/25-11/01/25: partial relief only
+- cyclobenzaprine 10 mg PO qHS 10/22/25-11/13/25: no relief, stopped
+- PT x6 visits 10/04/25-11/08/25: no relief. PT discharge summary dated 11/08/25 reviewed.
+
+PMH: none. PSH: none.
+MEDS: none at present. ALLERGIES: NKDA.
+SOCIAL: refugee, primary school education, limited social contact, lives w/ her sister.
+ROS: Negative for fever, chills, night sweats, weight loss. No bladder or bowel dysfunction, no saddle anesthesia. Denies numbness, tingling or weakness. No trauma. No hx of cancer, IV drug use or immunosuppression.
+
+EXAM:
+General: well appearing, sits w/ weight shifted off the L side.
+Spine: no deformity. L paraspinal tenderness L4-S1 w/ spasm. Flexion limited, reproduces L leg pain.
+SLR positive on the L, crossed SLR negative.
+Motor: 5/5 bilateral L2-S1 myotomes. Sensory: intact to light touch. Reflexes: 2+ and symmetric patella/achilles. Gait: normal, able to heel and toe walk.
+
+ASSESSMENT:
+L lumbar radicular pain, ~7 wks, persistant despite NSAID, muscle relaxant and a full course of PT, with ongoing functional limitation at work and home.
+
+PLAN:
+1. MRI L-spine w/o contrast ordered to evaluate for L-sided nerve root compression; prior authorization requested.
+2. Activity as tolerated, cont HEP from PT.
+3. RTC after MRI to discuss results and next steps.

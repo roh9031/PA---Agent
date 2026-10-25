@@ -1,0 +1,192 @@
+{
+  "case_id": "mri-0003",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0003:note-4",
+    "docref": "urn:uuid:1d810226-0a00-5387-82ff-c251faace5fb",
+    "date": "2026-05-31",
+    "label": "PCP telephone follow-up note",
+    "kind": "telephone",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care (telephone follow-up)",
+      "start": "14:00",
+      "end": "14:10",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 51,
+    "sex": "female",
+    "birth_date": "1975-04-03",
+    "problems": [
+      "Past pregnancy history of miscarriage",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/17/26, ~11 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to stand long enough to cook dinner",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: reduced to part-time hours",
+      "required": false
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped gardening",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-05-31",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 03/22/26-05/16/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 05/16/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x5 visits 04/06/26-05/04/26, completed",
+      "required": false
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-05-31",
+      "quote": "pain 6/10 today",
+      "start": 93,
+      "end": 108
+    },
+    {
+      "fact": "pain_character",
+      "quote": "still going down the R leg",
+      "start": 110,
+      "end": 136
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "getting worse",
+      "start": 141,
+      "end": 154
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT, 5 visits 04/06/26-05/04/26",
+      "start": 164,
+      "end": 194
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT, 5 visits 04/06/26-05/04/26, no relief",
+      "start": 164,
+      "end": 205
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Meloxicam 03/22/26-05/16/26",
+      "start": 207,
+      "end": 234
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Meloxicam 03/22/26-05/16/26, no relief",
+      "start": 207,
+      "end": 245
+    },
+    {
+      "fact": "medication:1",
+      "quote": "gabapentin 300 mg PO TID 05/16/26",
+      "start": 268,
+      "end": 301
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Still on part-time hours",
+      "start": 314,
+      "end": 338
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f4ab2ed204e0a198c02a61bb32a15ebe34d699bb4716302a2ad52635598e917f",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:45:00+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

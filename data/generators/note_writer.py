@@ -52,7 +52,7 @@ from data.generators.fhir_builder import CASE_SYSTEM, OUT_DIR, SCENARIOS, TAG_SY
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "data" / "notes"
-PROMPT_VERSION = "note-writer-4"
+PROMPT_VERSION = "note-writer-5"
 SLOT_KEYS = ("label", "date", "kind", "author", "encounter")  # a saved note must match these
 
 SYSTEM = """You write one realistic outpatient clinical note for a SYNTHETIC test patient in a \
@@ -75,6 +75,11 @@ score as N/10 appears only for a score you were given; at a visit with no score 
 pain in words without a number.
 - Outcomes must be stated as given (e.g. "no relief", "partial relief"). If a response is marked NOT \
 documented, do not say how the drug worked.
+- Texture (hobbies, job, how the pain feels, incidental exam details) is welcome only when it does \
+not touch a criterion fact. Treatment responses, dates, visit counts and the symptom course must \
+match the facts exactly, with no added improvement or worsening: nothing like "sleeping better" on a \
+drug that gave no relief, "a bit better since starting PT" or "maybe slightly worse" when the course \
+is unchanged.
 - Never mention anything in the NEVER MENTION list, not even as a possibility, a plan, a differential, \
 "rule out" or return precautions ("call if numbness..."). Do not discuss injections, surgery, prior \
 imaging, labs, red flags or fall risk unless a given fact is about them.
@@ -458,7 +463,7 @@ def _slot_view(slot: dict) -> dict:
 
 def write_note(client: LLMClient | SessionDrafts, spec: dict, slot: dict, ctx: dict,
                earlier: list[dict], max_attempts: int, rejected: Path = NOTES / ".rejected",
-               log=print, print_prompts: bool = False) -> dict:
+               log=print, print_prompts: bool = False, only: set[int] | None = None) -> dict:
     """Generate one note until it passes auto_check.check_note; returns {"text", "meta"}."""
     facts = nf.facts_for(spec, slot, ctx)
     base_prompt = build_prompt(spec, slot, ctx, facts, earlier)
@@ -558,7 +563,7 @@ def embed(bundle: dict, notes: dict[str, dict]) -> int:
 
 def run_case(case: str, *, force: bool, max_attempts: int, dry_run: bool, scenarios: Path,
              built_dir: Path, notes_dir: Path, client: LLMClient | SessionDrafts | None = None,
-             log=print, print_prompts: bool = False) -> dict:
+             log=print, print_prompts: bool = False, only: set[int] | None = None) -> dict:
     spec = json.loads((scenarios / f"{case}.json").read_text(encoding="utf-8"))
     bundle_path = built_dir / f"{case}.json"
     if not bundle_path.exists():
@@ -575,7 +580,11 @@ def run_case(case: str, *, force: bool, max_attempts: int, dry_run: bool, scenar
     written = 0
     for slot in slots:
         ctx = patient_context(spec, bundle, date.fromisoformat(slot["date"]))
-        note = None if force else load_note(case_dir, slot)
+        rewrite = force and (only is None or slot["index"] in only)
+        note = None if rewrite else load_note(case_dir, slot)
+        if note is None and not rewrite and only is not None:
+            raise LLMError(f"{slot['slot_id']}: no saved note; --slots only rewrites some notes "
+                           "of a case that is already written")
         if note is None:
             if dry_run:
                 facts = nf.facts_for(spec, slot, ctx)
@@ -600,6 +609,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cases", nargs="+", help="case IDs (explicit; there is no 'all')")
     ap.add_argument("--force", action="store_true", help="rewrite notes that already exist")
+    ap.add_argument("--slots", type=int, nargs="+", metavar="N",
+                    help="with --force, rewrite only these slots (e.g. a review fix); the other "
+                    "saved notes are kept and re-embedded")
     ap.add_argument("--max-attempts", type=int, default=3)
     ap.add_argument("--dry-run", action="store_true", help="print the prompts; no LLM calls")
     ap.add_argument("--scenarios-dir", type=Path, default=SCENARIOS)
@@ -620,7 +632,8 @@ def main(argv: list[str] | None = None) -> int:
             r = run_case(case, force=args.force, max_attempts=args.max_attempts,
                          dry_run=args.dry_run, scenarios=args.scenarios_dir,
                          built_dir=args.built_dir, notes_dir=args.notes_dir, client=client,
-                         print_prompts=args.print_prompts)
+                         print_prompts=args.print_prompts,
+                         only=set(args.slots) if args.slots else None)
             print(f"{case}: {r['written']} written, {r['embedded']} embedded")
         except DraftNeeded as e:
             print(f"{case}: {e}; write it and rerun")

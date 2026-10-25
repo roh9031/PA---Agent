@@ -1,0 +1,28 @@
+Primary Care Progress Note
+Date of service: 06/11/2026
+Provider: Elena Marchetti, MD
+
+Subjective:
+Chief complaint: back pain.
+39 year old man who comes in for low back pain that started on 06/06/26, so about 5 days ago. He can't point to anything that set it off. The pain sits across the low back and stays there - he denies any radiation into the legs. He rates it 6/10 today. It is waking him up at night and he is having a hard time sleeping because of the pain. He works in a warehouse and has been avoiding lifting at work since it started; his supervisor has him on lighter tasks this week. Has not tried any medication.
+
+PMH: none significant
+Meds: none
+Allergies: NKDA
+Social: high school graduate. Housing situation is unstable per pt, staying w/ a friend currently.
+
+ROS: Denies fever or chills. Denies weight loss. No bowel or bladder changes, no saddle anesthesia. No numbness, tingling or leg weakness. Denies trauma or falls.
+
+Objective:
+Pleasant, in mild distress w/ position changes.
+Back: no deformity. Bilateral lumbar paraspinal tenderness and muscle spasm. Forward flexion limited and painful.
+SLR negative bilaterally.
+Neuro: strength 5/5 in bilat LE, reflexes 2+ and symmetric, sensation intact to light touch, gait normal.
+
+Assessment:
+Acute axial low back pain, mechanical, no radicular features.
+
+Plan:
+1. Start naproxen 500 mg PO BID with food.
+2. Heat, stay active within tolerence, continue modified duty.
+3. Return in 3-4 weeks if not better.

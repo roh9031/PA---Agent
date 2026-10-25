@@ -373,3 +373,52 @@ def test_shared_sentences_warn_unless_copy_forward():
                  '"my back is killing me at work every single day"', "meta": {"slot": {"slot_id": "n1"}}}
     got = ac.shared_sentences([a, b])
     assert len(got) == 1 and got[0]["severity"] == "warning" and got[0]["note"] == "n1"
+
+
+def test_slots_rewrites_only_the_named_notes(case):
+    run(case, FakeProvider(echo_note))
+    case_dir = case["notes"] / "mri-1001"
+    for i in (0, 3):  # mark two saved notes: only the rewritten one loses its mark
+        with (case_dir / f"note-{i}.txt").open("a", encoding="utf-8") as f:
+            f.write("MARK\n")
+    client = LLMClient("note_writer", FakeProvider(echo_note), "fake-model")
+    r = nw.run_case("mri-1001", force=True, max_attempts=3, dry_run=False, scenarios=case["scen"],
+                    built_dir=case["built"], notes_dir=case["notes"], client=client,
+                    log=lambda *a: None, only={3})
+    assert (r["written"], r["embedded"], len(client.calls)) == (1, 5, 1)
+    marked = {p.name for p in case_dir.glob("note-*.txt")
+              if "MARK" in p.read_text(encoding="utf-8")}
+    assert marked == {"note-0.txt"}
+
+
+def test_auto_check_flags_texture_that_changes_a_response_or_the_course():
+    spec = spec_of("mri-0001")  # naproxen partial, cyclobenzaprine and PT no relief, unchanged
+    s = slot(spec, 7)
+    for drift in ("Cyclobenzaprine 10 mg PO qHS since 01/01/26, sleeping a little better.",
+                  "Feels a bit better since starting PT.",
+                  "Naproxen 500 mg PO BID, pain resolved on it.",
+                  "Pain is slowly improving."):
+        assert "response_drift" in problems(spec, s, drift), drift
+    for fine in ("Naproxen helped partially; cyclobenzaprine gave no relief.",
+                 "PT didn't help, no relief w/ cyclobenzaprine.", "Pain better with lying down.",
+                 "Would benefit from skilled PT to improve sitting tolerance.",
+                 "f/u in 2-3 wks if not better."):
+        assert "response_drift" not in problems(spec, s, fine), fine
+
+
+def test_inability_to_void_reports_retention_not_a_denial():
+    spec = spec_of("mri-0004")  # urinary retention documented in notes
+    s = slot(spec, 0, kind="ed", source="ed_note")
+    for text in ("Has not been able to void since arrival.", "Unable to fully void this am.",
+                 "Cannot empty her bladder."):
+        assert "negates_spec_finding" not in problems(spec, s, text), text
+    assert "negates_spec_finding" in problems(spec, s, "Denies urinary retention.")
+
+
+def test_a_conflicting_onset_after_the_start_of_care_is_a_charted_field_not_a_duration():
+    spec = spec_of("mri-0007")  # the PT value (28 d) is later than the PT start (48 d)
+    pt = slot(spec, 13, source="pt_note", kind="rehab_discharge")
+    fact = {f["id"]: f for f in nf.facts_for(spec, pt, CTX)}["conflict:0:1"]
+    assert fact["required"] and "onset date field" in fact["text"] and "ago" not in fact["text"]
+    ie = slot(spec, 48, source="pt_note", kind="rehab_initial")
+    assert not any(f["id"].startswith("conflict:") for f in nf.facts_for(spec, ie, CTX))

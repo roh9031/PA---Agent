@@ -1,0 +1,182 @@
+{
+  "case_id": "mri-0003",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0003:note-3",
+    "docref": "urn:uuid:79579a51-756e-58b0-b555-25eef5327381",
+    "date": "2026-05-04",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 51,
+    "sex": "female",
+    "birth_date": "1975-04-03",
+    "problems": [
+      "Past pregnancy history of miscarriage",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/17/26, ~7 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to stand long enough to cook dinner",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: reduced to part-time hours",
+      "required": false
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped gardening",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: started 03/22/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-05-04",
+      "text": "PT visit #5 at this visit; course began 04/06/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-05-04",
+      "quote": "Visit 5 (POC began 04/06/26)",
+      "start": 38,
+      "end": 66
+    },
+    {
+      "fact": "onset",
+      "quote": "Onset 03/17/26, ~7 wks",
+      "start": 118,
+      "end": 140
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Low back pain that travels down R leg",
+      "start": 142,
+      "end": 179
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "States leg pain is getting worse",
+      "start": 356,
+      "end": 388
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Can't stand long enough to cook dinner",
+      "start": 220,
+      "end": 258
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Working part-time hours now because of back",
+      "start": 260,
+      "end": 303
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "Stopped gardening",
+      "start": 305,
+      "end": 322
+    },
+    {
+      "fact": "medication:0",
+      "quote": "On meloxicam since PCP visit 03/22/26",
+      "start": 181,
+      "end": 218
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "no relief from PT",
+      "start": 390,
+      "end": 407
+    }
+  ],
+  "typos": [
+    {
+      "typo": "independantly",
+      "correct": "independently"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b03a644473ee6b111e1644d3235e2f5a9b6d6fcba27dbeb03df4c8308ae3386c",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:45:00+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

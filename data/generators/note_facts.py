@@ -32,7 +32,7 @@ OUTCOME_TEXT = {
 }
 OUTCOME_CHECK = {  # a quote stating this outcome must match
     "no_relief": r"\bno\b|\bnot\b|n't|without|minimal|ineffective|fail|unhelpful|w/o",
-    "partial": r"partial|some|mild|modest|little|somewhat|slight|minimal",
+    "partial": r"partial|partly|some|mild|modest|little|somewhat|slight|minimal",
     "relief": r"relie|improv|help|better|resolv|effective",
     "intolerant": r"tolera|side.?effect|adverse|upset|drows|sedat|nause|dizz|stopp|d/c",
 }
@@ -140,6 +140,9 @@ NEGATION = re.compile(r"\b(?:no|not|denies|denied|deny|denying|negative|neg|with
                       r"none|nor|free of|never|non)\b|\(-\)|\bø", re.IGNORECASE)
 NEGATION_AFTER = re.compile(r"^\W{0,3}(?:\(-\)|-(?!\w)|neg\b|negative|absent|denied|none|no\b)",
                             re.IGNORECASE)
+INABILITY = re.compile(r"(?:unable|not (?:been )?able|inability|can'?t|cannot|couldn'?t)\s+"
+                       r"(?:to\s+)?(?:fully\s+|completely\s+)?(?:(?:empty|void)\s+(?:her|his|the)\s+)?$",
+                       re.IGNORECASE)
 CLAUSE_END = re.compile(r"[.;\n!?]|\bbut\b|\bhowever\b|\breports\b|\bendorses\b|\bc/o\b", re.IGNORECASE)
 
 
@@ -154,7 +157,12 @@ def topic_hits(text: str) -> list[tuple[str, int, int, bool]]:
             # a trailing "neg" after a test ("xrays neg") reports a result: the test itself is
             # still invented, so for tests only a preceding negation ("no prior imaging") counts
             after = topic not in RESULT_TOPICS
-            hits.append((topic, m.start(), m.end(), negated(text, m.start(), m.end(), after)))
+            neg = negated(text, m.start(), m.end(), after)
+            # "unable to void", "has not been able to empty her bladder" report retention
+            if neg and topic == "bladder_bowel" and INABILITY.search(text, max(0, m.start() - 40),
+                                                                     m.start()):
+                neg = False
+            hits.append((topic, m.start(), m.end(), neg))
     return sorted(hits, key=lambda h: h[1])
 
 
@@ -290,7 +298,16 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
     onset_days = conflict[0] if conflict else ep["onset_days_before_request"]
     onset_d = day(spec, onset_days)
     fid = f"conflict:{conflict[1]}:{conflict[2]}" if conflict else "onset"
-    if onset_d <= when:
+    first_care = min([day(spec, e["days_before_request"]) for e in spec["evaluations"]]
+                     + [day(spec, v) for c in spec["rehab_courses"]
+                        for v in c["visits_days_before_request"]], default=when)
+    if onset_d <= when and conflict and onset_d > first_care:
+        # a conflicting onset later than the start of care can only be a charting error: put it
+        # where such errors occur (a templated onset-date field), never as a narrated duration
+        out.append(_fact(fid, f"onset date field reads {us(onset_d)} (a data-entry error: chart it "
+                         "only as the note's recorded onset date, with no duration and no comment)",
+                         hist_required or bool(conflict), {"onset": onset_d.isoformat()}))
+    elif onset_d <= when:
         out.append(_fact(fid, f"LBP onset {us(onset_d)}, {ago(onset_d, when)}",
                          hist_required, {"onset": onset_d.isoformat()}))
     text, check = pain_text(ep)

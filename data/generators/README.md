@@ -18,6 +18,6 @@
   NOTE_WRITER), saves them with their evidence maps to `data/notes/<case_id>/` and embeds them in the built
   bundle. Never regenerates a saved note without `--force`.
 - `auto_check.py`: checks saved notes against the spec (evidence verbatim, numbers / dates / drugs, forbidden
-  and FHIR-only content, negated findings, discharge summaries, conflicts).
+  and FHIR-only content, negated findings, discharge summaries, conflicts, response drift).
 - Planned: HAPI loading. (The noise injector of docs/data-generation.md is folded into the note writer:
   texture is written in, and the auto-check keeps it from changing facts.)

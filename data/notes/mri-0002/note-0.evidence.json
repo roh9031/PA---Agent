@@ -1,0 +1,148 @@
+{
+  "case_id": "mri-0002",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0002:note-0",
+    "docref": "urn:uuid:45718e0a-650a-5997-91b2-c32ddddc6f02",
+    "date": "2025-07-31",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 37,
+    "sex": "female",
+    "birth_date": "1988-05-12",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/28/25, 3 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty lifting groceries",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-07-31",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 07/28/25, x3 days",
+      "start": 88,
+      "end": 115
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Midline low back only, no radiation into legs",
+      "start": 117,
+      "end": 162
+    },
+    {
+      "fact": "adl:0",
+      "quote": "having a hard time lifting groceries",
+      "start": 229,
+      "end": 265
+    },
+    {
+      "fact": "pain_score:2025-07-31",
+      "quote": "Pain 6/10 today",
+      "start": 313,
+      "end": 328
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 600 mg PO TID w/ food x2 wks, Rx sent",
+      "start": 850,
+      "end": 897
+    }
+  ],
+  "typos": [
+    {
+      "typo": "Hasnt",
+      "correct": "Hasn't"
+    },
+    {
+      "typo": "latly",
+      "correct": "lately"
+    },
+    {
+      "typo": "limted",
+      "correct": "limited"
+    },
+    {
+      "typo": "mechancis",
+      "correct": "mechanics"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6760d3e96b90b3a6eab3052d4eb398f4c6774c1e59ea0f93b3e1a75fbe9c7d1a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:42:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

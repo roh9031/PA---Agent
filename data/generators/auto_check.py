@@ -93,7 +93,7 @@ DURATION_RX = re.compile(r"\b(\d+(?:\.\d+)?)\s?(?:-\s?)?(days?|wks?|weeks?|mos?|
 # durations that are plans or goals, not facts: "f/u in 2-3 wks", "LTG (6 weeks):", "POC x 6 wks"
 DURATION_SKIP = re.compile(r"(?:f/u|follow[- ]?up|RTC|return|recheck|re-?eval|reassess|\bin|every|"
                            r"\bq|per|/|next|within|STG|LTG|goals?|POC|plan(?: of care)?|by|"
-                           r"frequency|duration)[\s(:,x]*(?:\w+\s){0,1}"
+                           r"frequency|duration)[\s(:,x~]*(?:\w+\s){0,1}~?"
                            r"(?:\d+\s?(?:-|–|to|or)\s?)?$", re.IGNORECASE)
 INVENTED = [  # measurements the spec never provides, unless chart_data does
     ("vital signs", re.compile(r"\b(?:BP|blood pressure)\s*:?\s*\d{2,3}/\d{2,3}|\b(?:HR|pulse|RR|"
@@ -136,6 +136,20 @@ SHORTHAND = re.compile(r"\b(?:pt|hx|w/o?|d/c|f/u|s/p|c/o|LBP|HEP|NSAIDs?|bilat|L
 MIN_SHORTHAND = 4  # distinct forms, in notes over 600 characters
 TYPO_MIN_CHARS = 800  # a note this long with no declared typo gets a warning
 SHARED_SENTENCE = 50  # identical sentences this long in two notes get a warning (no copy_forward)
+# texture must not change a treatment response or the symptom course
+IMPROVE_RX = re.compile(r"\b(?:better|improv\w*|help(?:ed|s|ing|ful)?|eas(?:ed|es|ier|ing)|"
+                        r"relie(?:f|ved)|less (?:pain|sore\w*))\b"
+                        r"(?!\s+(?:with|when|if|after|by|on|lying|sitting|standing)\b)",
+                        re.IGNORECASE)
+OVERCLAIM_RX = re.compile(r"\b(?:resolv\w*|complete(?:ly)? reli\w*|full relief|much better|"
+                          r"significant(?:ly)? (?:better|improv\w*|relief)|pain[- ]free)\b",
+                          re.IGNORECASE)
+PLAN_BEFORE = re.compile(r"(?:\bto|\bgoals?|expect\w*|hope\w*|\bwill|\bshould|\bmay|\baim\w*|"
+                         r"\bif|benefit\w*|potential)\W+(?:[\w/]+\W+){0,2}$", re.IGNORECASE)
+WEAK_BEFORE = re.compile(r"(?:\b(?:minimal(?:ly)?|marginal(?:ly)?|barely|any)|n't)\W+$",
+                         re.IGNORECASE)
+REHAB_RX = re.compile(r"\bPT\b|physical therapy|\btherapy\b|chiro\w*|adjustments?")
+SYMPTOM_RX = re.compile(r"\b(?:pain|sx|symptoms?|LBP|back|leg)\b", re.IGNORECASE)
 
 
 def problem(check: str, message: str, note: str | None = None, severity: str = "error") -> dict:
@@ -293,6 +307,52 @@ def check_note(spec: dict, note: dict, permitted: dict | None = None) -> list[di
     out += check_typos(spec, slot, text, meta.get("typos", []))
     out += check_numbers(spec, slot, ctx, text, when, facts)
     out += check_content(spec, slot, text, when, permitted)
+    out += check_responses(spec, slot, text)
+    return out
+
+
+def check_responses(spec: dict, slot: dict, text: str) -> list[dict]:
+    """Texture must not touch a criterion fact: no improvement wording attached to a treatment that
+    gave no relief or whose response is undocumented, no over-claiming a partial response, and no
+    improving symptoms when the spec's course is unchanged or worsening. Each improvement word is
+    attributed to the nearest treatment named before it in its sentence."""
+    name, out = slot["slot_id"], []
+    conflicts = spec["documentation"].get("conflicts", [])
+    skip_trials = {c.get("trial") for c in conflicts if c["fact"] == "medication_outcome"}
+    outcome: dict[str, str | None] = {}
+    for i, t in enumerate(spec["medication_trials"]):
+        drug = DRUGS.get(nf._drug(t["name"]), nf._drug(t["name"]))
+        value = None if i in skip_trials else t["outcome"]
+        outcome[drug] = value if outcome.get(drug, value) == value else None
+    rehab = {c["outcome"] for c in spec["rehab_courses"]}
+    outcome["_rehab"] = rehab.pop() if len(rehab) == 1 else None
+    course = spec["episode"]["symptom_course"]
+    for m in re.finditer(r"[^.;!?\n]+", text):
+        s = m.group(0)
+        mentions = sorted([(d.start(), DRUGS[d.group(1).lower()]) for d in DRUG_RX.finditer(s)]
+                          + [(r.start(), "_rehab") for r in REHAB_RX.finditer(s)])
+        hits = ([(h, False) for h in IMPROVE_RX.finditer(s)]
+                + [(h, True) for h in OVERCLAIM_RX.finditer(s)])
+        for h, overclaim in hits:
+            before = s[:h.start()]
+            if (nf.negated(s, h.start(), h.end(), after=False) or PLAN_BEFORE.search(before)
+                    or WEAK_BEFORE.search(before)):
+                continue
+            prior = [t for p, t in mentions if p < h.start()]
+            target = prior[-1] if prior else (mentions[0][1] if mentions else None)
+            ctx = _clean(s)
+            if target is None:
+                if course != "improving" and SYMPTOM_RX.search(s):
+                    out.append(problem("response_drift", f"{h.group(0)!r} but the spec's symptom "
+                                       f"course is {course}: ...{ctx}...", name))
+                continue
+            value = outcome.get(target)
+            what = "PT / rehab" if target == "_rehab" else target
+            if value in ("no_relief", "undocumented") or (value == "partial" and overclaim):
+                said = {"no_relief": "gave no relief", "undocumented": "has no documented response",
+                        "partial": "gave only partial relief"}[value]
+                out.append(problem("response_drift", f"{h.group(0)!r} attached to {what}, which "
+                                   f"{said} in the spec: ...{ctx}...", name))
     return out
 
 

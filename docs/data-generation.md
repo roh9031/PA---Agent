@@ -13,7 +13,8 @@ our specific scenarios. We generate from a **scenario spec**.
    a fact. Notes are committed under `data/notes/<case_id>/` and never regenerated without `--force`.
 6. (Noise injection is part of step 5.)
 7. `data/generators/auto_check`: code checks every draft against the spec (quotes verbatim, numbers, dates,
-   drugs, forbidden / FHIR-only content, negated findings, discharge summaries, conflicts); failing drafts
+   drugs, forbidden / FHIR-only content, negated findings, discharge summaries, conflicts, texture that
+   changes a treatment response or the symptom course); failing drafts
    are regenerated with the problems as feedback.
 8. Human spot-review (~25%). Dev/test split. Test split mostly hand-written by teammates.
 9. Gold labels = expected facts + criteria results computed from the spec.

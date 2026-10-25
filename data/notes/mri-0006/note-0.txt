@@ -1,0 +1,33 @@
+Primary Care Progress Note
+Date of service: 07/08/2026
+Provider: Elena Marchetti, MD
+
+Subjective:
+CC: low back pain x3 days.
+34 y/o woman presenting with low back pain since Sunday 07/05/26. She first noticed it the morning after a long drive; no specific injury. Pain is in the middle of the low back, does not go into her legs. She rates it 7/10. Walking is uncomfortable and she has difficulty walking more than one block before she has to stop and rest. She plays in a weekend basketball league and has stopped playing basketball for now. Has been using a heating pad, no meds so far.
+
+PMH: hx tubal ligation
+Meds: none
+Allergies: NKDA
+Social: master's degree, works in finance. Reports a lot of stress at work rigth now.
+
+ROS:
+Constitutional: denies fever, chills, night sweats, weight loss.
+GU/GI: denies bladder or bowel changes. No saddle anesthesia.
+Neuro: denies numbness, tingling or weakness in the legs.
+MSK: denies trauma or falls.
+Heme/Onc: no hx of cancer.
+
+Objective:
+Uncomfortable, shiftng in chair.
+Back: no visible deformity. Tender over the bilat lower lumbar paraspinals w/ spasm. Flexion limited and painful.
+SLR neg bilat.
+Neuro: strength 5/5 bilat LE, DTR 2+ and symmetric, sensation intact, gait WNL in the office.
+
+Assessment:
+Acute axial LBP, mechanical.
+
+Plan:
+1. Naproxen 500 mg PO BID with food, new Rx.
+2. Heat, gentle activity, avoid prolonged sitting in the car.
+3. F/u in 3-4 wks or sooner prn.

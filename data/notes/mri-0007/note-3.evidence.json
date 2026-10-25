@@ -1,0 +1,230 @@
+{
+  "case_id": "mri-0007",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0007:note-3",
+    "docref": "urn:uuid:dd3d2494-5963-5eb1-8305-4fbe079c7fd7",
+    "date": "2025-11-08",
+    "label": "PT discharge summary",
+    "kind": "rehab_discharge",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1978-10-09",
+    "problems": [
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Refugee (person)"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "conflict:0:1",
+      "text": "onset date field reads 10/24/25 (a data-entry error: chart it only as the note's recorded onset date, with no duration and no comment)",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit longer than 20 minutes at work",
+      "required": false
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: difficulty putting on shoes",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 09/28/25-11/01/25, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: started 10/22/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-11-08",
+      "text": "PT visit #6 at this visit; course began 10/04/25",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits total, 10/04/25-11/08/25",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "this is the PT discharge summary: d/c from PT 11/08/25",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "conflict:0:1",
+      "quote": "Onset date: 10/24/25",
+      "start": 167,
+      "end": 187
+    },
+    {
+      "fact": "rehab:0:visit:2025-11-08",
+      "quote": "Today: visit 6",
+      "start": 297,
+      "end": 311
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "Visits: 6 attended",
+      "start": 256,
+      "end": 274
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT has not given her any relief",
+      "start": 723,
+      "end": 754
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "6 visits completed w/o relief of sx",
+      "start": 1308,
+      "end": 1343
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "Discharged from PT 11/08/25",
+      "start": 1408,
+      "end": 1435
+    },
+    {
+      "fact": "pain_character",
+      "quote": "the pain in her back and down the L leg",
+      "start": 631,
+      "end": 670
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "is the same as when she started therapy, no change",
+      "start": 671,
+      "end": 721
+    },
+    {
+      "fact": "adl:0",
+      "quote": "still unable to sit longer than 20 minutes at work",
+      "start": 907,
+      "end": 957
+    },
+    {
+      "fact": "adl:1",
+      "quote": "continued difficulty putting on shoes",
+      "start": 959,
+      "end": 996
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has not returned to running",
+      "start": 998,
+      "end": 1025
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID was stopped 11/01/25",
+      "start": 756,
+      "end": 796
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID was stopped 11/01/25 - per pt it helped partly",
+      "start": 756,
+      "end": 822
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg qHS since 10/22/25",
+      "start": 855,
+      "end": 895
+    }
+  ],
+  "typos": [
+    {
+      "typo": "offfice",
+      "correct": "office"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "417295f3221d51fb1c603fd64360c683dfbe61f8020074fef38c7de8a196e220",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:55:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

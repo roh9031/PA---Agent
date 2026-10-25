@@ -1,0 +1,149 @@
+{
+  "case_id": "mri-0006",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0006:note-0",
+    "docref": "urn:uuid:8aa8a10b-14c9-531d-9db9-8540f73f6fdc",
+    "date": "2026-07-08",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 34,
+    "sex": "female",
+    "birth_date": "1992-04-24",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/05/26, 3 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty walking more than one block",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing basketball",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-07-08",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "low back pain since Sunday 07/05/26",
+      "start": 154,
+      "end": 189
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is in the middle of the low back, does not go into her legs",
+      "start": 264,
+      "end": 328
+    },
+    {
+      "fact": "adl:0",
+      "quote": "she has difficulty walking more than one block",
+      "start": 378,
+      "end": 424
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped playing basketball for now",
+      "start": 503,
+      "end": 541
+    },
+    {
+      "fact": "pain_score:2026-07-08",
+      "quote": "She rates it 7/10",
+      "start": 330,
+      "end": 347
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Naproxen 500 mg PO BID with food, new Rx",
+      "start": 1293,
+      "end": 1333
+    }
+  ],
+  "typos": [
+    {
+      "typo": "shiftng",
+      "correct": "shifting"
+    },
+    {
+      "typo": "rigth",
+      "correct": "right"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "ff5ea9720c899112c381b740b2ef7d5cbfe2b6348e27aeccc6f2a6610c6671b3",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-25T18:51:16+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
