@@ -1,48 +1,37 @@
-PHYSICAL THERAPY INITIAL EVALUATION
-Date of Service: 12/08/25, 09:00-09:30
-Therapist: Kenji Watanabe, PT
-Dx / Referral: Low back pain w/ radiculopathy
+PHYSICAL THERAPY - INITIAL EVALUATION
+Date: 12/08/2025   Visit #: 1 (IE)
+Therapist: K. Watanabe, PT
+Referring: S. Brennan, DO (PCP)
+Tx Dx: LBP w/ L LE radicular pain
 
-SUBJECTIVE:
-Pt is a 45 yo male presenting for PT IE (visit 1) following referral. Pt was seen by PCP 11/27/25 for LBP (documented pain 7/10 on 11/27/25). Pt reports LBP onset 11/24/25, ~2 wks ago (14 days). Describes persistent LBP w/ radicular pain radiating down L leg. Pain fluctuates, described as aching and sharp with movement.
-Functional limitations (ADLs): pt reports he cannot sit longer than 20 minutes at work, and notes difficulty putting on shoes.
-Activity modification: pt stopped running since symptom onset.
-PLOF: Independent with all functional mobility and running.
+SUBJECTIVE
+Pt reports LBP began 11/24/25 (~2 wks), no specific event. Sx travel from L low back into post L thigh/calf. Saw PCP 11/27/25, started on naproxen 500 mg PO BID, continues it daily, "takes the edge off some days". Pain today described as constant dull ache w/ sharp spikes on bending - pt declined to give a number today. Was 7/10 at PCP visit per pt.
+Functional limitations:
+ - cannot sit >20 minutes at work, then has to stand (poor sitting tolerence)
+ - putting on shoes / socks is difficult, uses wall for support
+Pt has stopped running since onset.
+PLOF: indep all ADLs, recreational runner 3x/wk, full duty desk job.
+Pt goals: "sit thru a whole meeting" + get back to running.
 
-Current Medications:
-- naproxen 500 mg PO BID (on it since 11/27/25)
-PMH: None significant
-Social: Educated to high school level. Reports work stress.
-Allergies: NKDA
-Screening: Denies numbness, weakness, or bladder or bowel symptoms.
+Screen: denies numbness/tingling, wt loss, fever. Denies B/B changes.
+PMH none. Meds: naproxen as above. NKDA.
 
-OBJECTIVE:
-Posture: Guarded lumbar posture, mild forward head.
-Palpation: Moderate tenderness and guarding over left lumbar paraspinals.
-Lumbar AROM: Flexion is moderately limited and reproduces lower back and leg symptoms; extension is mildly limited with pain; side bending bilaterally limited at end-range.
-Special Tests:
-- Straight leg raise (SLR) left: positive for reproducing radicular symptoms down left leg.
-- SLR right: negative.
-Neurological Screen:
-- Strength: 5/5 throughout bilat lower extremities (hip flexors, quads, hamstrings, tibialis anterior, EHL, gastrocnemius).
-- Sensation: Intact bilaterally.
-- Reflexes: 2+ symmetric patellar and Achilles.
-- Gait: Normal gait.
+OBJECTIVE
+Posture: mild flattened lumbar lordosis, shifts wt to R in standing
+Palp: guarding/TTP L lumbar paraspinals L4-S1 region
+AROM lumbar: flex mod limited, reproduces L post thigh sx; ext mildly limited; SB L/R min limited, end range pain on L
+Special tests: SLR L (+) reproducing leg sx, R (-). Slump L (+).
+MMT: hip flex/abd, quads, hams, DF, EHL, PF all 5/5 bilat
+Neuro: sensation intact to LT bilat LE, DTRs 2+ and symetric patellar/achilles
+Gait: WNL, indep, no AD
 
-ASSESSMENT:
-45 yo male referred for acute lumbar radicular symptoms. Evaluated today with functional deficits impacting sitting tolerance at work and lower body dressing. Rehabilitation potential is good to return to previous level of function.
+ASSESSMENT
+45 y/o M w/ LBP and L-sided radicular sx limiting sitting tolerance and LE dressing. Presentation consistent w/ lumbar radicular pain, good rehab potential. Would benefit from skilled PT for mobility, core stab, and pt education.
 
-GOALS:
-STG (3 wks):
-1. Pt will increase sitting tolerance to 45 mins without exacerbation to tolerate desk work.
-2. Pt will report decreased difficulty putting on shoes independently.
-LTG (6 wks):
-1. Pt will demonstrate sitting tolerance >60 mins with minimal discomfort.
-2. Pt will resume gradual return-to-run progression.
+GOALS
+STG (3 wks): indep w/ initial HEP; sitting tolerance 30+ min
+LTG (6 wks): don shoes w/o difficulty; resume graded return to running program
 
-PLAN OF CARE:
-- POC: PT 1x/wk, 6 visits
-- Interventions: Therapeutic exercise, core and pelvic stabilization, manual therapy techniques, postural education, HEP progression.
-- Billing: CPT 97162 billed for physical therapy evaluation.
-
-Kenji Watanabe, PT
+PLAN
+POC: PT 1x/wk, 6 visits. Ther ex, manual tx, neuro mobility, HEP progression, postural ed.
+HEP issued today: prone press-up trial, pelvic tilts, nerve glides L - pt verbalized understanding.

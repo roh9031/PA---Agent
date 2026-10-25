@@ -21,8 +21,17 @@ unless --force is given; without it the writer only embeds what is saved. Embedd
 into each DocumentReference (attachment.data base64, size, sha1 hash, docStatus final) and rewrites
 the built bundle. Rejected drafts go to data/notes/.rejected/ (gitignored: raw LLM output).
 
+Notes can also be written in a Claude Code session instead of through an API: with --drafts-dir DIR
+the writer reads DIR/<case_id>/note-N.json ({note_text, evidence, typos}; attempt k > 1 is
+note-N.<k>.json) instead of calling the LLM client, and everything else is the same: the auto-check,
+retry feedback (a failed draft writes the retry prompt for note-N.<k+1>.json and stops), saving,
+provenance (provider "claude-code-session", the session's model) and embedding. A missing draft
+writes its prompt to note-N[.k].prompt.txt and exits with status 3; --print-prompts prints every
+prompt in full.
+
 Usage:
     python -m data.generators.note_writer mri-0001 [--force] [--max-attempts 3] [--dry-run]
+    python -m data.generators.note_writer mri-0001 --force --drafts-dir DIR [--print-prompts]
 """
 
 from __future__ import annotations
@@ -36,14 +45,14 @@ import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from agent.llm.client import LLMClient, LLMError, QuotaExhaustedError
+from agent.llm.client import CallRecord, LLMClient, LLMError, QuotaExhaustedError, Result
 from data.generators import auto_check
 from data.generators import note_facts as nf
 from data.generators.fhir_builder import CASE_SYSTEM, OUT_DIR, SCENARIOS, TAG_SYSTEM
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "data" / "notes"
-PROMPT_VERSION = "note-writer-3"
+PROMPT_VERSION = "note-writer-4"
 SLOT_KEYS = ("label", "date", "kind", "author", "encounter")  # a saved note must match these
 
 SYSTEM = """You write one realistic outpatient clinical note for a SYNTHETIC test patient in a \
@@ -55,19 +64,20 @@ diagnoses, exam abnormalities, tests, imaging, results, vitals, lab values, weig
 outcome-measure scores (ODI etc.), range-of-motion degrees, percentages, medications, doses, \
 injections, procedures, referrals that happened, dates or durations.
 - Every fact marked MUST has to be stated clearly. Facts marked MAY are optional context.
-- The FACTS list is a briefing, NOT text to paste. Chart each fact the way a \
-clinician would (e.g. "LBP radiating down L leg", "onset 11/24/25", "PT IE today", "naproxen 500 mg \
-PO BID - partial relief"). Never copy the briefing's wording or labels ("Functional limitation (ADLs)", \
-"at this visit", "new Rx this visit", "on it since", "->"). \
-The patient's own phrases (ADLs, activity changes) and imaging impressions may be quoted.
+- The FACTS list is a briefing, NOT text to paste. Chart each fact in this clinician's own words. \
+Never copy the briefing's wording or labels ("ADLs:", "activity mod:", "at this visit", \
+"new Rx this visit", "->", "still taking", "symptom course:"). Write durations plainly ("x3 days", \
+"~13 wks"), never with a day count in parentheses. Give a visit count ("PT x6", "6 visits", a date \
+range) rather than listing every visit date. No billing or CPT lines; the MRI order names the study \
+(e.g. "MRI L-spine w/o contrast"), not a code.
 - Use numbers, dates, visit counts, pain scores, drug names, strengths and sigs exactly as given. A pain \
 score as N/10 appears only for a score you were given; at a visit with no score today, describe the \
 pain in words without a number.
 - Outcomes must be stated as given (e.g. "no relief", "partial relief"). If a response is marked NOT \
 documented, do not say how the drug worked.
-- Never mention anything in the NEVER MENTION list, not even as a possibility, a plan, a differential \
-or "rule out". Do not discuss injections, surgery, prior imaging, labs, red flags or fall risk unless \
-a given fact is about them.
+- Never mention anything in the NEVER MENTION list, not even as a possibility, a plan, a differential, \
+"rule out" or return precautions ("call if numbness..."). Do not discuss injections, surgery, prior \
+imaging, labs, red flags or fall risk unless a given fact is about them.
 - Exam: write a plausible exam made only of NORMAL or non-specific elements (inspection, \
 tenderness/spasm of the lumbar paraspinals, painful/limited lumbar motion described in words, \
 straight-leg raise on the painful side for radicular pain), and a NORMAL neuro exam (strength 5/5, \
@@ -78,26 +88,27 @@ limping unless a given fact does.
 realistic: use them, but deny ONLY items from the ALLOWED NEGATIVES list.
 - Never use the patient's name; refer to "pt" / "patient" and age/sex.
 
-Style sample (a different, unrelated patient; do not reuse its content):
-  "S: 52yo F f/u neck pain x6 wks, no better w/ ibuprofen. pt states pain 5/10, worse
-  w/ computer work. Denies HA. PT x4 so far, HEP ok.  O: TTP R trap, ROM limited in rot.
-  A/P: cervicalgia - cont PT, rtc 4 wks prn."
-
 REALISM (messy in style, never in facts)
-- Use the real structure of the note type you are told to write.
+- Use the real structure of the note type you are told to write, in this author's own voice: \
+different clinicians chart differently (terse vs. narrative, headers, abbreviations they favour).
+- Unless DOC STYLE includes copy_forward, phrase every fact in this note's own words: do not reuse \
+sentences from the earlier notes. Only direct patient quotes (in quotation marks) may repeat.
 - Write like a busy clinician: abbreviations (pt, hx, w/, s/p, d/c, PT x6, f/u, HEP, NSAID), terse \
-fragments, inconsistent capitalization, templated headers, an occasional typo or misspelling in \
-ordinary words (NEVER in numbers, dates, drug names or the words that state a fact's outcome).
+fragments, inconsistent capitalization, templated headers.
+- Typos: as many small typos or misspellings in ORDINARY words as DOC STYLE says (e.g. "pateint", \
+"tolerence", "recieved"), NEVER in numbers, dates, drug names, or the words that state a fact or its \
+outcome. List each one in `typos`.
 - Include a medication list with the patient's background medications (if any) and the back-pain \
 medications given in the facts, and the PMH / social history given.
-- Follow the DOC STYLE instructions.
 - If an earlier note in this case already documented something, stay consistent with it.
 
 OUTPUT: JSON with
 - note_text: the full note, plain text with line breaks; no markdown.
 - evidence: one entry per fact you stated (every MUST fact at least once): {"fact": <fact id>, \
-"quote": <the shortest exact substring of YOUR note_text (never of the FACTS list), usually one phrase or line, that states that \
-fact, copied character for character including abbreviations and typos>}.
+"quote": <the shortest exact substring of YOUR note_text (never of the FACTS list), usually one phrase \
+or line, that states that fact, copied character for character including abbreviations and typos>}.
+- typos: every deliberate typo, as {"typo": <the misspelled word as it appears in note_text>, \
+"correct": <the intended word>}.
 """
 
 STRUCTURE = {
@@ -109,10 +120,10 @@ STRUCTURE = {
     "rehab_initial": ("Physical therapy initial evaluation, flowsheet style: Dx / referral, "
                       "Subjective (HPI, pain, functional limitations, PLOF), Objective (posture, "
                       "lumbar AROM described in words, special tests, strength 5/5, neuro screen "
-                      "normal), Assessment, Goals (STG/LTG), Plan of care with CPT 97162 billed."),
+                      "normal), Assessment, Goals (STG/LTG), Plan of care."),
     "rehab_progress": ("Physical therapy daily / progress note, flowsheet style: visit number, S:, "
                        "O: interventions with sets x reps or minutes (ther ex, manual, HEP review), "
-                       "CPT 97110 billed, A:, P:."),
+                       "A:, P:."),
     "rehab_discharge": ("Physical therapy DISCHARGE SUMMARY: dates of care, number of visits, "
                         "interventions, status vs goals, outcome, reason for discharge, "
                         "recommendations (HEP, return to referring MD)."),
@@ -127,8 +138,9 @@ STRUCTURE = {
 }
 DOC_STYLE = {
     "clean": ("Ordinary real chart: clinical shorthand in the running text (pt, hx, w/, LBP, f/u, "
-              "bilat, x3 days), some terse fragments, one or two small typos in ordinary words."),
-    "abbreviated": "Very terse: heavy abbreviations, fragments, several typos in ordinary words.",
+              "bilat, x3 days), some terse fragments, 1-3 small typos in ordinary words."),
+    "abbreviated": ("Very terse: heavy abbreviations, fragments, 4-6 small typos in ordinary "
+                    "words."),
     "copy_forward": ("Copy-forward: reuse whole blocks (HPI, PMH, meds, exam template) word for word "
                      "from the most recent earlier note of the same author or type, updating only "
                      "what changed; copied text must still be true on this note's date."),
@@ -349,9 +361,13 @@ def build_prompt(spec: dict, slot: dict, ctx: dict, facts: list[dict],
 
 
 def output_schema(facts: list[dict]) -> dict:
-    return {"type": "object", "additionalProperties": False, "required": ["note_text", "evidence"],
+    return {"type": "object", "additionalProperties": False,
+            "required": ["note_text", "evidence", "typos"],
             "properties": {
                 "note_text": {"type": "string"},
+                "typos": {"type": "array", "items": {
+                    "type": "object", "additionalProperties": False, "required": ["typo", "correct"],
+                    "properties": {"typo": {"type": "string"}, "correct": {"type": "string"}}}},
                 "evidence": {"type": "array", "items": {
                     "type": "object", "additionalProperties": False, "required": ["fact", "quote"],
                     "properties": {"fact": {"type": "string", "enum": [f["id"] for f in facts]},
@@ -378,6 +394,57 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+# --- notes written in a Claude Code session ------------------------------------------------------
+
+SESSION_PROVIDER = "claude-code-session"
+
+
+class DraftNeeded(LLMError):
+    """The next draft for a slot is not in the drafts dir yet; its prompt has been written there."""
+
+    def __init__(self, path: Path, prompt_path: Path):
+        super().__init__(f"waiting for draft {path} (prompt: {prompt_path})")
+        self.path, self.prompt_path = path, prompt_path
+
+
+class _SessionProvider:
+    name = SESSION_PROVIDER
+
+
+class SessionDrafts:
+    """Stands in for LLMClient when notes are written in a Claude Code session: attempt k of slot N
+    reads <drafts>/note-N.json (k = 1) or note-N.<k>.json, a {note_text, evidence, typos} object
+    written from the very prompt the API would get. A missing draft writes that prompt to
+    note-N[.k].prompt.txt and raises DraftNeeded. Drafts are files, so rerunning re-checks them at no
+    cost; everything after (auto-check, retry feedback, saving, provenance, embedding) is shared."""
+
+    def __init__(self, drafts_dir: Path, model: str):
+        self.dir, self.model = drafts_dir, model
+        self.provider = _SessionProvider()
+        self.label = f"{SESSION_PROVIDER}/{model}"
+        self.slot: dict | None = None
+        self.attempt = 0
+
+    def begin(self, slot: dict) -> None:
+        self.slot, self.attempt = slot, 0
+
+    def generate_json(self, system: str, prompt: str, schema: dict) -> Result:
+        self.attempt += 1
+        stem = f"note-{self.slot['index']}" + (f".{self.attempt}" if self.attempt > 1 else "")
+        path = self.dir / f"{stem}.json"
+        if not path.exists():
+            self.dir.mkdir(parents=True, exist_ok=True)
+            prompt_path = self.dir / f"{stem}.prompt.txt"
+            prompt_path.write_text(f"=== SYSTEM ===\n{system}\n=== USER ===\n{prompt}\n",
+                                   encoding="utf-8")
+            raise DraftNeeded(path, prompt_path)
+        text = path.read_text(encoding="utf-8")
+        data = json.loads(text)
+        record = CallRecord(SESSION_PROVIDER, SESSION_PROVIDER, self.model, None, None, None, None,
+                            1, 0.0)
+        return Result(data, text, record)
+
+
 # --- writing, saving, embedding ------------------------------------------------------------------
 
 def note_paths(case_dir: Path, slot: dict) -> tuple[Path, Path]:
@@ -389,14 +456,20 @@ def _slot_view(slot: dict) -> dict:
     return {k: slot[k] for k in SLOT_KEYS}
 
 
-def write_note(client: LLMClient, spec: dict, slot: dict, ctx: dict, earlier: list[dict],
-               max_attempts: int, rejected: Path = NOTES / ".rejected", log=print) -> dict:
+def write_note(client: LLMClient | SessionDrafts, spec: dict, slot: dict, ctx: dict,
+               earlier: list[dict], max_attempts: int, rejected: Path = NOTES / ".rejected",
+               log=print, print_prompts: bool = False) -> dict:
     """Generate one note until it passes auto_check.check_note; returns {"text", "meta"}."""
     facts = nf.facts_for(spec, slot, ctx)
     base_prompt = build_prompt(spec, slot, ctx, facts, earlier)
     schema = output_schema(facts)
     prompt, usage = base_prompt, []
+    if isinstance(client, SessionDrafts):
+        client.begin(slot)
     for attempt in range(1, max_attempts + 1):
+        if print_prompts:
+            log(f"===== {slot['slot_id']} attempt {attempt} prompt =====\n=== SYSTEM ===\n{SYSTEM}\n"
+                f"=== USER ===\n{prompt}\n===== end of prompt =====")
         result = client.generate_json(SYSTEM, prompt, schema)
         usage.append(result.record.as_dict())
         text = str(result.data.get("note_text", "")).replace("\r\n", "\n").strip() + "\n"
@@ -408,9 +481,11 @@ def write_note(client: LLMClient, spec: dict, slot: dict, ctx: dict, earlier: li
                                  "end": found[2]})
             else:
                 bad_quotes.append(ev)
+        typos = [{"typo": str(x.get("typo", "")), "correct": str(x.get("correct", ""))}
+                 for x in result.data.get("typos", []) if isinstance(x, dict)]
         meta = {"case_id": spec["case_id"], "slot": slot, "patient": ctx,
                 "facts": [{k: f[k] for k in ("id", "text", "required")} for f in facts],
-                "evidence": evidence}
+                "evidence": evidence, "typos": typos}
         problems = [p for p in auto_check.check_note(spec, {"text": text, "meta": meta})
                     if p["severity"] == "error"]
         problems += [auto_check.problem("evidence_verbatim", f"quote for {ev.get('fact')} is not in "
@@ -482,7 +557,8 @@ def embed(bundle: dict, notes: dict[str, dict]) -> int:
 
 
 def run_case(case: str, *, force: bool, max_attempts: int, dry_run: bool, scenarios: Path,
-             built_dir: Path, notes_dir: Path, client: LLMClient | None = None, log=print) -> dict:
+             built_dir: Path, notes_dir: Path, client: LLMClient | SessionDrafts | None = None,
+             log=print, print_prompts: bool = False) -> dict:
     spec = json.loads((scenarios / f"{case}.json").read_text(encoding="utf-8"))
     bundle_path = built_dir / f"{case}.json"
     if not bundle_path.exists():
@@ -508,7 +584,7 @@ def run_case(case: str, *, force: bool, max_attempts: int, dry_run: bool, scenar
             client = client or LLMClient.for_step("note_writer")
             log(f"{slot['slot_id']}: writing {slot['label']} ({slot['date']}) with {client.label}")
             note = write_note(client, spec, slot, ctx, done, max_attempts,
-                              notes_dir / ".rejected", log)
+                              notes_dir / ".rejected", log, print_prompts)
             save_note(case_dir, note)
             written += 1
         done.append(note)
@@ -529,14 +605,26 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scenarios-dir", type=Path, default=SCENARIOS)
     ap.add_argument("--built-dir", type=Path, default=OUT_DIR)
     ap.add_argument("--notes-dir", type=Path, default=NOTES)
+    ap.add_argument("--drafts-dir", type=Path, help="read drafts written in a Claude Code session "
+                    "from DIR/<case_id>/ instead of calling the LLM API")
+    ap.add_argument("--session-model", default="claude-opus-5-5",
+                    help="model recorded as the author of session drafts")
+    ap.add_argument("--print-prompts", action="store_true",
+                    help="print each slot's full prompt (system + user) before it is generated")
     args = ap.parse_args(argv)
     status = 0
     for case in args.cases:
+        client = (SessionDrafts(args.drafts_dir / case, args.session_model)
+                  if args.drafts_dir else None)
         try:
             r = run_case(case, force=args.force, max_attempts=args.max_attempts,
                          dry_run=args.dry_run, scenarios=args.scenarios_dir,
-                         built_dir=args.built_dir, notes_dir=args.notes_dir)
+                         built_dir=args.built_dir, notes_dir=args.notes_dir, client=client,
+                         print_prompts=args.print_prompts)
             print(f"{case}: {r['written']} written, {r['embedded']} embedded")
+        except DraftNeeded as e:
+            print(f"{case}: {e}; write it and rerun")
+            return 3
         except QuotaExhaustedError as e:
             print(f"{case}: stopped, LLM daily quota exhausted ({e}); saved notes are kept")
             return 2

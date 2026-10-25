@@ -1,46 +1,36 @@
-ORTHOPEDIC CONSULTATION NOTE
-Date of Service: 02/23/26, 09:00-09:30
-Provider: Dr. Ian McAllister, MD (Orthopedics)
+ORTHOPAEDIC SPINE CONSULTATION
+Date of service: 02/23/2026
+Attending: Ian McAllister, MD
+Referred by: Sofia Brennan, DO (primary care)
+Reason for consultation: persistent low back pain with left leg radiation
 
-Reason for Consult: Persistent low back and radiating leg pain.
+HISTORY OF PRESENT ILLNESS:
+This is a 45 y/o right-handed gentleman referred for evaluation of low back pain radiating into the left lower extremity. Symptoms started on 11/24/25 without an inciting event, so he is now roughly 13 weeks out. The pain is in the lower lumbar region and shoots down the posterior L thigh into the calf. He first saw his PCP for this on 11/27/25. He rates it 6/10 today; it was 7/10 both at the initial PCP visit and on phone f/u in January. Overall he describes it as unchanged - it is not improving despite everything he has tried.
 
-HPI:
-45 yo male presents for orthopedic consultation regarding persistent lower spine issues. Pt notes LBP onset 11/24/25, ~13 wks ago (91 days). Describes persistent LBP w/ radicular pain radiating down L leg. Pt was previously seen by PCP 11/27/25 for LBP (documented pain 7/10 on 11/27/25, and later pain 7/10 on 01/21/26). He rates pain 6/10 today. Pt states sx despite tx: unchanged, not improving.
+Functionally he reports he cannot sit longer than 20 minutes at work without getting up, and has had difficulty putting on his shoes since this began. He gave up running, which he had been doing regularly.
 
-Functional limitations: pt cannot sit longer than 20 minutes at work, and reports difficulty putting on shoes. Activity modification: pt stopped running.
+Conservative management to date:
+1. Naproxen 500 mg PO BID, 11/27/25 to 01/11/26, partial relief only per pt.
+2. Cyclobenzaprine 10 mg PO qHS from 01/01/26, stopped 01/31/26 - no relief.
+3. Formal physical therapy, 6 visits between 12/08/25 and 01/12/26 with good compliance and HEP; no relief. I have reviewed the PT discharge summary dated 01/12/26.
 
-Prior conservative treatments reviewed:
-- naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped (pt reports naproxen provided partial relief only)
-- cyclobenzaprine 10 mg PO qHS: 01/01/26-01/31/26, stopped (pt notes cyclobenzaprine provided no relief)
-- PT x6 visits 12/08/25-01/12/26, completed (PT resulted in no relief; PT d/c summary 01/12/26 on file, reviewed)
+PAST MEDICAL HISTORY: none significant.  PSH: none.
+MEDICATIONS: none currently.  ALLERGIES: NKDA.
+SOCIAL: high school education; reports stress and some social isolation recently. Runner prior to onset.
+REVIEW OF SYSTEMS: negative for fever, chills, unintended wt loss, bowel or bladder dysfunction, saddle anesthesia. Remainder reviewed and negative.
 
-PMH: None significant.
-PSH: None.
+PHYSICAL EXAMINATION:
+Well-appearing, NAD. Ambulates without assistance, normal heel and toe walk.
+Lumbar spine: normal alignment, no step-off. Tenderness w/ paraspinal spasm on the left at the lumbosacral junction. Forward flexion limited by pain, reproduces leg symptoms.
+Straight leg raise positive on the left at roughly mid-range, negative on the right.
+Neuro: motor 5/5 throughout bilateral lower extremeties. Sensation intact to light touch in all dermatomes. Reflexes 2+ and symmetric at knees and ankles. Gait normal.
 
-Meds:
-None currently.
+IMPRESSION:
+Left-sided lumbar radicular pain, ~13 weeks duration, refractory to an adequate trial of conservative care (NSAID, muscle relaxant, 6 visits of PT) with continued functional limitation.
 
-Allergies: NKDA.
+PLAN:
+- MRI lumbar spine without contrast ordered to evaluate for neural compression as the source of his radicular symptoms; prior authorization to be submited with this note.
+- Continue HEP and activity as tolerated in the interim.
+- Return to clinic once MRI results are available to review treatment options.
 
-Social Hx:
-Educated to high school level. Reports social isolation and stress.
-
-ROS:
-Negative for fever, weight loss, numbness, weakness, bladder or bowel symptoms.
-
-Exam:
-Constitutional: Alert, in no acute distress.
-Lumbar spine: Normal alignment. Tenderness and spasm over left lumbar paraspinals. Lumbar flexion limited and painful. Positive straight leg raise on the left reproducing radiating leg symptoms; SLR negative on right.
-Neuro:
-- Strength 5/5 throughout bilat lower extremities.
-- Sensation intact.
-- Reflexes 2+ and symmetric.
-- Normal gait.
-
-Assessment:
-45 yo male w/ chronic lumbar radicular pain persisting over 3 months, refractory to oral NSAID, muscle relaxant, and formal physical therapy.
-
-Plan:
-- MRI L-spine (CPT 72148), prior auth requested
-- Continue home exercise and activity modifications
-- Follow up in clinic after MRI is completed
+Ian McAllister, MD - dictated, not proofread

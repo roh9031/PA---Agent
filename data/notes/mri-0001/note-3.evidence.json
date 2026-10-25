@@ -43,7 +43,7 @@
   "facts": [
     {
       "id": "onset",
-      "text": "LBP onset 11/24/25, ~8 wks ago (58 days)",
+      "text": "LBP onset 11/24/25, ~8 wks ago",
       "required": false
     },
     {
@@ -53,7 +53,7 @@
     },
     {
       "id": "symptom_course",
-      "text": "sx despite tx: unchanged, not improving",
+      "text": "course despite treatment: unchanged, not improving",
       "required": false
     },
     {
@@ -88,7 +88,7 @@
     },
     {
       "id": "medication:1",
-      "text": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
+      "text": "cyclobenzaprine 10 mg PO qHS: started 01/01/26, ongoing",
       "required": false
     },
     {
@@ -104,122 +104,82 @@
   ],
   "evidence": [
     {
-      "fact": "onset",
-      "quote": "LBP onset 11/24/25, ~8 wks ago (58 days)",
-      "start": 614,
-      "end": 654
-    },
-    {
-      "fact": "pain_character",
-      "quote": "LBP w/ radicular pain radiating down L leg",
-      "start": 553,
-      "end": 595
-    },
-    {
-      "fact": "symptom_course",
-      "quote": "sx despite tx: unchanged, not improving",
-      "start": 689,
-      "end": 728
-    },
-    {
-      "fact": "adl:0",
-      "quote": "cannot sit longer than 20 minutes at work",
-      "start": 982,
-      "end": 1023
-    },
-    {
-      "fact": "adl:1",
-      "quote": "difficulty putting on shoes",
-      "start": 1048,
-      "end": 1075
-    },
-    {
-      "fact": "activity_modification:0",
-      "quote": "stopped running",
-      "start": 1103,
-      "end": 1118
-    },
-    {
       "fact": "pain_score:2026-01-21",
-      "quote": "pain 7/10",
-      "start": 662,
-      "end": 671
-    },
-    {
-      "fact": "medication:0",
-      "quote": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
-      "start": 316,
-      "end": 366
-    },
-    {
-      "fact": "medication:0:outcome",
-      "quote": "naproxen offered partial relief only",
-      "start": 856,
-      "end": 892
-    },
-    {
-      "fact": "medication:1",
-      "quote": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
-      "start": 263,
-      "end": 313
+      "quote": "7/10 today",
+      "start": 234,
+      "end": 244
     },
     {
       "fact": "rehab:0:visits",
-      "quote": "PT x6 visits 12/08/25-01/12/26, completed",
-      "start": 750,
-      "end": 791
+      "quote": "Finished all 6 PT visits on 01/12",
+      "start": 246,
+      "end": 279
     },
     {
       "fact": "rehab:0:outcome",
-      "quote": "PT resulted in no relief",
-      "start": 802,
-      "end": 826
+      "quote": "PT didn't help",
+      "start": 281,
+      "end": 295
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen was stopped 01/11",
+      "start": 322,
+      "end": 348
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen was stopped 01/11 - he felt it helped partially",
+      "start": 322,
+      "end": 378
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS since 01/01/26",
+      "start": 392,
+      "end": 435
+    },
+    {
+      "fact": "pain_character",
+      "quote": "still goes down the L leg",
+      "start": 207,
+      "end": 232
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "not improving w/ NSAID, muscle relaxant and PT",
+      "start": 654,
+      "end": 700
+    }
+  ],
+  "typos": [
+    {
+      "typo": "persistant",
+      "correct": "persistent"
     }
   ],
   "generation": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "model_version": "gemini-3.8-flash",
-    "prompt_version": "note-writer-3",
-    "prompt_sha256": "a81b7a26989d10d41f3d44987f17226cfeae4b9af207aea62063451908f1696f",
-    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
-    "attempts": 3,
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-4",
+    "prompt_sha256": "5a4fba17134ef7fe7fd4594c7087ce1248dd588e28a03811c9626e8bc09d7e3a",
+    "system_prompt_sha256": "c9520415c1b51fde37c87bfdb611ee9ae52125bbe230756c952e81e3e6a35136",
+    "attempts": 1,
     "usage": [
       {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 3499,
-        "output_tokens": 974,
-        "thinking_tokens": 3429,
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 25.36
-      },
-      {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 4141,
-        "output_tokens": 928,
-        "thinking_tokens": 2785,
-        "attempts": 1,
-        "latency_s": 27.18
-      },
-      {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 4002,
-        "output_tokens": 952,
-        "thinking_tokens": 3142,
-        "attempts": 1,
-        "latency_s": 28.43
+        "latency_s": 0.0
       }
     ],
-    "generated_at": "2026-10-25T01:57:34+00:00"
+    "generated_at": "2026-10-25T02:29:00+00:00"
   },
   "auto_check": {
     "errors": 0

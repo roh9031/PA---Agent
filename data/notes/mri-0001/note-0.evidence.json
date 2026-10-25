@@ -80,80 +80,90 @@
   "evidence": [
     {
       "fact": "onset",
-      "quote": "LBP onset 11/24/25, 3 days ago",
-      "start": 196,
-      "end": 226
+      "quote": "Onset 11/24/25, so x3 days now",
+      "start": 130,
+      "end": 160
     },
     {
       "fact": "pain_character",
-      "quote": "LBP w/ radicular pain radiating down L leg",
-      "start": 244,
-      "end": 286
+      "quote": "Pain goes from low back down the L leg, back of thigh to calf",
+      "start": 196,
+      "end": 257
     },
     {
       "fact": "adl:0",
-      "quote": "cannot sit longer than 20 minutes at work",
-      "start": 343,
-      "end": 384
+      "quote": "can't sit more than about 20 min at work",
+      "start": 329,
+      "end": 369
     },
     {
       "fact": "adl:1",
-      "quote": "difficulty putting on shoes",
-      "start": 399,
-      "end": 426
+      "quote": "difficulty putting his shoes on",
+      "start": 416,
+      "end": 447
     },
     {
       "fact": "activity_modification:0",
-      "quote": "stopped running",
-      "start": 454,
-      "end": 469
+      "quote": "Has stopped running for now",
+      "start": 459,
+      "end": 486
     },
     {
       "fact": "pain_score:2025-11-27",
-      "quote": "Pain 7/10 today",
-      "start": 288,
-      "end": 303
+      "quote": "Rates 7/10 this AM",
+      "start": 278,
+      "end": 296
     },
     {
       "fact": "medication:0:start",
-      "quote": "naproxen 500 mg PO BID",
-      "start": 1141,
-      "end": 1163
+      "quote": "naproxen 500 mg PO BID w/ food, start today",
+      "start": 1000,
+      "end": 1043
+    }
+  ],
+  "typos": [
+    {
+      "typo": "signifcant",
+      "correct": "significant"
+    },
+    {
+      "typo": "referal",
+      "correct": "referral"
     }
   ],
   "generation": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "model_version": "gemini-3.8-flash",
-    "prompt_version": "note-writer-3",
-    "prompt_sha256": "1b9170968adae3f61287db1a93fa2f6f46c6bef927aa6e0d4451242513b6c646",
-    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-4",
+    "prompt_sha256": "76f43de70cebb5141101ac5943b7f16597a15989c948a335a8bc35ec48bceb8b",
+    "system_prompt_sha256": "c9520415c1b51fde37c87bfdb611ee9ae52125bbe230756c952e81e3e6a35136",
     "attempts": 2,
     "usage": [
       {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 1677,
-        "output_tokens": 589,
-        "thinking_tokens": 3961,
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 29.3
+        "latency_s": 0.0
       },
       {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 2059,
-        "output_tokens": 624,
-        "thinking_tokens": 1502,
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 44.38
+        "latency_s": 0.0
       }
     ],
-    "generated_at": "2026-10-25T01:54:29+00:00"
+    "generated_at": "2026-10-25T02:29:00+00:00"
   },
   "auto_check": {
     "errors": 0

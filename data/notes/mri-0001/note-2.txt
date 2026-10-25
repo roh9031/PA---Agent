@@ -1,40 +1,29 @@
-PHYSICAL THERAPY DISCHARGE SUMMARY
-Date of Service: 01/12/26, 09:00-09:30
-Author: Kenji Watanabe, PT
-Setting: Physical therapy
+OUTPATIENT REHAB - PHYSICAL THERAPY DISCHARGE SUMMARY
 
-PATIENT:
-45 yo male
-PMH: None significant
-Social Hx: Educated to high school level, reports work stress
-Meds:
-- naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped
-- cyclobenzaprine 10 mg PO qHS: on it since 01/01/26
-Allergies: NKDA
+Patient seen: 01/12/2026 (visit 6, final)
+Dates of care: 12/08/25 - 01/12/26
+Total visits: 6 of 6 planned (weekly). No cancellations / no-shows.
+Discharging therapist: Kenji Watanabe, PT
+Referring provider: Sofia Brennan, DO
 
-SUBJECTIVE:
-Pt presents for PT visit #6 today; prior visits 12/08/25, 12/15/25, 12/22/25, 12/29/25, 01/05/26. Completing plan of care for LBP w/ radicular pain radiating down L leg following initial LBP onset 11/24/25, ~7 wks ago (49 days). Patient reports sx despite tx remain unchanged, not improving. Regarding medications, he notes naproxen offered partial relief only prior to being stopped yesterday; currently taking cyclobenzaprine.
-Functional limitations (ADLs): pt cannot sit longer than 20 minutes at work, and endorses persistent difficulty putting on shoes. Activity mod: pt stopped running due to discomfort.
-ROS: Denies numbness, weakness, bladder or bowel symptoms.
+Reason for referral: L-sided lumbar radicular pain, onset 11/24/25.
 
-OBJECTIVE:
-Physical exam:
-- Lumbar spine: Moderate tenderness and muscle guarding over left lumbar paraspinals. Lumbar flexion limited and painful.
-- Special tests: SLR positive on left reproducing radicular symptoms down leg; negative on right.
-- Neurological screening: Strength 5/5 bilaterally throughout lower extremities. Sensation intact. DTRs 2+ and symmetric. Normal gait.
+Summary of care:
+Pt attended all scheduled sessions. Tx included ther ex (core stabilization progression, hip mobility), manual tx to lumbar paraspinals, L sciatic nerve glides, postural ed and HEP review/progression each visit. Compliance w/ HEP reported as good.
 
-INTERVENTIONS & ATTENDANCE:
-Care summary: PT x6 visits total, 12/08/25-01/12/26.
-Interventions provided: Lumbar stabilization, therapeutic exercise, soft tissue mobilization, core strengthening, postural re-education, and HEP progression.
+Status at discharge:
+Pt reports back and L leg pain essentially the same as at IE - no meaningful change over the course of care despite full attendence. Still unable to sit more than ~20 min at desk and still struggling to put shoes on; not running.
+Meds per pt: naproxen 500 mg PO BID was stopped 01/11/26 (gave him partial relief only); now on cyclobenzaprine 10 mg PO qHS, started 01/01/26.
+Objective: lumbar flex remains limited/painful, SLR L (+), neuro screen unchanged and WNL (5/5 bilat, DTR 2+ sym, sensation intact).
 
-GOALS & OUTCOME:
-- Goal 1 (Increase sitting tolerance to 45 min): Not met.
-- Goal 2 (Independent shoe/LE dressing): Not met.
-- Goal 3 (Return to running progression): Not met.
-Outcome: Overall course of PT resulted in no relief.
+Goals:
+STG indep HEP ........................ MET
+STG sitting tolerance 30+ min ......... NOT MET
+LTG don shoes w/o difficulty .......... NOT MET
+LTG graded return to running .......... NOT MET
 
-DISCHARGE PLAN:
-PT discharge summary: d/c from PT 01/12/26 due to lack of functional improvement and plateau in rehab.
-Recommendations:
-1. Pt advised to continue gentle HEP as tolerated.
-2. Pt directed to return to referring MD for reassessment and next steps.
+Assessment: 6 visits of skilled PT w/ no relief of sx; pt has plateaued and further PT at this time not expected to change outcome.
+
+Discharge plan: d/c from PT 01/12/26. Cont HEP daily. Pt instructed to f/u w/ referring MD re: persistent sx and next steps. Copy of this summary routed to Dr. Brennan.
+
+K. Watanabe, PT  (electronically signed 01/12/26 12:05)

@@ -44,7 +44,7 @@
   "facts": [
     {
       "id": "onset",
-      "text": "LBP onset 11/24/25, ~7 wks ago (49 days)",
+      "text": "LBP onset 11/24/25, ~7 wks ago",
       "required": false
     },
     {
@@ -54,7 +54,7 @@
     },
     {
       "id": "symptom_course",
-      "text": "sx despite tx: unchanged, not improving",
+      "text": "course despite treatment: unchanged, not improving",
       "required": false
     },
     {
@@ -84,12 +84,12 @@
     },
     {
       "id": "medication:1",
-      "text": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
+      "text": "cyclobenzaprine 10 mg PO qHS: started 01/01/26, ongoing",
       "required": false
     },
     {
       "id": "rehab:0:visit:2026-01-12",
-      "text": "PT visit #6 at this visit; prior visits 12/08/25, 12/15/25, 12/22/25, 12/29/25, 01/05/26",
+      "text": "PT visit #6 at this visit; course began 12/08/25",
       "required": true
     },
     {
@@ -110,117 +110,88 @@
   ],
   "evidence": [
     {
-      "fact": "onset",
-      "quote": "LBP onset 11/24/25, ~7 wks ago (49 days)",
-      "start": 560,
-      "end": 600
-    },
-    {
-      "fact": "pain_character",
-      "quote": "LBP w/ radicular pain radiating down L leg",
-      "start": 499,
-      "end": 541
-    },
-    {
-      "fact": "symptom_course",
-      "quote": "sx despite tx remain unchanged, not improving",
-      "start": 618,
-      "end": 663
-    },
-    {
-      "fact": "adl:0",
-      "quote": "cannot sit longer than 20 minutes at work",
-      "start": 836,
-      "end": 877
-    },
-    {
-      "fact": "adl:1",
-      "quote": "difficulty putting on shoes",
-      "start": 903,
-      "end": 930
-    },
-    {
-      "fact": "activity_modification:0",
-      "quote": "stopped running",
-      "start": 949,
-      "end": 964
-    },
-    {
-      "fact": "medication:0",
-      "quote": "naproxen 500 mg PO BID: 11/27/25-01/11/26, stopped",
-      "start": 240,
-      "end": 290
-    },
-    {
-      "fact": "medication:0:outcome",
-      "quote": "naproxen offered partial relief only",
-      "start": 697,
-      "end": 733
-    },
-    {
-      "fact": "medication:1",
-      "quote": "cyclobenzaprine 10 mg PO qHS: on it since 01/01/26",
-      "start": 293,
-      "end": 343
-    },
-    {
       "fact": "rehab:0:visit:2026-01-12",
-      "quote": "PT visit #6 today; prior visits 12/08/25, 12/15/25, 12/22/25, 12/29/25, 01/05/26",
-      "start": 389,
-      "end": 469
+      "quote": "visit 6, final",
+      "start": 81,
+      "end": 95
     },
     {
       "fact": "rehab:0:visits",
-      "quote": "PT x6 visits total, 12/08/25-01/12/26",
-      "start": 1468,
-      "end": 1505
+      "quote": "Total visits: 6 of 6 planned",
+      "start": 132,
+      "end": 160
     },
     {
       "fact": "rehab:0:outcome",
-      "quote": "PT resulted in no relief",
-      "start": 1869,
-      "end": 1893
+      "quote": "6 visits of skilled PT w/ no relief of sx",
+      "start": 1352,
+      "end": 1393
     },
     {
       "fact": "rehab:0:discharge_summary",
-      "quote": "PT discharge summary: d/c from PT 01/12/26",
-      "start": 1912,
-      "end": 1954
+      "quote": "d/c from PT 01/12/26",
+      "start": 1489,
+      "end": 1509
+    },
+    {
+      "fact": "onset",
+      "quote": "onset 11/24/25",
+      "start": 333,
+      "end": 347
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "no meaningful change over the course of care",
+      "start": 700,
+      "end": 744
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID was stopped 01/11/26",
+      "start": 880,
+      "end": 923
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID was stopped 01/11/26 (gave him partial relief only)",
+      "start": 880,
+      "end": 954
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS, started 01/01/26",
+      "start": 963,
+      "end": 1009
+    }
+  ],
+  "typos": [
+    {
+      "typo": "attendence",
+      "correct": "attendance"
     }
   ],
   "generation": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash",
-    "model_version": "gemini-3.8-flash",
-    "prompt_version": "note-writer-3",
-    "prompt_sha256": "5f62a5520ec9c4e64561b3b09b014be14300f3d85147c629f5ba50b026a3fc99",
-    "system_prompt_sha256": "e3b941d845d152c8ab1b52be573ba0e8a82d582e5f943b2bbce833062ebb0ffb",
-    "attempts": 2,
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-4",
+    "prompt_sha256": "9cc985d7b0f5807b47e1cee3afcac8807c6bfdca54cb791e376a355ebf3103b4",
+    "system_prompt_sha256": "c9520415c1b51fde37c87bfdb611ee9ae52125bbe230756c952e81e3e6a35136",
+    "attempts": 1,
     "usage": [
       {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 2939,
-        "output_tokens": 1278,
-        "thinking_tokens": 3469,
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 41.99
-      },
-      {
-        "step": "note_writer",
-        "provider": "gemini",
-        "model": "gemini-3.8-flash",
-        "model_version": "gemini-3.8-flash",
-        "input_tokens": 3736,
-        "output_tokens": 1223,
-        "thinking_tokens": 2976,
-        "attempts": 1,
-        "latency_s": 31.01
+        "latency_s": 0.0
       }
     ],
-    "generated_at": "2026-10-25T01:56:13+00:00"
+    "generated_at": "2026-10-25T02:29:00+00:00"
   },
   "auto_check": {
     "errors": 0

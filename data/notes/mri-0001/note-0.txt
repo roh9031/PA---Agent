@@ -1,26 +1,25 @@
-Primary Care Progress Note
-Date of Service: 11/27/25, 09:00-09:30
-Provider: Dr. Sofia Brennan, DO
+BRENNAN FAMILY MEDICINE - OFFICE VISIT
+DOS 11/27/25   Sofia Brennan, DO
 
-S:
-CC: Low back pain
-HPI: 45 yo male presents to clinic evaluating acute low back pain. pt notes LBP onset 11/24/25, 3 days ago. Describes acute LBP w/ radicular pain radiating down L leg. Pain 7/10 today. Symptoms impact daily functioning: pt cannot sit longer than 20 minutes at work, and endorses difficulty putting on shoes. Activity modification: pt stopped running due to symptoms. Denies fever, numbness, weakness, or bladder or bowel symptoms.
+CC: low back pain into L leg
 
-PMH: None significant.
-Meds: None.
-Allergies: NKDA.
-Social Hx: Educated to high school level. Reports work-related stress.
-ROS: Pertinent negatives documented in HPI; 10-system ROS otherwise noncontributory.
+S: 45yo M here w/ new LBP. Onset 11/24/25, so x3 days now - no clear trigger, woke up w/ it. Pain goes from low back down the L leg, back of thigh to calf, "like a hot wire". Rates 7/10 this AM. Sitting is the worst - says he can't sit more than about 20 min at work before he has to get up and walk around. Also difficulty putting his shoes on in the AM. Has stopped running for now (usually runs 3x/wk). Tried heat at home, nothing else.
+Denies fever, wt loss, B/B changes, saddle anesthesia. No numbness/tingling, no weakness. Denies trauma.
 
-O:
-Exam:
-Lumbar spine: TTP and moderate spasm over lumbar paraspinals, left greater than right. Lumbar flexion and extension are painful and limited. Positive straight-leg raise on the left.
-Neuro: Strength 5/5 bilaterally throughout lower extremities. Sensation intact. DTRs 2+ and symmetric. Normal gait.
+PMH: none signifcant
+Meds: none
+All: NKDA
+Soc: HS grad. some stress lately, nothing new.
 
-A:
-Acute low back pain with radicular symptoms.
+O: NAD, moves carefully getting onto table.
+Back - TTP L lumbar paraspinals w/ spasm, flexion painful/limited, ext ok-ish.
+SLR + on L, neg on R.
+Neuro: 5/5 bilat LE, DTR 2+ = bilat, sensation intact to LT, gait nl.
+
+A: acute LBP w/ L-sided radicular pain
 
 P:
-- New prescription: naproxen 500 mg PO BID with meals.
-- Discussed posture and gentle movement.
-- f/u in 2-3 weeks, return sooner prn worsening pain.
+- naproxen 500 mg PO BID w/ food, start today
+- activity as tol, avoid prolonged sitting, heat prn
+- if not improving consider PT referal
+- f/u 2-3 wks / sooner prn

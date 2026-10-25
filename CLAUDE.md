@@ -228,9 +228,20 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   `{fact, quote, start, end}`, provider / model / prompt version / prompt hash / usage). **Notes are not
   reproducible: an existing note is never regenerated without `--force`;** rerunning without it only
   re-embeds the saved text (needed after every rebuild, which empties the slots).
+- **Writing notes in a Claude Code session (no API quota):** `note_writer <case> --force --drafts-dir DIR
+  [--print-prompts]` reads `DIR/<case>/note-N.json` (`{note_text, evidence, typos}`; attempt k is
+  `note-N.<k>.json`) instead of calling the API. A missing draft writes the exact prompt the API would
+  get to `note-N[.k].prompt.txt` and exits 3; write the draft from that prompt and rerun (drafts are
+  files, so earlier slots are re-checked at no cost). Everything else is shared: auto-check, retry
+  feedback, saving, provenance (provider `claude-code-session`, `--session-model`), embedding. Keep
+  drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001 (prompt
+  `note-writer-4`) was written this way.
 - `python -m data.generators.auto_check <case_id>`: evidence quotes verbatim and stating their fact;
   numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only
-  content; no note negates a spec finding; discharge summaries and conflicts as specified.
+  content; no note negates a spec finding; discharge summaries and conflicts as specified; no pasted
+  briefing wording ("(91 days)", "on it since", "ADLs:", "->", lists of every visit date, CPT /
+  billing lines); declared typos real and never in a drug name or number. Warnings: a note over 800
+  characters with no typos, and (without copy_forward) a long sentence repeated from an earlier note.
   `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
 - Write notes one case at a time and have them reviewed before doing more (mri-0001 first).
 

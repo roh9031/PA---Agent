@@ -42,6 +42,8 @@ SPECIALTY_TEXT = {
     "physiatry": "physiatry", "emergency_medicine": "emergency medicine",
     "chiropractic": "chiropractic", "other": "a specialist",
 }
+MRI_STUDY = {"72148": "MRI L-spine w/o contrast", "72149": "MRI L-spine w/ contrast",
+             "72158": "MRI L-spine w/o and w/ contrast"}
 SHORT_SPECIALTY = {
     "pcp": "PCP", "rheumatology": "rheum", "orthopedics": "ortho", "pain_management": "pain mgmt",
     "neurology": "neuro", "neurosurgery": "neurosurg", "physiatry": "PM&R",
@@ -85,7 +87,7 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
     "cauda_equina": (r"cauda equina|(?-i:CES)\b", {"cauda_equina_syndrome"}, set()),
     "weakness": (r"weak|foot ?drop|paresis|(?<![\d/])[0-4][+-]? ?/ ?5(?![\d/])",
                  {"muscle_weakness"}, set()),
-    "sensory_loss": ((r"numb|sensory (?:loss|deficit|change)|(?:decreased|diminished|reduced|altered|"
+    "sensory_loss": ((r"numb(?!er)|sensory (?:loss|deficit|change)|(?:decreased|diminished|reduced|altered|"
                      r"loss of) (?:sensation|light touch|pinprick)|hypoesthes|hypesthes|paresthes|"
                      r"anesthesia|tingl"),
                      {"sensory_loss_severe_persistent_or_progressive", "saddle_anesthesia"}, set()),
@@ -191,7 +193,7 @@ def ago(then: date, now: date) -> str:
     if n < 14:
         return f"{n} days ago"
     weeks = n / 7
-    return f"~{round(weeks)} wks ago ({n} days)"
+    return f"~{round(weeks)} wks ago"
 
 
 def documented_in(f: dict) -> list[str]:
@@ -296,10 +298,10 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
     if when > onset + timedelta(days=21) or slot["order_visit"]:
         course = {"improving": "improving", "unchanged": "unchanged, not improving",
                   "worsening": "worsening"}[ep["symptom_course"]]
-        out.append(_fact("symptom_course", f"sx despite tx: {course}",
+        out.append(_fact("symptom_course", f"course despite treatment: {course}",
                          slot["order_visit"],
                          {"any": [{"improving": r"improv|better",
-                                   "unchanged": r"unchanged|no (?:improv|change|better)|"
+                                   "unchanged": r"unchanged|\bno\b.{0,20}(?:improv|change|better)|"
                                                 r"not (?:improv|better)|persist|same|"
                                                 r"plateau|fail",
                                    "worsening": r"wors|progress|increas"}[ep["symptom_course"]]]}))
@@ -339,7 +341,7 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
                              med_check))
         else:
             status = (f"{us(start)}-{us(end)}, stopped" if end <= when
-                      else f"on it since {us(start)}")
+                      else f"started {us(start)}, ongoing")
             out.append(_fact(f"medication:{i}", f"{t['name']}: {status}",
                              slot["order_visit"] or (hist_required and kind != "rehab_initial"),
                              med_check))
@@ -375,8 +377,8 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
     out += _chart_facts(spec, slot, when, only_related=kind == "procedure")
 
     if slot["order_visit"]:
-        out.append(_fact("mri_order", f"plan: MRI L-spine (CPT {spec['cpt']}), prior auth "
-                         "requested", True, {"all": [r"MRI"]}))
+        study = MRI_STUDY.get(spec["cpt"], "MRI lumbar spine")
+        out.append(_fact("mri_order", f"plan: {study}, prior auth requested", True, {"all": [r"MRI"]}))
     return out
 
 
@@ -406,7 +408,7 @@ def _rehab_facts(spec: dict, slot: dict, when: date, c: int, course: dict) -> li
     if own and when in visits:
         n = visits.index(when) + 1
         label = "IE (visit 1)" if n == 1 else f"visit #{n}"
-        prior = f"; prior visits {', '.join(us(v) for v in done[:-1])}" if n > 1 else ""
+        prior = f"; course began {us(done[0])}" if n > 1 else ""
         out.append(_fact(f"rehab:{c}:visit:{when.isoformat()}",
                          f"{short} {label} at this visit{prior}", True,
                          {"number": n} if n > 1 else {"any": [r"eval|initial|IE\b"]}))

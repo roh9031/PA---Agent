@@ -17,8 +17,10 @@ and reports, per note and per case:
 - discharge summary: a PT / chiropractic discharge summary is mentioned only if the spec has one;
 - conflicts: each documentation.conflicts value appears in a note of each source it names;
 - laterality: no radiating pain on the wrong side;
-- realism: no pasted briefing wording ("before this note", "visit 1 of the course"), and a long note
-  uses some clinical shorthand.
+- realism: no pasted briefing wording ("before this note", "(91 days)", "on it since", lists of
+  every visit date, CPT / billing lines), a long note uses some clinical shorthand, declared typos
+  are real and never in a drug name or number (warning if a note over 800 characters has none), and
+  without copy_forward no long sentence repeats from an earlier note (warning).
 
 Usage:
     python -m data.generators.auto_check mri-0001 [...]     # exit 1 if any error
@@ -70,9 +72,9 @@ AGE_RX = re.compile(r"\b(\d{1,3})\s?(?:yo|y/o|y\.o\.|yr old|year old|-year-old|y
                     r"yo\s?[MF])\b", re.IGNORECASE)
 MG_RX = re.compile(r"\b(\d+(?:\.\d+)?)\s?mg\b", re.IGNORECASE)
 COUNT_RX = [
-    re.compile(r"\b(\d{1,2})\s(?:total\s)?(?:PT\s|physical therapy\s|therapy\s|chiro(?:practic)?\s|"
-               r"rehab\s|treatment\s)?(?:visits?|sessions?|treatments?|appts?|appointments?)\b",
-               re.IGNORECASE),
+    re.compile(r"(?<![/\d])\b(\d{1,2})[ \t](?:total[ \t])?(?:PT[ \t]|physical therapy[ \t]|"
+               r"therapy[ \t]|chiro(?:practic)?[ \t]|rehab[ \t]|treatment[ \t])?"
+               r"(?:visits?|sessions?|treatments?|appts?|appointments?)\b", re.IGNORECASE),
     re.compile(r"\b(?:PT|physical therapy|therapy|chiro(?:practic)?|visits?|sessions?)\s?(?:x|×)"
                r"\s?(\d{1,2})\b(?!\s?(?:/|per|wk|week|day|min|rep|set|sec))", re.IGNORECASE),
 ]
@@ -121,13 +123,19 @@ BRIEFING = re.compile(r"before this note|functional limitation \(ADLs\)|of the c
                       r"pain score today|earlier pain score|symptom course despite|taking since|"
                       r"result of (?:physical therapy|chiropractic)|this note IS|"
                       r"for this back pain|course finished|started today\b(?! )|"
-                      r"new Rx this visit|response NOT documented", re.IGNORECASE)
+                      r"new Rx this visit|response NOT documented|"
+                      r"\(\d+ days?\)|on it since|sx despite tx|still taking|"
+                      r"(?:\d{1,2}/\d{1,2}/\d{2,4},\s*){3,}\d{1,2}/\d{1,2}/\d{2,4}|"
+                      r"\bCPT\b|\bbill(?:ed|ing)\b|\bADLs:|activity mod:|course despite treatment|"
+                      r"\w ?-> ?\w|background meds", re.IGNORECASE)
 # shorthand used in running text (section headers like HPI / ROS and sigs like BID don't count); a
 # long note with almost none of it reads as written by a machine
 SHORTHAND = re.compile(r"\b(?:pt|hx|w/o?|d/c|f/u|s/p|c/o|LBP|HEP|NSAIDs?|bilat|LE|SLR|DTRs?|"
                        r"sx|tx|yo|y/o|prn|RTC|pt's|wks?|mos?|bc|d/t|c/w|"
                        r"neg|pos|ther ex|abd|lumb|L-?spine|eval)(?![\w])|\bx ?\d", re.IGNORECASE)
 MIN_SHORTHAND = 4  # distinct forms, in notes over 600 characters
+TYPO_MIN_CHARS = 800  # a note this long with no declared typo gets a warning
+SHARED_SENTENCE = 50  # identical sentences this long in two notes get a warning (no copy_forward)
 
 
 def problem(check: str, message: str, note: str | None = None, severity: str = "error") -> dict:
@@ -282,8 +290,29 @@ def check_note(spec: dict, note: dict, permitted: dict | None = None) -> list[di
         out.append(problem("too_clean", f"only {len(forms)} kinds of clinical shorthand "
                            f"({sorted(forms)}); real notes use abbreviations (pt, hx, w/, f/u, ...)",
                            name))
+    out += check_typos(spec, slot, text, meta.get("typos", []))
     out += check_numbers(spec, slot, ctx, text, when, facts)
     out += check_content(spec, slot, text, when, permitted)
+    return out
+
+
+def check_typos(spec: dict, slot: dict, text: str, typos: list[dict]) -> list[dict]:
+    """Declared typos must be real (in the note, differ from the intended word) and must not touch
+    a drug name or a number; a long note with none gets a warning."""
+    name, out = slot["slot_id"], []
+    drugs = set(DRUGS) | {nf._drug(t["name"]) for t in spec["medication_trials"]}
+    for x in typos:
+        typo, correct = x.get("typo", ""), x.get("correct", "")
+        if not typo or not re.search(rf"(?<!\w){re.escape(typo)}(?!\w)", text):
+            out.append(problem("typo", f"declared typo {typo!r} is not in the note", name))
+        elif typo.lower() == correct.lower():
+            out.append(problem("typo", f"declared typo {typo!r} equals its correction", name))
+        elif re.search(r"\d", typo + correct) or correct.lower() in drugs:
+            out.append(problem("typo", f"typo {typo!r} touches a number or drug name ({correct!r})",
+                               name))
+    if len(text) > TYPO_MIN_CHARS and not typos:
+        out.append(problem("typo", f"a {len(text)}-character note with no typos", name,
+                           severity="warning"))
     return out
 
 
@@ -436,6 +465,8 @@ def check_case(spec: dict, notes: list[dict]) -> dict:
                 value = c["values"][k] if k < len(c.get("values", [])) else "unquantified"
                 problems.append(problem("conflict", f"conflict {j} ({c['fact']}) value {value!r} "
                                         f"does not appear in any {src}"))
+    if "copy_forward" not in spec["documentation"]["doc_style"]:
+        problems += shared_sentences(notes)
     if "copy_forward" in spec["documentation"]["doc_style"]:
         texts = [n["text"] for n in notes]
         if not any(_shares_block(texts[i], texts[:i]) for i in range(1, len(texts))):
@@ -445,6 +476,25 @@ def check_case(spec: dict, notes: list[dict]) -> dict:
     return {"case_id": spec["case_id"], "notes": len(notes),
             "evidence_quotes": sum(len(n["meta"]["evidence"]) for n in notes),
             "errors": len(errors), "warnings": len(problems) - len(errors), "problems": problems}
+
+
+def _sentences(text: str) -> list[str]:
+    text = re.sub(r'"[^"\n]*"', " ", text)  # direct patient quotes may repeat
+    return [_clean(s) for s in re.split(r"[.;!?\n]+", text) if len(_clean(s)) >= SHARED_SENTENCE]
+
+
+def shared_sentences(notes: list[dict]) -> list[dict]:
+    """Warnings for long sentences repeated word for word from an earlier note."""
+    out, seen = [], {}
+    for n in notes:
+        name = n["meta"]["slot"]["slot_id"]
+        for s in _sentences(n["text"]):
+            key = s.lower()
+            if key in seen and seen[key] != name:
+                out.append(problem("shared_sentence", f"repeats a sentence from {seen[key]}: {s!r}",
+                                   name, severity="warning"))
+            seen.setdefault(key, name)
+    return out
 
 
 def _shares_block(text: str, earlier: list[str], size: int = 80) -> bool:

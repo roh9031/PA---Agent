@@ -48,7 +48,7 @@ def case(tmp_path) -> dict:
 
 def chart(text: str) -> str:
     """The briefing text with its non-clinical wording dropped, as a writer must."""
-    return ac.BRIEFING.sub("", text.replace("Response to ", "").replace("Result of ", ""))
+    return ac.BRIEFING.sub("", text.replace(" -> ", ": "))
 
 
 def echo_note(system: str, prompt: str, schema: dict) -> dict:
@@ -278,3 +278,98 @@ def test_committed_notes_pass_auto_check(case_dir):
     spec = spec_of(case_dir.name)
     report = ac.check_case(spec, ac.load_notes(case_dir))
     assert report["errors"] == 0, ac.render(report)
+
+
+# --- notes written in a Claude Code session (--drafts-dir) ---------------------------------------
+
+def session_run(case: dict, drafts: pathlib.Path, **kw):
+    return nw.run_case("mri-1001", force=kw.get("force", True), max_attempts=3, dry_run=False,
+                       scenarios=case["scen"], built_dir=case["built"], notes_dir=case["notes"],
+                       client=nw.SessionDrafts(drafts, "claude-test-model"), log=lambda *a: None)
+
+
+def prompt_of(path: pathlib.Path) -> str:
+    return path.read_text(encoding="utf-8").split("=== USER ===\n", 1)[1].removesuffix("\n")
+
+
+def test_session_drafts_share_the_api_pipeline(case, tmp_path):
+    drafts = tmp_path / "drafts"
+    for i in range(5):  # each run stops at the first slot without a draft and writes its prompt
+        with pytest.raises(nw.DraftNeeded) as e:
+            session_run(case, drafts)
+        assert e.value.path == drafts / f"note-{i}.json"
+        draft = echo_note("", prompt_of(e.value.prompt_path), {})
+        e.value.path.write_text(json.dumps(draft | {"typos": []}), encoding="utf-8")
+    r = session_run(case, drafts)
+    assert r["written"] == r["embedded"] == 5
+    notes = ac.load_notes(case["notes"] / "mri-1001")
+    gen = notes[0]["meta"]["generation"]
+    assert (gen["provider"], gen["model"], gen["attempts"]) == (
+        "claude-code-session", "claude-test-model", 1)
+    assert gen["prompt_version"] == nw.PROMPT_VERSION and len(gen["prompt_sha256"]) == 64
+    # the prompt a draft was written from is exactly what the API would have been sent
+    assert gen["prompt_sha256"] == nw.sha256(nw.SYSTEM + "\n\n" + prompt_of(drafts /
+                                                                          "note-0.prompt.txt"))
+    bundle = json.loads((case["built"] / "mri-1001.json").read_text(encoding="utf-8"))
+    assert fb.empty_note_slots(bundle) == []
+
+
+def test_a_failed_session_draft_asks_for_the_next_attempt_with_feedback(case, tmp_path):
+    drafts = tmp_path / "drafts"
+    with pytest.raises(nw.DraftNeeded) as e:
+        session_run(case, drafts)
+    bad = echo_note("", prompt_of(e.value.prompt_path), {})
+    bad["note_text"] += "Pt fell last week.\n"
+    (drafts / "note-0.json").write_text(json.dumps(bad), encoding="utf-8")
+    with pytest.raises(nw.DraftNeeded) as e:
+        session_run(case, drafts)
+    assert e.value.path == drafts / "note-0.2.json"
+    retry = prompt_of(e.value.prompt_path)
+    assert "YOUR PREVIOUS DRAFT WAS REJECTED" in retry and "'fell'" in retry
+    good = echo_note("", prompt_of(drafts / "note-0.prompt.txt"), {})
+    (drafts / "note-0.2.json").write_text(json.dumps(good), encoding="utf-8")
+    with pytest.raises(nw.DraftNeeded) as e:
+        session_run(case, drafts)
+    assert e.value.path == drafts / "note-1.json"
+    meta = ac.load_notes(case["notes"] / "mri-1001")[0]["meta"]
+    assert meta["generation"]["attempts"] == 2
+
+
+def test_cli_drafts_dir_exits_3_and_prints_prompts(case, tmp_path, capsys):
+    drafts = tmp_path / "drafts"
+    code = nw.main(["mri-1001", "--force", "--drafts-dir", str(drafts), "--print-prompts",
+                    "--scenarios-dir", str(case["scen"]), "--built-dir", str(case["built"]),
+                    "--notes-dir", str(case["notes"])])
+    out = capsys.readouterr().out
+    assert code == 3 and "=== SYSTEM ===" in out and "NOTE TO WRITE: PCP progress note" in out
+    assert (drafts / "mri-1001" / "note-0.prompt.txt").exists()
+
+
+def test_auto_check_review_rules():
+    spec = spec_of("mri-0001")
+    s = slot(spec, 7)
+    for artifact in ("LBP onset 11/24/25, ~13 wks ago (91 days).", "on it since 01/01/26.",
+                     "sx despite tx unchanged.", "MRI L-spine (CPT 72148).",
+                     "PT 12/08/25, 12/15/25, 12/22/25, 12/29/25.", "ADLs: difficulty lifting.",
+                     "ibuprofen -> no relief.", "Meds: background meds none."):
+        assert "pasted_briefing" in problems(spec, s, artifact), artifact
+    assert "pasted_briefing" not in problems(spec, s, "MRI L-spine w/o contrast, PT x6.")
+    long = "pt w/ LBP, hx neg, f/u prn. " + "Pateint tolerates sitting poorly at work. " * 25
+
+    def typo_problems(typos):
+        meta = {"slot": s, "patient": CTX, "evidence": [], "typos": typos}
+        return [p for p in ac.check_note(spec, {"text": long, "meta": meta})
+                if p["check"] == "typo"]
+    assert [p["severity"] for p in typo_problems([])] == ["warning"]
+    assert typo_problems([{"typo": "Pateint", "correct": "Patient"}]) == []
+    assert typo_problems([{"typo": "Pateint", "correct": "naproxen"}])[0]["severity"] == "error"
+    assert typo_problems([{"typo": "zzz", "correct": "z"}])[0]["severity"] == "error"
+
+
+def test_shared_sentences_warn_unless_copy_forward():
+    a = {"text": 'Pt reports he cannot tolerate sitting through a full shift at the office. "my back '
+                 'is killing me at work every single day"', "meta": {"slot": {"slot_id": "n0"}}}
+    b = {"text": 'Pt reports he cannot tolerate sitting through a full shift at the office. Also '
+                 '"my back is killing me at work every single day"', "meta": {"slot": {"slot_id": "n1"}}}
+    got = ac.shared_sentences([a, b])
+    assert len(got) == 1 and got[0]["severity"] == "warning" and got[0]["note"] == "n1"
