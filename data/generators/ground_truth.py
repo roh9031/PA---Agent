@@ -30,7 +30,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-GROUND_TRUTH_VERSION = "1.4"
+GROUND_TRUTH_VERSION = "1.5"
 
 MET, NOT_MET, INSUFFICIENT = "MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"
 
@@ -125,10 +125,32 @@ def _validate(spec: dict) -> None:
         if fact != "rehab_visits_unquantified" and primary not in values:
             raise ValueError(f"{cid}: conflict {fact}: the spec's own value {primary!r} must be one "
                              f"of {values} (it is what the builder writes to FHIR)")
+        care = _first_care(spec)
+        if fact == "onset_days_before_request" and care is not None and primary < care:
+            raise ValueError(f"{cid}: conflict {fact}: the spec's own onset ({primary} d) postdates "
+                             f"documented care ({care} d); the spec's value must be the true onset")
 
 
 def _conflicts(spec: dict) -> list[dict]:
     return spec.get("documentation", {}).get("conflicts", [])
+
+
+def _first_care(spec: dict) -> int | None:
+    """Days before the request of the earliest documented care for the episode: an evaluation, a
+    medication start or a rehab visit (None if there is none)."""
+    days = ([e["days_before_request"] for e in spec["evaluations"]]
+            + [m["start_days_before_request"] for m in spec["medication_trials"]]
+            + [v for r in spec["rehab_courses"] for v in r["visits_days_before_request"]])
+    return max(days, default=None)
+
+
+def _resolvable(spec: dict, c: dict) -> list:
+    """Conflict values a careful reader can rule out from the rest of the chart (ADR 0009): an onset
+    later than documented care for the same episode is impossible, so it is a charting error."""
+    care = _first_care(spec)
+    if c["fact"] != "onset_days_before_request" or care is None:
+        return []
+    return [v for v in c["values"] if v < care]
 
 
 def _in_window(course: dict) -> list[int]:
@@ -178,21 +200,27 @@ def _variant(spec: dict, c: dict, value) -> dict:
 
 def _resolve_conflicts(spec: dict, cfg: GroundTruthConfig, c1_components: dict, criteria: dict,
                        why: list[str]) -> list[str]:
-    """Apply ADR 0009 in place: a conflicting fact whose values lead to different results makes its own
-    criterion step INSUFFICIENT_EVIDENCE. Returns the flags (one per conflict, changed or not)."""
+    """Apply ADR 0009 in place: a conflicting fact whose plausible values lead to different results
+    makes its own criterion step INSUFFICIENT_EVIDENCE; a value the chart itself rules out (an onset
+    after documented care) is not plausible. Returns the flags (one per conflict, changed or not)."""
     flags = []
     for c in _conflicts(spec):
         flags.append(_flag(c))
         if c["fact"] == "rehab_visits_unquantified":
             continue  # applied inside 1(a) (see _criterion_1)
+        ruled_out = _resolvable(spec, c)
+        values = [v for v in c["values"] if v not in ruled_out]
         if c["fact"] == "finding_present":
-            results = {v: _criteria_2_to_10(_variant(spec, c, v), [])["C2"] for v in c["values"]}
+            results = {v: _criteria_2_to_10(_variant(spec, c, v), [])["C2"] for v in values}
             target = "C2"
         else:
             key = CONFLICT_C1_COMPONENT[c["fact"]]
-            results = {v: _criterion_1(_variant(spec, c, v), cfg, [])[1][key] for v in c["values"]}
+            results = {v: _criterion_1(_variant(spec, c, v), cfg, [])[1][key] for v in values}
             target = f"C1 {key}"
         shown = ", ".join(f"{v} -> {r}" for v, r in results.items())
+        if ruled_out:
+            shown += "; " + ", ".join(f"{v} postdates documented care from {_first_care(spec)} d, "
+                                      "resolvable" for v in ruled_out)
         if len(set(results.values())) > 1:
             if target == "C2":
                 criteria["C2"] = INSUFFICIENT
@@ -201,8 +229,10 @@ def _resolve_conflicts(spec: dict, cfg: GroundTruthConfig, c1_components: dict, 
             why.append(f"Conflicting documentation on {c['fact']} ({shown}): {target} -> "
                        f"{INSUFFICIENT} (ADR 0009)")
         else:
-            why.append(f"Conflicting documentation on {c['fact']} ({shown}): same result either "
-                       "way, flagged only (ADR 0009)")
+            how = ("resolved from the chart" if len(values) == 1 else
+                   "same result for every plausible value" if ruled_out else "same result either way")
+            why.append(f"Conflicting documentation on {c['fact']} ({shown}): {how}, flagged only "
+                       "(ADR 0009)")
     return flags
 
 
@@ -348,9 +378,28 @@ def _criteria_2_to_10(spec: dict, why: list[str]) -> dict[str, str]:
     if NON_NEUROLOGICAL_URINARY in present:
         why.append("C2 urinary symptoms with a documented non-neurological cause are not an "
                    "objective neurological deficit (ADR 0008)")
+    # name the findings each red-flag criterion looked at, so an author can check them against the PDF
+    relevant = {
+        "C3": {"suspected_malignancy"} | C3_SUPPORT, "C4": C4_FINDINGS, "C5": {"lumbar_trauma"},
+        "C6": {"suspected_spinal_infection"} | C6_SUPPORT,
+        "C7": {"prior_lumbar_surgery", "significant_new_postop_symptoms"} | C7_SUPPORT_ANY_TIME,
+        "C8": {"radiologic_spondylolysis_or_spondylolisthesis", "neurogenic_claudication"},
+        "C9": {"radiologic_spinal_stenosis", "neurogenic_claudication"} | C9_SUPPORT,
+        "C10": C10_FINDINGS,
+    }
+    context = {
+        "C3": f"pain type {spec['episode']['pain_type']}",
+        "C5": f"trauma {', '.join(f'{d} d' for d in days('lumbar_trauma'))} ago "
+              f"(need <= {TRAUMA_DAYS})",
+        "C7": f"surgery {', '.join(f'{d} d' for d in days('prior_lumbar_surgery'))} ago",
+        "C8": f"latest pain {latest_pain}/10 (need >= {MIN_SIGNIFICANT_PAIN})",
+    }
     for cid in ("C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10"):
-        if met[cid]:
-            why.append(f"{cid} red-flag criterion -> {MET}")
+        hits = sorted(present & relevant[cid])
+        if hits:
+            extra = f"; {context[cid]}" if cid in context else ""
+            why.append(f"{cid} red-flag criterion: {', '.join(hits)}{extra} -> "
+                       f"{MET if met[cid] else NOT_MET}")
     if not any(met.values()):
         why.append(f"C2-C10: no qualifying red-flag findings -> {NOT_MET}")
     return {cid: MET if ok else NOT_MET for cid, ok in met.items()}

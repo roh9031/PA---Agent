@@ -55,7 +55,8 @@ def echo_note(system: str, prompt: str, schema: dict) -> dict:
     """A fake LLM that charts each MUST fact as one line and quotes it."""
     must = [(fid, chart(text)) for fid, kind, text in FACT_LINE.findall(prompt) if kind == "MUST"]
     lines = [f"{text}." for _, text in must]
-    return {"note_text": "Note\n" + "\n".join(lines) + "\nROS: denies fever, chills.\n"
+    author = re.search(r"^Author: (?:Dr\. )?(.+?),", prompt, re.MULTILINE).group(1)
+    return {"note_text": f"Note - {author}\n" + "\n".join(lines) + "\nROS: denies fever, chills.\n"
                          "pt hx w/ LBP, f/u prn, bilat LE ok.\n",
             "evidence": [{"fact": fid, "quote": text} for fid, text in must]}
 
@@ -173,6 +174,21 @@ def test_patient_context_drops_criterion_topics_and_employment():
     assert ctx["medications"] == ["lisinopril 10 MG Oral Tablet"]
 
 
+def test_a_from_base_condition_stays_in_the_patient_context_even_if_synthea_abated_it():
+    bundle = {"entry": [
+        {"fullUrl": "urn:uuid:p", "resource": {"resourceType": "Patient", "gender": "female",
+                                               "birthDate": "1970-01-01"}},
+        {"fullUrl": "urn:uuid:c", "resource": {
+            "resourceType": "Condition", "onsetDateTime": "2020-06-22T00:00:00Z",
+            "abatementDateTime": "2024-01-19T00:00:00Z",
+            "code": {"text": "Rheumatoid arthritis (disorder)"}}}]}
+    spec = {"chart_data": {"history": [{"from_base": "rheumatoid_arthritis"}]}}
+    assert nw.patient_context(spec, bundle, date(2026, 9, 2))["problems"] == ["Rheumatoid arthritis"]
+    assert nw.patient_context({}, bundle, date(2026, 9, 2))["problems"] == []
+    assert "inflammatory" in nf.permitted_topics(spec_of("mri-0102"),
+                                                 nf.day(spec_of("mri-0102"), 20))
+
+
 # --- auto_check ----------------------------------------------------------------------------------
 
 def spec_of(case_id: str) -> dict:
@@ -196,7 +212,7 @@ def problems(spec: dict, s: dict, text: str, ctx: dict = CTX) -> dict[str, list[
     out: dict[str, list[str]] = {}
     for p in ac.check_note(spec, {"text": text, "meta": {"slot": s, "patient": ctx,
                                                          "evidence": []}}):
-        if p["check"] != "required_fact":
+        if p["check"] not in ("required_fact", "author"):
             out.setdefault(p["check"], []).append(p["message"])
     return out
 
@@ -422,3 +438,61 @@ def test_a_conflicting_onset_after_the_start_of_care_is_a_charted_field_not_a_du
     assert fact["required"] and "onset date field" in fact["text"] and "ago" not in fact["text"]
     ie = slot(spec, 48, source="pt_note", kind="rehab_initial")
     assert not any(f["id"].startswith("conflict:") for f in nf.facts_for(spec, ie, CTX))
+
+
+def test_durations_written_without_a_space_are_checked():
+    spec = spec_of("mri-0002")  # onset 21 d before the request; first visit 18 d before
+    s = slot(spec, 18)
+    assert "duration" in problems(spec, s, "LBP x9 days, midline.")
+    assert "duration" not in problems(spec, s, "LBP x3 days, midline.")
+    assert "duration" not in problems(spec, s, "ibuprofen 600 mg PO TID w/ food x2 wks")
+
+
+def test_a_notes_source_conflict_puts_the_other_count_in_every_note():
+    spec = spec_of("mri-0008")  # FHIR: 6 PT visits; every note: 2
+    pt = slot(spec, 35, source="pt_note", kind="rehab_discharge")
+    facts = {f["id"]: f for f in nf.facts_for(spec, pt, CTX)}
+    assert facts["conflict:0:1"]["check"] == {"number": 2}
+    assert not any(k.startswith("rehab:0:visit:") for k in facts)  # never "visit #6"
+    pcp = slot(spec, 6, order_visit=True)
+    assert "conflict:0:1" in {f["id"] for f in nf.facts_for(spec, pcp, CTX)}
+    assert "visit_count" in problems(spec, pcp, "PT x6 visits, no relief.")
+    assert "visit_count" not in problems(spec, pcp, "PT x2 visits, no relief.")
+
+
+
+def test_a_note_must_name_its_author():
+    spec = spec_of("mri-0002")
+    s = slot(spec, 18) | {"author": {"name": "Rosa Iglesias", "credential": "RN",
+                                     "specialty": "Outpatient nursing"}}
+    note = {"meta": {"slot": s, "patient": CTX, "evidence": []}}
+    checks = {p["check"] for p in ac.check_note(spec, note | {"text": "Pain 6/10. D. Okafor RN"})}
+    assert "author" in checks
+    checks = {p["check"] for p in ac.check_note(spec, note | {"text": "Pain 6/10. R. Iglesias RN"})}
+    assert "author" not in checks
+
+
+def test_checker_false_positives_found_writing_the_exemplar_notes():
+    def hits(text):
+        return {(t, neg) for t, _, _, neg in nf.topic_hits(text)}
+    # the study name negates nothing; a bullet on the next line is not a trailing "-"
+    assert ("lesion", False) in hits("MRI L-spine w/o contrast ordered to characterize the L2 lesion")
+    assert ("stenosis", False) in hits("severe L4-L5 central stenosis\n- naproxen 500 mg PO BID")
+    assert ("lesion", True) in hits("no lesion seen")
+    # an epidural abscess is an infection, the anesthetic is not sensory loss
+    assert {t for t, _ in hits("concern for epidural abscess")} == {"infection"}
+    assert hits("Anesthesia: general endotracheal. Placed under general anesthesia.") == set()
+    assert ("sensory_loss", True) in hits("saddle anesthesia: neg")
+    # the C9 sign in its usual phrasings
+    for s in ("pain worse w/ standing", "worse with prolonged standing",
+              "lumbar extension reproduces her leg pain"):
+        assert "extension_pain" in {t for t, _ in hits(s)}, s
+    # lab concentrations are not drug doses
+    assert [m.group(0) for m in ac.MG_RX.finditer("CRP 14 mg/L, naproxen 500 mg")] == ["500 mg"]
+
+
+def test_a_note_dated_before_the_episode_knows_nothing_about_it():
+    spec = spec_of("mri-0105")  # laminectomy 250 d before the request, onset 18 d
+    op = slot(spec, 250, kind="procedure", source="spine_surgery_note")
+    ids = {f["id"] for f in nf.facts_for(spec, op, CTX)}
+    assert not ids & {"pain_character", "symptom_course", "adl:0", "activity_modification:0"}

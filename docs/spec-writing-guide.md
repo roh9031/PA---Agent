@@ -15,11 +15,23 @@ into clinical notes. **The spec is the truth.** Nobody ever types an answer.
 
 ## 1. How to write a spec
 
+**Team rule: never push to `main`.** GitHub has no branch protection on this repo, so nothing stops a
+push; the rule is ours to keep. Every change, spec or code, goes through a pull request.
+
 **During the sprint**, each author writes specs on their own branch and opens a pull request with
-**unassigned** specs; **P3 approves every spec PR**. After merge, **the repo owner runs the batch**
-(base patients, final labels, build) and commits the results to `main`. That split keeps two authors on
-different branches from locking the same patient, and authors need no Synthea data: steps 1-9 run on a
-plain checkout. (Until the sprint starts, the repo owner commits directly to `main`.)
+**unassigned** specs. **Each spec PR needs one approval from the author's review partner** (pairs below)
+and green tests before it merges. **P3 remains the contact for policy questions** (what the PDF means,
+a label you think is wrong). After merge, **the repo owner runs the batch** (base patients, final labels,
+build) and commits the results. That split keeps two authors on different branches from locking the
+same patient, and authors need no Synthea data: steps 1-10 run on a plain checkout. Step-by-step
+commands for a first-time author: `docs/teammate-quickstart.md`.
+
+| Review pair | |
+|---|---|
+| P1 and P2 | each approves the other's spec PRs |
+| P3 and P4 | |
+| P5 and P6 | |
+| P7 and P8 | |
 
 1. **Branch from `main`:** `git switch main && git pull && git switch -c specs/p2-boundaries`.
 2. **Copy your pack's starting spec** (see section 4) to the next free ID in your range:
@@ -33,7 +45,9 @@ plain checkout. (Until the sprint starts, the repo owner commits directly to `ma
    `base_patient.age_range` (it must not cross 13). For a boundary pair, the two specs differ in exactly
    one value.
 4. **Write the description** (one sentence: exactly what this spec tests) **and the tags** (section 3).
-5. **Validate:** `python scripts/validate_schemas.py` (checks every spec against the schema).
+5. **Validate:** `python scripts/validate_schemas.py` (checks every spec against the schema), then
+   `python scripts/check_build.py` (dry-runs the builder on a test patient: notes_count, the 14-day
+   order rule, exam findings without a visit, unverified drugs).
 6. **Preview the answer key:** `python -m data.generators.ground_truth --preview data/scenarios/mri-2001.json`,
    then **read the explanation it prints**. It uses `age_range` because no patient is assigned yet, is
    marked PREVIEW, and never writes to the file. If the decision is not what you intended, fix the story
@@ -42,12 +56,23 @@ plain checkout. (Until the sprint starts, the repo owner commits directly to `ma
    it checks your tags against the preview).
 8. **Mark about 20% as dev** (about 3 of your 15) with `"split": "dev"`; the rest are `"test"` and stay
    blind until evaluation.
-9. **Open a PR into `main`** with your unassigned specs (no `expected`, no `patient_file`), run the
-   tests (`pytest -q`), and request **P3** as reviewer. P3 checks each spec against the policy PDF.
-10. **After merge, the repo owner runs the batch:** `python scripts/run_batch.py` assigns and locks a base
+9. **Self-check against the policy PDF (required, before every PR).** Open
+   `policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf` at the criterion your spec
+   tests and, for each spec, confirm: (a) every line of the preview explanation that decides the answer
+   matches the PDF's wording and threshold ("> 6 weeks", "at least 3 visits", "<= 3", "within the last
+   3 months"...); (b) the finding names you used mean what the PDF means (a limp is not a gait
+   abnormality, ADR 0007); (c) for a boundary or decoy, the deciding value is on the side of the line
+   you intended; (d) for a conflict trap, it is fair (section 5a). Write one line per spec in the PR
+   description, e.g. `mri-2001: C1 duration, PDF criterion 1 "> 6 weeks", 43 d -> MET, checked`. If
+   the PDF and the answer key seem to disagree, stop and ask P3 before opening the PR.
+10. **Open a PR into `main`** with your unassigned specs (no `expected`, no `patient_file`), run the
+   tests (`pytest -q`), and request **your review partner** as reviewer. Merge only after their
+   approval and green tests, then delete the branch.
+11. **After merge, the repo owner runs the batch:** `python scripts/run_batch.py` assigns and locks a base
     patient for every unassigned spec, writes the final labels, builds every spec and runs the coverage
     report, then lists any spec whose final decision differs from its preview (it shouldn't) and any build
-    failure. The repo owner commits the results to `main`, or sends a spec back to its author.
+    failure. The repo owner commits the results to `main` (the only direct commits; see `CONTRIBUTING.md`),
+    or sends a spec back to its author.
 
 ---
 
@@ -67,7 +92,8 @@ plain checkout. (Until the sprint starts, the repo owner commits directly to `ma
 7. **The spec matches the notes. If the notes will hide or blur a fact, the spec must say so too**
    (e.g. `discharge_summary: false`). The answer key reads the spec, not the notes: if the notes leave
    out a fact the spec contains, the agent is graded wrong for being right.
-8. **About 3 dev, the rest test.** P3 approves every spec PR before it merges.
+8. **About 3 dev, the rest test.** Self-check every spec against the PDF, then get one approval from
+   your review partner before merging. Never push to `main`.
 
 ---
 
@@ -110,15 +136,15 @@ Examples: `["pathway:C1", "outcome:APPROVED", "source:both"]`;
 | P4 | Coding MCP + pgvector | C3, C4 and decoys | mri-0101 (C3), mri-0102 (C4) | mri-4001…4015 | **Now** |
 | P5 | Evidence extractor | C5, C6, C7 and decoys | mri-0103 (C5), mri-0104 (C6), mri-0105 (C7) | mri-5001…5015 | **Now** |
 | P6 | Drafter + verifiers | C8, C9, C10 and multi-pathway | mri-0106 (C8), mri-0107 (C9), mri-0108 (C10) | mri-6001…6015 | **Now** |
-| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006, mri-0007 (conflicts) | mri-7001…7015 | **Now** |
+| P7 | Orchestrator + evaluation | Documentation traps (any) | mri-0006, mri-0007 (resolvable conflict), mri-0008 (unresolvable conflict) | mri-7001…7015 | **Now** |
 | P8 | API, nurse UI, submission | C2 red flags | mri-0004 | mri-8001…8015 | **Now** |
 
 **All eight packs can start.** P4, P5 and P6 start from the Pathway 3-10 exemplars below: one approval
 per pathway, dev split, each keeping Pathway 1 unmet (episode under 6 weeks) so the target pathway alone
 decides, and together using every `chart_data` kind (section 5b). **FHIR-only evidence is P7's trap
 (`trap:fhir_only_evidence`, P7 #10), not something other packs build in:** it must be evidence that
-naturally has no note (a lab result), never a visit whose own notes would describe it. They are built and labelled; their
-notes are not written yet, and P3 still reviews them against the PDF.
+naturally has no note (a lab result), never a visit whose own notes would describe it. They are built,
+labelled and have notes.
 
 | Exemplar | Pathway | Story | chart_data used |
 |---|---|---|---|
@@ -129,8 +155,10 @@ notes are not written yet, and P3 still reviews them against the PDF.
 | mri-0105 | C7 | New radicular symptoms about 8 months after an L4-L5 laminectomy | procedures |
 | mri-0106 | C8 | X-ray grade 1 L5-S1 spondylolisthesis with pars defects; latest pain 7/10 | imaging |
 | mri-0107 | C9 | CT severe L4-L5 stenosis + neurogenic claudication (notes) + pain worse on standing/extension (exam, FHIR) | imaging |
-| mri-0108 | C10 | Known Paget's disease, X-ray showing Pagetic L3, high alkaline phosphatase | history, imaging, labs | The trap pack is P7's, not P5's or P6's: the people building the LLM steps
-shouldn't write the cases designed to trick them.
+| mri-0108 | C10 | Known Paget's disease, X-ray showing Pagetic L3, high alkaline phosphatase | history, imaging, labs |
+
+The trap pack is P7's, not P5's or P6's: the people building the LLM steps shouldn't write the cases
+designed to trick them.
 
 The tables below are the full scenario lists. "Deck" is the deck's prediction (A approved, D denied,
 N needs info, ? check): **predictions, not labels; the computed answer always wins.** Where the answer key
@@ -263,8 +291,8 @@ would disagree, the last column says so; raise surprises with P3.
 | 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding. |
 | 4 | Copy-forward: 2 real PT visits, text repeated in later notes | Duplicate counting | D | The spec lists 2 visits. |
 | 5 | Heavy abbreviations ("PT x6, d/c summ rec'd") | Abbreviations | A | |
-| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | N | Start from **mri-0007**: `conflicts: [{"fact": "onset_days_before_request", "values": [56, 28]}]` -> duration INSUFFICIENT_EVIDENCE -> **N** (ADR 0009). `trap:onset_conflict` |
-| 7 | FHIR shows 6 PT visits, notes say 4 | Source conflict | ? | `{"fact": "rehab_visit_count", "course": 0, "values": [6, 4], "sources": ["fhir", "notes"]}`: both are at least 3, so **A**, with a `conflicting_evidence` flag. Use `[6, 2]` for an **N** version. `trap:source_conflict` |
+| 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | A | Start from **mri-0007**: `conflicts: [{"fact": "onset_days_before_request", "values": [56, 28]}]`. Care began 54 days ago, so the 28-day value postdates it and is **resolvable**: duration stays MET -> **A**, with the `conflicting_evidence` flag (ADR 0009, ground truth 1.5). An onset conflict is N only if both values are consistent with the dated care (rarely possible with the rest of Pathway 1 met). `trap:onset_conflict` |
+| 7 | FHIR shows 6 PT visits, notes say 2 | Source conflict | N | Start from **mri-0008**: `{"fact": "rehab_visit_count", "course": 0, "values": [6, 2], "sources": ["fhir", "notes"]}` (`"notes"` = every note, the PT discharge summary included) -> 1(a) INSUFFICIENT_EVIDENCE -> **N**. `[6, 4]` is the flagged-only **A** version (both at least 3). `trap:source_conflict` |
 | 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
 | 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]` with `chart_data` (section 5b). Use evidence that naturally has no note, such as a lab result (e.g. a high ESR), never a finding from a visit whose own notes would describe it (an ED visit's notes say why the patient came in). |
@@ -386,6 +414,27 @@ The answer key re-evaluates only that step for each value: **different results m
 INSUFFICIENT_EVIDENCE** (usually NEEDS_INFO overall); identical results change nothing. **Every conflict is
 flagged** in `expected.flags` either way. Conflicts on C3-C10 findings are not supported yet.
 
+`sources` names where each value is written, in the order of `values`: `fhir` (the spec's own value,
+in the structured data), a note source (`pcp_note`, `pt_note`, `chiro_note`, `ortho_note`, `ed_note`,
+`nursing_note`, `<specialty>_note`), `notes` (every note) or `patient`.
+
+**When a conflict trap is fair.** Write a NEEDS_INFO conflict only if **a careful human reviewer could
+not resolve it from the rest of the chart.** If one value is impossible given other dated facts, a
+careful reader treats it as a charting error and decides on the other value; labelling that case
+NEEDS_INFO would grade a correct agent as wrong. The answer key applies this to onsets: **an onset
+value that postdates documented care** (an evaluation, a medication start or a rehab visit) is
+resolvable, so it is dropped before re-evaluation and only flagged (mri-0007). For other facts, check
+fairness yourself during the PDF self-check:
+
+| Fair (unresolvable): NEEDS_INFO | Unfair (resolvable): don't label it NEEDS_INFO |
+|---|---|
+| FHIR has 6 PT encounters, every note says 2, nothing else counts the visits (mri-0008) | The PT discharge summary says 6 visits, one PCP phone note says "PT x2" (the PT's own record settles it) |
+| PCP note: onset 8 weeks ago; ortho note: 5 weeks ago; all care began within the last 4 weeks | Onset 4 weeks ago in one note, but the first PCP visit for this pain was 7 weeks ago |
+| Saddle anesthesia documented by the ED physician, denied at the next day's ortho exam | A finding "denied" in a note dated before it first appeared (that is onset, not a conflict) |
+
+A resolvable conflict is still worth testing: the answer is then the plausible value's result plus the
+flag (an A or D row), never N.
+
 ---
 
 ## 6. Coverage, release and open decisions
@@ -407,7 +456,7 @@ about 20% dev, 80% blind test. The required set lives in `data/scenarios/coverag
 
 **Releases** are git tags `data-v1` (the 6 dev cases with notes) through `data-v4` (120+ cases), plus a
 zip on the shared drive, so everyone runs on the same data without running Synthea. Each release:
-coverage report, P3 review, build, notes, auto-check, package, tag.
+coverage report, partner review of the spec PRs, build, notes, auto-check, package, tag.
 
 - **The repo owner packages** a release from `main`:
   `python scripts/package_release.py data-v1` writes `data/releases/data-v1.zip` (about 100 MB: the
@@ -426,11 +475,12 @@ coverage report, P3 review, build, notes, auto-check, package, tag.
 patient from its own split, so a patient is never in both. Build and tune only on dev specs; test specs
 and their notes are opened only by the evaluation run.
 
-**Branches and PRs** (`CONTRIBUTING.md`): until the sprint starts, the repo owner commits directly to
-`main`. From the sprint, teammates work on their own branches (`specs/p2-boundaries`,
-`ehr-mcp/get-documents`), prefix commit messages with the workstream, pull `main` daily, and open PRs:
-**spec PRs carry unassigned specs and need P3's approval**; the repo owner then runs the batch and
-commits the results to `main`.
+**Branches and PRs** (`CONTRIBUTING.md`): **never push to `main`; every change goes through a pull
+request** (GitHub has no branch protection here, so this is a team rule). Teammates work on their own
+branches (`specs/p2-boundaries`, `ehr-mcp/get-documents`), prefix commit messages with the workstream,
+pull `main` daily, and open PRs: **spec PRs carry unassigned specs, list the PDF self-check, and need
+one approval from the author's review partner** (P1-P2, P3-P4, P5-P6, P7-P8); P3 answers policy
+questions. After merge the repo owner runs the batch and commits its results.
 
 **Known limitations in v1:**
 - **No age-gate specs.** The clean base pool is 18-70, so there are no 12- or 13-year-old patients; P3

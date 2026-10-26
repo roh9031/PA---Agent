@@ -1,0 +1,165 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-0008",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 8,
+  "description": "P7 unresolvable source conflict: FHIR records 6 PT visits but every note, including the PT discharge summary, says 2; nothing else in the chart settles which is right, so 1(a) is INSUFFICIENT_EVIDENCE and the rest of Pathway 1 is met (NEEDS_INFO).",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "trap:source_conflict",
+    "source:both"
+  ],
+  "mri_request_date": "2025-03-08",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 55
+    },
+    "age_at_request": 42,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Mayte822_Palomo90_57bab81b-7fbe-4a7b-1d7e-a04e58e20b57.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 84,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 80,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "difficulty carrying laundry up the stairs"
+    ],
+    "activity_modification": [
+      "stopped playing tennis"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 80
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 80,
+      "end_days_before_request": 55,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 50,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 4,
+    "conflicts": [
+      {
+        "fact": "rehab_visit_count",
+        "course": 0,
+        "values": [
+          6,
+          2
+        ],
+        "sources": [
+          "fhir",
+          "notes"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "INSUFFICIENT_EVIDENCE",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "NEEDS_INFO",
+    "denial_reason": null,
+    "flags": [
+      "conflicting_evidence:rehab_visit_count:0"
+    ],
+    "explanation": [
+      "Gate age: 42 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 84 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 70 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Conflicting documentation on rehab_visit_count (6 -> MET, 2 -> NOT_MET): C1 1a_rehab -> INSUFFICIENT_EVIDENCE (ADR 0009)",
+      "C1 overall after documentation conflicts -> INSUFFICIENT_EVIDENCE",
+      "Decision: NEEDS_INFO; C1 missing required documentation"
+    ]
+  }
+}

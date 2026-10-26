@@ -1,0 +1,18 @@
+DIAGNOSTIC RADIOLOGY
+
+Exam: Radiographs of the lumbar spine, 3 views (AP, lateral, coned L5-S1 lateral)
+Exam date: 01/04/26
+Radiologist: Celeste Moreau, MD
+
+Clinical indication: 52 year old male with low back pain.
+
+Technique: AP, lateral and coned-down lateral views of the lumbosacral junction.
+
+Comparison: No prior lumbar imaging available.
+
+Findings:
+There is grade 1 anterolisthesis of L5 on S1.
+Lucent defects are seen through the bilateral L5 pars interarticularis, consistent with bilateral pars defects.
+
+Impression:
+Grade 1 anterolisthesis of L5 on S1 with bilateral L5 pars interarticularis defects.

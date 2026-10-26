@@ -279,7 +279,12 @@ def _related(spec: dict, slot: dict, res: dict) -> tuple[str | None, str | None]
 
 def patient_context(spec: dict, bundle: dict, when: date) -> dict:
     """Age, sex and the base record's active background conditions / medications on `when`.
-    Items that hit a criterion topic (note_facts.TOPICS) are left out and listed in `omitted`."""
+    Items that hit a criterion topic (note_facts.TOPICS) are left out and listed in `omitted`, unless
+    the spec takes that topic from the base record (history.from_base, e.g. its RA)."""
+    from_base = nf.from_base_topics(spec)
+
+    def hidden(text: str) -> bool:
+        return not {t for t, *_ in nf.topic_hits(text)} <= from_base
     entries = [e["resource"] for e in bundle["entry"] if not _injected_tag(e["resource"], "injected")]
     patient = next(r for r in entries if r["resourceType"] == "Patient")
     born = date.fromisoformat(patient["birthDate"])
@@ -292,13 +297,17 @@ def patient_context(spec: dict, bundle: dict, when: date) -> dict:
         if t == "Condition":
             onset = (r.get("onsetDateTime") or r.get("recordedDate") or "")[:10]
             abated = (r.get("abatementDateTime") or "")[:10]
-            if not onset or onset > when.isoformat() or (abated and abated <= when.isoformat()):
-                continue
             text = r["code"].get("text") or r["code"]["coding"][0].get("display", "")
+            plain = re.sub(r"\s*\((?:finding|disorder|situation)\)", "", text)
+            # the spec's from_base condition (RA, HIV...) is lifelong history even when Synthea
+            # abated it, as ground_truth counts it
+            lifelong = nf.topic_hits(plain) and not hidden(plain)
+            if not onset or onset > when.isoformat() or (
+                    abated and abated <= when.isoformat() and not lifelong):
+                continue
             if SKIP_CONDITIONS.search(text):
                 continue
-            plain = re.sub(r"\s*\((?:finding|disorder|situation)\)", "", text)
-            if nf.topic_hits(plain):
+            if hidden(plain):
                 omitted.append(plain)
             elif SOCIAL.search(text):
                 social.append(plain)
@@ -311,7 +320,7 @@ def patient_context(spec: dict, bundle: dict, when: date) -> dict:
                 r.get("medicationReference", {}).get("reference", ""), {}).get("code", {})
             text = med.get("text") or (med.get("coding") or [{}])[0].get("display", "")
             if text:
-                (omitted if nf.topic_hits(text) else meds).append(text)
+                (omitted if hidden(text) else meds).append(text)
         elif t == "AllergyIntolerance":
             status = (r.get("clinicalStatus", {}).get("coding") or [{}])[0].get("code", "active")
             if status == "active":

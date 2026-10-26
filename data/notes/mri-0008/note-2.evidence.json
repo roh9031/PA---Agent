@@ -1,0 +1,224 @@
+{
+  "case_id": "mri-0008",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-0008:note-2",
+    "docref": "urn:uuid:97a04389-36f2-58eb-8ba2-4d7bb4030514",
+    "date": "2025-02-01",
+    "label": "PT discharge summary",
+    "kind": "rehab_discharge",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 41,
+    "sex": "female",
+    "birth_date": "1983-02-18",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Refugee (person)",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 12/14/24, ~7 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty carrying laundry up the stairs",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing tennis",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 12/18/24-01/12/25, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 01/17/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "conflict:0:1",
+      "text": "PT x2 visits total, 12/28/24-02/01/25",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "this is the PT discharge summary: d/c from PT 02/01/25",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset: 12/14/24",
+      "start": 169,
+      "end": 184
+    },
+    {
+      "fact": "pain_character",
+      "quote": "the pain in her back and down the R leg",
+      "start": 549,
+      "end": 588
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "pain and function unchanged",
+      "start": 1224,
+      "end": 1251
+    },
+    {
+      "fact": "adl:0",
+      "quote": "continues to have difficulty carrying laundry up the stairs",
+      "start": 802,
+      "end": 861
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Still not playing tennis",
+      "start": 863,
+      "end": 887
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen from her PCP 12/18/24-01/12/25",
+      "start": 673,
+      "end": 713
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen from her PCP 12/18/24-01/12/25, no relief from it",
+      "start": 673,
+      "end": 732
+    },
+    {
+      "fact": "medication:1",
+      "quote": "gabapentin 300 mg TID since 01/17/25",
+      "start": 754,
+      "end": 790
+    },
+    {
+      "fact": "conflict:0:1",
+      "quote": "Total visits: 2",
+      "start": 226,
+      "end": 241
+    },
+    {
+      "fact": "conflict:0:1",
+      "quote": "Pt completed 2 PT visits",
+      "start": 1181,
+      "end": 1205
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "States PT has given her no relief",
+      "start": 631,
+      "end": 664
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "PHYSICAL THERAPY DISCHARGE SUMMARY",
+      "start": 19,
+      "end": 53
+    }
+  ],
+  "typos": [
+    {
+      "typo": "indepndently",
+      "correct": "independently"
+    },
+    {
+      "typo": "managment",
+      "correct": "management"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "94389422d8de43aebdfecde1106d7eb79b9ded30442f9dc49ae4cda78f6bf897",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:16:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

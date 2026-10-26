@@ -82,7 +82,8 @@
       "finding": "immunosuppression",
       "days_before_request": 6,
       "documented_in": [
-        "fhir"
+        "fhir",
+        "note"
       ]
     }
   ],
@@ -113,7 +114,7 @@
     "notes_count": 4
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -157,7 +158,7 @@
       "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial -> MET",
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> NOT_MET",
-      "C4 red-flag criterion -> MET",
+      "C4 red-flag criterion: immunosuppression, suspected_inflammatory_process -> MET",
       "Decision: APPROVED; met C4"
     ]
   }

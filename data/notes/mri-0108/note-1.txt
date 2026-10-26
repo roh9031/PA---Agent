@@ -1,0 +1,30 @@
+Primary Care Progress Note
+Date of service: 12/29/2025
+Provider: Elena Marchetti, MD
+
+Subjective:
+CC: low back pain.
+62 y/o man w/ known Paget's disease (dx 02/2024) here for LBP that started on 12/18/25, 11 days ago, w/o injury. The pain is across the lower back and does not go into his legs. Rates it 6/10. He has difficulty getting up out of a chair and has stopped golfing w/ his friends since it began. Has not tried anything for it.
+
+PMH: Paget's disease of bone, ischemic heart disease s/p CABG, HTN
+Meds: metoprolol succinate ER 100 mg, clopidogrel 75 mg, HCTZ 25 mg, lisinopril 10 mg, simvastatin 20 mg, nitroglycerin SL spray prn, diphenhydramine 25 mg prn
+Allergies: allergic disposition, no known drug allergies
+Social: HS educated. Lives alone, limited transportation - his nephew drove him today.
+
+ROS: no fever, chills or night sweats. no wt loss. no bowel or bladder changes, no saddle anesthesia. no numbness, tingling or leg weakness. no falls.
+
+Objective:
+NAD. Mild tenderness over the mid lumbar spine and paraspinals. Flexion limited by pain.
+SLR neg bilat. Strength 5/5 bilat LE, reflexes 2+ symmetric, sensation intact, gait normal.
+
+Data (today):
+- Alkaline phosphatase 410 U/L (H, ref 44-147)
+- XR L-spine: enlarged L3 vertebral body w/ coarsened trabeculae and cortical thickening, consistent w/ Paget's disease
+
+Assessment:
+Axial LBP x11 days in a pt w/ Paget's disease; XR shows Pagetic involvement of L3 and alk phos is elevated.
+
+Plan:
+1. Ibuprofen 400 mg PO q6h PRN, short course, w/ food - on clopidogrel, counseled on GI bleeding risk.
+2. Ortho spine referal.
+3. F/u after ortho visit.

@@ -1,0 +1,28 @@
+ORTHOPAEDICS - NEW PATIENT CONSULT
+DOS: 01/09/26
+Physician: Victor Anand, MD
+Requesting: Elena Marchetti, MD
+
+REASON FOR CONSULT: LBP in a pt w/ Paget's disease, Pagetic L3 on XR
+
+HPI: 62 y/o M w/ Paget's disease of bone dx 02/2024. Low back pain since 12/18/25, ~3 wks, central and axial, no radiation into the legs. Seen by PCP 12/29/25: 6/10, alk phos 410 U/L (high) and XR showing an enlarged L3 vertebral body w/ coarsened trabeculae and cortical thickening c/w Paget's disease. Ibuprofen 400 mg q6h PRN 12/29/25-01/09/26 gave partial relief only, now stopped. Pain is unchanged overall, not improving, 6/10 today. Difficulty getting out of a chair. No longer golfing.
+
+PMH: Paget's disease, CAD s/p CABG, HTN. PSH: CABG.
+MEDS: metoprolol succinate ER 100 mg, clopidogrel 75 mg, HCTZ 25 mg, lisinopril 10 mg, simvastatin 20 mg, NTG spray prn, diphenhydramine 25 mg prn
+ALLERGIES: no known drug allergies
+SOCIAL: HS education, lives alone, transportaion is difficult.
+ROS: Negative for fever, chills, night sweats, wt loss. No bladder or bowel dysfunction, no saddle anesthesia. Denies numbness, tingling or leg weakness. No falls.
+
+EXAM:
+General: NAD, slow to rise from the chair, uses armrests.
+Spine: no gross deformity. Tender over L3 spinous process. Flexion limited by pain.
+SLR negative bilat.
+Motor 5/5 bilateral L2-S1. Sensation intact to LT. Reflexes 2+ and symmetric. Gait normal.
+
+ASSESSMENT:
+Paget's disease involving L3 w/ ~3 wks of axial LBP, unchanged despite NSAID, elevated alk phos; need to assess the extent of L3 involvement and the canal.
+
+PLAN:
+1. MRI L-spine w/o contrast ordered, prior auth requested.
+2. Continue activity as tolerated; avoid NSAIDs given clopidogrel unless discussed w/ PCP.
+3. RTC after MRI to review, discuss endocrine input re: Paget's tx.

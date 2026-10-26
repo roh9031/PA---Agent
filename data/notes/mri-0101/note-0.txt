@@ -1,0 +1,28 @@
+Primary Care Progress Note
+Date of service: 03/25/2026
+Provider: Elena Marchetti, MD
+
+Subjective:
+Chief complaint: low back pain.
+50 y/o woman seen for LBP that started on 03/22/26, 3 days ago, w/o any injury or strain she can identify. The pain is in the middle of her low back and stays there, no radiation into either leg. Pt rates it 6/10 today. She says she is woken by back pain most nights, which she finds the hardest part. She is an avid gardner and has stopped gardening since this began. Has not taken anything for it yet.
+
+PMH: lung cancer dx 11/2023, in remission since 08/2024, continues routine oncology folow-up. Hx tubal ligation.
+Medications: none
+Allergies: NKDA
+Social: college graduate. Reports a fair amount of stress recently.
+
+ROS: Denies fever, chills or night sweats. Denies wt loss. No bowel or bladder changes, no saddle anesthesia. No numbness, tingling or leg weakness. Denies falls or other trauma.
+
+Objective:
+Well appearing, sitting comfortably at rest.
+Back: no deformity. Midline and bilat paraspinal tenderness in the lower lumbar region, mild spasm. Flexion painful at end range.
+SLR neg bilat.
+Neuro: strength 5/5 bilat LE, reflexes 2+ and symmetric, sensation intact to light touch, gait normal.
+
+Assessment:
+Acute axial LBP x3 days in a pt w/ hx of lung cancer, currently in remission.
+
+Plan:
+1. Ibuprofen 400 mg PO q6h PRN w/ food, Rx sent.
+2. Heat, gentle activity as tolerated.
+3. Given her cancer hx she knows to call promptly if the pain persists or worsens; otherwise f/u in 2-3 wks.

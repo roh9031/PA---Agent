@@ -1,0 +1,30 @@
+ORTHOPAEDICS - NEW PATIENT CONSULT
+DOS: 01/12/26
+Physician: Victor Anand, MD
+Requesting: Sofia Brennan, DO
+
+REASON FOR CONSULT: LBP w/ L5-S1 spondylolisthesis on XR
+
+HPI: 52 y/o M, factory line worker. Low back pain since 12/17/25, ~4 wks, axial only - no radiation into the legs. Initially seen by his PCP on 01/04/26 (6/10 then). XR at that visit showed grade 1 anterolisthesis of L5 on S1 w/ bilateral L5 pars defects. Started meloxicam 15 mg daily 01/04/26, took it through 01/12/26 w/ partial relief only, stopped. Overall he says the pain is the same as when it started, not improving. 7/10 today. Can't stand at work for a full shift. Has stopped weight training.
+
+PMH: OA of the hands. PSH: none.
+MEDS: naproxen sodium 220 mg OTC prn (not using while on meloxicam)
+ALLERGIES: NKDA
+SOCIAL: lives alone, primary school education.
+ROS: Negative for fever, chills, night sweats, weight loss. No bladder or bowel dysfunction, no saddle anesthesia. Denies numbness, tingling or weakness. No trauma.
+
+EXAM:
+General: NAD.
+Spine: no deformity on inspection. Tenderness at the lumbosacral junction. Flexion limited by pain. Hamstrings tight bilat.
+SLR negative bilat.
+Motor 5/5 bilateral L2-S1. Sensory intact to light touch. Reflexes 2+ and symmetric. Gait normal.
+
+IMAGING: XR L-spine 01/04/26 reviewed - grade 1 L5-S1 anterolisthesis, bilateral L5 pars interarticularis defects.
+
+ASSESSMENT:
+Isthmic spondylolisthesis L5-S1, grade 1, w/ bilateral pars defects; persistant axial LBP 7/10, unchanged despite NSAID, limiting his work.
+
+PLAN:
+1. MRI L-spine w/o contrast ordered to evaluate the pars defects and L5-S1 disc/foramina; prior auth requested.
+2. Activity modification, no heavy lifting.
+3. RTC after MRI.

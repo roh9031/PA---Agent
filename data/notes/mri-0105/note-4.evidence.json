@@ -1,0 +1,189 @@
+{
+  "case_id": "mri-0105",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0105:note-4",
+    "docref": "urn:uuid:168df408-8a7b-553f-bf44-980de42ea4c7",
+    "date": "2026-09-29",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Neurosurgery",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "birth_date": "1984-05-21",
+    "problems": [
+      "Complete miscarriage",
+      "Miscarriage in first trimester",
+      "Normal pregnancy"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/16/26, 13 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot walk more than one block",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped the post-op walking program",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-18",
+      "text": "pain 6/10 on 09/18/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-29",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-09-18:pcp",
+      "text": "seen by PCP 09/18/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: 09/18/26-09/29/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "gabapentin -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 01/27/26: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 09/29/26: significant new postop symptoms",
+      "required": true
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar laminectomy at L4-L5 on 01/27/26",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "Pt says pain keeps getting worse",
+      "start": 193,
+      "end": 225
+    },
+    {
+      "fact": "pain_score:2026-09-29",
+      "quote": "Pain 7/10 today",
+      "start": 156,
+      "end": 171
+    },
+    {
+      "fact": "evaluation:2026-09-18:pcp",
+      "quote": "referred by PCP after visit 09/18/26",
+      "start": 80,
+      "end": 116
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Gabapentin 300 mg TID from 09/18/26, stopped today 09/29/26",
+      "start": 227,
+      "end": 286
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Gabapentin 300 mg TID from 09/18/26, stopped today 09/29/26 - partial relief only",
+      "start": 227,
+      "end": 308
+    },
+    {
+      "fact": "finding:1",
+      "quote": "significant new post-op symptoms",
+      "start": 383,
+      "end": 415
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered",
+      "start": 417,
+      "end": 449
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "0ebf73b3b0dddd6a7f2861a5d1f9f672a35183df2117948a5ade313861edfbfa",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:33:49+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

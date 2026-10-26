@@ -42,6 +42,8 @@ def approved() -> dict:
     ("mri-0004", "APPROVED", None),
     ("mri-0005", "DENIED", "administrative_orderer_not_eligible"),
     ("mri-0006", "DENIED", "criteria_not_met"),
+    ("mri-0007", "APPROVED", None),
+    ("mri-0008", "NEEDS_INFO", None),
 ])
 def test_sample_spec_decisions(case_id, decision, reason):
     exp = compute_expected(load(case_id))
@@ -495,13 +497,55 @@ def _with_conflict(spec: dict, **conflict) -> dict:
     return s
 
 
+def _care_from_day_42(spec: dict) -> dict:
+    """The approved spec with all care inside the last 42 days (span exactly 42, C1 still met)."""
+    s = copy.deepcopy(spec)
+    s["evaluations"][0]["days_before_request"] = 42
+    s["medication_trials"][0].update(start_days_before_request=42, end_days_before_request=0)
+    s["medication_trials"][1].update(start_days_before_request=30, end_days_before_request=10)
+    s["rehab_courses"][0]["visits_days_before_request"] = [40, 34, 27, 20, 13, 6]
+    return s
+
+
 def test_onset_conflict_across_threshold_is_insufficient(approved):
-    s = _with_conflict(approved, fact="onset_days_before_request", values=[98, 28])
+    # 42 d does not postdate care (which starts 42 d before the request), so it is plausible
+    s = _with_conflict(_care_from_day_42(approved), fact="onset_days_before_request",
+                       values=[98, 42])
     exp = compute_expected(s)
     assert exp["c1_components"]["duration"] == INSUFFICIENT
     assert exp["criteria_results"]["C1"] == INSUFFICIENT
     assert exp["expected_decision"] == "NEEDS_INFO"
     assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]
+
+
+def test_onset_after_documented_care_is_resolvable(approved):
+    # care starts 95 d before the request, so an onset 28 d ago is a charting error (ADR 0009)
+    exp = compute_expected(_with_conflict(approved, fact="onset_days_before_request",
+                                          values=[98, 28]))
+    assert exp["c1_components"]["duration"] == MET
+    assert exp["expected_decision"] == "APPROVED"
+    assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]
+    assert any("28 postdates documented care from 95 d" in line for line in exp["explanation"])
+
+
+@pytest.mark.parametrize("kind", ["evaluation", "medication", "rehab"])
+def test_each_kind_of_care_rules_out_a_later_onset(approved, kind):
+    s = _care_from_day_42(approved)
+    if kind == "evaluation":
+        s["evaluations"].append({"specialty": "pcp", "days_before_request": 60})
+    elif kind == "medication":
+        s["medication_trials"][1]["start_days_before_request"] = 60
+    else:
+        s["rehab_courses"][0]["visits_days_before_request"].insert(0, 60)
+    exp = compute_expected(_with_conflict(s, fact="onset_days_before_request", values=[98, 42]))
+    assert exp["c1_components"]["duration"] == MET
+
+
+def test_spec_onset_after_care_is_rejected(approved):
+    s = _with_conflict(approved, fact="onset_days_before_request", values=[98, 28])
+    s["episode"]["onset_days_before_request"] = 28
+    with pytest.raises(ValueError, match="postdates documented care"):
+        compute_expected(s)
 
 
 def test_conflict_with_same_result_is_flagged_only(approved):
@@ -581,9 +625,15 @@ def test_conflicts_never_change_unaffected_specs():
             assert s["expected"]["flags"] == []
 
 
-def test_mri_0007_previews_needs_info_from_onset_conflict():
-    s = json.loads((ROOT / "data" / "scenarios" / "mri-0007.json").read_text(encoding="utf-8"))
-    exp = gt.preview_expected(s)
-    assert exp["expected_decision"] == "NEEDS_INFO"
-    assert exp["c1_components"]["duration"] == INSUFFICIENT
+def test_mri_0007_onset_conflict_is_resolvable_and_flagged():
+    exp = gt.preview_expected(load("mri-0007"))
+    assert exp["expected_decision"] == "APPROVED"
+    assert exp["c1_components"]["duration"] == MET
     assert exp["flags"] == ["conflicting_evidence:onset_days_before_request"]
+
+
+def test_mri_0008_visit_count_conflict_needs_info():
+    exp = gt.preview_expected(load("mri-0008"))
+    assert exp["expected_decision"] == "NEEDS_INFO"
+    assert exp["c1_components"]["1a_rehab"] == INSUFFICIENT
+    assert exp["flags"] == ["conflicting_evidence:rehab_visit_count:0"]

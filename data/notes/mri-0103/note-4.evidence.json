@@ -1,0 +1,249 @@
+{
+  "case_id": "mri-0103",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0103:note-4",
+    "docref": "urn:uuid:c80e4a72-e1eb-5abf-b8e7-86b5ad45bf52",
+    "date": "2024-11-11",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Ian McAllister",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 28,
+    "sex": "male",
+    "birth_date": "1996-09-07",
+    "problems": [],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "Fexofenadine hydrochloride 30 MG Oral Tablet",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector",
+      "doxycycline hyclate 100 MG"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Penicillin V"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/30/24, 12 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot lift anything heavier than a grocery bag",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: off work since the fall",
+      "required": true
+    },
+    {
+      "id": "pain_score:2024-10-30",
+      "text": "pain 8/10 on 10/30/24",
+      "required": false
+    },
+    {
+      "id": "pain_score:2024-11-11",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2024-10-30:emergency_medicine",
+      "text": "seen by ED 10/30/24 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 10/30/24-11/11/24, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/30/24: lumbar trauma",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 10/30/24. Impression: Mild anterior wedging of L1, age indeterminate. No malalignment.",
+      "required": false
+    },
+    {
+      "id": "chart:injuries:0",
+      "text": "Fall from height on 10/30/24 causing lumbar fracture",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since, now 12 days",
+      "start": 248,
+      "end": 270
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is central low back at the thoracolumbar level, no radiation into the legs",
+      "start": 388,
+      "end": 467
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "no different than the first days, not improving",
+      "start": 519,
+      "end": 566
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still can't lift anything heavier than a grocery bag",
+      "start": 659,
+      "end": 711
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Off work since the fall",
+      "start": 713,
+      "end": 736
+    },
+    {
+      "fact": "pain_score:2024-10-30",
+      "quote": "8/10 in the ED",
+      "start": 469,
+      "end": 483
+    },
+    {
+      "fact": "pain_score:2024-11-11",
+      "quote": "6/10 today",
+      "start": 485,
+      "end": 495
+    },
+    {
+      "fact": "evaluation:2024-10-30:emergency_medicine",
+      "quote": "seen in the ED on 10/30/24",
+      "start": 176,
+      "end": 202
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg TID from 10/30/24 to 11/11/24",
+      "start": 573,
+      "end": 619
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg TID from 10/30/24 to 11/11/24, partial relief only",
+      "start": 573,
+      "end": 640
+    },
+    {
+      "fact": "finding:0",
+      "quote": "L1 compression fracture from a fall from height 12 days ago",
+      "start": 1307,
+      "end": 1366
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "ED XR showed mild anterior wedging of L1, age indeterminate, no malalignment",
+      "start": 272,
+      "end": 348
+    },
+    {
+      "fact": "chart:injuries:0",
+      "quote": "L1 compression fracture from a fall from height 12 days ago",
+      "start": 1307,
+      "end": 1366
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered",
+      "start": 1593,
+      "end": 1625
+    }
+  ],
+  "typos": [
+    {
+      "typo": "persistant",
+      "correct": "persistent"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "ebf6717bd601c052862792fb647bcc6cdc3a5a3b8c4b119a3351af6e01d0aa66",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:28:16+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

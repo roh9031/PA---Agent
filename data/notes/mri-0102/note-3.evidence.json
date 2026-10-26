@@ -1,0 +1,228 @@
+{
+  "case_id": "mri-0102",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0102:note-3",
+    "docref": "urn:uuid:c3e0279a-acc2-579c-aeeb-4dd43ce31a5f",
+    "date": "2026-09-16",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Rheumatology",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 56,
+    "sex": "male",
+    "birth_date": "1970-05-16",
+    "problems": [
+      "Anemia",
+      "Diabetes mellitus type 2",
+      "Essential hypertension",
+      "Hyperglycemia",
+      "Hypertriglyceridemia",
+      "Limited social contact",
+      "Metabolic syndrome X",
+      "Prediabetes",
+      "Rheumatoid arthritis"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/01/26, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness over an hour makes dressing slow",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to remote work",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-02",
+      "text": "pain 6/10 on 09/02/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-16",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-09-02:pcp",
+      "text": "seen by PCP 09/02/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 09/02/26-09/15/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 09/16/26: suspected inflammatory process",
+      "required": true
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 09/16/26: immunosuppression",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 09/16/26: crp 14 mg/L (HIGH; ref 0-10)",
+      "required": false
+    },
+    {
+      "id": "chart:background_meds:0",
+      "text": "Ongoing medication: methotrexate 2.5 mg 6 tablets PO weekly since 09/22/25",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "\"the same, not getting any better\"",
+      "start": 170,
+      "end": 204
+    },
+    {
+      "fact": "pain_score:2026-09-16",
+      "quote": "Pt rates pain 6/10 this AM",
+      "start": 127,
+      "end": 153
+    },
+    {
+      "fact": "evaluation:2026-09-02:pcp",
+      "quote": "referred after PCP visit 09/02/26",
+      "start": 92,
+      "end": 125
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID taken 09/02/26 thru 09/15/26",
+      "start": 206,
+      "end": 254
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID taken 09/02/26 thru 09/15/26 - partial relief only",
+      "start": 206,
+      "end": 276
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Dr. Yoshida suspects inflammatory process in the low back",
+      "start": 452,
+      "end": 509
+    },
+    {
+      "fact": "finding:1",
+      "quote": "pt immunosuppressed on methotrexate",
+      "start": 511,
+      "end": 546
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI lumbar spine w/o contrast ordered",
+      "start": 548,
+      "end": 585
+    }
+  ],
+  "typos": [
+    {
+      "typo": "complants",
+      "correct": "complaints"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f9fae0842e78eb6e83025ae98889c9db00317e438632df3175c099927dddee99",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:26:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -100,7 +100,7 @@
     "notes_count": 5
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false

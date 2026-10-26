@@ -4,10 +4,10 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 7,
-  "description": "P7 conflict starting spec: the PCP note dates onset to 8 weeks ago, the PT note to 4 weeks; everything else in Pathway 1 is met, so the onset conflict alone decides (NEEDS_INFO).",
+  "description": "P7 resolvable onset conflict: the PCP notes date onset to 8 weeks ago, the PT discharge summary's onset field to 4 weeks, after PT and the PCP visit had started; that value is a charting error a careful reader can rule out, so Pathway 1 is met (APPROVED) with a conflicting_evidence flag.",
   "tags": [
     "pathway:C1",
-    "outcome:NEEDS_INFO",
+    "outcome:APPROVED",
     "trap:onset_conflict",
     "source:notes"
   ],
@@ -114,7 +114,7 @@
     ]
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -124,7 +124,7 @@
       "orderer": "MET"
     },
     "criteria_results": {
-      "C1": "INSUFFICIENT_EVIDENCE",
+      "C1": "MET",
       "C2": "NOT_MET",
       "C3": "NOT_MET",
       "C4": "NOT_MET",
@@ -136,7 +136,7 @@
       "C10": "NOT_MET"
     },
     "c1_components": {
-      "duration": "INSUFFICIENT_EVIDENCE",
+      "duration": "MET",
       "failed_to_improve": "MET",
       "treatment_6_weeks": "MET",
       "1a_rehab": "MET",
@@ -144,7 +144,7 @@
       "1c_medication": "MET",
       "1d_function": "MET"
     },
-    "expected_decision": "NEEDS_INFO",
+    "expected_decision": "APPROVED",
     "denial_reason": null,
     "flags": [
       "conflicting_evidence:onset_days_before_request"
@@ -161,9 +161,8 @@
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> MET",
       "C2-C10: no qualifying red-flag findings -> NOT_MET",
-      "Conflicting documentation on onset_days_before_request (56 -> MET, 28 -> NOT_MET): C1 duration -> INSUFFICIENT_EVIDENCE (ADR 0009)",
-      "C1 overall after documentation conflicts -> INSUFFICIENT_EVIDENCE",
-      "Decision: NEEDS_INFO; C1 missing required documentation"
+      "Conflicting documentation on onset_days_before_request (56 -> MET; 28 postdates documented care from 54 d, resolvable): resolved from the chart, flagged only (ADR 0009)",
+      "Decision: APPROVED; met C1"
     ]
   }
 }

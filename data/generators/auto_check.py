@@ -70,7 +70,8 @@ PAIN_RX = re.compile(r"(?<![\d/])(\d{1,2})\s?(?:/|out of)\s?10\b(?!/)", re.IGNOR
 MMT_RX = re.compile(r"(?<![\d/.])([0-5])[+-]?\s?/\s?5(?![\d/])")
 AGE_RX = re.compile(r"\b(\d{1,3})\s?(?:yo|y/o|y\.o\.|yr old|year old|-year-old|year-old|yoM|yoF|"
                     r"yo\s?[MF])\b", re.IGNORECASE)
-MG_RX = re.compile(r"\b(\d+(?:\.\d+)?)\s?mg\b", re.IGNORECASE)
+# a drug strength, not a lab concentration ("CRP 14 mg/L", "B12 5 mg/mL" are not doses)
+MG_RX = re.compile(r"\b(\d+(?:\.\d+)?)\s?mg\b(?!\s?/\s?(?:d?l|ml)\b)", re.IGNORECASE)
 COUNT_RX = [
     re.compile(r"(?<![/\d])\b(\d{1,2})[ \t](?:total[ \t])?(?:PT[ \t]|physical therapy[ \t]|"
                r"therapy[ \t]|chiro(?:practic)?[ \t]|rehab[ \t]|treatment[ \t])?"
@@ -88,12 +89,15 @@ DATE_RXS = [
 ]
 MONTHS = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
-DURATION_RX = re.compile(r"\b(\d+(?:\.\d+)?)\s?(?:-\s?)?(days?|wks?|weeks?|mos?|months?|yrs?|years?)"
-                         r"\b", re.IGNORECASE)
-# durations that are plans or goals, not facts: "f/u in 2-3 wks", "LTG (6 weeks):", "POC x 6 wks"
+# "x3 days" has no word boundary before the 3, so an "x" may stand right before the number
+DURATION_RX = re.compile(r"(?:\b|(?<=[xX]))(\d+(?:\.\d+)?)\s?(?:-\s?)?"
+                         r"(days?|wks?|weeks?|mos?|months?|yrs?|years?)\b", re.IGNORECASE)
+# durations that are plans or goals, not facts: "f/u in 2-3 wks", "LTG (6 weeks):", "POC x 6 wks",
+# and prescription lengths: "TID w/ food x2 wks"
 DURATION_SKIP = re.compile(r"(?:f/u|follow[- ]?up|RTC|return|recheck|re-?eval|reassess|\bin|every|"
                            r"\bq|per|/|next|within|STG|LTG|goals?|POC|plan(?: of care)?|by|"
-                           r"frequency|duration)[\s(:,x~]*(?:\w+\s){0,1}~?"
+                           r"frequency|duration|BID|TID|QID|qHS|food|meals)"
+                           r"[\s(:,x~]*(?:\w+\s){0,1}~?"
                            r"(?:\d+\s?(?:-|–|to|or)\s?)?$", re.IGNORECASE)
 INVENTED = [  # measurements the spec never provides, unless chart_data does
     ("vital signs", re.compile(r"\b(?:BP|blood pressure)\s*:?\s*\d{2,3}/\d{2,3}|\b(?:HR|pulse|RR|"
@@ -271,6 +275,10 @@ def check_note(spec: dict, note: dict, permitted: dict | None = None) -> list[di
     facts = {f["id"]: f for f in nf.facts_for(spec, slot, ctx)}
     for f in facts.values():
         f["_when"] = when
+    surname = slot["author"]["name"].split()[-1]
+    if not re.search(rf"\b{re.escape(surname)}\b", text, re.IGNORECASE):
+        out.append(problem("author", f"the note never names its author ({slot['author']['name']}); "
+                           "sign or head it with that name", name))
 
     # 1. evidence quotes
     quoted: dict[str, list[str]] = {}
@@ -300,7 +308,8 @@ def check_note(spec: dict, note: dict, permitted: dict | None = None) -> list[di
         out.append(problem("pasted_briefing", f"{m.group(0)!r} is the writer's briefing wording, "
                            "not charting; rewrite it as a clinician would", name))
     forms = {m.group(0).lower().replace(" ", "") for m in SHORTHAND.finditer(text)}
-    if len(text) > 600 and len(forms) < MIN_SHORTHAND:
+    # radiology reports are dictated and formal, so they are not expected to use clinic shorthand
+    if len(text) > 600 and len(forms) < MIN_SHORTHAND and slot["kind"] != "radiology":
         out.append(problem("too_clean", f"only {len(forms)} kinds of clinical shorthand "
                            f"({sorted(forms)}); real notes use abbreviations (pt, hx, w/, f/u, ...)",
                            name))
@@ -420,13 +429,12 @@ def check_numbers(spec: dict, slot: dict, ctx: dict, text: str, when: date,
     ordinals = 0
     for c, course in enumerate(spec["rehab_courses"]):
         done = [v for v in course["visits_days_before_request"] if nf.day(spec, v) <= when]
-        counts.add(len(done))
-        ordinals = max(ordinals, len(done))
+        hit = nf.conflict_value(spec, slot, "rehab_visit_count", course=c)
+        # a note that states a conflicting count never also states (or numbers visits up to) FHIR's
+        counts.add(hit[0] if hit else len(done))
+        ordinals = max(ordinals, min(len(done), hit[0]) if hit else len(done))
         if slot["kind"].startswith("rehab"):
             counts.add(len(course["visits_days_before_request"]))  # plan of care
-        hit = nf.conflict_value(spec, slot, "rehab_visit_count", course=c)
-        if hit:
-            counts.add(hit[0])
     for rx in COUNT_RX:
         for m in rx.finditer(text):
             if int(m.group(1)) not in counts:

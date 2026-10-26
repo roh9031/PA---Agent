@@ -109,7 +109,7 @@
     "notes_count": 5
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -153,7 +153,7 @@
       "C1(c) medication trial with documented response: ibuprofen 400 mg PO q6h PRN: partial -> MET",
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> NOT_MET",
-      "C10 red-flag criterion -> MET",
+      "C10 red-flag criterion: pagets_disease -> MET",
       "Decision: APPROVED; met C10"
     ]
   }

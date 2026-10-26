@@ -1,0 +1,153 @@
+{
+  "case_id": "mri-0102",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-0102:note-1",
+    "docref": "urn:uuid:a8652754-a632-5038-92d6-025e90718024",
+    "date": "2026-09-02",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 56,
+    "sex": "male",
+    "birth_date": "1970-05-16",
+    "problems": [
+      "Anemia",
+      "Diabetes mellitus type 2",
+      "Essential hypertension",
+      "Hyperglycemia",
+      "Hypertriglyceridemia",
+      "Limited social contact",
+      "Metabolic syndrome X",
+      "Prediabetes",
+      "Rheumatoid arthritis"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/01/26, 1 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness over an hour makes dressing slow",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to remote work",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-02",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    },
+    {
+      "id": "chart:background_meds:0",
+      "text": "Ongoing medication: methotrexate 2.5 mg 6 tablets PO weekly since 09/22/25",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-09-02",
+      "quote": "Pain: 6/10",
+      "start": 93,
+      "end": 103
+    },
+    {
+      "fact": "onset",
+      "quote": "LBP since yesterday 09/01/26",
+      "start": 64,
+      "end": 92
+    },
+    {
+      "fact": "pain_character",
+      "quote": "low back, \"stiff and achy\". Pt denies pain going into legs",
+      "start": 105,
+      "end": 163
+    },
+    {
+      "fact": "chart:background_meds:0",
+      "quote": "methotrexate 2.5 mg 6 tabs weekly",
+      "start": 185,
+      "end": 218
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "672c6c4a7a4c5584b43e8ab969ada7862cef9489ebd2ee4e92a11278798aeae3",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:26:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

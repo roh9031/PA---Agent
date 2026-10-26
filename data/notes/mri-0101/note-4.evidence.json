@@ -1,0 +1,210 @@
+{
+  "case_id": "mri-0101",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-0101:note-4",
+    "docref": "urn:uuid:0fa2d8d9-c28f-5950-92f8-ffb2e7e85103",
+    "date": "2026-04-16",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "female",
+    "birth_date": "1976-03-17",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/22/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: woken by back pain most nights",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped gardening",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-25",
+      "text": "pain 6/10 on 03/25/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-16",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-25:pcp",
+      "text": "seen by PCP 03/25/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 03/25/26-04/14/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/25/26: cancer history",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 04/09/26: positive bone scan or suspicious lesion",
+      "required": false
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 04/16/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "Whole-body bone scan on 04/09/26. Impression: Focal intense radiotracer uptake in the L2 vertebral body, suspicious for osseous metastasis. No other suspicious foci.",
+      "required": false
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: lung cancer since 11/01/23, resolved / in remission since 08/27/24",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "Pt states pain keeps getting worse",
+      "start": 169,
+      "end": 203
+    },
+    {
+      "fact": "pain_score:2026-04-16",
+      "quote": "Pain 7/10 today",
+      "start": 142,
+      "end": 157
+    },
+    {
+      "fact": "evaluation:2026-03-25:pcp",
+      "quote": "ref by PCP (seen 03/25/26)",
+      "start": 115,
+      "end": 141
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 mg q6h PRN from 03/25/26 to 04/14/26",
+      "start": 238,
+      "end": 288
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg q6h PRN from 03/25/26 to 04/14/26, pt says no relief",
+      "start": 238,
+      "end": 307
+    },
+    {
+      "fact": "finding:2",
+      "quote": "concern for metastatic disease to the spine",
+      "start": 533,
+      "end": 576
+    },
+    {
+      "fact": "finding:0",
+      "quote": "lung cancer, in remission",
+      "start": 370,
+      "end": 395
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered by MD",
+      "start": 578,
+      "end": 616
+    }
+  ],
+  "typos": [
+    {
+      "typo": "schedueling",
+      "correct": "scheduling"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "00fa8417883697921063701795e8fe966587777a9b399216fe9e83bfd71209f1",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:20:03+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

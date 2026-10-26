@@ -59,7 +59,12 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
   (onset, a course's visit count, unquantified visits, a trial's response, a C2 finding's presence).
   Ground truth re-evaluates only that fact's own step per value; differing results make it
   `INSUFFICIENT_EVIDENCE`, and every conflict adds an `expected.flags` entry
-  (`conflicting_evidence:...`) even when nothing changes. Not yet for C3-C10.
+  (`conflicting_evidence:...`) even when nothing changes. Not yet for C3-C10. **A conflict trap is fair
+  only if a careful human could not resolve it from the rest of the chart** (ground truth 1.5): an onset
+  value that postdates documented care (an evaluation, medication start or rehab visit) is resolvable,
+  so it is dropped (flag kept), and the spec's own onset may never postdate care. mri-0007 (PT onset
+  after the PT start) is therefore APPROVED with the flag; mri-0008 (FHIR 6 PT visits, every note 2;
+  `sources: ["fhir", "notes"]`, `notes` = every note) is P7's unresolvable NEEDS_INFO starting spec.
 - **Decision rule (ADR 0005):** gates first; a met criterion never overrides a failed gate. DC/NP/PA orderer ->
   `DENIED` / `administrative_orderer_not_eligible`; age < 13 -> `DENIED` / `administrative_age_not_eligible`.
   Then any criterion `MET` -> `APPROVED`; else any `INSUFFICIENT_EVIDENCE` -> `NEEDS_INFO`; else `DENIED` /
@@ -79,6 +84,13 @@ Pipeline (see `docs/data-generation.md`): scenario spec -> select base patient -
 note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) -> dev/test split.
 
 ### Scenario specs and ground truth
+- **`docs/teammate-quickstart.md`** is the step-by-step path for a new author (setup, one spec from
+  branch to merged PR, per-pack rules and a verified worked example each, troubleshooting). Its
+  worked examples are checked specs: keep them passing schema, `scripts/check_build.py`, preview and
+  tags when the schema or answer key changes.
+- **`scripts/check_build.py`** dry-runs the builder on unassigned specs with a test-fixture patient
+  (no pool needed), so notes_count, the 14-day order rule, exam findings without a visit and
+  unverified drugs fail before a PR rather than at batch time.
 - **`docs/spec-writing-guide.md` is the source of truth for writing specs** (workflow, the 8 rules, the 8
   packs with ID ranges and scenario lists, encoding rules). Start new specs with
   `python scripts/new_spec.py <source> <new_id>`, never by hand-copying (a copy keeps a locked patient).
@@ -234,10 +246,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   get to `note-N[.k].prompt.txt` and exits 3; write the draft from that prompt and rerun (drafts are
   files, so earlier slots are re-checked at no cost). Everything else is shared: auto-check, retry
   feedback, saving, provenance (provider `claude-code-session`, `--session-model`), embedding. Keep
-  drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001..0007 were
-  written this way (prompt `note-writer-5`, except mri-0001 notes 0-2 and 4: `note-writer-4`). A
+  drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001..0008 and
+  mri-0101..0108 were written this way (prompt `note-writer-5`, except mri-0001 notes 0-2 and 4:
+  `note-writer-4`). A
   review fix to some notes: `--force --slots N ...` rewrites only those slots and keeps the rest.
-- `python -m data.generators.auto_check <case_id>`: evidence quotes verbatim and stating their fact;
+- `python -m data.generators.auto_check <case_id>`: the note names its author; evidence quotes verbatim and stating their fact;
   numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only
   content; no note negates a spec finding; discharge summaries and conflicts as specified; no pasted
   briefing wording ("(91 days)", "on it since", "ADLs:", "->", lists of every visit date, CPT /
@@ -248,8 +261,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   characters with no typos, and (without copy_forward) a long sentence repeated from an earlier note.
   `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
 - Write notes one case at a time and have them reviewed before doing more (mri-0001, then
-  mri-0002..0007; mri-0101..0108 next, after review).
-- **Onset conflicts later than the start of care** (mri-0007: the PT value, 28 days, postdates the PT
+  mri-0002..0007, then mri-0101..0108 and mri-0008).
+- A `rehab_visit_count` conflict with source `notes` puts the other count in every note; a note then
+  never numbers a visit past its own count ("visit #6" of "2 visits"), and auto_check allows only that
+  count (plus the rehab plan of care).
+- **Onset conflicts later than the start of care** (resolvable, ADR 0009; mri-0007: the PT value, 28 days, postdates the PT
   start) can only be a charting error, so the note writer is briefed to put that value in the note's
   templated onset-date field with no narrated duration and no comment; it never reaches a note dated
   before it (the PT initial evaluation then states no onset).
@@ -299,10 +315,15 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ## Git workflow
 - **Until the spec sprint starts, the repo owner (and Claude on their behalf) commits and pushes
   directly to `main`.** No branches or PRs unless the user asks.
-- **From the sprint:** teammates write specs on their own branches (e.g. `specs/p2-boundaries`) and open
-  PRs with **unassigned** specs (checked with `ground_truth --preview`); **P3 approves spec PRs**. After
-  merge, the repo owner runs the batch (`python scripts/run_batch.py`: selector, final labels, build,
-  coverage) and commits the results to `main`. See `CONTRIBUTING.md` and `docs/spec-writing-guide.md`.
+- **From the sprint:** teammates **never push to `main`** (no branch protection on GitHub; a team
+  rule): they write specs on their own branches (e.g. `specs/p2-boundaries`) and open PRs with
+  **unassigned** specs (checked with `ground_truth --preview` and `scripts/check_build.py`), a
+  **required self-check against the policy PDF** (one line per spec in the PR), and **one approval
+  from the author's review partner** (P1-P2, P3-P4, P5-P6, P7-P8) plus green tests before merging.
+  P3 remains the contact for policy questions. After merge, the repo owner runs the batch
+  (`python scripts/run_batch.py`: selector, final labels, build, coverage) and commits the results to
+  `main` (the only direct commits). See `CONTRIBUTING.md`, `docs/teammate-quickstart.md` and
+  `docs/spec-writing-guide.md`.
 - Before every push, run `bash scripts/ci_check.sh`: ruff, schema validation and pytest in a fresh
   clone **without** the gitignored local data, as CI runs them. A test that only passes because the
   Synthea index or pool exists locally must be skipped when the data is absent.

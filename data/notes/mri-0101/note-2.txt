@@ -1,0 +1,19 @@
+RADIOLOGY REPORT
+
+EXAM: NM whole-body bone scan
+DATE: 04/09/26
+READING RADIOLOGIST: Samuel Achterberg, MD
+
+CLINICAL HISTORY: 50 y/o F w/ low back pain. Hx lung cancer, in remission.
+
+TECHNIQUE: Tc-99m MDP was administered intravenously. Delayed whole-body anterior and posterior planar images were obtained.
+
+COMPARISON: None available.
+
+FINDINGS:
+There is a focal area of intense radiotracer uptake in the L2 vertebral body.
+Radiotracer distribution in the remainder of the axial and appendicular skeleton is within normal limits. No other suspicious foci of abnormal uptake are identifed.
+
+IMPRESSION:
+1. Focal intense radiotracer uptake in the L2 vertebral body, suspicious for osseous metastasis.
+2. No other suspicious foci.

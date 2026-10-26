@@ -1,0 +1,103 @@
+{
+  "case_id": "mri-0108",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0108:note-0",
+    "docref": "urn:uuid:959eecd1-a00b-5f37-a1a9-e9d5281950df",
+    "date": "2025-12-29",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Celeste Moreau",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (XR lumbar spine, 2-3 views)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Enlarged L3 vertebral body with coarsened trabeculae and cortical thickening, consistent with Paget's disease.",
+    "related_key": "imaging:0",
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-09-25",
+    "problems": [
+      "Abnormal findings diagnostic imaging heart+coronary circulat",
+      "Essential hypertension",
+      "History of coronary artery bypass grafting",
+      "Ischemic heart disease",
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Lack of access to transportation",
+      "Transport problem"
+    ],
+    "medications": [
+      "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+      "Clopidogrel 75 MG Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+      "Simvastatin 20 MG Oral Tablet",
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 12/29/25. Impression: Enlarged L3 vertebral body with coarsened trabeculae and cortical thickening, consistent with Paget's disease.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Enlarged L3 vertebral body with coarsened trabeculae and cortical thickening, consistent with Paget's disease.",
+      "start": 471,
+      "end": 581
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a514334e3338dd02c44e5c049ab3c369cdc60bd40689276f469dde94b752695a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:40:04+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

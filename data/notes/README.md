@@ -16,6 +16,6 @@ Notes are not reproducible, so they are committed and never regenerated unless `
 is passed. After a rebuild of the bundle, rerun `note_writer <case_id>` (no `--force`) to embed the
 saved text again.
 
-_Status: mri-0001..0007 written in a Claude Code session (claude-opus-5-5; prompt note-writer-5,
-except mri-0001 notes 0-2 and 4, written under note-writer-4); mri-0001 reviewed and approved,
-mri-0002..0007 awaiting review; mri-0101..0108 not started._
+_Status: mri-0001..0008 and mri-0101..0108 written in a Claude Code session (claude-opus-5-5;
+prompt note-writer-5, except mri-0001 notes 0-2 and 4, written under note-writer-4); mri-0001
+approved; the others awaiting review._

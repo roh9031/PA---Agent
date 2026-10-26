@@ -1,0 +1,182 @@
+{
+  "case_id": "mri-0102",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-0102:note-0",
+    "docref": "urn:uuid:36165ec5-1905-55cf-933a-ed627af20d28",
+    "date": "2026-09-02",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 56,
+    "sex": "male",
+    "birth_date": "1970-05-16",
+    "problems": [
+      "Anemia",
+      "Diabetes mellitus type 2",
+      "Essential hypertension",
+      "Hyperglycemia",
+      "Hypertriglyceridemia",
+      "Limited social contact",
+      "Metabolic syndrome X",
+      "Prediabetes",
+      "Rheumatoid arthritis"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR Metformin hydrochloride 500 MG Extended Release Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/01/26, 1 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness over an hour makes dressing slow",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to remote work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-09-02",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    },
+    {
+      "id": "chart:background_meds:0",
+      "text": "Ongoing medication: methotrexate 2.5 mg 6 tablets PO weekly since 09/22/25",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "came on yesterday, 09/01/26, 1 day ago",
+      "start": 108,
+      "end": 146
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is across the low back, does not go into the legs",
+      "start": 170,
+      "end": 224
+    },
+    {
+      "fact": "adl:0",
+      "quote": "morning stiffness lasting over an hour that makes dressing slow",
+      "start": 244,
+      "end": 307
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has switched to remote work",
+      "start": 322,
+      "end": 349
+    },
+    {
+      "fact": "pain_score:2026-09-02",
+      "quote": "6/10 today",
+      "start": 226,
+      "end": 236
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID w/ food, new Rx",
+      "start": 978,
+      "end": 1016
+    },
+    {
+      "fact": "chart:background_meds:0",
+      "quote": "methotrexate 2.5 mg x6 tabs PO weekly",
+      "start": 491,
+      "end": 528
+    }
+  ],
+  "typos": [
+    {
+      "typo": "streching",
+      "correct": "stretching"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "486606ff1f34f1502f5138a4441c765946373ca7fb57e1e253cda2bec2819d05",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:26:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

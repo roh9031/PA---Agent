@@ -89,7 +89,9 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
                  {"muscle_weakness"}, set()),
     "sensory_loss": ((r"numb(?!er)|sensory (?:loss|deficit|change)|(?:decreased|diminished|reduced|altered|"
                      r"loss of) (?:sensation|light touch|pinprick)|hypoesthes|hypesthes|paresthes|"
-                     r"anesthesia|tingl"),
+                     # not the anesthetic: "Anesthesia: general", "under general anesthesia"
+                     r"(?<!general )(?<!local )(?<!spinal )(?<!MAC )anesthesia"
+                     r"(?!\s*:\s*(?:general|local|spinal|MAC|monitored|regional))|tingl"),
                      {"sensory_loss_severe_persistent_or_progressive", "saddle_anesthesia"}, set()),
     "reflexes": ((r"hyperreflex|hyporeflex|areflex|asymmetric (?:reflex|DTR)|reflex(?:es)? "
                  r"(?:are )?(?:asymmetr|diminished|absent|decreased|brisk)|clonus|babinski|"
@@ -108,7 +110,8 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
                       {"prior_lumbar_surgery", "recent_spinal_surgery",
                        "significant_new_postop_symptoms", "postop_complication_affecting_adls",
                        "hardware_failure_concern"}, {"procedures"}),
-    "invasive_procedure": ((r"epidural|(?-i:ESI)\b|steroid injection|injections?\b|nerve block|"
+    # "epidural abscess" is an infection, not a procedure
+    "invasive_procedure": ((r"epidural(?!\s+abscess)|(?-i:ESI)\b|steroid injection|injections?\b|nerve block|"
                            r"ablation|kyphoplasty|vertebroplasty"),
                            {"recent_invasive_procedure"}, {"procedures"}),
     "immunosuppression": ((r"immunosuppress|immunocompromis|transplant|methotrexate|tacrolimus|"
@@ -123,8 +126,9 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
                           {"radiologic_spondylolysis_or_spondylolisthesis"}, {"imaging"}),
     "stenosis": (r"stenosis|stenotic|claudicat",
                  {"radiologic_spinal_stenosis", "neurogenic_claudication"}, {"imaging"}),
-    "extension_pain": ((r"worse (?:with|on) (?:standing|extension|prolonged standing)|"
-                       r"extension (?:aggravat|worsen|provok)"),
+    "extension_pain": ((r"worse (?:with|w/|on|when|while|after) (?:prolonged |long )?(?:standing|"
+                       r"(?:lumbar )?extension|leaning back)|"
+                       r"extension (?:aggravat|worsen|provok|reproduc)"),
                        {"pain_worse_standing_or_extension"}, set()),
     "pagets": (r"paget", {"pagets_disease"}, {"history", "imaging"}),
     "cyst": (r"syrinx|syringomyel|cysts?\b|schmorl", {"spinal_cyst_or_mass", "schmorls_node_followup"},
@@ -138,7 +142,10 @@ _COMPILED = {t: re.compile(rf"\b(?:{p})" if not p.startswith("(?<") else p, re.I
 # negation cues: the hit is negated if one of these comes earlier in the same clause / list
 NEGATION = re.compile(r"\b(?:no|not|denies|denied|deny|denying|negative|neg|without|w/o|absent|"
                       r"none|nor|free of|never|non)\b|\(-\)|\bø", re.IGNORECASE)
-NEGATION_AFTER = re.compile(r"^\W{0,3}(?:\(-\)|-(?!\w)|neg\b|negative|absent|denied|none|no\b)",
+STUDY_NAME = re.compile(r"\b(?:w/o|without|with and without|w/ and w/o|w/wo)\s+(?:IV\s+)?contrast\b",
+                        re.IGNORECASE)
+# on the same line only: a "- " bullet on the next line is not "stenosis -"
+NEGATION_AFTER = re.compile(r"^[^\w\n]{0,3}(?:\(-\)|-(?!\w)|neg\b|negative|absent|denied|none|no\b)",
                             re.IGNORECASE)
 INABILITY = re.compile(r"(?:unable|not (?:been )?able|inability|can'?t|cannot|couldn'?t)\s+"
                        r"(?:to\s+)?(?:fully\s+|completely\s+)?(?:(?:empty|void)\s+(?:her|his|the)\s+)?$",
@@ -171,7 +178,8 @@ def negated(text: str, start: int, end: int, after: bool = True) -> bool:
     clause_start = 0
     for m in CLAUSE_END.finditer(text, 0, start):
         clause_start = m.end()
-    if NEGATION.search(text, clause_start, start):
+    # "MRI w/o contrast ... to characterize the lesion": the study name negates nothing
+    if NEGATION.search(STUDY_NAME.sub(" ", text[clause_start:start])):
         return True
     return after and bool(NEGATION_AFTER.match(text[end:end + 12]))
 
@@ -229,12 +237,13 @@ def finding_text(f: dict) -> str:
 
 def conflict_value(spec: dict, slot: dict, fact: str, **where) -> tuple[object, int, int] | None:
     """(value, conflict index, value index) this note states for `fact` under
-    documentation.conflicts, or None if no conflict names this note's source."""
+    documentation.conflicts, or None if no conflict names this note's source. The source "notes"
+    names every note (the other value is then FHIR's or the patient's)."""
     for j, c in enumerate(spec["documentation"].get("conflicts", [])):
         if c["fact"] != fact or any(c.get(k) != v for k, v in where.items()):
             continue
         for k, src in enumerate(c.get("sources", [])):
-            if src == slot["source"] and k < len(c.get("values", [])):
+            if src in (slot["source"], "notes") and k < len(c.get("values", [])):
                 return c["values"][k], j, k
     return None
 
@@ -298,7 +307,9 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
     onset_days = conflict[0] if conflict else ep["onset_days_before_request"]
     onset_d = day(spec, onset_days)
     fid = f"conflict:{conflict[1]}:{conflict[2]}" if conflict else "onset"
+    # earliest documented care, as in ground_truth._first_care (ADR 0009: a later onset is resolvable)
     first_care = min([day(spec, e["days_before_request"]) for e in spec["evaluations"]]
+                     + [day(spec, t["start_days_before_request"]) for t in spec["medication_trials"]]
                      + [day(spec, v) for c in spec["rehab_courses"]
                         for v in c["visits_days_before_request"]], default=when)
     if onset_d <= when and conflict and onset_d > first_care:
@@ -310,9 +321,13 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
     elif onset_d <= when:
         out.append(_fact(fid, f"LBP onset {us(onset_d)}, {ago(onset_d, when)}",
                          hist_required, {"onset": onset_d.isoformat()}))
+    # a note dated before the episode began (e.g. the operative note of an earlier surgery) knows
+    # nothing about this episode's pain, course or function
+    in_episode = when >= onset
     text, check = pain_text(ep)
-    out.append(_fact("pain_character", text, hist_required, check))
-    if when > onset + timedelta(days=21) or slot["order_visit"]:
+    if in_episode:
+        out.append(_fact("pain_character", text, hist_required, check))
+    if in_episode and (when > onset + timedelta(days=21) or slot["order_visit"]):
         course = {"improving": "improving", "unchanged": "unchanged, not improving",
                   "worsening": "worsening"}[ep["symptom_course"]]
         out.append(_fact("symptom_course", f"course despite treatment: {course}",
@@ -322,10 +337,10 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
                                                 r"not (?:improv|better)|persist|same|"
                                                 r"plateau|fail",
                                    "worsening": r"wors|progress|increas"}[ep["symptom_course"]]]}))
-    for i, adl in enumerate(ep["adl_interference"]):
+    for i, adl in enumerate(ep["adl_interference"] if in_episode else []):
         out.append(_fact(f"adl:{i}", f"ADLs: {adl}", hist_required,
                          {"words": adl}))
-    for i, mod in enumerate(ep["activity_modification"]):
+    for i, mod in enumerate(ep["activity_modification"] if in_episode else []):
         out.append(_fact(f"activity_modification:{i}", f"activity mod: {mod}",
                          hist_required, {"words": mod}))
 
@@ -426,9 +441,10 @@ def _rehab_facts(spec: dict, slot: dict, when: date, c: int, course: dict) -> li
         n = visits.index(when) + 1
         label = "IE (visit 1)" if n == 1 else f"visit #{n}"
         prior = f"; course began {us(done[0])}" if n > 1 else ""
-        out.append(_fact(f"rehab:{c}:visit:{when.isoformat()}",
-                         f"{short} {label} at this visit{prior}", True,
-                         {"number": n} if n > 1 else {"any": [r"eval|initial|IE\b"]}))
+        if not (conflict and n > count):  # a note never says "visit #6" of its own "2 visits"
+            out.append(_fact(f"rehab:{c}:visit:{when.isoformat()}",
+                             f"{short} {label} at this visit{prior}", True,
+                             {"number": n} if n > 1 else {"any": [r"eval|initial|IE\b"]}))
         if kind == "rehab_discharge":
             out.append(_fact(fid, f"{short} x{count} visits total, {us(done[0])}-{us(done[-1])}",
                              True, {"number": count}))
@@ -589,6 +605,18 @@ def _what(kind: str, item: dict) -> str:
     return item.get("injury", "")
 
 
+# history.from_base category -> the topic the base record's own condition permits
+FROM_BASE_TOPIC = {"rheumatoid_arthritis": "inflammatory", "hiv": "immunosuppression",
+                   "cancer": "cancer", "immunosuppressant": "immunosuppression"}
+
+
+def from_base_topics(spec: dict) -> set[str]:
+    """Topics the spec takes from the base patient's own record (history.from_base): its conditions
+    and medications on those topics belong in every note's patient context."""
+    return {FROM_BASE_TOPIC[h["from_base"]] for h in (spec.get("chart_data") or {}).get("history", [])
+            if "from_base" in h}
+
+
 def _item_topic(kind: str, item: dict, topic: str) -> bool:
     """Whether this chart item makes `topic` legitimate to mention."""
     text = " ".join(str(v) for v in item.values()).replace("_", " ")
@@ -606,6 +634,8 @@ def _item_topic(kind: str, item: dict, topic: str) -> bool:
         return topic == ("spine_surgery" if surgery else "invasive_procedure")
     if kind == "injuries":
         return topic == "trauma"
+    if kind == "history" and "from_base" in item:
+        return FROM_BASE_TOPIC[item["from_base"]] == topic
     if kind == "history":
         hist = item.get("condition", "")
         return bool(_COMPILED[topic].search(hist.replace("_", " "))) or {

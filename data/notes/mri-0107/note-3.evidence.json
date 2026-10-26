@@ -1,0 +1,259 @@
+{
+  "case_id": "mri-0107",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0107:note-3",
+    "docref": "urn:uuid:ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "date": "2026-04-01",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Renee Kaminski",
+      "credential": "DO",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "female",
+    "birth_date": "1964-11-05",
+    "problems": [
+      "Anemia",
+      "Chronic intractable migraine without aura",
+      "Essential hypertension",
+      "Loss of teeth",
+      "Metabolic syndrome X",
+      "Osteoarthritis of knee",
+      "Osteoporosis",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Only received primary school education",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "Alendronic acid 10 MG Oral Tablet",
+      "Naproxen sodium 220 MG Oral Tablet",
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/01/26, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: must sit down after walking 100 yards",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: uses a shopping cart to lean on",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-03-21",
+      "text": "pain 6/10 on 03/21/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-01",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-21:pcp",
+      "text": "seen by PCP 03/21/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 03/21/26-04/01/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/21/26: radiologic spinal stenosis",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 04/01/26: neurogenic claudication",
+      "required": true
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 04/01/26: pain worse standing or extension",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 03/21/26. Impression: Severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "low back pain since 03/01/26, ~4 wks now",
+      "start": 223,
+      "end": 263
+    },
+    {
+      "fact": "pain_character",
+      "quote": "low back pain since 03/01/26, ~4 wks now, radiating down both legs into the calves",
+      "start": 223,
+      "end": 305
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "getting progressively worse",
+      "start": 405,
+      "end": 432
+    },
+    {
+      "fact": "adl:0",
+      "quote": "she must sit down after walking about 100 yards",
+      "start": 491,
+      "end": 538
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "she uses a shopping cart to lean on",
+      "start": 611,
+      "end": 646
+    },
+    {
+      "fact": "pain_score:2026-03-21",
+      "quote": "she rated it 6/10",
+      "start": 354,
+      "end": 371
+    },
+    {
+      "fact": "pain_score:2026-04-01",
+      "quote": "today 7/10",
+      "start": 373,
+      "end": 383
+    },
+    {
+      "fact": "evaluation:2026-03-21:pcp",
+      "quote": "First seen for it by her PCP on 03/21/26",
+      "start": 307,
+      "end": 347
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID 03/21/26-04/01/26",
+      "start": 762,
+      "end": 799
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID 03/21/26-04/01/26 gave no relief",
+      "start": 762,
+      "end": 814
+    },
+    {
+      "fact": "finding:0",
+      "quote": "severe central canal stenosis at L4-L5",
+      "start": 1556,
+      "end": 1594
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Neurogenic claudication from severe L4-L5 central canal stenosis",
+      "start": 1677,
+      "end": 1741
+    },
+    {
+      "fact": "finding:2",
+      "quote": "The pain is worse with prolonged standing and worse when she leans back (lumbar extension)",
+      "start": 670,
+      "end": 760
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "CT L-spine 03/21/26 reviewed - severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening",
+      "start": 1525,
+      "end": 1662
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered",
+      "start": 1857,
+      "end": 1889
+    }
+  ],
+  "typos": [
+    {
+      "typo": "comfortible",
+      "correct": "comfortable"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f4412efe73a3f24eb3e55f2d0da25b726727b5350db5c461285c3db7dd2ee71e",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:38:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

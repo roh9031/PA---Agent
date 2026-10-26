@@ -1,0 +1,252 @@
+{
+  "case_id": "mri-0008",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-0008:note-3",
+    "docref": "urn:uuid:d31e1a28-5246-534c-aa9c-7b401cb56861",
+    "date": "2025-03-02",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "birth_date": "1983-02-18",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Refugee (person)",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 12/14/24, ~11 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty carrying laundry up the stairs",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing tennis",
+      "required": true
+    },
+    {
+      "id": "pain_score:2024-12-18",
+      "text": "pain 6/10 on 12/18/24",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-03-02",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2024-12-18:pcp",
+      "text": "seen by PCP 12/18/24 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 12/18/24-01/12/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: 01/17/25-02/26/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "gabapentin -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "conflict:0:1",
+      "text": "PT x2 visits 12/28/24-02/01/25, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "PT d/c summary 02/01/25 on file, reviewed",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "onset 12/14/24, now ~11 wks",
+      "start": 158,
+      "end": 185
+    },
+    {
+      "fact": "pain_character",
+      "quote": "low back pain w/ radiation down the R leg",
+      "start": 115,
+      "end": 156
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "not improving despite everything tried",
+      "start": 284,
+      "end": 322
+    },
+    {
+      "fact": "adl:0",
+      "quote": "still difficulty carrying the laundry up the stairs",
+      "start": 591,
+      "end": 642
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped playing tennis",
+      "start": 652,
+      "end": 678
+    },
+    {
+      "fact": "pain_score:2025-03-02",
+      "quote": "7/10 today",
+      "start": 324,
+      "end": 334
+    },
+    {
+      "fact": "evaluation:2024-12-18:pcp",
+      "quote": "First PCP visit for this was 12/18/24",
+      "start": 187,
+      "end": 224
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 12/18/24-01/12/25",
+      "start": 349,
+      "end": 390
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 12/18/24-01/12/25, no relief",
+      "start": 349,
+      "end": 401
+    },
+    {
+      "fact": "medication:1",
+      "quote": "gabapentin 300 mg PO TID 01/17/25-02/26/25",
+      "start": 413,
+      "end": 455
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "gabapentin 300 mg PO TID 01/17/25-02/26/25, partial relief only",
+      "start": 413,
+      "end": 476
+    },
+    {
+      "fact": "conflict:0:1",
+      "quote": "PT x2 visits 12/28/24-02/01/25",
+      "start": 488,
+      "end": 518
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x2 visits 12/28/24-02/01/25, no relief",
+      "start": 488,
+      "end": 529
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "PT discharge summary 02/01/25 reviewed",
+      "start": 531,
+      "end": 569
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered",
+      "start": 1267,
+      "end": 1299
+    }
+  ],
+  "typos": [
+    {
+      "typo": "gaurded",
+      "correct": "guarded"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6523a332cb7fd077b1e9d19f79c5c057072f96ae52d3e69571854b0fc9663ad3",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:16:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

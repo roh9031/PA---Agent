@@ -1,0 +1,181 @@
+{
+  "case_id": "mri-0008",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-0008:note-1",
+    "docref": "urn:uuid:629e2faf-86a1-594e-8678-248187fdd2e4",
+    "date": "2024-12-28",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 41,
+    "sex": "female",
+    "birth_date": "1983-02-18",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Refugee (person)",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 12/14/24, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty carrying laundry up the stairs",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing tennis",
+      "required": true
+    },
+    {
+      "id": "pain_score:2024-12-18",
+      "text": "pain 6/10 on 12/18/24",
+      "required": false
+    },
+    {
+      "id": "evaluation:2024-12-18:pcp",
+      "text": "seen by PCP 12/18/24 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: started 12/18/24, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2024-12-28",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 1x/wk, 6 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 12/14/24, about 2 wks ago",
+      "start": 253,
+      "end": 288
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is across the low back and travels down the back of her R thigh toward the knee",
+      "start": 335,
+      "end": 419
+    },
+    {
+      "fact": "adl:0",
+      "quote": "difficulty carrying laundry up the stairs",
+      "start": 630,
+      "end": 671
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped playing since onset",
+      "start": 725,
+      "end": 756
+    },
+    {
+      "fact": "pain_score:2024-12-18",
+      "quote": "Reported 6/10 at the PCP visit",
+      "start": 483,
+      "end": 513
+    },
+    {
+      "fact": "evaluation:2024-12-18:pcp",
+      "quote": "Referred by: Dr. J. Whitaker (PCP), seen 12/18/24",
+      "start": 117,
+      "end": 166
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Taking the ibuprofen 600 mg TID her PCP started, still on it",
+      "start": 421,
+      "end": 481
+    },
+    {
+      "fact": "rehab:0:visit:2024-12-28",
+      "quote": "Visit 1 - Initial Evaluation",
+      "start": 58,
+      "end": 86
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "1x/wk x6 visits",
+      "start": 1515,
+      "end": 1530
+    }
+  ],
+  "typos": [
+    {
+      "typo": "normaly",
+      "correct": "normally"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b2029f0e29c24cc12b3fc5386b7ea0bf81041b182c3000e9ff123abfd011a428",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-10-26T02:16:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -100,7 +100,7 @@
     "notes_count": 5
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -144,7 +144,7 @@
       "C1(c) medication trial with documented response: gabapentin 300 mg PO TID: partial -> MET",
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> NOT_MET",
-      "C7 red-flag criterion -> MET",
+      "C7 red-flag criterion: prior_lumbar_surgery, significant_new_postop_symptoms; surgery 250 d ago -> MET",
       "Decision: APPROVED; met C7"
     ]
   }

@@ -1,0 +1,31 @@
+EMERGENCY DEPARTMENT PHYSICIAN NOTE
+Date: 02/16/26 0900
+Attending: Nadia Haddad, DO
+
+CHIEF COMPLAINT: worsening low back pain, feels feverish
+
+HPI:
+31 y/o M w/ hx of IV drug use presents w/ LBP that began 02/06/26, 10 days ago. Pain is midline lower back, no radiation into the legs, and has been getting steadily worse since onset - 9/10 now. Seen by his PCP for this on 02/09/26 (7/10 then) and started on ibuprofen 400 mg q6h PRN, which he took 02/09/26-02/15/26 w/ no relief, stopped. He now can't stand in the shower long enough to wash. Felt hot and sweaty at home last night.
+
+ROS: denies numbness, tingling or leg weakness. no bowel or bladder incontinence or retention, no saddle anesthesia. no trauma. no wt loss. remainder neg except per HPI.
+
+PMH: seasonal allergies. IVDU.
+MEDS: loratadine, epinephrine auto-injector prn
+ALLERGIES: lisinopril, tree nuts
+SOCIAL: IV drug use since 2022. college educated.
+
+EXAM:
+VS: T 38.7 C (101.7 F)
+Gen: ill appearing, diaphoretic
+Back: exquisite midline tenderness over the lower lumbar spinous processes, paraspinal spasm. ROM limited by pain.
+SLR neg bilat.
+Neuro: 5/5 strength bilat LE, sensation intact, DTRs 2+ symmetric. Ambulates independantly.
+
+LABS: CRP 85 mg/L (H). WBC 14.2 (H).
+
+MDM:
+10 days of progressive axial LBP w/ fever 38.7, elevated CRP and leukocytosis in a pt w/ hx of IV drug use. High concern for spinal infection (vertebral osteomyelitis/discitis or epidural abscess). Neuro exam intact at this time. Needs MRI to evaluate.
+
+PLAN / DISPO:
+- MRI L-spine w/o contrast ordered, prior auth requested, urgent
+- pain control, remain in ED pending imaging

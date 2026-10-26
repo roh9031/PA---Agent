@@ -1,18 +1,34 @@
 # Contributing
 
-## Until the spec sprint starts
-- The repo owner is the only contributor and **commits directly to `main`**. No branches or PRs.
-- Before every push: `bash scripts/ci_check.sh` (ruff, schema validation and pytest in a fresh clone
-  without the gitignored Synthea data, exactly as CI runs them).
+## Team rule: never push to `main`
+GitHub has **no branch protection** on this repo, so a push to `main` would go straight in. That makes it
+a team rule: **never push to `main`. Every change goes through a pull request** from your own branch,
+spec or code. The only direct commits to `main` are the repo owner's batch, notes and release commits
+(the results of `scripts/run_batch.py` after your PRs merge).
 
-## From the spec sprint
-- **Teammates work on their own branches**, named after the workstream or task: `specs/p2-boundaries`,
+New to the repo? Start with `docs/teammate-quickstart.md`: setup and the exact commands for one spec.
+
+## Branches and pull requests
+- **Work on your own branch**, named after the workstream or task: `specs/p2-boundaries`,
   `ehr-mcp/get-documents`. Pull `main` into your branch daily, and prefix commit messages with the
   workstream (`[specs] P2 duration boundary pair`).
 - **Spec PRs** (anything under `data/scenarios/`) contain **unassigned** specs: no `patient_file`, no
   `expected`. Check each with `python -m data.generators.ground_truth --preview <spec>` and
-  `python scripts/coverage_report.py` (0 tag errors). **P3 approves every spec PR** after checking it
-  against the policy PDF. Follow `docs/spec-writing-guide.md`.
+  `python scripts/coverage_report.py` (0 tag errors). Follow `docs/spec-writing-guide.md`.
+- **Self-check every spec against the policy PDF before opening the PR (required)**:
+  `policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf`, as in the guide's step 9, with
+  one line per spec in the PR description.
+- **Each spec PR needs one approval from the author's review partner:**
+
+  | Pair | |
+  |---|---|
+  | P1 and P2 | review each other's spec PRs |
+  | P3 and P4 | |
+  | P5 and P6 | |
+  | P7 and P8 | |
+
+  **P3 remains the contact for policy questions** (what the PDF means, a label you think is wrong).
+- **Merge only after the partner's approval and green tests**, then delete the branch.
 - **After merge, the repo owner runs the batch** (`python scripts/run_batch.py`: selector, final labels,
   build, coverage report) and commits the assigned, labelled specs to `main`.
 - Other PRs need one approving review and green CI.

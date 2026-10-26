@@ -96,7 +96,7 @@
     "notes_count": 5
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -140,7 +140,7 @@
       "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: partial -> MET",
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> NOT_MET",
-      "C8 red-flag criterion -> MET",
+      "C8 red-flag criterion: radiologic_spondylolysis_or_spondylolisthesis; latest pain 7/10 (need >= 5) -> MET",
       "Decision: APPROVED; met C8"
     ]
   }

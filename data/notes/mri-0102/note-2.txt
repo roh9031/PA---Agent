@@ -1,0 +1,31 @@
+RHEUMATOLOGY - CONSULT NOTE
+Date of visit: 09/16/2026
+Physician: Helen Yoshida, MD
+Referred by: G. Lindahl, DO (primary care)
+
+Reason for consult: new low back pain in a pt w/ established rheumatoid arthritis on methotrexate.
+
+HPI:
+56 y/o man w/ RA followed in this clinic, on methotrexate 2.5 mg x6 tabs PO weekly since 09/2025, joints otherwise quiet. Since 09/01/26, ~2 wks now, he has had low back pain that is axial only, no radiation into the legs. Seen by his PCP for it on 09/02/26 and started naproxen 500 mg PO BID, which he took 09/02/26-09/15/26 w/ partial relief only, then stopped. He feels the back is unchanged since it started, not improving. Prominent morning stiffness, over an hour, which makes dressing slow. He has switched to remote work since the pain began. Pain today 6/10.
+
+PMH: rheumatoid arthritis, DM2, HTN, hypertriglyceridemia, metabolic syndrome, anemia
+MEDS: methotrexate 2.5 mg x6 tabs weekly, metformin ER 500 mg, HCTZ 25 mg, B12 IM
+ALLERGIES: NKDA
+SOCIAL: college educated, lives alone, works in IT.
+ROS: no fever, chills or night sweats. no wt loss. no bowel or bladder change, no saddle anesthesia. no numbness, tingling or leg weakness. no trauma.
+
+EXAM:
+Well appearing. Hands: no synovitis today.
+Lumbar spine: paraspinal tenderness bilat, reduced lumbar flexion w/ stiffness, no deformity.
+SLR negative bilat. Strength 5/5 bilat LE, reflexes 2+ symmetric, sensation intact, gait normal.
+
+DATA: CRP today 14 mg/L (high, ref 0-10).
+
+ASSESSMENT:
+1. Axial LBP ~2 wks w/ prolonged morning stiffness and elevated CRP in a pt w/ RA; suspect an inflammatory process involving the lumbar spine.
+2. Immunosuppressed on methotrexate.
+
+PLAN:
+- MRI lumbar spine w/o contrast ordered to evaluate for inflammatory involvment; prior auth requested.
+- cont methotrexate at current dose for now
+- RTC after MRI

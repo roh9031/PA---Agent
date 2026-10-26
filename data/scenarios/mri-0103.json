@@ -101,7 +101,7 @@
     "notes_count": 5
   },
   "expected": {
-    "ground_truth_version": "1.4",
+    "ground_truth_version": "1.5",
     "config": {
       "require_discharge_summary": true,
       "require_named_pt_facility": false
@@ -145,7 +145,7 @@
       "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial -> MET",
       "C1(d) ADL interference / activity modification -> MET",
       "C1 overall -> NOT_MET",
-      "C5 red-flag criterion -> MET",
+      "C5 red-flag criterion: lumbar_trauma; trauma 20 d ago (need <= 90) -> MET",
       "Decision: APPROVED; met C5"
     ]
   }
