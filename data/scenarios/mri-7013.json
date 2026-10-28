@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7013,
+  "description": "Misspelling trap: 9 days of bilateral radicular LBP; the ED note documents saddle anesthesia and urinary retention with misspellings ('sadle anestesia', 'urinary retension'). C2 is met from the notes (APPROVED); C1 fails on duration.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "trap:misspellings",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "emergency_medicine"
+  },
+  "episode": {
+    "onset_days_before_request": 9,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 0,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "unable to stand up from a chair without help"
+    ],
+    "activity_modification": []
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 0
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 8,
+      "end_days_before_request": 1,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "saddle_anesthesia",
+      "days_before_request": 0,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "urinary_urgency_frequency_retention_or_overflow",
+      "days_before_request": 0,
+      "detail": "retention",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "abbreviated"
+    ],
+    "notes_count": 3
+  }
+}

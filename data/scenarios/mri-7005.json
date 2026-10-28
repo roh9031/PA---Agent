@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7005,
+  "description": "Abbreviation trap: 9 weeks of radicular LBP with Pathway 1 fully met (6 PT visits with a discharge summary, two medication trials); the notes are written in heavy clinical shorthand ('PT x6, d/c summ rec'd', 'NSAID w/o relief'). APPROVED.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:abbreviations",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 63,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 60,
+        "score": 6
+      },
+      {
+        "days_before_request": 28,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a movie"
+    ],
+    "activity_modification": [
+      "stopped hiking"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        54,
+        47,
+        40,
+        33,
+        26,
+        19
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated"
+    ],
+    "notes_count": 5
+  }
+}
