@@ -1,0 +1,111 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7007,
+  "description": "Unresolvable source conflict: FHIR records 5 chiropractic encounters, but every note, the chiropractic discharge summary included, says 2 visits; nothing else in the chart settles the count, so 1(a) is INSUFFICIENT_EVIDENCE while the rest of Pathway 1 is met (NEEDS_INFO).",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "trap:source_conflict",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 77,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 74,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot stand at the stove long enough to cook"
+    ],
+    "activity_modification": [
+      "stopped playing tennis"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 74
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 74,
+      "end_days_before_request": 45,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 45,
+      "end_days_before_request": 8,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 4,
+    "conflicts": [
+      {
+        "fact": "rehab_visit_count",
+        "course": 0,
+        "values": [
+          5,
+          2
+        ],
+        "sources": [
+          "fhir",
+          "notes"
+        ]
+      }
+    ]
+  }
+}

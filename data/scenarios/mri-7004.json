@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7004,
+  "description": "Copy-forward trap: 10 weeks of radicular LBP with every Pathway 1 element met except the PT course, which had only 2 visits (with a discharge summary); the PT text is copied forward into later notes, so counting repeated text would overstate the visits. 1(a) is NOT_MET (DENIED).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "trap:copy_forward",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 7
+      },
+      {
+        "days_before_request": 35,
+        "score": 7
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot drive for more than 30 minutes"
+    ],
+    "activity_modification": [
+      "stopped cycling"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 35
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 66,
+      "end_days_before_request": 30,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        56,
+        49
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward"
+    ],
+    "notes_count": 6
+  }
+}
