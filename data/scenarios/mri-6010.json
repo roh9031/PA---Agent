@@ -1,0 +1,98 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6010,
+  "description": "C10 (P6 #10): 3 weeks of low back pain in a woman in her thirties; X-ray shows an L2 Schmorl's node with a radiologist recommendation for follow-up imaging. C1 fails on duration.",
+  "tags": [
+    "pathway:C10",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 12,
+        "score": 4
+      },
+      {
+        "days_before_request": 3,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a two-hour class"
+    ],
+    "activity_modification": [
+      "stopped spin classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 12
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 12,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "schmorls_node_followup",
+      "days_before_request": 12,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 12,
+        "impression": "Schmorl's node at the superior endplate of L2. Follow-up imaging is recommended.",
+        "shows": [
+          "schmorls_node_followup"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

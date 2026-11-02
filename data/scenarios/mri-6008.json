@@ -1,0 +1,92 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6008,
+  "description": "C9 decoy (P6 #8): leg-heavy symptoms that sound like neurogenic claudication and worse standing, but no imaging shows stenosis, so C9 is not met. C1 fails on duration.",
+  "tags": [
+    "pathway:C9",
+    "outcome:DENIED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 27,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 13,
+        "score": 5
+      },
+      {
+        "days_before_request": 5,
+        "score": 5
+      }
+    ],
+    "adl_interference": [
+      "legs feel heavy after ten minutes of standing"
+    ],
+    "activity_modification": [
+      "sits to wash dishes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 13
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 13,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "neurogenic_claudication",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "pain_worse_standing_or_extension",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

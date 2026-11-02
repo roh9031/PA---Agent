@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6005",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 6005,
+  "description": "C9 (P6 #5): a man in his sixties with 6 weeks of leg-heavy back pain; CT shows moderate-to-severe L3-L4 and L4-L5 central stenosis, claudication is in the notes, and pain is worse standing and on extension (exam). C1 fails on duration.",
+  "tags": [
+    "pathway:C9",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 40,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "must sit down after walking half a block"
+    ],
+    "activity_modification": [
+      "stopped yard work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 18,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spinal_stenosis",
+      "days_before_request": 18,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "neurogenic_claudication",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "pain_worse_standing_or_extension",
+      "days_before_request": 5,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 18,
+        "impression": "Moderate-to-severe central canal stenosis at L3-L4 and L4-L5 from disc bulging and facet hypertrophy.",
+        "shows": [
+          "radiologic_spinal_stenosis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6015,
+  "description": "Multi-pathway (P6 #15): a left L4-L5 synovial cyst on CT meets C10, while Pathway 1 is missing its PT discharge summary (4 visits, no summary) so the met pathway decides. 10 weeks of pain.",
+  "tags": [
+    "pathway:C10",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 6
+      },
+      {
+        "days_before_request": 30,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot walk the dog for more than ten minutes"
+    ],
+    "activity_modification": [
+      "stopped bowling"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 66,
+      "end_days_before_request": 20,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        55,
+        48,
+        41,
+        34
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "spinal_cyst_or_mass",
+      "days_before_request": 28,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "detail": "cyst"
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 28,
+        "impression": "Synovial cyst arising from the left L4-L5 facet joint, narrowing the left lateral recess.",
+        "shows": [
+          "spinal_cyst_or_mass"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  }
+}

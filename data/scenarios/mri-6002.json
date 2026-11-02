@@ -1,0 +1,100 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6002,
+  "description": "C8 pain boundary, below the line (P6 #2): X-ray grade 1 L4-L5 spondylolisthesis in a man in his forties, latest pain 4/10, no claudication. C1 fails on duration (pair: mri-6003, pain 5).",
+  "tags": [
+    "pathway:C8",
+    "outcome:DENIED",
+    "boundary:pain_score_5",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 33,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 14,
+        "score": 5
+      },
+      {
+        "days_before_request": 4,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "cannot stand to cook dinner"
+    ],
+    "activity_modification": [
+      "gave up golf"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 14
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 14,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spondylolysis_or_spondylolisthesis",
+      "days_before_request": 14,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "detail": "spondylolisthesis"
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 14,
+        "impression": "Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
+        "shows": [
+          "radiologic_spondylolysis_or_spondylolisthesis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
