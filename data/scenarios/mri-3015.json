@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3015,
+  "description": "Approved: Patient meets all C1 clinical requirements, including completing physical therapy at a non-named clinic, which is accepted under the default facility configuration.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 120,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 115,
+        "score": 5
+      },
+      {
+        "days_before_request": 45,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "unable to stand long enough to cook dinner"
+    ],
+    "activity_modification": [
+      "reduced to part-time hours",
+      "stopped gardening"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 115
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 115,
+      "end_days_before_request": 60,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        100,
+        93,
+        86,
+        79,
+        72
+      ],
+      "discharge_summary": true,
+      "facility": "other_pt_clinic",
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward"
+    ],
+    "notes_count": 6
+  }
+}
