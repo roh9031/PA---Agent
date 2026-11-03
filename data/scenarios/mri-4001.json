@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4001",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4001,
+  "description": "C3 approval: 3 weeks of axial LBP with night pain in a woman treated for breast cancer 4 years ago (injected history, in remission); the orthopedist suspects metastasis. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 24,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "woken by back pain most nights"
+    ],
+    "activity_modification": [
+      "stopped her morning walks"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "cancer_history",
+      "days_before_request": 20,
+      "detail": "breast",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 4,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "breast_cancer",
+        "onset_days_before_request": 1600,
+        "resolved_days_before_request": 1400
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
