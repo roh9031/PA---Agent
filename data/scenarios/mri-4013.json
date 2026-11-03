@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4013,
+  "description": "C4 approval: 3 weeks of axial LBP in a patient with relapsing-remitting multiple sclerosis diagnosed 7 years ago (injected history) and no new neurological deficit; the neurologist suspects a demyelinating process and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 20,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 5
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a full workday"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 7,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "suspected_demyelinating_process",
+      "days_before_request": 18,
+      "detail": "multiple_sclerosis",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "multiple_sclerosis",
+        "onset_days_before_request": 2550
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

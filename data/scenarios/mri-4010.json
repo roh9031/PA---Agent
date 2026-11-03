@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4010,
+  "description": "C4 approval: 2.5 weeks of axial LBP in a patient whose real Synthea record has HIV (allowed_confounders + history.from_base); the PCP documents HIV as an immunocompromised state and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [
+      "hiv"
+    ],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 17,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 15,
+        "score": 5
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "has trouble sleeping because of the pain"
+    ],
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 15
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 15,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "immunosuppression",
+      "days_before_request": 15,
+      "detail": "hiv_aids",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "from_base": "hiv"
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

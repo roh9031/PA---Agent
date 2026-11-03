@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4011",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4011,
+  "description": "C4 approval: 3 weeks of axial LBP in a transplant recipient from the real Synthea record (allowed_confounders + history.from_base immunosuppressant; in this pool almost always a kidney transplant on Synthea's own tacrolimus, so none is injected); the PCP documents chronic immunosuppression and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [
+      "immunosuppressant"
+    ],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 19,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "needs to stop and rest halfway through vacuuming"
+    ],
+    "activity_modification": [
+      "stopped swimming laps"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 19
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 19,
+      "end_days_before_request": 7,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "immunosuppression",
+      "days_before_request": 19,
+      "detail": "immunosuppressive_medication",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "from_base": "immunosuppressant"
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

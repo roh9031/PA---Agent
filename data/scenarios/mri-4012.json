@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4012",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 4012,
+  "description": "C4 approval: 4 weeks of axial LBP in a woman with systemic lupus erythematosus diagnosed 6 years ago (injected history; no immunosuppressant injected); the rheumatologist suspects lupus-related inflammatory involvement and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "rheumatology"
+  },
+  "episode": {
+    "onset_days_before_request": 26,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 24,
+        "score": 5
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs help lifting her toddler"
+    ],
+    "activity_modification": [
+      "stopped her yoga classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "rheumatology",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 24,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "suspected_inflammatory_process",
+      "days_before_request": 24,
+      "detail": "lupus",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "lupus",
+        "onset_days_before_request": 2200
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
