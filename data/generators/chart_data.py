@@ -7,7 +7,8 @@ evidence the answer key does not see and the answer key never relies on FHIR evi
 - every finding with documented_in "fhir" that is chart evidence (CHART_BACKED) needs a chart_data item
   that backs it: on the same day for labs, vitals, imaging, procedures and injuries, or on a day inside
   the item's span for history conditions (onset onward) and background medications (start to end);
-- every chart_data item that shows a finding (a high ESR, a fever, a >= 5% weight loss, an imaging
+- every chart_data item that shows a finding (a high ESR, a fever, a >= 5% weight loss, unexplained
+  unless the spec lists weight_loss_explained that day, an imaging
   `shows` entry, a history condition, a procedure, an injury, an ongoing immunosuppressant) needs that
   finding listed with documented_in "fhir" on such a day;
 - exam findings (EXAM) are recorded as exam Observations at an in-person visit, as before;
@@ -28,13 +29,17 @@ patient's birth, the weight baseline) are in fhir_builder.
 from __future__ import annotations
 
 FEVER_CELSIUS = 38.0
-WEIGHT_LOSS_PERCENT = 5.0  # a reading at least this far below baseline shows unexplained weight loss
+WEIGHT_LOSS_PERCENT = 5.0  # a reading at least this far below baseline shows weight loss
+# A weight loss is unexplained unless the spec documents its cause (ADR 0010): then the same reading
+# shows weight_loss_explained, which maps to no criterion.
+EXPLAINED_WEIGHT_LOSS = "weight_loss_explained"
 
 # finding -> chart_data kinds that can back it when it is documented in FHIR
 CHART_BACKED = {
     "elevated_esr": ("labs",),
     "fever": ("vitals",),
     "unexplained_weight_loss": ("vitals",),
+    "weight_loss_explained": ("vitals",),
     "cancer_history": ("history",),
     "suspected_inflammatory_process": ("history",),
     "suspected_demyelinating_process": ("history",),
@@ -166,8 +171,10 @@ def shows(spec: dict, base_onsets: dict[str, int] | None = None) -> list[tuple]:
         if v["vital"] == "body_temperature" and v.get("value", 0) >= FEVER_CELSIUS:
             out.append(("fever", "vitals", d, d, f"temperature {v['value']} C"))
         if v["vital"] == "body_weight" and v.get("change_percent", 0) <= -WEIGHT_LOSS_PERCENT:
-            out.append(("unexplained_weight_loss", "vitals", d, d,
-                        f"weight {v['change_percent']}% from baseline"))
+            explained = any(f["finding"] == EXPLAINED_WEIGHT_LOSS and f["days_before_request"] == d
+                            for f in spec["findings"])
+            out.append((EXPLAINED_WEIGHT_LOSS if explained else "unexplained_weight_loss", "vitals",
+                        d, d, f"weight {v['change_percent']}% from baseline"))
     for im in cd.get("imaging", []):
         d = im["days_before_request"]
         out += [(f, "imaging", d, d, f"{im['study']} shows {f}") for f in im["shows"]]
@@ -234,6 +241,16 @@ def link_problems(spec: dict, base_onsets: dict[str, int] | None = None) -> list
             problems.append(f"chart_data {kind} {what} shows {' or '.join(options)}: list it in "
                             f"findings with documented_in \"fhir\", {span} days before request")
 
+    for f in spec["findings"]:
+        if f["finding"] != EXPLAINED_WEIGHT_LOSS:
+            continue
+        if "note" not in f.get("documented_in", ["note"]):
+            problems.append("finding weight_loss_explained needs documented_in \"note\": the notes "
+                            "must state the cause, or the weight loss reads as unexplained")
+        if any(g["finding"] == "unexplained_weight_loss"
+               and g["days_before_request"] == f["days_before_request"] for g in spec["findings"]):
+            problems.append(f"findings list both unexplained_weight_loss and weight_loss_explained "
+                            f"on day {f['days_before_request']}: choose one")
     if any(LABS[lab["test"]]["high"] for lab in cd.get("labs", [])) and sex == "any":
         problems.append("chart_data labs with a sex-specific reference range (esr) need "
                         "base_patient.sex male or female")

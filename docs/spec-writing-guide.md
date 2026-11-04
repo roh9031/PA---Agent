@@ -233,14 +233,14 @@ would disagree, the last column says so; raise surprises with P3.
 | 5 | Suspicious lesion on a prior X-ray; concern documented | Imaging | A | |
 | 6 | Cancer history, but no concern for malignancy documented | Decoy: needs concern | D | |
 | 7 | Benign growth only | Decoy: benign | D | No cancer finding. |
-| 8 | Weight loss from an intentional diet | Decoy: explained | D | Don't encode it as `unexplained_weight_loss`. |
+| 8 | Weight loss from an intentional diet | Decoy: explained | D | **ADR 0010**: encode it as `weight_loss_explained` (detail `intentional_diet`, `documented_in` including `"note"`), which maps to no criterion, so **D**. A `body_weight` drop >= 5% that day backs it. Never as `unexplained_weight_loss`. |
 | 9 | Rheumatoid arthritis | Inflammatory | A | |
 | 10 | HIV | Immunosuppression | A | |
 | 11 | Kidney transplant on tacrolimus | Immunosuppression | A | |
 | 12 | Lupus (injected) | Inflammatory | A | |
 | 13 | Multiple sclerosis (injected) | Demyelinating | A | |
 | 14 | Suspected ankylosing spondylitis | Inflammatory | A | |
-| 15 | One finished course of prednisone years ago | Decoy: not current | D | **C4 has no recency window**: encoding the old course as `immunosuppression` gives **A**. Leave it out of `findings` (mention it only in the notes/history). |
+| 15 | One finished course of prednisone years ago | Decoy: not current | D | **C4 has no recency window**: encoding the old course as `immunosuppression` gives **A**. Leave it out of `findings`; for FHIR evidence add a `background_meds` prednisone item with `end_days_before_request` (the notes are briefed that it is a past, completed course). |
 
 ### P5: Pathways 5-7 and decoys (keep Pathway 1 unmet; Pathway 6 always needs the suspicion AND a supporting finding)
 
@@ -345,7 +345,9 @@ would disagree, the last column says so; raise surprises with P3.
   + (pain worse standing/extension or wide-based gait/Romberg). **C8** uses the latest pain score.
 - **Antalgic gait** is `antalgic_gait`, never `gait_abnormality` (ADR 0007). **Urinary symptoms with a
   documented non-neurological cause** (e.g. a known UTI) are `urinary_symptoms_non_neurologic`, never the
-  C2 urinary finding (ADR 0008).
+  C2 urinary finding (ADR 0008). **Weight loss with a documented cause** (an intentional diet, an
+  exercise program) is `weight_loss_explained` with that `detail`, never `unexplained_weight_loss`
+  (ADR 0010); it needs `"note"` in `documented_in`, since the notes must state the cause.
 - **Builder limits today:** medications must be one of naproxen 500 mg, cyclobenzaprine 10 mg,
   ibuprofen 400/600 mg, meloxicam 15 mg, gabapentin 300 mg (written like `"naproxen 500 mg PO BID"`);
   others need a verified RxNorm code first. The MRI-ordering visit (the orderer's last in-person visit)
@@ -371,12 +373,12 @@ finding has one documentation class (`data/generators/chart_data.py`):
 | chart_data | what the builder injects | shows (needs that finding with `"fhir"`) |
 |---|---|---|
 | `labs`: `test` (esr, crp, alkaline_phosphatase, wbc), `days_before_request`, `value` | lab Observation with unit, reference range and H/L/N, at that day's evaluation or ED visit, else a nurse visit | `elevated_esr` if the ESR is above range (male 0-15, female 0-20 mm/h; needs a fixed `sex`). CRP, ALP and WBC are texture only. |
-| `vitals`: `body_temperature` with `value` (Celsius); `body_weight` with `change_percent` | vital-sign Observation; weight = the base patient's last Synthea weight x (1 + change) | `fever` at >= 38.0; `unexplained_weight_loss` at <= -5% |
+| `vitals`: `body_temperature` with `value` (Celsius); `body_weight` with `change_percent` | vital-sign Observation; weight = the base patient's last Synthea weight x (1 + change) | `fever` at >= 38.0; at <= -5% `unexplained_weight_loss`, or `weight_loss_explained` if the spec lists it that day |
 | `imaging`: `study` (xray_lumbar, ct_lumbar, mri_lumbar, bone_scan, spect), `impression`, `shows` | radiology Encounter + ImagingStudy + DiagnosticReport (impression as conclusion) + a radiology-report note slot | each `shows` entry: spondylolysis/-listhesis, stenosis, cyst/mass, Schmorl's node, positive bone scan/suspicious lesion, hardware failure, Paget's |
 | `history`: `condition`, `onset_days_before_request`, optional `resolved_days_before_request`; **or** `from_base` (`cancer`, `rheumatoid_arthritis`, `hiv`, `immunosuppressant`) alone | problem-list Condition asserted by the right specialist (oncology, rheumatology, neurology, PCP); `from_base` injects nothing and points at the base patient's own Synthea Condition (needs that category in `allowed_confounders`; the build fails if the base record has no such Condition, and the finding must be dated after its onset). `immunosuppressant` means transplant history. | cancers -> `cancer_history`; RA, lupus, AS -> `suspected_inflammatory_process`; MS, ALS -> `suspected_demyelinating_process`; HIV -> `immunosuppression`; Paget's -> `pagets_disease`; UTI, IV drug use -> `iv_drug_use_or_other_infection_source` |
 | `procedures`: `procedure`, `days_before_request`, optional `level` | surgical (inpatient: laminectomy/discectomy 1 day, fusion 3 days) or pain-management Encounter + Procedure + operative / procedure note slot | surgeries -> `prior_lumbar_surgery` or `recent_spinal_surgery`; injections -> `recent_invasive_procedure` |
 | `injuries`: `injury` (lower_back_injury, lumbar_fracture), `mechanism`, `days_before_request` | ED Encounter (or that day's ED evaluation) + injury Condition + ED note slot | `lumbar_trauma` (significant trauma only; no lifting strains) |
-| `background_meds`: `name` (tacrolimus, methotrexate, prednisone), start, optional end, optional `for_condition` | ongoing MedicationRequest from the prescribing specialist | `immunosuppression` while still taken on the request date; an ended course shows nothing but can back the finding while it was taken |
+| `background_meds`: `name` (tacrolimus, methotrexate, prednisone), start, optional end, optional `for_condition` | MedicationRequest from the prescribing specialist (`active`, or `completed` with an end date) | `immunosuppression` while still taken on the request date; an ended course shows nothing but can back the finding while it was taken |
 
 **Dates.** A point item (lab, vital, imaging, procedure, injury) shows its finding on its own day; a
 history condition from its onset onward (a UTI only until it resolves); a background medication from its

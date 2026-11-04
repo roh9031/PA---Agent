@@ -35,6 +35,9 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
      criterion, and `gait_abnormality` must name a neurological gait in `detail`. **Urinary symptoms with
      a documented non-neurological cause (e.g. a known UTI) do not count either** (ADR 0008): encode them
      as `urinary_symptoms_non_neurologic`, which maps to no criterion.
+     For criterion 3, **weight loss with a documented cause (an intentional diet, an exercise program) is not
+     "unexplained"** (ADR 0010): `weight_loss_explained` (detail required, must be in a note), no
+     criterion; a >= 5% `body_weight` drop that day backs it instead of `unexplained_weight_loss`.
   3. Suspected malignancy + localized lumbar pain + (cancer history/diagnosis, unexplained weight loss, or
      positive bone scan/suspicious lesion).
   4. Immunosuppression, suspected inflammatory process, or demyelinating process (immunosuppressants, RA,
@@ -182,7 +185,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - **chart_data** (`data/generators/chart_data.py`; guide section 5b): labs, vitals, imaging, history,
   procedures, injuries and background_meds become real FHIR evidence (lab/vital Observations,
   ImagingStudy + DiagnosticReport, problem-list Conditions, surgical/ED Encounters with Procedures or
-  Conditions, ongoing immunosuppressant MedicationRequests), with radiology-report, operative/procedure
+  Conditions, immunosuppressant MedicationRequests: ongoing, or `completed` with an end date, which the
+  note writer briefs as a past course), with radiology-report, operative/procedure
   and ED note slots. **Link rule, both ways:** every chart-class finding documented in FHIR needs a
   chart_data item showing it (same day; inside the span for history and background meds), and every item
   that shows a finding needs that finding with `"fhir"`; notes-only findings (suspicions, claudication,

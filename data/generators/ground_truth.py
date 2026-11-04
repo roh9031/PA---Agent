@@ -61,6 +61,9 @@ NON_NEUROLOGICAL_GAIT = "antalgic_gait"
 # Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are not an objective
 # neurological deficit either (ADR 0008). They map to no criterion.
 NON_NEUROLOGICAL_URINARY = "urinary_symptoms_non_neurologic"
+# Weight loss with a documented cause (e.g. an intentional diet) is not C3's "unexplained weight loss"
+# (ADR 0010). It maps to no criterion.
+EXPLAINED_WEIGHT_LOSS = "weight_loss_explained"
 # Documentation conflicts (ADR 0009): each fact is re-evaluated only within its own criterion step.
 CONFLICT_C1_COMPONENT = {"onset_days_before_request": "duration", "rehab_visit_count": "1a_rehab",
                          "medication_outcome": "1c_medication"}
@@ -378,9 +381,12 @@ def _criteria_2_to_10(spec: dict, why: list[str]) -> dict[str, str]:
     if NON_NEUROLOGICAL_URINARY in present:
         why.append("C2 urinary symptoms with a documented non-neurological cause are not an "
                    "objective neurological deficit (ADR 0008)")
+    if EXPLAINED_WEIGHT_LOSS in present:
+        why.append("C3 weight loss with a documented cause is not unexplained weight loss (ADR 0010)")
     # name the findings each red-flag criterion looked at, so an author can check them against the PDF
     relevant = {
-        "C3": {"suspected_malignancy"} | C3_SUPPORT, "C4": C4_FINDINGS, "C5": {"lumbar_trauma"},
+        "C3": {"suspected_malignancy", EXPLAINED_WEIGHT_LOSS} | C3_SUPPORT, "C4": C4_FINDINGS,
+        "C5": {"lumbar_trauma"},
         "C6": {"suspected_spinal_infection"} | C6_SUPPORT,
         "C7": {"prior_lumbar_surgery", "significant_new_postop_symptoms"} | C7_SUPPORT_ANY_TIME,
         "C8": {"radiologic_spondylolysis_or_spondylolisthesis", "neurogenic_claudication"},
