@@ -46,7 +46,7 @@ ELIGIBLE_EVALUATORS = {
     "pcp", "rheumatology", "orthopedics", "pain_management", "neurology", "neurosurgery",
 }
 MAX_WEAKNESS_GRADE = 3  # "objective muscle weakness of <= 3" (MRC grade)
-TRAUMA_DAYS = 90  # "within the last 3 months"
+TRAUMA_DAYS = 90  # "within the last 3 months", read as 90 days inclusive (ADR 0011)
 POSTOP_DAYS = 365  # "surgery within the past 6 months to 1 year" read as within 365 days
 MIN_SIGNIFICANT_PAIN = 5  # "pain scale of at least 5 on the 0 to 10 pain scale"
 

@@ -42,7 +42,8 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
      positive bone scan/suspicious lesion).
   4. Immunosuppression, suspected inflammatory process, or demyelinating process (immunosuppressants, RA,
      lupus, MS, ALS, HIV/AIDS, ankylosing spondylitis).
-  5. Significant lumbar trauma within the last 3 months.
+  5. Significant lumbar trauma within the last 3 months (read as **90 days inclusive** before the request,
+     ADR 0011: an interpretation; calendar months would vary 89-92 days with the request date).
   6. Suspected spinal infection + (fever, elevated ESR, recent spinal surgery, positive bone scan, IV drug use,
      other infection source, or recent invasive procedure).
   7. Prior lumbar surgery + (surgery 6-12 months ago with significant new symptoms, post-op complication
