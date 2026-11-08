@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5013,
+  "description": "C7 approval (P5 #13): a florist in her fifties had an L4-L5 fusion 2 years ago; a month of new axial back pain led to an X-ray showing lucency around the L5 pedicle screws, concerning for loosening. The hardware concern is the support. C1 fails on duration.",
+  "tags": [
+    "pathway:C7",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 22,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot load or unload the dishwasher"
+    ],
+    "activity_modification": [
+      "hired help for the heavy deliveries at her shop"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "prior_lumbar_surgery",
+      "days_before_request": 730,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "hardware_failure_concern",
+      "days_before_request": 10,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "procedures": [
+      {
+        "procedure": "lumbar_fusion",
+        "days_before_request": 730,
+        "level": "L4-L5"
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 10,
+        "shows": [
+          "hardware_failure_concern"
+        ],
+        "impression": "Postoperative L4-L5 posterior fusion. Lucency surrounding both L5 pedicle screws, concerning for hardware loosening. No fracture."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5009",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5009,
+  "description": "C6 approval (P5 #9): a retired teacher in her sixties was treated for a urinary tract infection 24 days ago; new axial back pain began 9 days later and the orthopedist suspects vertebral osteomyelitis seeded from it. She is afebrile; the recent infection is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 58,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 15,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 13,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs to hold the counter to stand up from a chair"
+    ],
+    "activity_modification": [
+      "gave up her weekly line-dancing class"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 13
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 13,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "iv_drug_use_or_other_infection_source",
+      "days_before_request": 24,
+      "detail": "other_infection_source",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 4,
+      "detail": "vertebral_osteomyelitis",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "urinary_tract_infection",
+        "onset_days_before_request": 24,
+        "resolved_days_before_request": 17
+      }
+    ],
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 4,
+        "value": 37.0
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

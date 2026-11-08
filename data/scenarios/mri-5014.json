@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5014,
+  "description": "C7 approval (P5 #14): a retired machinist had an L4-L5 laminectomy about 2.5 years ago; over 5 weeks he has become unable to walk more than a few minutes, and the neurosurgeon documents concern for a post-operative complication limiting his walking. C1 fails on duration.",
+  "tags": [
+    "pathway:C7",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 36,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 30,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "can walk only about five minutes before he has to sit"
+    ],
+    "activity_modification": [
+      "uses a cane outside the house"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 30
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "prior_lumbar_surgery",
+      "days_before_request": 900,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "postop_complication_affecting_adls",
+      "days_before_request": 4,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "procedures": [
+      {
+        "procedure": "lumbar_laminectomy",
+        "days_before_request": 900,
+        "level": "L4-L5"
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5010,
+  "description": "C6 decoy (P5 #10): a hairdresser with 4 weeks of right-sided radicular back pain came down with influenza last week, with a fever of 38.4 C and an ESR of 31 at her PCP visit; the PCP attributes both to the flu and no clinician suspects a spinal infection. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 27,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 6
+      },
+      {
+        "days_before_request": 7,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot stand through a full day at the salon"
+    ],
+    "activity_modification": [
+      "cut her bookings to half days"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 7
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "fever",
+      "days_before_request": 7,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "elevated_esr",
+      "days_before_request": 7,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 7,
+        "value": 38.4
+      },
+      {
+        "vital": "body_temperature",
+        "days_before_request": 2,
+        "value": 36.8
+      }
+    ],
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 7,
+        "value": 31
+      },
+      {
+        "test": "wbc",
+        "days_before_request": 7,
+        "value": 7.2
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

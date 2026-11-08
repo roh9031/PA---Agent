@@ -1,0 +1,83 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5004,
+  "description": "C5 decoy (P5 #4): a graduate student strained her lower back carrying a couch up three flights while moving apartments 18 days ago; no fall, blow or collision, so there is no significant trauma and no trauma finding. C1 fails on duration.",
+  "tags": [
+    "pathway:C5",
+    "outcome:DENIED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 22,
+      "max": 35
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 18,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 15,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot bend over the sink to wash her hair"
+    ],
+    "activity_modification": [
+      "studying from home instead of biking to campus"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 15
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 15,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 15,
+      "end_days_before_request": 3,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5015,
+  "description": "C7 decoy (P5 #15): a veterinary technician had an L5-S1 discectomy 5 years ago with full recovery and now has 2 weeks of ordinary axial back pain after a weekend of painting her house, with no new post-operative problem, complication or hardware concern: the surgery is too old for new symptoms to count, so C7 is not met. C1 fails on duration.",
+  "tags": [
+    "pathway:C7",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 14,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 12,
+        "score": 5
+      },
+      {
+        "days_before_request": 2,
+        "score": 5
+      }
+    ],
+    "adl_interference": [
+      "struggles to lift heavier patients onto the exam table at work"
+    ],
+    "activity_modification": [
+      "took a break from her climbing gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 12
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 12,
+      "end_days_before_request": 2,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "prior_lumbar_surgery",
+      "days_before_request": 1850,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "procedures": [
+      {
+        "procedure": "lumbar_discectomy",
+        "days_before_request": 1850,
+        "level": "L5-S1"
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

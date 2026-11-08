@@ -1,0 +1,120 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5005,
+  "description": "C6 approval (P5 #5): a school librarian in her fifties has 3 weeks of worsening axial back pain with night pain and a fever of 38.3 C at her PCP visit; the PCP suspects a disc-space infection. Fever is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 19,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "cannot find a position to sleep in"
+    ],
+    "activity_modification": [
+      "stopped her water aerobics class"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 19
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 19,
+      "end_days_before_request": 6,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "fever",
+      "days_before_request": 5,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 5,
+      "detail": "disc_space_infection",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 19,
+        "value": 37.1
+      },
+      {
+        "vital": "body_temperature",
+        "days_before_request": 5,
+        "value": 38.3
+      }
+    ],
+    "labs": [
+      {
+        "test": "crp",
+        "days_before_request": 5,
+        "value": 41
+      },
+      {
+        "test": "wbc",
+        "days_before_request": 5,
+        "value": 10.4
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5006,
+  "description": "C6 approval (P5 #6): a retired electrician in his sixties has 5 weeks of progressive axial back pain that wakes him at night; he is afebrile, but his ESR is 64 mm/h and the orthopedist suspects vertebral osteomyelitis. The high ESR is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 35,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 28,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs his wife's help to get out of bed in the morning"
+    ],
+    "activity_modification": [
+      "stopped volunteering at the food bank"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 28
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 28,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "elevated_esr",
+      "days_before_request": 4,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 4,
+      "detail": "vertebral_osteomyelitis",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 4,
+        "value": 36.9
+      }
+    ],
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 4,
+        "value": 64
+      },
+      {
+        "test": "crp",
+        "days_before_request": 4,
+        "value": 38
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

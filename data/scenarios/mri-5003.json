@@ -1,0 +1,118 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5003,
+  "description": "C5 trauma boundary, one day outside the 3-month window (P5 #3): a parcel delivery driver was rear-ended at a stoplight 91 days ago, seen in the ED that day (injury, normal X-ray), and still has axial back pain after a PCP visit and two medication trials; he has had no PT, so C1 fails on 1(a) (pair: mri-5002, 90 days).",
+  "tags": [
+    "pathway:C5",
+    "outcome:DENIED",
+    "boundary:trauma_90_days",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 91,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 91,
+        "score": 8
+      },
+      {
+        "days_before_request": 62,
+        "score": 6
+      },
+      {
+        "days_before_request": 8,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through his delivery route without stopping to stretch"
+    ],
+    "activity_modification": [
+      "moved to a shorter local route"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 91
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 62
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 8
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 91,
+      "end_days_before_request": 62,
+      "outcome": "partial"
+    },
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 62,
+      "end_days_before_request": 10,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "lumbar_trauma",
+      "days_before_request": 91,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "injuries": [
+      {
+        "injury": "lower_back_injury",
+        "mechanism": "motor_vehicle_collision",
+        "days_before_request": 91
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 91,
+        "shows": [],
+        "impression": "No acute fracture or malalignment of the lumbar spine."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
