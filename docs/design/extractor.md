@@ -1,0 +1,217 @@
+# Evidence extractor: design proposal (P5)
+
+**Status:** proposal, not built. Branch `extractor`. Owner: P5 (evidence extractor).
+Needs agreement with **P3** (policy engine, consumes the facts) and **P6 / Sonal** (drafter, cites
+them as `[F#]`); the open points are marked **[P3]** / **[P6]** / **[P2]**.
+
+## 1. Job and boundaries
+
+Given one case, produce every policy-relevant fact the chart supports, each tied to an exact,
+machine-checkable source, plus an explicit **not found** for each required fact the chart does not
+support. The extractor states what the chart says; it never decides a criterion (that is P3's
+engine) and never resolves a conflict (ADR 0009: it reports every value with its source).
+
+Core rule (CLAUDE.md): the LLM never invents facts. It proposes quotes; **code** locates each quote,
+computes the offsets and rejects anything that is not verbatim.
+
+## 2. Input: the chart, and only the chart
+
+`agent/extraction/chart.py` is a stand-in for P2's EHR MCP until it exists, with the same shape the
+MCP will return, so swapping it later is a one-line change.
+
+- **Reads:** one built bundle, `data/synthea/built/<case>.json` (or, later, the EHR MCP for a patient
+  id). Nothing else.
+- **Never reads** `data/scenarios/` (spec, `expected`, tags, description), `data/notes/` (gold
+  evidence maps hold the note writer's briefing, which is derived from the spec) or any index file.
+  Enforced three ways: the module takes a bundle dict, not a path; a test scans `agent/extraction/`
+  for those paths and imports (like the existing ground-truth independence test); and the eval
+  harness passes the extractor a sanitized copy only.
+- **Sanitizes before anything is shown to the model**, because the built bundle leaks the answer:
+  - drop every `meta.tag` with a `urn:pa-agent:*` system (`injected`, `case-id`, `note-slot`,
+    `payer-relabelled`);
+  - drop `urn:pa-agent:*` identifiers (`note-slot` "mri-0001:note-0", practitioner roster ids);
+  - replace resource ids with opaque per-run ids (`N1`, `N2` for notes; `R1`... for resources), kept
+    in a private map for the output. Injected ids are uuid5 and Synthea's are not, so the raw ids
+    alone would tell a model which notes were injected. **[P2]** the EHR MCP should do the same, or
+    the agent sees the leak in production too.
+- **Builds the chart view:**
+  - **Notes:** every DocumentReference with a text/plain attachment, base64-decoded to a Python `str`;
+    offsets are indices into exactly that string (no newline or whitespace normalisation). Each note
+    carries its date, type display (LOINC), author name and credential, encounter type and
+    `description`.
+  - **Structured data:** Conditions, Encounters (with type and practitioner role/specialty),
+    MedicationRequests, Observations (pain scores, vitals, labs with reference range and flag),
+    Procedures, DiagnosticReports/ImagingStudies (conclusion text), the MRI ServiceRequest (CPT,
+    reason codes, requester credential), Coverage, Patient birth date and sex.
+
+**Note volume.** A case has 3-15 injected notes plus about 20 Synthea notes spanning 10 years
+(mri-0001: 25 notes). Sending all of them to the LLM wastes credits. Proposal: LLM-read every note
+dated inside the policy's longest window that matters for the episode (the 183-day lookback, plus the
+episode), and handle older history (cancer, prior surgery, RA, HIV, IV drug use) from the structured
+Conditions/Procedures deterministically. **Risk to discuss:** a red flag recorded only in an old
+note (P7 #12 `historical_finding`, a resolved cauda equina "2015") would then be found only if it is
+also structured; that is arguably correct (it is historical), but it is a choice. **[P3]**
+
+## 3. Two extraction paths
+
+1. **Deterministic (code, no LLM)** for structured resources: labs with flags, temperatures, weights,
+   pain-score Observations, encounters and their specialties, procedures, conditions with onset and
+   abatement, MedicationRequests (status, period, requester), the order's CPT / ICD-10 codes and the
+   orderer's credential. Exact by construction, free, and the only path for FHIR-only evidence
+   (mri-0104's ESR, P7 #10).
+2. **LLM** for note text only: one call per note (notes are 1-4k characters; per-note calls keep the
+   prompt small, make retries cheap and keep offsets unambiguous). The model returns, per fact, the
+   fact kind, its normalized value, the **quote** and the note id. It never returns offsets.
+
+## 4. Output
+
+Facts follow `schemas/fact.schema.json`: `fact_id` (F1, F2, ...), `type`, `value`, `source {doc_id,
+char_start, char_end}`, `quote`. Plus one **coverage record per required fact kind**:
+`{"kind": "rehab_discharge_summary", "status": "found" | "not_found", "fact_ids": [...],
+"searched": ["N1", "N3", ...]}`. `not_found` is a first-class answer (INSUFFICIENT_EVIDENCE is always
+valid); a kind the extractor never looked for is a bug.
+
+Schema changes needed (each is a contract change: `schemas/examples/`, docs, CONTRIBUTING):
+
+- **`type` enum is too small.** Today: condition_onset, failed_therapy, medication, lab, red_flag,
+  imaging, other. Proposed: `symptom_onset`, `symptom_course`, `pain_character`, `pain_score`,
+  `evaluation`, `medication_trial`, `medication_response`, `rehab_course`, `rehab_visit`,
+  `rehab_discharge_summary`, `adl_interference`, `activity_modification`, `red_flag`, `lab`, `vital`,
+  `imaging`, `history`, `procedure`, `injury`, `order`, `other`. **[P3]** the engine keys on these;
+  **[P6]** the drafter groups citations by them.
+- **Structured sources have no character offsets.** Add `source.kind: "note" | "resource"`; for a
+  resource, `{resource_type, resource_id, path}` (e.g. `Observation/R12`, `valueQuantity.value`) and
+  a `quote` that is the canonical rendered value (`"ESR 72 mm/h (H)"`), verified by re-rendering the
+  resource rather than by span.
+- **Negation and attribution in `value`:** `{"present": true|false, "subject": "patient" |
+  "family", "temporality": "current" | "historical"}` for findings and history, so "denies saddle
+  anesthesia", "mother had breast cancer" and "cauda equina 2015, resolved" become facts with the
+  right polarity instead of being dropped or, worse, extracted as positives (P7 #1-3, #12).
+- **Coverage records** (above) and a run header (model, prompt version and hash, per-call usage from
+  `LLMClient.calls`).
+
+## 5. What to extract (aligned with the policy)
+
+| Kind | Policy | Source | Notes |
+|---|---|---|---|
+| symptom onset (date or duration + anchor date) | C1 "> 6 weeks" | notes, Condition onset | every distinct value with its source; conflicts kept (ADR 0009) |
+| symptom course (improving / unchanged / worsening) | C1 "failed to improve" | notes | |
+| pain type and location (axial / radicular, side) | C3 "localized lumbar pain" | notes | |
+| pain scores with date | C8 "at least 5" (latest) | Observations, notes | |
+| evaluations: date, specialty, credential | C1(b); gate (MD/DO) | Encounters, PractitionerRole, notes | physiatry, ED, chiro are not 1(b) evaluators; that is P3's call, but the extractor must report specialty faithfully |
+| medication trials: drug, dose, start/end | C1(c) "trial use of" | MedicationRequests, notes | |
+| medication responses | C1(c) "documentation of the response" | notes | `undocumented` must come out as not_found, not guessed |
+| PT/chiro course: type, facility, visit count, dates, plan of care | C1(a) "at least 3 visits" | Encounters/Procedures (97162/97110/98940), notes | count encounters deterministically; note counts are separate facts (P7 #4 copy-forward, #7 source conflict, #11 vague "did some PT") |
+| rehab discharge summary present | C1(a) and footnote | DocumentReference type + text | |
+| ADL interference / activity modification | C1(d) | notes | |
+| red flags C2 (each deficit, MRC grade, reflex side, gait type) | C2 | exam Observations, notes | antalgic gait and UTI-explained urinary symptoms are facts too, with their attribution, so P3 can reject them (ADR 0007, 0008) |
+| C3: suspicion of malignancy, cancer history, weight change, suspicious lesion | C3 | notes, Conditions, weight Observations, imaging | weight-loss explanation (ADR 0010) as a fact attribute |
+| C4: immunosuppressant meds (with dates), RA / lupus / AS / MS / ALS / HIV | C4 | MedicationRequests, Conditions, notes | a completed course is reported with its end date |
+| C5: trauma event, mechanism, date | C5 (90 days, ADR 0011) | ED Encounter/Condition, notes | strain vs trauma is P3's call; report mechanism verbatim |
+| C6: suspicion of infection, fever, ESR, recent spinal surgery/injection, IV drug use, other infection | C6 | vitals, labs, Procedures, Conditions, notes | |
+| C7: prior surgery (type, level, date), new symptoms, complication, hardware concern | C7 | Procedures, imaging, notes | |
+| C8-C10: imaging findings, claudication, standing/extension pain, wide-based gait / Romberg, cyst/mass, Schmorl's, Paget's | C8-C10 | DiagnosticReports, notes | |
+| order: CPT, ICD-10 codes (incl. retired M54.5), orderer credential/specialty, date | gates, P7 #8 | ServiceRequest | |
+| conflicts | ADR 0009 | all of the above | the extractor never picks a value; two facts with different values and sources are the conflict signal **[P3]** |
+
+**To agree with P3:** the fact-kind list and value shapes above; that conflicts arrive as multiple
+facts, not a resolved value; who decides "significant trauma", "ineligible evaluator", "explained"
+findings (proposal: the extractor reports attributes, the engine decides); the old-note window.
+
+**To agree with P6 (Sonal):** `[F#]` ids are stable within a run only; the drafter cites the fact
+ids it is given and never quotes text the extractor did not return; whether the drafter needs the
+coverage records to write "not documented" sentences.
+
+## 6. Span check
+
+Reuse `agent/verification/deterministic/spans.py` (`verify_span(doc_text, fact)`) and grow it there,
+since the verifier will run the same check on the drafter's citations:
+
+1. The model returns `{note_id, quote, occurrence_hint}`; code finds the quote in that note's text
+   (`str.find`, then every occurrence). One occurrence: take it. Several: use the hint (the preceding
+   words the model gave) or the occurrence nearest the other facts from the same note; if still
+   ambiguous, keep the first and record `ambiguous: true`.
+2. Not found verbatim: **rejected** (counted, logged, never emitted). No fuzzy matching in the
+   extractor; a near-miss quote is a model error, and a fuzzy matcher would hide made-up text.
+   (Optional retry once per note with the rejected quotes listed, as the note writer does.)
+3. Every emitted note fact passes `verify_span` against the sanitized note text; resource facts pass
+   a re-render check. A test asserts no fact leaves the extractor without passing.
+4. Value checks in code where possible: numbers, dates and doses in `value` must appear in the quote
+   (reuse the note checker's number/date parsing ideas, not its spec-dependent parts).
+
+## 7. Evaluation (dev cases only)
+
+`eval/extraction/` (not under `agent/`, so the agent never imports gold).
+
+- **Which cases:** only `split == "dev"`. The harness reads the split through one function,
+  `dev_cases()`, which opens each spec only to read `split` and returns case ids; it refuses a test
+  case id even if passed explicitly. Test-split notes and evidence maps are never opened (a test
+  patches `open` and fails on any `data/notes/<test case>/` path). Today all 16 noted cases are dev;
+  test-split notes, when they exist, are spot-checked by a teammate, never by this loop (CLAUDE.md).
+- **Gold:** the 593 quoted evidence entries in the 72 dev notes (`note-N.evidence.json`:
+  `{fact, quote, start, end}`), about 20 fact kinds: onset, pain_character, symptom_course, adl,
+  activity_modification, pain_score:<date>, evaluation:<date>:<specialty>, medication:N (start,
+  outcome), rehab:N (visits, visit:<date>, discharge_summary, outcome, plan), finding:N,
+  chart:{labs, vitals, imaging, history, procedures, injuries, background_meds}:N, conflict:N:M,
+  mri_order. Gold note ids map to bundle DocumentReferences by the `docref` in each evidence file's
+  slot (evaluation side only).
+- **Mapping gold to extracted:** a gold entry is **matched** by an extracted fact in the same note
+  whose span overlaps it (character overlap, at least half of the shorter span) and whose type is
+  compatible with the gold kind (a fixed table: `medication:N:outcome` -> `medication_response`,
+  `rehab:N:discharge_summary` -> `rehab_discharge_summary`, `finding:N` -> `red_flag`, ...). One gold
+  entry can be matched by one fact; ties go to the larger overlap.
+- **Metrics:**
+  - **fact recall** = matched gold quotes / gold quotes, overall and per kind and per criterion;
+  - **quote validity** = facts passing the span check / facts proposed by the model (before
+    rejection); target 100% after rejection by construction, so the number tracked is the model's
+    raw rate;
+  - **made-up facts** (target 0): an emitted fact that is verbatim but asserts something the case
+    does not have: a positive red flag, history or treatment that maps to no briefed fact of that
+    note (the evidence map's `facts`, MUST and MAY), or a value that contradicts the matched gold fact
+    (wrong number, wrong drug, wrong polarity: "denies saddle anesthesia" extracted as present). Each
+    is listed for review, never just counted;
+  - **not-found accuracy:** for each required kind, `not_found` when the case has no such fact and
+    `found` when it has one (e.g. mri-0003's missing discharge summary must be `not_found`);
+  - structured-path recall against the bundle's case-tagged injected resources (eval side reads the
+    tags; the extractor never sees them).
+- **Report:** per case and overall, written to a gitignored `eval/runs/<timestamp>/` with the model,
+  prompt hash and token usage.
+
+## 8. Credit-aware dev loop
+
+- **Fake first:** every code path runs with `FakeProvider` (canned replies built from gold quotes)
+  in tests and in a `--dry-run` eval, at zero credits.
+- **Response cache:** a gitignored on-disk cache keyed by (model, prompt version, prompt hash), so
+  re-running the evaluator after a code-only change costs nothing; `--no-cache` to force.
+- **Iterate on 1-2 dev cases:** mri-0001 (C1 APPROVED, 5 notes, every C1 kind) and mri-0104 (C6
+  with an FHIR-only ESR and an IV drug use history); add mri-0008 (FHIR 6 vs notes 2 conflict) when
+  working on conflicts. About 5-12 LLM calls per iteration.
+- **Milestone runs only on all 16 dev cases:** about 72 injected notes plus the in-window Synthea
+  notes, roughly 80-110 calls. A `--max-calls` budget aborts a run before it overspends; the run
+  header records calls and tokens.
+- **Model comparison** is part of the first milestone: run the same 2 dev cases on each candidate
+  model and keep the best two (by recall, quote validity and made-up facts), from different families.
+
+## 9. Models (NVIDIA provider, probed 2026-11-08)
+
+`/v1/models` lists 84 models, but that is NVIDIA's catalogue, not what this key can call. A 60-token
+probe of ten instruction-following candidates found:
+
+| Model | Result |
+|---|---|
+| minimaxai/minimax-m3.1-flash | answers in about 2 s; passed the structured-output test call (valid JSON, verbatim quote) |
+| nvidia/nemotron-3.5-lightning-30b-a3b | answers, but spent its whole 60-token budget reasoning; needs a larger `max_tokens` |
+| mistralai/mistral-large-4-1t-a52b, deepseek-ai/deepseek-v4.1-flash, openai/gpt-oss-20b, google/gemma-4-31b-it, z-ai/glm-5.3-flash | accept the request, never answer within 60-90 s (queued or cold) |
+| nvidia/nemotron-3-super-120b-a12b, moonshotai/kimi-k2.6, mistralai/mistral-large-2-instruct, nv-mistralai/mistral-nemo-12b-instruct, ibm/granite-3.0-8b-instruct | 404 "Not found for account" |
+
+So today only two families are usable: MiniMax and NVIDIA Nemotron. Start with
+`minimaxai/minimax-m3.1-flash`, compare `nvidia/nemotron-3.5-lightning-30b-a3b` (with a reasoning
+budget) in the first milestone, and re-probe the queued models before then. Avoid Google models
+(Gemma) for extraction: the notes were written by Gemini and Claude, and an extractor from the
+writer's family may share its phrasing habits. No API response carried rate-limit or credit headers;
+the account's remaining credits and limits are only shown on build.nvidia.com.
+
+## 10. Not in scope here
+
+The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
+(P2), and the step-therapy use case.
