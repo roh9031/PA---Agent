@@ -234,8 +234,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ### LLM client, note writer and auto-check
 - **Every LLM step uses `agent/llm/client.py`** (`LLMClient.for_step("<step>")`): provider and model per
   step from `.env` (`NOTE_WRITER_PROVIDER` / `NOTE_WRITER_MODEL`, likewise `EXTRACTOR_`, `DRAFTER_`,
-  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local) and `anthropic`
-  (ANTHROPIC_API_KEY), plain HTTPS with the standard library. Structured JSON output only, retry with
+  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local), `anthropic`
+  (ANTHROPIC_API_KEY) and `nvidia` (NVIDIA_API_KEY; OpenAI-compatible integrate.api.nvidia.com,
+  structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
+  API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
+  first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
   backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
