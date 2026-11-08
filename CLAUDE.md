@@ -271,8 +271,12 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   word is attributed to the nearest treatment named before it). Warnings: a note over 800
   characters with no typos, and (without copy_forward) a long sentence repeated from an earlier note.
   `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
-- Write notes one case at a time and have them reviewed before doing more (mri-0001, then
-  mri-0002..0007, then mri-0101..0108 and mri-0008).
+- The 16 starting cases were written one case at a time with review in between (mri-0001, then
+  mri-0002..0007, then mri-0101..0108 and mri-0008). **Notes for new (sprint) cases are written in
+  batches by pack**, after the batch run on `main`. **The repo owner reviews dev-case notes.**
+  **Test-split notes are spot-checked by a teammate who is not on the LLM pipeline, so never show
+  the repo owner the full text of a test-split note** (not in replies, summaries, diffs or review
+  files): report test cases only by case ID, slot, auto-check result and problem types.
 - A `rehab_visit_count` conflict with source `notes` puts the other count in every note; a note then
   never numbers a visit past its own count ("visit #6" of "2 visits"), and auto_check allows only that
   count (plus the rehab plan of care).
