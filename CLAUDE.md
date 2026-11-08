@@ -205,8 +205,15 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
   rehab progress notes spread across the course, then ED triage/nursing and outpatient nursing notes.
   The build fails if the spec's visits cannot supply `notes_count` notes.
-- **The HAPI loader must refuse any bundle that still has empty DocumentReferences**
-  (`fhir_builder.empty_note_slots`); the note writer fills them first.
+- **HAPI loader: `scripts/load_hapi.py`** (`make seed`). Refuses any bundle that still has empty
+  DocumentReferences (`fhir_builder.empty_note_slots`; the note writer fills them first), loads run
+  1792640124438's hospital and practitioner bundles from `data/synthea/pool/` first, then one
+  transaction per built case. Re-runnable without duplicates: plain POSTs are sent as `PUT
+  <Type>/<id>` (every entry already has a stable id); `ifNoneExist` conditional creates are kept.
+  Verifies each case by querying HAPI back (every resource by id, each conditional create matching
+  exactly one resource, the case-tagged injected counts, note texts) and the support bundles (no
+  duplicates). HAPI is pinned by digest in `docker-compose.yml` (8.12.0); its data lives in the
+  container, so `docker compose down` empties it. `data-v1` (16 cases with notes) was verified 16/16.
 - **Payers (`data/generators/payers.py`):** the injected Capital Health Plan coverage runs from Jan 1 of
   the year before `mri_request_date` to the request date. The selector only accepts patients whose base
   Claims/EOBs in that window all name one private insurer (allowlist: Aetna, Anthem, Blue Cross Blue
@@ -342,6 +349,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ## Commands
 ```bash
 make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
+make seed      # python scripts/load_hapi.py: load the unpacked release into HAPI and verify it
 make schemas   # validate schemas/*.schema.json against schemas/examples/
 make test      # pytest -q
 make lint      # ruff check .  (ruff pinned to 0.17.2 in pyproject.toml [dev] and CI; keep them in sync)

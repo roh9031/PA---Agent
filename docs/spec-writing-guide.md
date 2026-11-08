@@ -456,9 +456,11 @@ about 20% dev, 80% blind test. The required set lives in `data/scenarios/coverag
 | Gates | P3 | P3 | – |
 | Traps | P7 | P7 | P7 |
 
-**Releases** are git tags `data-v1` (the 6 dev cases with notes) through `data-v4` (120+ cases), plus a
-zip on the shared drive, so everyone runs on the same data without running Synthea. Each release:
-coverage report, partner review of the spec PRs, build, notes, auto-check, package, tag.
+**Releases** are git tags `data-v1` through `data-v4` (120+ cases), plus a zip on the shared drive, so
+everyone runs on the same data without running Synthea. **`data-v1` holds the 16 cases with notes:**
+the starting specs mri-0001..0008 and the exemplars mri-0101..0108 (all dev), loaded into HAPI and
+verified with `scripts/load_hapi.py`. Each release: coverage report, partner review of the spec PRs,
+build, notes, auto-check, HAPI load and verification, package, tag.
 
 - **The repo owner packages** a release from `main`:
   `python scripts/package_release.py data-v1` writes `data/releases/data-v1.zip` (about 100 MB: the
@@ -472,6 +474,9 @@ coverage report, partner review of the spec PRs, build, notes, auto-check, packa
   files that are not in the manifest or would land outside `data/synthea/{index,pool,built}/`, verifies
   every file before moving anything into place, and refuses to overwrite local files that differ
   (`--force` to replace them). It warns if your checkout is not the commit the release was made from.
+- **Loading HAPI:** `docker compose up -d hapi-fhir`, then `python scripts/load_hapi.py` (hospital and
+  practitioner bundles first, then every built case; re-runnable, and it verifies each case by querying
+  HAPI back). See the README's "Getting the data".
 
 **Dev/test split:** patients are split by `sha256(filename)` (about 20% dev), and a spec only gets a
 patient from its own split, so a patient is never in both. Build and tune only on dev specs; test specs
