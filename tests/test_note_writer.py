@@ -311,6 +311,25 @@ def test_explained_weight_loss_note_must_state_the_cause():
     assert "weight_loss" in nf.permitted_topics(spec, nf.day(spec, 7))
 
 
+def test_a_urinary_tract_infection_is_not_a_bladder_symptom():
+    topics = {h[0] for h in nf.topic_hits("Treated for a urinary tract infection 3 wks ago; "
+                                          "urine culture grew E. coli.")}
+    assert "infection" in topics and "bladder_bowel" not in topics
+    for symptom in ("urinary retention", "urinary frequency", "urine leakage", "bladder urgency"):
+        assert "bladder_bowel" in {h[0] for h in nf.topic_hits(symptom)}, symptom
+    # a spec whose only infection source is a UTI (P5 #9): naming the UTI is allowed in a note
+    spec = spec_of("mri-0001")
+    spec["chart_data"] = {"history": [{"condition": "urinary_tract_infection",
+                                       "onset_days_before_request": 24,
+                                       "resolved_days_before_request": 17}]}
+    spec["findings"] = [{"finding": "iv_drug_use_or_other_infection_source",
+                         "days_before_request": 24, "detail": "other_infection_source",
+                         "documented_in": ["fhir", "note"]}]
+    got = problems(spec, slot(spec, 7), "Dr. A. Seen 3 wks ago for a urinary tract infection, "
+                                        "treated, resolved.")
+    assert "forbidden_content" not in got, got
+
+
 NOTES_DIR = ROOT / "data" / "notes"
 
 

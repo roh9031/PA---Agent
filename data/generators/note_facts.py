@@ -77,7 +77,9 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
     "other_labs": ((r"(?-i:CRP)|c-reactive|(?-i:WBC)|white (?:blood )?(?:cell )?count|leukocyt|"
                     r"alk(?:aline)? ?phos|(?-i:ALP)\b|lab(?:s|work)?\b|blood (?:work|test)"),
                    set(), {"labs"}),
-    "bladder_bowel": ((r"bladder|bowel|incontinen|urinary|urin(?:e|ation)|retention|(?-i:B/B)|"
+    # a urinary tract infection (and its urine culture) is an infection, not a bladder symptom
+    "bladder_bowel": ((r"bladder|bowel|incontinen|urinary(?![\s-]+tract[\s-]+infection)|"
+                      r"urin(?:e|ation)(?![\s-]+cultures?\b)|retention|(?-i:B/B)|"
                       r"(?-i:B&B)|void(?:s|ing)?\b|stool"),
                       {"urinary_urgency_frequency_retention_or_overflow",
                        "urinary_symptoms_non_neurologic", "fecal_incontinence",
