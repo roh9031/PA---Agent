@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6002,
-  "description": "C8 pain boundary, below the line (P6 #2): X-ray grade 1 L4-L5 spondylolisthesis in a man in his forties, latest pain 4/10, no claudication. C1 fails on duration (pair: mri-6003, pain 5).",
+  "description": "C8 pain boundary, below the line (P6 #2): X-ray grade 1 L4-L5 spondylolisthesis in a man aged 35-55, latest pain 4/10, no claudication. C1 fails on duration (boundary partner: mri-6003, pain 5).",
   "tags": [
     "pathway:C8",
     "outcome:DENIED",
@@ -35,7 +35,7 @@
     "pain_scores": [
       {
         "days_before_request": 14,
-        "score": 5
+        "score": 4
       },
       {
         "days_before_request": 4,
@@ -71,7 +71,7 @@
   "findings": [
     {
       "finding": "radiologic_spondylolysis_or_spondylolisthesis",
-      "days_before_request": 14,
+      "days_before_request": 11,
       "documented_in": [
         "fhir",
         "note"
@@ -83,7 +83,7 @@
     "imaging": [
       {
         "study": "xray_lumbar",
-        "days_before_request": 14,
+        "days_before_request": 11,
         "impression": "Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
         "shows": [
           "radiologic_spondylolysis_or_spondylolisthesis"

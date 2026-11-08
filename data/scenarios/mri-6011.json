@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6011,
-  "description": "C10 (P6 #11): 4 weeks of low back pain in a man in his sixties with known Paget's disease; a bone scan shows increased uptake in L4 and alkaline phosphatase is raised. C1 fails on duration.",
+  "description": "C10 (P6 #11): 26 days of low back pain in a man in his sixties with known Paget's disease; a bone scan shows increased uptake in L4 and alkaline phosphatase is raised. C1 fails on duration.",
   "tags": [
     "pathway:C10",
     "outcome:APPROVED",
@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "pagets_disease",
-      "days_before_request": 10,
+      "days_before_request": 6,
       "documented_in": [
         "fhir",
         "note"
@@ -87,7 +87,7 @@
     "imaging": [
       {
         "study": "bone_scan",
-        "days_before_request": 10,
+        "days_before_request": 6,
         "impression": "Increased uptake in the L4 vertebral body consistent with Paget's disease.",
         "shows": [
           "pagets_disease"

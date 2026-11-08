@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6003,
-  "description": "C8 pain boundary, at the line (P6 #3): X-ray grade 1 L4-L5 spondylolisthesis in a man in his forties, latest pain 5/10, no claudication. C1 fails on duration (pair: mri-6002, pain 4).",
+  "description": "C8 pain boundary, at the line (P6 #3): bone scan shows mild increased uptake at the left L5 pars, consistent with spondylolysis, in a man aged 35-55; latest pain exactly 5/10, no claudication. C1 fails on duration (boundary partner: mri-6002, pain 4).",
   "tags": [
     "pathway:C8",
     "outcome:APPROVED",
@@ -35,7 +35,7 @@
     "pain_scores": [
       {
         "days_before_request": 14,
-        "score": 5
+        "score": 4
       },
       {
         "days_before_request": 4,
@@ -71,20 +71,20 @@
   "findings": [
     {
       "finding": "radiologic_spondylolysis_or_spondylolisthesis",
-      "days_before_request": 14,
+      "days_before_request": 10,
       "documented_in": [
         "fhir",
         "note"
       ],
-      "detail": "spondylolisthesis"
+      "detail": "spondylolysis"
     }
   ],
   "chart_data": {
     "imaging": [
       {
-        "study": "xray_lumbar",
-        "days_before_request": 14,
-        "impression": "Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
+        "study": "bone_scan",
+        "days_before_request": 10,
+        "impression": "Mild increased uptake at the left L5 pars interarticularis, consistent with spondylolysis.",
         "shows": [
           "radiologic_spondylolysis_or_spondylolisthesis"
         ]

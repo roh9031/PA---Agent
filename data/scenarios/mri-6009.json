@@ -4,14 +4,14 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6009,
-  "description": "C10 (P6 #9): 3 weeks of mid-back and low back pain with concern for a syrinx raised in the orthopedic note, documented in the notes only. C1 fails on duration.",
+  "description": "C10 (P6 #9): 3 weeks of constant, non-mechanical low back pain that is worse at night; the orthopedist documents concern for a terminal syrinx or conus lesion, in the notes only, with no imaging yet. C1 fails on duration.",
   "tags": [
     "pathway:C10",
     "outcome:APPROVED",
     "source:notes"
   ],
   "mri_request_date": null,
-  "cpt": "72148",
+  "cpt": "72158",
   "base_patient": {
     "age_range": {
       "min": 25,
@@ -42,10 +42,11 @@
       }
     ],
     "adl_interference": [
-      "burning in both hands when typing"
+      "woken at night by low back pain",
+      "cannot sit through a long drive"
     ],
     "activity_modification": [
-      "reduced to part-time computer work"
+      "stopped driving long distances"
     ]
   },
   "evaluations": [

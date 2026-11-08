@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 6013,
-  "description": "Multi-pathway (P6 #13): 12 weeks of right radicular back pain with failed naproxen, cyclobenzaprine and 6 PT visits with a discharge summary (Pathway 1 met), plus 3/5 great-toe extension weakness on the orthopedic exam (Pathway 2 met).",
+  "description": "Multi-pathway (P6 #13): 12 weeks of right radicular back pain with failed naproxen, cyclobenzaprine and 6 PT visits with a discharge summary (Pathway 1 met), plus new 3/5 right great-toe extension weakness on the orthopedic exam (Pathway 2 met).",
   "tags": [
     "pathway:C1",
     "pathway:C2",
@@ -31,7 +31,7 @@
     "onset_days_before_request": 84,
     "pain_type": "axial_and_radicular",
     "laterality": "right",
-    "symptom_course": "unchanged",
+    "symptom_course": "worsening",
     "pain_scores": [
       {
         "days_before_request": 80,

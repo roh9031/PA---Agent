@@ -42,7 +42,7 @@
       }
     ],
     "adl_interference": [
-      "aches after a full day at his desk"
+      "aches after a full day at a desk"
     ],
     "activity_modification": [
       "takes standing breaks"
@@ -72,7 +72,7 @@
     "imaging": [
       {
         "study": "xray_lumbar",
-        "days_before_request": 11,
+        "days_before_request": 8,
         "impression": "Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
         "shows": []
       }

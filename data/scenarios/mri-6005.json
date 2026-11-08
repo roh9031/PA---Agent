@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 6005,
-  "description": "C9 (P6 #5): a man in his sixties with 6 weeks of leg-heavy back pain; CT shows moderate-to-severe L3-L4 and L4-L5 central stenosis, claudication is in the notes, and pain is worse standing and on extension (exam). C1 fails on duration.",
+  "description": "C9 (P6 #5): a man in his sixties with 40 days of leg-heavy back pain; CT shows moderate-to-severe L3-L4 and L4-L5 central stenosis, claudication is in the notes, and pain is worse standing and on extension (exam). C1 fails on duration.",
   "tags": [
     "pathway:C9",
     "outcome:APPROVED",
@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "radiologic_spinal_stenosis",
-      "days_before_request": 18,
+      "days_before_request": 14,
       "documented_in": [
         "fhir",
         "note"
@@ -96,7 +96,7 @@
     "imaging": [
       {
         "study": "ct_lumbar",
-        "days_before_request": 18,
+        "days_before_request": 14,
         "impression": "Moderate-to-severe central canal stenosis at L3-L4 and L4-L5 from disc bulging and facet hypertrophy.",
         "shows": [
           "radiologic_spinal_stenosis"

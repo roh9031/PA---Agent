@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "radiologic_spinal_stenosis",
-      "days_before_request": 16,
+      "days_before_request": 12,
       "documented_in": [
         "fhir",
         "note"
@@ -81,7 +81,7 @@
     "imaging": [
       {
         "study": "ct_lumbar",
-        "days_before_request": 16,
+        "days_before_request": 12,
         "impression": "Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
         "shows": [
           "radiologic_spinal_stenosis"

@@ -42,7 +42,7 @@
       }
     ],
     "adl_interference": [
-      "unsteady on stairs and holds the rail"
+      "holds the rail on stairs"
     ],
     "activity_modification": [
       "no longer walks the dog alone"
@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "radiologic_spinal_stenosis",
-      "days_before_request": 22,
+      "days_before_request": 18,
       "documented_in": [
         "fhir",
         "note"
@@ -96,7 +96,7 @@
     "imaging": [
       {
         "study": "ct_lumbar",
-        "days_before_request": 22,
+        "days_before_request": 18,
         "impression": "Severe central canal stenosis at L2-L3 with moderate stenosis at L3-L4.",
         "shows": [
           "radiologic_spinal_stenosis"

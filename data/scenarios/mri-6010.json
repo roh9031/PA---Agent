@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6010,
-  "description": "C10 (P6 #10): 3 weeks of low back pain in a woman in her thirties; X-ray shows an L2 Schmorl's node with a radiologist recommendation for follow-up imaging. C1 fails on duration.",
+  "description": "C10 (P6 #10): 3 weeks of low back pain in a woman aged 30-45; X-ray shows a large L2 Schmorl's node of indeterminate acuity and the radiologist recommends MRI to assess for marrow edema. C1 fails on duration.",
   "tags": [
     "pathway:C10",
     "outcome:APPROVED",
@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "schmorls_node_followup",
-      "days_before_request": 12,
+      "days_before_request": 9,
       "documented_in": [
         "fhir",
         "note"
@@ -81,8 +81,8 @@
     "imaging": [
       {
         "study": "xray_lumbar",
-        "days_before_request": 12,
-        "impression": "Schmorl's node at the superior endplate of L2. Follow-up imaging is recommended.",
+        "days_before_request": 9,
+        "impression": "Large Schmorl's node at the L2 superior endplate, acuity indeterminate; MRI recommended to assess for marrow edema.",
         "shows": [
           "schmorls_node_followup"
         ]

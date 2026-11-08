@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6001,
-  "description": "C8 (P6 #1): a woman in her thirties with 4 weeks of left-sided back and leg pain; X-ray shows grade 1 L5-S1 spondylolisthesis with pars defects and the latest pain score is 6/10. C1 fails on duration.",
+  "description": "C8 (P6 #1): a woman aged 30-45 with 4 weeks of left-sided back and leg pain; X-ray shows grade 1 L5-S1 spondylolisthesis with pars defects and the latest pain score is 6/10. C1 fails on duration.",
   "tags": [
     "pathway:C8",
     "outcome:APPROVED",
@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "radiologic_spondylolysis_or_spondylolisthesis",
-      "days_before_request": 24,
+      "days_before_request": 21,
       "documented_in": [
         "fhir",
         "note"
@@ -82,7 +82,7 @@
     "imaging": [
       {
         "study": "xray_lumbar",
-        "days_before_request": 24,
+        "days_before_request": 21,
         "impression": "Grade 1 anterolisthesis of L5 on S1 with bilateral L5 pars interarticularis defects.",
         "shows": [
           "radiologic_spondylolysis_or_spondylolisthesis"

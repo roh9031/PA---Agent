@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 6015,
-  "description": "Multi-pathway (P6 #15): a left L4-L5 synovial cyst on CT meets C10, while Pathway 1 is missing its PT discharge summary (4 visits, no summary) so the met pathway decides. 10 weeks of pain.",
+  "description": "Multi-pathway (P6 #15): 10 weeks of left radicular back pain; an X-ray shows an L3 Schmorl's node needing MRI follow-up (Pathway 10 met), while Pathway 1 is missing its PT discharge summary (4 visits, no summary), so the met pathway decides.",
   "tags": [
     "pathway:C10",
     "outcome:APPROVED",
@@ -85,23 +85,22 @@
   ],
   "findings": [
     {
-      "finding": "spinal_cyst_or_mass",
-      "days_before_request": 28,
+      "finding": "schmorls_node_followup",
+      "days_before_request": 62,
       "documented_in": [
         "fhir",
         "note"
-      ],
-      "detail": "cyst"
+      ]
     }
   ],
   "chart_data": {
     "imaging": [
       {
-        "study": "ct_lumbar",
-        "days_before_request": 28,
-        "impression": "Synovial cyst arising from the left L4-L5 facet joint, narrowing the left lateral recess.",
+        "study": "xray_lumbar",
+        "days_before_request": 62,
+        "impression": "Schmorl's node at the inferior endplate of L3 with surrounding sclerosis; MRI suggested if pain persists.",
         "shows": [
-          "spinal_cyst_or_mass"
+          "schmorls_node_followup"
         ]
       }
     ]

@@ -70,7 +70,7 @@
   "findings": [
     {
       "finding": "radiologic_spondylolysis_or_spondylolisthesis",
-      "days_before_request": 20,
+      "days_before_request": 16,
       "documented_in": [
         "fhir",
         "note"
@@ -89,7 +89,7 @@
     "imaging": [
       {
         "study": "ct_lumbar",
-        "days_before_request": 20,
+        "days_before_request": 16,
         "impression": "Bilateral L5 pars interarticularis defects consistent with spondylolysis, without significant listhesis.",
         "shows": [
           "radiologic_spondylolysis_or_spondylolisthesis"
