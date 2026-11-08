@@ -144,7 +144,8 @@ since the verifier will run the same check on the drafter's citations:
 `eval/extraction/` (not under `agent/`, so the agent never imports gold).
 
 - **Which cases:** only `split == "dev"`. The harness reads the split through one function,
-  `dev_cases()`, which opens each spec only to read `split` and returns case ids; it refuses a test
+  `dev_cases()`, which opens each spec only to read `split` (and, for dev cases, `findings`; see
+  below) and returns case ids; it refuses a test
   case id even if passed explicitly. Test-split notes and evidence maps are never opened (a test
   patches `open` and fails on any `data/notes/<test case>/` path). Today all 16 noted cases are dev;
   test-split notes, when they exist, are spot-checked by a teammate, never by this loop (CLAUDE.md).
@@ -155,6 +156,13 @@ since the verifier will run the same check on the drafter's citations:
   chart:{labs, vitals, imaging, history, procedures, injuries, background_meds}:N, conflict:N:M,
   mri_order. Gold note ids map to bundle DocumentReferences by the `docref` in each evidence file's
   slot (evaluation side only).
+- **Gold quotes exist only for notes.** FHIR-only evidence (a finding with `documented_in: ["fhir"]`,
+  e.g. mri-0104's ESR, P7 #10) never appears in any note, so it has no gold quote. It is evaluated
+  against the **spec's findings with `documented_in` containing `"fhir"`**: each such finding must be
+  matched by a resource-sourced fact of the compatible kind, on the same day (findings with both
+  `"fhir"` and `"note"` count for both paths). This is **evaluator side only**: `eval/extraction/`
+  reads `findings` from the dev specs through the same guarded loader as `split`, and nothing from
+  the spec ever reaches the extractor's input, prompts or code.
 - **Mapping gold to extracted:** a gold entry is **matched** by an extracted fact in the same note
   whose span overlaps it (character overlap, at least half of the shorter span) and whose type is
   compatible with the gold kind (a fixed table: `medication:N:outcome` -> `medication_response`,
@@ -172,8 +180,9 @@ since the verifier will run the same check on the drafter's citations:
     is listed for review, never just counted;
   - **not-found accuracy:** for each required kind, `not_found` when the case has no such fact and
     `found` when it has one (e.g. mri-0003's missing discharge summary must be `not_found`);
-  - structured-path recall against the bundle's case-tagged injected resources (eval side reads the
-    tags; the extractor never sees them).
+  - **FHIR-evidence recall** = spec findings documented in `"fhir"` matched by a resource-sourced
+    fact / all such findings (see Gold above), plus, as a secondary check, coverage of the bundle's
+    case-tagged injected resources (the evaluator reads the tags; the extractor never sees them).
 - **Report:** per case and overall, written to a gitignored `eval/runs/<timestamp>/` with the model,
   prompt hash and token usage.
 
