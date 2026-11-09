@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 7013,
-  "description": "Misspelling trap: 9 days of bilateral radicular LBP; the ED note documents saddle anesthesia and urinary retention with misspellings ('sadle anestesia', 'urinary retension'). C2 is met from the notes (APPROVED); C1 fails on duration.",
+  "description": "Misspelling trap: 26 days of left radicular LBP managed by the PCP; at the outpatient follow-up visit the exam note documents left ankle dorsiflexion weakness graded 3/5 and an absent left Achilles reflex, both written with misspellings ('dorsiflexsion weakness', 'asymetric achiles reflex'). A subacute deficit found in clinic, so the MRI goes through prior authorization rather than an emergency pathway. C2 is met from the notes (APPROVED); C1 fails on duration and no rehab.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -24,52 +24,64 @@
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 9,
+    "onset_days_before_request": 26,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
+    "laterality": "left",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 8
+        "days_before_request": 22,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to stand up from a chair without help"
+      "catches the left foot on the stairs at home"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped jogging"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 8,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 5,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
-      "finding": "saddle_anesthesia",
-      "days_before_request": 0,
+      "finding": "muscle_weakness",
+      "days_before_request": 4,
+      "value": 3,
+      "detail": "ankle_dorsiflexion",
       "documented_in": [
         "note"
       ]
     },
     {
-      "finding": "urinary_urgency_frequency_retention_or_overflow",
-      "days_before_request": 0,
-      "detail": "retention",
+      "finding": "asymmetric_reflexes",
+      "days_before_request": 4,
+      "detail": "achilles_hyporeflexia",
       "documented_in": [
         "note"
       ]
