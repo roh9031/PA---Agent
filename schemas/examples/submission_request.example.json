@@ -1,0 +1,55 @@
+{
+  "case_id": "mri-0001",
+  "patient": {
+    "id": "Patient/42fdae00-1158-f714-5751-8f3726a0e404",
+    "birth_date": "1980-10-12",
+    "gender": "male"
+  },
+  "coverage": {
+    "id": "Coverage/example",
+    "payer_name": "Capital Health Plan",
+    "member_id": "CHP-000001"
+  },
+  "order": {
+    "service_request_id": "ServiceRequest/example",
+    "cpt": "72148",
+    "description": "MRI lumbar spine without contrast",
+    "diagnosis_codes": [
+      "M54.50",
+      "M54.16"
+    ],
+    "authored_on": "2026-02-23",
+    "priority": "normal"
+  },
+  "orderer": {
+    "id": "Practitioner/example",
+    "name": "Ian McAllister",
+    "credential": "MD",
+    "specialty": "Orthopedics"
+  },
+  "letter": {
+    "text": "Request: MRI lumbar spine without contrast (CPT 72148).\nLow back pain with left radicular pain since 11/24/25 [F1], not improving after naproxen, cyclobenzaprine and 6 visits of physical therapy with a discharge summary [F2].\n"
+  },
+  "evidence": [
+    {
+      "fact_id": "F1",
+      "doc_id": "DocumentReference/example-note-0",
+      "quote": "Onset 11/24/25, so x3 days now",
+      "char_start": 130,
+      "char_end": 160
+    },
+    {
+      "fact_id": "F2",
+      "doc_id": "DocumentReference/example-note-2",
+      "quote": "6 visits of skilled PT w/ no relief of sx",
+      "char_start": 1412,
+      "char_end": 1453
+    }
+  ],
+  "approval": {
+    "nurse_approved": true,
+    "approved_by": "nurse.demo",
+    "approved_at": "2026-03-02T15:04:05+00:00",
+    "letter_sha256": "ec834f25f0b717bb75fa4d6578a9fa587f6a7d0af4443a7c0e39434da2461b70"
+  }
+}

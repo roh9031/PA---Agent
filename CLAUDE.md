@@ -314,6 +314,35 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   `scripts/unpack_release.py <zip>`, which verifies every file and refuses unlisted or out-of-tree paths.
   A full release is about 100 MB.
 
+## Submission MCP and mock payer
+- **Nothing reaches a payer without a nurse's approval of the exact letter being sent.**
+  `mcp_servers/submission/service.py` refuses a request unless `approval.nurse_approved` is `true`,
+  names the nurse, and `approval.letter_sha256` is the SHA-256 of `letter.text`; a letter edited after
+  approval must be reviewed again. The approval block is written by the nurse review step only, never
+  by an LLM step. The gate is in the service, so the MCP tools (`server.py`: `submit_prior_auth`,
+  `get_submission_status`) and the nurse API go through the same check. A refusal is a normal result
+  (`submitted: false`, `refused`, `problems`), never an exception.
+- Contract: `schemas/submission_request.schema.json` (checked in code by
+  `pas_bundle.request_problems`; a test keeps the two in agreement). `pas_bundle.build_request_bundle`
+  is pure and deterministic (uuid5 of case id + key; `Bundle.identifier` carries the letter hash), so
+  a retried submission is recognised by the payer.
+- **Da Vinci PAS shape** (identifiers checked against hl7.org/fhir/us/davinci-pas v2.2.1, never typed
+  from memory): request = `collection` Bundle, Claim first, `Claim.use` preauthorization; response =
+  Bundle with the ClaimResponse first. **The decision is each item's review action** (X12 306: `A1`
+  certified in total, `A3` not certified, `A4` pended), not `ClaimResponse.outcome`, which is only
+  `complete` / `partial` (pended) / `error`; PAS does not use `queued`.
+- `mock_payer/` (FastAPI, `uvicorn mock_payer.app:app --port 8090`): `POST /Claim/$submit`,
+  `GET /ClaimResponse/{id}`. Its rules are administrative only and it must never read the criteria,
+  the specs or the answer key (a test checks): malformed -> HTTP 400; no covered CPT or a non-billable
+  diagnosis code (the retired M54.5) -> `error`; no supporting document -> `A3`; otherwise `A4`, then
+  `A1` after `MOCK_PAYER_PEND_READS` status reads. `X-Mock-Payer-Outcome` forces an outcome (tests and
+  demos only). State is in memory.
+- Audit events (`SubmissionService(audit=...)`) carry ids, the approver, hashes and outcomes, never
+  note text or the letter.
+- Service packages (`fastapi`, `uvicorn`, `httpx`, `mcp>=2,<3`: `MCPServer`, not the 1.x `FastMCP`) are
+  the `services` extra in `pyproject.toml` and are installed in CI. Their tests
+  `pytest.importorskip` them, so a spec author's plain install still passes.
+
 ## Conventions
 - **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
   **279039007** (Low back pain). Never use **M54.5**; it was retired 2021-10-01. Use the ICD-10 system
