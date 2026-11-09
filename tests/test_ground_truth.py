@@ -438,6 +438,21 @@ def test_neurological_urinary_finding_still_meets_c2(approved):
     assert exp["criteria_results"]["C2"] == MET
 
 
+# --- ADR 0010: explained weight loss -------------------------------------------------------------
+
+def test_explained_weight_loss_does_not_meet_c3(approved):
+    suspicion = {"finding": "suspected_malignancy", "days_before_request": 0}
+    exp = _red_flag_only(approved, [suspicion, {"finding": "weight_loss_explained",
+                                                "days_before_request": 0,
+                                                "detail": "intentional_diet"}], pain_type="axial")
+    assert exp["criteria_results"]["C3"] == NOT_MET
+    assert exp["expected_decision"] == "DENIED"
+    assert any("ADR 0010" in line for line in exp["explanation"])
+    exp = _red_flag_only(approved, [suspicion, {"finding": "unexplained_weight_loss",
+                                                "days_before_request": 0}], pain_type="axial")
+    assert exp["criteria_results"]["C3"] == MET
+
+
 # --- preview mode --------------------------------------------------------------------------------
 
 def _unassigned(spec: dict, lo: int, hi: int) -> dict:

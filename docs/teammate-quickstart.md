@@ -479,11 +479,17 @@ scenario rows to write are in the guide, section 4.
   `documented_in: ["fhir", ...]` needs a `history` item (`breast_cancer`, `lung_cancer`,
   `prostate_cancer`, `multiple_myeloma`) dated before it; weight loss needs a `vitals` `body_weight`
   item with `change_percent` <= -5; a lesion needs an `imaging` item with it in `shows`.
+- **Weight loss with a known cause** (row 8, a diet) is `weight_loss_explained` with `detail`
+  `intentional_diet` or `exercise_program` and `documented_in` including `"note"` (ADR 0010). It
+  counts toward nothing, so DENIED. A `body_weight` drop of 5% or more on the same day backs it
+  instead of `unexplained_weight_loss`; never list both on one day.
 - **C4**: `suspected_inflammatory_process` (RA, lupus, AS history), `suspected_demyelinating_process`
   (MS, ALS) or `immunosuppression` (HIV history, or `background_meds` tacrolimus / methotrexate /
   prednisone still taken on the request date). Dev specs inject history; test specs may use the real
   record (`allowed_confounders` + `"history": [{"from_base": "rheumatoid_arthritis"}]`).
-- Decoys: leave the finding out of `findings` (a finished prednisone course, a benign growth, a diet).
+- Other decoys: leave the finding out of `findings`. A benign growth has no finding at all; a
+  finished prednisone course is a `background_meds` item with `end_days_before_request` and no
+  `immunosuppression` finding (the notes are told it is a past, completed course).
 
 <details><summary>Worked example: mri-4001 (row 1, breast cancer history, concern documented)</summary>
 

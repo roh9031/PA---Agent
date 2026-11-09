@@ -27,6 +27,7 @@ The ground-truth function lives in `data/generators/`, apart from the agent's po
 or be imported by `agent/` or `mcp_servers/`. Shared code would make evaluation circular. A test enforces this.
 
 ## Interpretations recorded in code
-"Beyond 6 weeks" = more than 42 days; "last 6 months" = 183 days; trauma "within 3 months" = 90 days;
+"Beyond 6 weeks" = more than 42 days; "last 6 months" = 183 days; trauma "within 3 months" = 90 days
+(ADR 0011);
 C7 "surgery within the past 6 months to 1 year" = within 365 days; C2 muscle weakness qualifies at MRC grade
 <= 3; C8 "significant pain" uses the most recent pain score (>= 5).

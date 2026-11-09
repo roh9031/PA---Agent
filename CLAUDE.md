@@ -35,11 +35,15 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
      criterion, and `gait_abnormality` must name a neurological gait in `detail`. **Urinary symptoms with
      a documented non-neurological cause (e.g. a known UTI) do not count either** (ADR 0008): encode them
      as `urinary_symptoms_non_neurologic`, which maps to no criterion.
+     For criterion 3, **weight loss with a documented cause (an intentional diet, an exercise program) is not
+     "unexplained"** (ADR 0010): `weight_loss_explained` (detail required, must be in a note), no
+     criterion; a >= 5% `body_weight` drop that day backs it instead of `unexplained_weight_loss`.
   3. Suspected malignancy + localized lumbar pain + (cancer history/diagnosis, unexplained weight loss, or
      positive bone scan/suspicious lesion).
   4. Immunosuppression, suspected inflammatory process, or demyelinating process (immunosuppressants, RA,
      lupus, MS, ALS, HIV/AIDS, ankylosing spondylitis).
-  5. Significant lumbar trauma within the last 3 months.
+  5. Significant lumbar trauma within the last 3 months (read as **90 days inclusive** before the request,
+     ADR 0011: an interpretation; calendar months would vary 89-92 days with the request date).
   6. Suspected spinal infection + (fever, elevated ESR, recent spinal surgery, positive bone scan, IV drug use,
      other infection source, or recent invasive procedure).
   7. Prior lumbar surgery + (surgery 6-12 months ago with significant new symptoms, post-op complication
@@ -182,7 +186,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 - **chart_data** (`data/generators/chart_data.py`; guide section 5b): labs, vitals, imaging, history,
   procedures, injuries and background_meds become real FHIR evidence (lab/vital Observations,
   ImagingStudy + DiagnosticReport, problem-list Conditions, surgical/ED Encounters with Procedures or
-  Conditions, ongoing immunosuppressant MedicationRequests), with radiology-report, operative/procedure
+  Conditions, immunosuppressant MedicationRequests: ongoing, or `completed` with an end date, which the
+  note writer briefs as a past course), with radiology-report, operative/procedure
   and ED note slots. **Link rule, both ways:** every chart-class finding documented in FHIR needs a
   chart_data item showing it (same day; inside the span for history and background meds), and every item
   that shows a finding needs that finding with `"fhir"`; notes-only findings (suspicions, claudication,
@@ -201,8 +206,15 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   if `discharge_summary: true`), rehab initial evaluations, evaluation visits, telephone follow-ups,
   rehab progress notes spread across the course, then ED triage/nursing and outpatient nursing notes.
   The build fails if the spec's visits cannot supply `notes_count` notes.
-- **The HAPI loader must refuse any bundle that still has empty DocumentReferences**
-  (`fhir_builder.empty_note_slots`); the note writer fills them first.
+- **HAPI loader: `scripts/load_hapi.py`** (`make seed`). Refuses any bundle that still has empty
+  DocumentReferences (`fhir_builder.empty_note_slots`; the note writer fills them first), loads run
+  1792640124438's hospital and practitioner bundles from `data/synthea/pool/` first, then one
+  transaction per built case. Re-runnable without duplicates: plain POSTs are sent as `PUT
+  <Type>/<id>` (every entry already has a stable id); `ifNoneExist` conditional creates are kept.
+  Verifies each case by querying HAPI back (every resource by id, each conditional create matching
+  exactly one resource, the case-tagged injected counts, note texts) and the support bundles (no
+  duplicates). HAPI is pinned by digest in `docker-compose.yml` (8.12.0); its data lives in the
+  container, so `docker compose down` empties it. `data-v1` (16 cases with notes) was verified 16/16.
 - **Payers (`data/generators/payers.py`):** the injected Capital Health Plan coverage runs from Jan 1 of
   the year before `mri_request_date` to the request date. The selector only accepts patients whose base
   Claims/EOBs in that window all name one private insurer (allowlist: Aetna, Anthem, Blue Cross Blue
@@ -222,8 +234,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ### LLM client, note writer and auto-check
 - **Every LLM step uses `agent/llm/client.py`** (`LLMClient.for_step("<step>")`): provider and model per
   step from `.env` (`NOTE_WRITER_PROVIDER` / `NOTE_WRITER_MODEL`, likewise `EXTRACTOR_`, `DRAFTER_`,
-  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local) and `anthropic`
-  (ANTHROPIC_API_KEY), plain HTTPS with the standard library. Structured JSON output only, retry with
+  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local), `anthropic`
+  (ANTHROPIC_API_KEY) and `nvidia` (NVIDIA_API_KEY; OpenAI-compatible integrate.api.nvidia.com,
+  structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
+  API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
+  first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
   backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
@@ -260,8 +275,12 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   word is attributed to the nearest treatment named before it). Warnings: a note over 800
   characters with no typos, and (without copy_forward) a long sentence repeated from an earlier note.
   `tests/test_note_writer.py` runs it on every committed case in `data/notes/`.
-- Write notes one case at a time and have them reviewed before doing more (mri-0001, then
-  mri-0002..0007, then mri-0101..0108 and mri-0008).
+- The 16 starting cases were written one case at a time with review in between (mri-0001, then
+  mri-0002..0007, then mri-0101..0108 and mri-0008). **Notes for new (sprint) cases are written in
+  batches by pack**, after the batch run on `main`. **The repo owner reviews dev-case notes.**
+  **Test-split notes are spot-checked by a teammate who is not on the LLM pipeline, so never show
+  the repo owner the full text of a test-split note** (not in replies, summaries, diffs or review
+  files): report test cases only by case ID, slot, auto-check result and problem types.
 - A `rehab_visit_count` conflict with source `notes` puts the other count in every note; a note then
   never numbers a visit past its own count ("visit #6" of "2 visits"), and auto_check allows only that
   count (plus the rehab plan of care).
@@ -338,6 +357,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ## Commands
 ```bash
 make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
+make seed      # python scripts/load_hapi.py: load the unpacked release into HAPI and verify it
 make schemas   # validate schemas/*.schema.json against schemas/examples/
 make test      # pytest -q
 make lint      # ruff check .  (ruff pinned to 0.17.2 in pyproject.toml [dev] and CI; keep them in sync)

@@ -59,7 +59,7 @@ FACILITY_TEXT = {"cospt_back_neck": "COSPT Back and Neck",
 # case-insensitively at word starts; (?-i:...) marks case-sensitive acronyms.
 TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
     "weight_loss": (r"weight loss|wt\.? ?loss|lost \d+ ?(?:lb|pound|kg)|losing weight",
-                    {"unexplained_weight_loss"}, {"vitals"}),
+                    {"unexplained_weight_loss", "weight_loss_explained"}, {"vitals"}),
     "fever": (r"fevers?\b|febrile|pyrexi|chills|night sweats", {"fever"}, {"vitals"}),
     "cancer": (r"cancer|malignan|tumou?r|metasta|neoplas|oncolog|carcinoma|lymphoma|myeloma|chemo",
                {"cancer_history", "suspected_malignancy"}, {"history"}),
@@ -77,7 +77,9 @@ TOPICS: dict[str, tuple[str, set[str], set[str]]] = {
     "other_labs": ((r"(?-i:CRP)|c-reactive|(?-i:WBC)|white (?:blood )?(?:cell )?count|leukocyt|"
                     r"alk(?:aline)? ?phos|(?-i:ALP)\b|lab(?:s|work)?\b|blood (?:work|test)"),
                    set(), {"labs"}),
-    "bladder_bowel": ((r"bladder|bowel|incontinen|urinary|urin(?:e|ation)|retention|(?-i:B/B)|"
+    # a urinary tract infection (and its urine culture) is an infection, not a bladder symptom
+    "bladder_bowel": ((r"bladder|bowel|incontinen|urinary(?![\s-]+tract[\s-]+infection)|"
+                      r"urin(?:e|ation)(?![\s-]+cultures?\b)|retention|(?-i:B/B)|"
                       r"(?-i:B&B)|void(?:s|ing)?\b|stool"),
                       {"urinary_urgency_frequency_retention_or_overflow",
                        "urinary_symptoms_non_neurologic", "fecal_incontinence",
@@ -224,7 +226,17 @@ def fhir_only_findings(spec: dict) -> list[dict]:
     return [f for f in spec["findings"] if documented_in(f) == ["fhir"]]
 
 
+# weight_loss_explained detail -> how the brief names the cause, and what a quote must say (ADR 0010)
+WEIGHT_LOSS_CAUSE = {
+    "intentional_diet": ("intentional, from a diet the pt chose", r"diet|calori|intentional"),
+    "exercise_program": ("intentional, from a new exercise program", r"exercis|training|gym|intentional"),
+}
+
+
 def finding_text(f: dict) -> str:
+    if f["finding"] == "weight_loss_explained":
+        return (f"weight loss, {WEIGHT_LOSS_CAUSE[f['detail']][0]} (state the cause; not "
+                "unexplained)")
     text = f["finding"].replace("_", " ")
     if f.get("value") is not None:
         text += f" (MRC grade {f['value']}/5)"
@@ -402,9 +414,12 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
                                  True, {"negated_topics": sorted(finding_topics(f["finding"]))}))
                 continue
             # required in the note written that day, else in the first full note after it
+            check = {"topics": sorted(finding_topics(f["finding"]))}
+            if f["finding"] == "weight_loss_explained":
+                check["any"] = [WEIGHT_LOSS_CAUSE[f["detail"]][1]]
             out.append(_fact(f"finding:{i}", f"Finding on {us(d)}: {finding_text(f)}",
                              d == when or (slot.get("first_after", {}).get(str(i)) is True),
-                             {"topics": sorted(finding_topics(f["finding"]))}))
+                             check))
 
     out += _chart_facts(spec, slot, when, only_related=kind == "procedure")
 
@@ -541,8 +556,13 @@ def _chart_facts(spec: dict, slot: dict, when: date, *, only_related: bool) -> l
               {"words": h["condition"].replace("_", " ")})
     for i, m in enumerate(cd.get("background_meds", [])):
         start = day(spec, m["start_days_before_request"])
-        offer(f"background_meds:{i}", "background_meds", m["name"], start,
-              f"Ongoing medication: {m['name']} since {us(start)}", {"all": [_drug(m["name"])]})
+        end = m.get("end_days_before_request")
+        text = f"Ongoing medication: {m['name']} since {us(start)}"
+        if end is not None and day(spec, end) <= when:
+            text = (f"Past medication: {m['name']}, {us(start)}-{us(day(spec, end))}, course "
+                    "completed, NOT taken now (never list it as a current med)")
+        offer(f"background_meds:{i}", "background_meds", m["name"], start, text,
+              {"all": [_drug(m["name"])]})
     for i, p in enumerate(cd.get("procedures", [])):
         d = day(spec, p["days_before_request"])
         level = f" at {p['level']}" if p.get("level") else ""
