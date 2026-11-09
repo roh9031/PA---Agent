@@ -3,8 +3,8 @@ up:        ## start local stack (postgres, hapi-fhir, minio)
 	docker compose up -d
 down:
 	docker compose down
-seed:      ## generate synthetic data and load into HAPI (implemented in week 2)
-	@echo "TODO: run data/generators and load bundles into HAPI at http://localhost:8080/fhir"
+seed:      ## load the unpacked data release into HAPI (http://localhost:8080/fhir) and verify it
+	python scripts/load_hapi.py
 schemas:
 	python scripts/validate_schemas.py
 migrate:   ## apply db/migrations/*.sql to the local postgres

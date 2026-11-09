@@ -45,7 +45,7 @@ cd data/synthea && ./run_synthea.sh
 Not yet verified by an actual regeneration. After regenerating, rebuild the index and confirm that the files in
 `index/curated.txt` exist with identical sizes before trusting the result.
 
-## HAPI load order
+## HAPI load order (`python scripts/load_hapi.py` does all of this and verifies it)
 1. `hospitalInformation1792640124438.json` (batch, conditional create)
 2. `practitionerInformation1792640124438.json` (batch, conditional create)
 3. Patient bundles (transaction), which reference the above via `Practitioner?identifier=...` /

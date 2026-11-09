@@ -247,7 +247,7 @@
               "vital": {"enum": ["body_temperature", "body_weight"]},
               "days_before_request": {"$ref": "#/$defs/days"},
               "value": {"type": "number", "minimum": 30, "maximum": 45, "description": "body_temperature only, degrees Celsius; >= 38.0 shows fever."},
-              "change_percent": {"type": "number", "minimum": -50, "maximum": 50, "description": "body_weight only: percent change from the base patient's latest Synthea body weight before the first injected reading; <= -5 shows unexplained_weight_loss."}
+              "change_percent": {"type": "number", "minimum": -50, "maximum": 50, "description": "body_weight only: percent change from the base patient's latest Synthea body weight before the first injected reading; <= -5 shows unexplained_weight_loss, or weight_loss_explained when the spec lists that finding on the same day (ADR 0010)."}
             },
             "allOf": [
               {"if": {"properties": {"vital": {"const": "body_temperature"}}},
@@ -404,6 +404,7 @@
         "suspected_malignancy",
         "cancer_history",
         "unexplained_weight_loss",
+        "weight_loss_explained",
         "positive_bone_scan_or_suspicious_lesion",
         "immunosuppression",
         "suspected_inflammatory_process",
@@ -430,7 +431,7 @@
       ]
     },
     "finding_entry": {
-      "description": "One finding. `detail` is optional clinical texture for the note writer (ground_truth.py ignores it); its allowed values depend on `finding`, and findings without a vocabulary below take no detail. gait_abnormality means a neurological gait only and requires `detail`; limping from pain is `antalgic_gait`, which is not an objective neurological deficit (ADR 0007). Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are `urinary_symptoms_non_neurologic`, which does not count for C2 (ADR 0008).",
+      "description": "One finding. `detail` is optional clinical texture for the note writer (ground_truth.py ignores it); its allowed values depend on `finding`, and findings without a vocabulary below take no detail. gait_abnormality means a neurological gait only and requires `detail`; limping from pain is `antalgic_gait`, which is not an objective neurological deficit (ADR 0007). Urinary symptoms with a documented non-neurological cause (e.g. a known UTI) are `urinary_symptoms_non_neurologic`, which does not count for C2 (ADR 0008). Weight loss with a documented cause (e.g. an intentional diet) is `weight_loss_explained` (requires `detail`), which does not count for C3 (ADR 0010).",
       "type": "object",
       "additionalProperties": false,
       "required": ["finding", "days_before_request"],
@@ -487,6 +488,13 @@
           "then": {"properties": {"detail": {"enum": ["breast", "lung", "prostate", "lymphoma", "sarcoma", "kidney", "other"]}}}
         },
         {
+          "if": {"properties": {"finding": {"const": "weight_loss_explained"}}},
+          "then": {
+            "required": ["detail"],
+            "properties": {"detail": {"enum": ["intentional_diet", "exercise_program"]}}
+          }
+        },
+        {
           "if": {"properties": {"finding": {"const": "immunosuppression"}}},
           "then": {"properties": {"detail": {"enum": ["immunosuppressive_medication", "hiv_aids"]}}}
         },
@@ -524,7 +532,8 @@
                     "urinary_urgency_frequency_retention_or_overflow",
                     "urinary_symptoms_non_neurologic",
                     "sensory_loss_severe_persistent_or_progressive", "asymmetric_reflexes",
-                    "cancer_history", "immunosuppression", "suspected_inflammatory_process",
+                    "cancer_history", "weight_loss_explained", "immunosuppression",
+                    "suspected_inflammatory_process",
                     "suspected_demyelinating_process", "suspected_spinal_infection",
                     "iv_drug_use_or_other_infection_source",
                     "radiologic_spondylolysis_or_spondylolisthesis", "spinal_cyst_or_mass"

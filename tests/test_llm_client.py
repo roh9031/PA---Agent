@@ -136,6 +136,72 @@ def test_ollama_and_anthropic_requests(monkeypatch):
     assert r.data == {"a": 5} and r.record.output_tokens == 4
 
 
+NVIDIA_REPLY = {
+    "model": "mistralai/mistral-large-x",
+    "choices": [{"message": {"content": '<think>count the visits</think>\n{"a": 6}'},
+                 "finish_reason": "stop"}],
+    "usage": {"prompt_tokens": 40, "completion_tokens": 12,
+              "completion_tokens_details": {"reasoning_tokens": 5}}}
+
+
+def test_nvidia_request_and_response(monkeypatch):
+    sent = capture(monkeypatch, NVIDIA_REPLY)
+    c = llm.LLMClient.for_step("extractor", env={"EXTRACTOR_PROVIDER": "nvidia",
+                                                 "EXTRACTOR_MODEL": "mistralai/mistral-large-x",
+                                                 "NVIDIA_API_KEY": "NVKEY"}, temperature=0)
+    r = c.generate_json("sys", "p", SCHEMA)
+    url, body, headers = sent[0]
+    assert url == "https://integrate.api.nvidia.com/v1/chat/completions" and "NVKEY" not in url
+    assert headers["Authorization"] == "Bearer NVKEY"
+    assert body["model"] == "mistralai/mistral-large-x" and body["temperature"] == 0
+    assert body["messages"] == [{"role": "system", "content": "sys"},
+                                {"role": "user", "content": "p"}]
+    fmt = body["response_format"]
+    assert fmt["type"] == "json_schema" and fmt["json_schema"]["schema"] == SCHEMA
+    assert r.data == {"a": 6}  # the <think> block is dropped before parsing
+    rec = r.record
+    assert (rec.provider, rec.input_tokens, rec.output_tokens, rec.thinking_tokens) == \
+        ("nvidia", 40, 12, 5)
+    assert rec.model_version == "mistralai/mistral-large-x"
+
+
+def test_nvidia_errors_and_key_handling(monkeypatch):
+    with pytest.raises(llm.LLMError, match="NVIDIA_API_KEY is not set"):
+        llm.LLMClient.for_step("extractor", env={"EXTRACTOR_PROVIDER": "nvidia"})
+    with pytest.raises(llm.LLMError, match="no default model"):
+        llm.LLMClient.for_step("extractor", env={"EXTRACTOR_PROVIDER": "nvidia",
+                                                 "NVIDIA_API_KEY": "k"})
+    assert "secret" not in repr(llm.NvidiaProvider("secret-nv-key"))
+    capture(monkeypatch, {"choices": [{"message": {"content": '{"a"'}, "finish_reason": "length"}]})
+    with pytest.raises(llm.LLMError, match="stopped early: length"):
+        llm.LLMClient("s", llm.NvidiaProvider("K"), "m").generate_json("s", "p", SCHEMA)
+    capture(monkeypatch, {"choices": []})
+    with pytest.raises(llm.LLMError, match="no choices"):
+        llm.LLMClient("s", llm.NvidiaProvider("K"), "m").generate_json("s", "p", SCHEMA)
+
+
+def test_nvidia_retries_429_and_stops_on_exhausted_credits():
+    waits = []
+    c = llm.LLMClient("extractor", llm.FakeProvider([llm.RateLimitError("429", retry_after=3),
+                                                      {"a": 1}]), "m", sleep=waits.append)
+    assert c.generate_json("s", "p", SCHEMA).record.attempts == 2 and waits[0] >= 3
+    q = llm.LLMClient("extractor", llm.FakeProvider([llm.QuotaExhaustedError("402"), {"a": 1}]), "m")
+    with pytest.raises(llm.QuotaExhaustedError):
+        q.generate_json("s", "p", SCHEMA)
+
+
+def test_nvidia_list_models(monkeypatch):
+    seen = []
+
+    def get(url, headers, timeout):
+        seen.append((url, headers))
+        return {"data": [{"id": "z/model"}, {"id": "a/model"}]}, {}
+    monkeypatch.setattr(llm, "_get", get)
+    assert llm.NvidiaProvider("NVKEY").list_models() == ["a/model", "z/model"]
+    assert seen[0][0] == "https://integrate.api.nvidia.com/v1/models"
+    assert seen[0][1]["Authorization"] == "Bearer NVKEY"
+
+
 def http_error(code: int, body: str, headers: dict | None = None):
     return urllib.error.HTTPError("https://x.test/v1", code, "err", headers or {},
                                   io.BytesIO(body.encode()))
@@ -145,6 +211,7 @@ def http_error(code: int, body: str, headers: dict | None = None):
     (429, '{"retryDelay": "17s"}', {}, llm.RateLimitError),
     (429, '"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"', {},
      llm.QuotaExhaustedError),
+    (402, '{"detail": "out of credits"}', {}, llm.QuotaExhaustedError),
     (503, "busy", {}, llm.TransientError),
     (400, "bad", {}, llm.LLMError),
 ])
@@ -179,6 +246,8 @@ def test_post_success(monkeypatch):
 def test_conftest_blocks_real_calls():
     with pytest.raises(RuntimeError, match="disabled in tests"):
         llm.LLMClient("s", llm.GeminiProvider("K"), "g").generate_json("s", "p", SCHEMA)
+    with pytest.raises(RuntimeError, match="disabled in tests"):
+        llm.NvidiaProvider("K").list_models()
 
 
 def test_dotenv(tmp_path):
