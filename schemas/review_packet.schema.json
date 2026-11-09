@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review_packet.schema.json",
+  "title": "ReviewPacket",
+  "description": "What the orchestrator hands to the nurse API for one case: the order, the agent's recommendation, the drafted letter with [F#] citations, the facts behind them and the source documents. The API re-checks every fact's span against its document before a nurse sees it; a packet whose letter cites a fact that fails that check cannot be approved. Draft contract: orchestrator, drafter and verifier owners should confirm the fields they produce.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "use_case",
+    "patient",
+    "coverage",
+    "order",
+    "orderer",
+    "recommendation",
+    "letter",
+    "facts",
+    "documents"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "use_case": {
+      "enum": [
+        "mri_lumbar"
+      ]
+    },
+    "produced_by": {
+      "description": "Where the packet came from. 'demo_fixture' packets are built from dev cases by scripts/load_demo_cases.py and are not agent output.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "agent",
+            "demo_fixture"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "patient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "birth_date",
+        "gender"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "birth_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "gender": {
+          "enum": [
+            "male",
+            "female",
+            "other",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "payer_name",
+        "member_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payer_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_request_id",
+        "cpt",
+        "diagnosis_codes",
+        "authored_on"
+      ],
+      "properties": {
+        "service_request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpt": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "diagnosis_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9][0-9A-Z](\\.[0-9A-Z]{1,4})?$"
+          }
+        },
+        "authored_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "priority": {
+          "enum": [
+            "normal",
+            "stat"
+          ]
+        }
+      }
+    },
+    "orderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "credential"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specialty": {
+          "type": "string"
+        },
+        "npi": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$"
+        }
+      }
+    },
+    "recommendation": {
+      "description": "The agent's recommendation, never a final determination. DENIED means 'criteria not met (or a gate failed); route to a physician reviewer'.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "gates",
+        "criteria_results"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "APPROVED",
+            "DENIED",
+            "NEEDS_INFO"
+          ]
+        },
+        "denial_reason": {
+          "enum": [
+            null,
+            "administrative_orderer_not_eligible",
+            "administrative_age_not_eligible",
+            "criteria_not_met"
+          ]
+        },
+        "gates": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "MET",
+              "NOT_MET",
+              "INSUFFICIENT_EVIDENCE"
+            ]
+          }
+        },
+        "criteria_results": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^C([1-9]|10)$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "MET",
+              "NOT_MET",
+              "INSUFFICIENT_EVIDENCE"
+            ]
+          }
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rationale": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "letter": {
+      "description": "The drafted medical-necessity letter. Every claim carries a [F#] tag naming a fact in `facts`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "facts": {
+      "description": "Facts as in schemas/fact.schema.json: quote must equal the document's text[char_start:char_end].",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fact_id",
+          "type",
+          "value",
+          "source",
+          "quote"
+        ],
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^F[0-9]+$"
+          },
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "doc_id",
+              "char_start",
+              "char_end"
+            ],
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "char_start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "char_end": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "documents": {
+      "description": "The source documents the facts cite, with the exact text the offsets index into.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "author": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verification": {
+      "description": "What the pipeline's verifiers reported (deterministic checks and the verifier LLM). Shown to the nurse; the API's own span check is separate and always runs.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deterministic": {
+          "type": "object",
+          "required": [
+            "passed"
+          ],
+          "properties": {
+            "passed": {
+              "type": "boolean"
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "passed"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "llm": {
+          "type": "object",
+          "required": [
+            "passed"
+          ],
+          "properties": {
+            "passed": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

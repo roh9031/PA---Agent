@@ -343,6 +343,27 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   the `services` extra in `pyproject.toml` and are installed in CI. Their tests
   `pytest.importorskip` them, so a spec author's plain install still passes.
 
+## Nurse review API
+- `api/` (FastAPI, `uvicorn api.app:app --port 8000`; rules in `api/review.py`, pure). The
+  orchestrator delivers a **review packet** (`schemas/review_packet.schema.json`: order,
+  recommendation, letter with `[F#]` tags, facts, source documents) with `PUT /cases/{id}/packet`;
+  the nurse decides with `POST /cases/{id}/review` (`approve`, `return`, `request_info`, `escalate`);
+  `POST /cases/{id}/submit` sends an approved case through `SubmissionService`.
+- **The API re-runs the span check itself** (`review.integrity`, on delivery and on approval, with
+  `agent/verification/deterministic/spans.verify_span`): a letter that cites a missing fact or a
+  quote that is not the exact cited span makes the case `blocked`, whatever upstream verifiers said.
+  Uncited unverified facts are warnings.
+- Every decision names a reviewer; everything but a plain approval needs a comment, and so does
+  approving a packet the agent did not recommend for approval. The approval stores the SHA-256 of
+  the letter as approved (the nurse may edit it), which is what the Submission gate checks.
+- **The API never reads a scenario spec or the answer key** (a test checks). Demo data comes from
+  `scripts/load_demo_cases.py`, which builds `produced_by: demo_fixture` packets from **dev** cases
+  only (notes -> documents, gold evidence maps -> facts, computed labels -> recommendation) and PUTs
+  them to a running API; it refuses test-split cases. Demo packets are not agent output.
+- Cases are in memory (`api/store.py`, four methods; Postgres later); the audit trail is append-only
+  and holds no clinical text (`API_AUDIT_LOG` also writes it as JSON lines). No authentication yet.
+  Open contract questions for the orchestrator, drafter and verifier: `docs/design/api-ui-submission.md`.
+
 ## Conventions
 - **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
   **279039007** (Low back pain). Never use **M54.5**; it was retired 2021-10-01. Use the ICD-10 system
