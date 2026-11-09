@@ -383,6 +383,21 @@ def test_weight_loss_from_base_weight(spec):
     assert [w for _, w in weights] == [79.2, 73.6]
 
 
+def test_explained_weight_loss_is_backed_by_the_same_drop(spec):
+    spec["chart_data"] = {"vitals": [{"vital": "body_weight", "days_before_request": 7,
+                                      "change_percent": -8}]}
+    explained = {"finding": "weight_loss_explained", "days_before_request": 7,
+                 "detail": "intentional_diet", "documented_in": ["fhir", "note"]}
+    spec["findings"] = [explained]
+    assert cdm.link_problems(spec) == []
+    spec["findings"] = []  # without the documented cause the drop is unexplained weight loss
+    assert "shows unexplained_weight_loss" in cdm.link_problems(spec)[0]
+    spec["findings"] = [explained | {"documented_in": ["fhir"]}]
+    assert "needs documented_in \"note\"" in cdm.link_problems(spec)[0]
+    spec["findings"] = [explained, fhir("unexplained_weight_loss", 7)]
+    assert any("choose one" in p for p in cdm.link_problems(spec))
+
+
 def test_weight_series_needs_a_base_weight_before_it(spec):
     spec["chart_data"] = {"vitals": [{"vital": "body_weight", "days_before_request": 7,
                                       "change_percent": -2}]}

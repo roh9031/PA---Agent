@@ -285,6 +285,51 @@ def test_facts_never_state_future_outcomes():
     assert late["medication:0:outcome"]["required"] and late["mri_order"]["required"]
 
 
+def test_finished_background_med_is_briefed_as_past():
+    spec = spec_of("mri-0001")
+    spec["chart_data"] = {"background_meds": [{"name": "prednisone 20 mg PO daily",
+                                               "start_days_before_request": 900,
+                                               "end_days_before_request": 880}]}
+    (fact,) = [f for f in nf.facts_for(spec, slot(spec, 7), CTX)
+               if f["id"] == "chart:background_meds:0"]
+    assert fact["text"].startswith("Past medication") and "NOT taken now" in fact["text"]
+    spec["chart_data"]["background_meds"][0]["end_days_before_request"] = None
+    (fact,) = [f for f in nf.facts_for(spec, slot(spec, 7), CTX)
+               if f["id"] == "chart:background_meds:0"]
+    assert fact["text"].startswith("Ongoing medication")
+
+
+def test_explained_weight_loss_note_must_state_the_cause():
+    spec = spec_of("mri-0001")
+    spec["findings"] = [{"finding": "weight_loss_explained", "days_before_request": 7,
+                         "detail": "intentional_diet", "documented_in": ["note"]}]
+    (fact,) = [f for f in nf.facts_for(spec, slot(spec, 7), CTX) if f["id"] == "finding:0"]
+    assert fact["required"] and "intentional" in fact["text"]
+    assert ac._states(fact, "Lost 15 lb since Jan on a low-carb diet, weight loss intentional") is None
+    assert ac._states(fact, "Reports weight loss of 15 lb") is not None
+    # the topic is permitted: a note may mention the weight loss
+    assert "weight_loss" in nf.permitted_topics(spec, nf.day(spec, 7))
+
+
+def test_a_urinary_tract_infection_is_not_a_bladder_symptom():
+    topics = {h[0] for h in nf.topic_hits("Treated for a urinary tract infection 3 wks ago; "
+                                          "urine culture grew E. coli.")}
+    assert "infection" in topics and "bladder_bowel" not in topics
+    for symptom in ("urinary retention", "urinary frequency", "urine leakage", "bladder urgency"):
+        assert "bladder_bowel" in {h[0] for h in nf.topic_hits(symptom)}, symptom
+    # a spec whose only infection source is a UTI (P5 #9): naming the UTI is allowed in a note
+    spec = spec_of("mri-0001")
+    spec["chart_data"] = {"history": [{"condition": "urinary_tract_infection",
+                                       "onset_days_before_request": 24,
+                                       "resolved_days_before_request": 17}]}
+    spec["findings"] = [{"finding": "iv_drug_use_or_other_infection_source",
+                         "days_before_request": 24, "detail": "other_infection_source",
+                         "documented_in": ["fhir", "note"]}]
+    got = problems(spec, slot(spec, 7), "Dr. A. Seen 3 wks ago for a urinary tract infection, "
+                                        "treated, resolved.")
+    assert "forbidden_content" not in got, got
+
+
 NOTES_DIR = ROOT / "data" / "notes"
 
 

@@ -35,6 +35,26 @@ def _latest_base_date(bundle: dict) -> date:
     return max(date.fromisoformat(d[:10]) for _, d in fb.base_dates_after(bundle, date(1900, 1, 1)))
 
 
+def _with_baseline_weight(spec: dict, base: dict, request: date) -> dict:
+    """The fixtures record no body weight; a real pool patient does. Give the fixture one a month
+    before the spec's first weight reading, so a weight series can be built."""
+    weights = [v["days_before_request"] for v in (spec.get("chart_data") or {}).get("vitals", [])
+               if v["vital"] == "body_weight"]
+    if not weights:
+        return base
+    when = date.fromordinal(request.toordinal() - max(weights) - 30)
+    patient = next(e for e in base["entry"] if e["resource"]["resourceType"] == "Patient")
+    uid = "00000000-0000-4000-8000-00000000beef"
+    base["entry"].append({"fullUrl": f"urn:uuid:{uid}", "resource": {
+        "resourceType": "Observation", "id": uid, "status": "final",
+        "code": {"coding": [{"system": "http://loinc.org", "code": "29463-7"}]},
+        "subject": {"reference": patient["fullUrl"]},
+        "effectiveDateTime": f"{when.isoformat()}T10:00:00+00:00",
+        "valueQuantity": {"value": 80.0, "unit": "kg"}},
+        "request": {"method": "POST", "url": "Observation"}})
+    return base
+
+
 def check(spec: dict, codes: dict) -> str | None:
     """None if the spec builds and validates on a fixture patient, else the problem."""
     from_base = {h["from_base"] for h in (spec.get("chart_data") or {}).get("history", [])
@@ -46,6 +66,7 @@ def check(spec: dict, codes: dict) -> str | None:
     base = json.loads((FIXTURES / fixture).read_text(encoding="utf-8"))
     s = copy.deepcopy(spec)
     request = _latest_base_date(base)
+    base = _with_baseline_weight(spec, base, request)
     s["mri_request_date"] = request.isoformat()
     s["base_patient"] |= {"patient_file": fixture,
                           "age_at_request": s["base_patient"]["age_range"]["min"]}

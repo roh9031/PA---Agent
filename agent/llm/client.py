@@ -5,11 +5,14 @@ Each step picks its provider and model from the environment (or .env), e.g.
     NOTE_WRITER_PROVIDER=gemini
     NOTE_WRITER_MODEL=gemini-3.8-flash
 
-Providers: `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, default http://localhost:11434) and
-`anthropic` (ANTHROPIC_API_KEY), all over plain HTTPS/HTTP with the standard library, plus `fake` for
+Providers: `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, default http://localhost:11434),
+`anthropic` (ANTHROPIC_API_KEY) and `nvidia` (NVIDIA_API_KEY; NVIDIA's OpenAI-compatible API at
+integrate.api.nvidia.com), all over plain HTTPS/HTTP with the standard library, plus `fake` for
 tests. Every call asks for JSON matching a schema, is parsed before it is returned, retries with
 exponential backoff on rate limits (HTTP 429, honouring Retry-After; a 429 for an exhausted daily
-quota is raised at once as QuotaExhaustedError) and transient 5xx / network errors, and is recorded (provider, model, token usage, attempts, latency) in `LLMClient.calls`.
+quota, or an HTTP 402 for exhausted credits, is raised at once as QuotaExhaustedError) and transient
+5xx / network errors, and is recorded (provider, model, token usage, attempts, latency) in
+`LLMClient.calls`.
 
 Keys are only ever sent in request headers to their own provider; they are never logged, printed or
 put in an exception message.
@@ -20,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -28,8 +32,10 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MODELS = {"gemini": "gemini-3.8-flash", "ollama": "llama3.1", "anthropic": None}
+DEFAULT_MODELS = {"gemini": "gemini-3.8-flash", "ollama": "llama3.1", "anthropic": None,
+                  "nvidia": None}
 OLLAMA_DEFAULT_HOST = "http://localhost:11434"
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 
 class LLMError(Exception):
@@ -107,6 +113,15 @@ def _post(url: str, body: dict, headers: dict[str, str], timeout: float) -> tupl
     Tests replace this function so no test can reach a real API."""
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json", **headers})
+    return _send(req, url, timeout)
+
+
+def _get(url: str, headers: dict[str, str], timeout: float) -> tuple[dict, dict]:
+    """GET JSON (e.g. a provider's model list), with the same error mapping. Tests replace it too."""
+    return _send(urllib.request.Request(url, headers=headers), url, timeout)
+
+
+def _send(req: urllib.request.Request, url: str, timeout: float) -> tuple[dict, dict]:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8")), dict(r.headers)
@@ -114,6 +129,8 @@ def _post(url: str, body: dict, headers: dict[str, str], timeout: float) -> tupl
         detail = e.read().decode("utf-8", "replace")[:500]
         if e.code == 429 and "PerDay" in detail:
             raise QuotaExhaustedError(f"daily quota exhausted at {_host(url)}: {detail}") from None
+        if e.code == 402:
+            raise QuotaExhaustedError(f"credits exhausted at {_host(url)}: {detail}") from None
         if e.code == 429:
             raise RateLimitError(f"HTTP 429 from {_host(url)}: {detail}",
                                  _retry_after(e.headers, detail)) from None
@@ -247,6 +264,57 @@ class AnthropicProvider(Provider):
                         usage.get("output_tokens"), None, data.get("model"))
 
 
+class NvidiaProvider(Provider):
+    """NVIDIA's OpenAI-compatible chat completions API. Structured output via the OpenAI
+    `response_format` json_schema (the hosted API rejects NIM's `nvext.guided_json`). Reasoning models
+    may put a <think>...</think> block before the answer; it is dropped and its tokens are reported as
+    thinking tokens when the API counts them."""
+    name = "nvidia"
+    THINK = re.compile(r"^\s*<think>.*?</think>\s*", re.DOTALL)
+
+    def __init__(self, api_key: str, base_url: str = NVIDIA_BASE_URL, timeout: float = 300):
+        if not api_key:
+            raise LLMError("NVIDIA_API_KEY is not set (see .env.example)")
+        self._key = api_key
+        self.base_url = base_url.rstrip("/")
+        self.timeout = timeout
+
+    def __repr__(self) -> str:
+        return "NvidiaProvider(key=***)"
+
+    def _headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._key}", "Accept": "application/json"}
+
+    def list_models(self) -> list[str]:
+        """Model ids in NVIDIA's catalogue. This is not the set the key can call: many listed models
+        answer 404 "Not found for account" or never respond, so probe a model before relying on it."""
+        data, _ = _get(f"{self.base_url}/models", self._headers(), self.timeout)
+        return sorted(m["id"] for m in data.get("data", []))
+
+    def complete(self, model, system, prompt, schema, *, temperature, max_tokens):
+        body = {"model": model, "stream": False,
+                "messages": [{"role": "system", "content": system},
+                             {"role": "user", "content": prompt}],
+                "response_format": {"type": "json_schema",
+                                    "json_schema": {"name": "result", "schema": schema,
+                                                    "strict": True}}}
+        if temperature is not None:
+            body["temperature"] = temperature
+        if max_tokens is not None:
+            body["max_tokens"] = max_tokens
+        data, _ = _post(f"{self.base_url}/chat/completions", body, self._headers(), self.timeout)
+        choices = data.get("choices") or []
+        if not choices:
+            raise LLMError(f"nvidia returned no choices for {model}")
+        if choices[0].get("finish_reason") not in (None, "stop"):
+            raise LLMError(f"nvidia stopped early: {choices[0].get('finish_reason')}")
+        text = self.THINK.sub("", choices[0].get("message", {}).get("content") or "")
+        usage = data.get("usage") or {}
+        reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        return Response(text, usage.get("prompt_tokens"), usage.get("completion_tokens"), reasoning,
+                        data.get("model"))
+
+
 class FakeProvider(Provider):
     """Test double: returns canned JSON (a dict, a list of dicts/exceptions consumed in order, or a
     function of (system, prompt, schema)). Records every prompt it was sent in `prompts`."""
@@ -279,9 +347,11 @@ def make_provider(name: str, env: dict[str, str] | None = None) -> Provider:
         return OllamaProvider(env.get("OLLAMA_HOST", "") or OLLAMA_DEFAULT_HOST)
     if name == "anthropic":
         return AnthropicProvider(env.get("ANTHROPIC_API_KEY", ""))
+    if name == "nvidia":
+        return NvidiaProvider(env.get("NVIDIA_API_KEY", ""))
     if name == "fake":
         return FakeProvider()
-    raise LLMError(f"unknown LLM provider {name!r} (gemini, ollama, anthropic)")
+    raise LLMError(f"unknown LLM provider {name!r} (gemini, ollama, anthropic, nvidia)")
 
 
 @dataclass
@@ -304,7 +374,7 @@ class LLMClient:
         prefix = step.upper()
         name = env.get(f"{prefix}_PROVIDER", "").strip().lower()
         if not name:
-            raise LLMError(f"{prefix}_PROVIDER is not set (gemini, ollama or anthropic; "
+            raise LLMError(f"{prefix}_PROVIDER is not set (gemini, ollama, anthropic or nvidia; "
                            "see .env.example)")
         provider = make_provider(name, env)
         model = env.get(f"{prefix}_MODEL", "").strip() or DEFAULT_MODELS.get(name)
