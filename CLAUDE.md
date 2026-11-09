@@ -364,6 +364,22 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   and holds no clinical text (`API_AUDIT_LOG` also writes it as JSON lines). No authentication yet.
   Open contract questions for the orchestrator, drafter and verifier: `docs/design/api-ui-submission.md`.
 
+## Nurse review UI
+- `ui/` (Next.js 16 App Router, TypeScript, plain CSS; only `next`, `react`, `react-dom`):
+  `npm run dev` on port 3000, talking to the nurse API at `NEXT_PUBLIC_API_URL` (default
+  `http://localhost:8000`). Queue at `/`, review at `/cases/[id]`.
+- **`ui/DESIGN_SYSTEM.md` is the source of truth for how it looks and behaves**: read it before
+  adding a screen or component. Tokens are in `ui/app/globals.css`; never write a colour, size or
+  spacing value inline. Direction: paper and ink, IBM Plex (Sans for the interface, Serif for the
+  letter, Mono for source notes and ids), one accent, status as a word with a colour square, and
+  highlighter yellow used only for the quote behind the selected citation. No icon set, no pills,
+  no gradients.
+- The source note is rendered from the exact document text and cut by fact spans
+  (`ui/lib/marks.ts`), so offsets must index the same string everywhere (no whitespace
+  normalisation). Pure logic lives in `ui/lib/` with `node --test` tests (`npm test`; Node 24 runs
+  TypeScript directly, so there is no test framework). CI runs typecheck, tests and build.
+- Check UI changes in a real browser at 1440, 768 and 375 px before calling them done.
+
 ## Conventions
 - **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
   **279039007** (Low back pain). Never use **M54.5**; it was retired 2021-10-01. Use the ICD-10 system

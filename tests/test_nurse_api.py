@@ -102,7 +102,7 @@ def test_shifted_offsets_and_unknown_documents_fail(packet):
 def test_letter_tags_must_resolve(packet):
     assert not review.integrity(packet, "Pain since November [F9].")["ok"]
     assert review.integrity(packet, "No citations at all.")["blocking"] == [
-        "the letter cites no facts"]
+        "The letter cites no facts."]
     assert review.cited("a [F2] b [F1] c [F2]") == ["F2", "F1"]
 
 
@@ -118,7 +118,7 @@ def test_delivered_packet_enters_the_queue(env, packet):
     r = env.deliver(packet)
     assert r.status_code == 200
     assert r.json() | {"status": "in_review", "decision": "APPROVED", "revision": 1,
-                       "integrity_ok": True, "cpt": "72148"} == r.json()
+                       "integrity_ok": True, "cpt": "72148", "ordered_on": "2026-02-23"} == r.json()
     assert [c["case_id"] for c in env.http.get("/cases").json()] == ["mri-0001"]
     assert env.http.get("/cases", params={"status": "approved"}).json() == []
     full = env.http.get("/cases/mri-0001").json()

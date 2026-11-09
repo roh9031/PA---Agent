@@ -68,6 +68,7 @@ def summary(case: dict) -> dict:
         "decision": rec.get("decision"), "denial_reason": rec.get("denial_reason"),
         "flags": rec.get("flags") or [],
         "cpt": order.get("cpt"), "order_description": order.get("description"),
+        "ordered_on": order.get("authored_on"),
         "orderer": (packet.get("orderer") or {}).get("name"),
         "patient": {k: patient.get(k) for k in ("id", "name", "birth_date", "gender")},
         "integrity_ok": (case.get("integrity") or {}).get("ok"),

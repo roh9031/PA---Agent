@@ -124,10 +124,12 @@ def integrity(packet: dict, letter: str | None = None) -> dict:
     tags = cited(text)
     unknown = [t for t in tags if t not in facts]
     failed = [t for t in tags if facts.get(t, "verified") != "verified"]
-    blocking = [f"the letter cites {t}, which is not in the packet's facts" for t in unknown]
-    blocking += [f"the letter cites {t}, whose quote is not verified ({facts[t]})" for t in failed]
+    why = {"quote_mismatch": "but its quote is not the text at the cited place in the source note",
+           "unknown_document": "but its source document is not in the packet"}
+    blocking = [f"The letter cites {t}, which is not among the packet's facts." for t in unknown]
+    blocking += [f"The letter cites {t}, {why[facts[t]]}." for t in failed]
     if not tags:
-        blocking.append("the letter cites no facts")
+        blocking.append("The letter cites no facts.")
     return {
         "ok": not blocking,
         "facts": facts,

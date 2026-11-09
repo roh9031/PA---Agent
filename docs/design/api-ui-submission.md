@@ -17,6 +17,12 @@ Three places enforce "the LLM never invents facts" on the way out, each independ
    every `[F#]` tag must name a verified fact, or the case is `blocked`;
 3. the Submission service's gate: a nurse's approval bound to the letter by SHA-256.
 
+## The UI
+`ui/` is the nurse's screen over this API. Its design rules are in `ui/DESIGN_SYSTEM.md`. What it
+assumes about the data: the letter is plain text with `[F#]` tags; each document's `text` is the
+exact string the facts' offsets index; a fact the letter cites and that passed the API's check is
+marked in its note, and clicking a tag opens that passage.
+
 ## Contracts
 - **`schemas/review_packet.schema.json`**: what the orchestrator hands the API. Patient, coverage,
   order and orderer (EHR ids); `recommendation` (decision, gates, criteria results, flags,
