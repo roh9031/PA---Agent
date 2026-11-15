@@ -1,0 +1,166 @@
+"""The extractor's view of one patient's chart, read from a FHIR bundle (docs/design/extractor.md, s2).
+
+A stand-in for P2's EHR MCP: it takes a bundle dict (today a built bundle from data/synthea/built/;
+later the MCP's output) and never reads anything else. It never opens data/scenarios/ or data/notes/:
+the spec and the gold evidence maps are the answer key, and a test scans this package for them.
+
+Sanitizing, because the built bundle leaks the answer:
+- every meta.tag and identifier with a `urn:pa-agent:` system is dropped (the injected / case-id /
+  note-slot tags, note-slot identifiers "mri-0001:note-0", roster and coverage identifiers);
+- the model only ever sees opaque ids (N1, N2, ... for notes, in date order), because injected ids
+  are uuid5 and Synthea's are not. Facts carry the real resource id, so citations point at the chart.
+
+Note text is the attachment decoded exactly (UTF-8); character offsets index that string as is.
+"""
+
+from __future__ import annotations
+
+import base64
+import copy
+import hashlib
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+
+LOCAL_PREFIX = "urn:pa-agent:"
+NOTE_WINDOW_DAYS = 365  # decision 4: notes the LLM reads, counted back from the MRI order
+MRI_CPT = {"72148", "72149", "72158"}
+
+
+@dataclass
+class Note:
+    id: str            # opaque id shown to the model (N1, N2, ...)
+    ref: str           # the real reference, DocumentReference/<id>
+    date: date | None
+    type: str
+    title: str
+    author: str
+    credential: str
+    specialty: str
+    service: str
+    text: str
+
+
+@dataclass
+class Chart:
+    patient_id: str
+    birth_date: date | None
+    sex: str
+    order_date: date | None
+    notes: list[Note]
+    resources: dict[str, dict] = field(default_factory=dict)  # "Type/id" -> sanitized resource
+
+    def of_type(self, rtype: str) -> list[dict]:
+        return [r for ref, r in self.resources.items() if ref.split("/", 1)[0] == rtype]
+
+    def in_window(self, d: date | None) -> bool:
+        """Inside the LLM note window (and not after the order)."""
+        if d is None or self.order_date is None:
+            return True
+        return self.order_date - timedelta(days=NOTE_WINDOW_DAYS) <= d <= self.order_date
+
+
+def sanitize(resource: dict) -> dict:
+    """A copy without urn:pa-agent tags or identifiers (anywhere they occur in the resource)."""
+    r = copy.deepcopy(resource)
+    _strip(r)
+    meta = r.get("meta")
+    if isinstance(meta, dict) and not meta:
+        r.pop("meta")
+    return r
+
+
+def _strip(node) -> None:
+    if isinstance(node, dict):
+        for key in ("tag", "identifier"):
+            if isinstance(node.get(key), list):
+                node[key] = [x for x in node[key]
+                             if not str(x.get("system", "")).startswith(LOCAL_PREFIX)]
+                if not node[key]:
+                    node.pop(key)
+        for v in node.values():
+            _strip(v)
+    elif isinstance(node, list):
+        for v in node:
+            _strip(v)
+
+
+def day(value: str | None) -> date | None:
+    try:
+        return date.fromisoformat(value[:10]) if value else None
+    except ValueError:
+        return None
+
+
+def _ref_id(ref: str) -> str:
+    """urn:uuid:<id> or Type/<id> -> <id>."""
+    return ref.rsplit(":", 1)[-1].rsplit("/", 1)[-1]
+
+
+def text_of(concept: dict | None) -> str:
+    if not concept:
+        return ""
+    return concept.get("text") or next((c.get("display", "") for c in concept.get("coding", [])), "")
+
+
+def load_chart(bundle: dict) -> Chart:
+    resources: dict[str, dict] = {}
+    by_id: dict[str, dict] = {}
+    for e in bundle.get("entry", []):
+        r = sanitize(e["resource"])
+        ref = f"{r['resourceType']}/{r.get('id', '')}"
+        resources[ref] = r
+        by_id[r.get("id", "")] = r
+
+    patient = next((r for r in resources.values() if r["resourceType"] == "Patient"), {})
+    orders = [r for r in resources.values() if r["resourceType"] == "ServiceRequest"
+              and any(c.get("code") in MRI_CPT for c in r.get("code", {}).get("coding", []))]
+    order = max(orders, key=lambda r: r.get("authoredOn", ""), default=None)
+    chart = Chart(patient_id=f"Patient/{patient.get('id', '')}",
+                  birth_date=day(patient.get("birthDate")), sex=patient.get("gender", ""),
+                  order_date=day((order or {}).get("authoredOn")), notes=[], resources=resources)
+
+    notes = []
+    for ref, r in resources.items():
+        if r["resourceType"] != "DocumentReference":
+            continue
+        att = next((c.get("attachment", {}) for c in r.get("content", [])
+                    if c.get("attachment", {}).get("data")), None)
+        if not att:
+            continue
+        text = base64.b64decode(att["data"]).decode("utf-8")
+        name, cred, spec = practitioner(chart, (r.get("author") or [None])[0])
+        enc = by_id.get(_ref_id(((r.get("context") or {}).get("encounter") or [{}])[0]
+                                .get("reference", "")))
+        service = (enc or {}).get("serviceType", {}).get("text") or text_of(
+            ((enc or {}).get("type") or [None])[0])
+        notes.append(Note("", ref, day(r.get("date")), text_of(r.get("type")),
+                          r.get("description", ""), name, cred, spec, service or "", text))
+    # opaque ids in date order; ties broken by a hash so bundle order (injected last) never shows
+    notes.sort(key=lambda n: (n.date or date.min, hashlib.sha256(n.ref.encode()).hexdigest()))
+    for i, n in enumerate(notes, 1):
+        n.id = f"N{i}"
+    chart.notes = notes
+    return chart
+
+
+def practitioner(chart: Chart, ref: dict | None) -> tuple[str, str, str]:
+    """(name, credential, specialty) for a reference, using the chart's resources."""
+    if not ref or "reference" not in ref:
+        return "", "", ""
+    pid = _ref_id(ref["reference"])
+    p = chart.resources.get(f"Practitioner/{pid}")
+    if not p:
+        return "", "", ""
+    n = (p.get("name") or [{}])[0]
+    name = " ".join([*n.get("prefix", []), *n.get("given", []), n.get("family", "")]).strip()
+    cred = text_of((p.get("qualification") or [{}])[0].get("code"))
+    spec = next((text_of((r.get("specialty") or [{}])[0]) for r in chart.of_type("PractitionerRole")
+                 if r.get("practitioner") and _ref_id(r["practitioner"]["reference"]) == pid), "")
+    return name, cred, spec
+
+
+def resolve(chart: Chart, ref: dict | None) -> dict | None:
+    if not ref or "reference" not in ref:
+        return None
+    rid = _ref_id(ref["reference"])
+    return next((r for k, r in chart.resources.items() if k.endswith(f"/{rid}")), None)

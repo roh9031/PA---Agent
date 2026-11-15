@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extraction_result.schema.json",
+  "title": "ExtractionResult",
+  "description": "Everything the evidence extractor returns for one case: the facts, one coverage record per required fact kind (found or not_found), and the run header (docs/design/extractor.md).",
+  "type": "object",
+  "required": ["patient_id", "order_date", "facts", "coverage", "run"],
+  "properties": {
+    "patient_id": {"type": "string", "description": "Patient/<id> as in the chart"},
+    "order_date": {"type": ["string", "null"], "description": "MRI ServiceRequest.authoredOn date"},
+    "facts": {"type": "array", "items": {"$ref": "fact.schema.json"}},
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "status", "fact_ids", "searched"],
+        "properties": {
+          "kind": {"type": "string"},
+          "status": {"enum": ["found", "not_found"]},
+          "fact_ids": {"type": "array", "items": {"type": "string", "pattern": "^F[0-9]+$"}},
+          "searched": {"type": "array", "items": {"type": "string"},
+                       "description": "note ids (DocumentReference/<id>) and resource types read"}
+        }
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "description": "Model proposals dropped by the span check (quote not verbatim in its note).",
+      "items": {"type": "object", "required": ["doc_id", "quote", "reason"],
+                "properties": {"doc_id": {"type": "string"}, "quote": {"type": "string"},
+                               "kind": {"type": "string"}, "reason": {"type": "string"}}}
+    },
+    "run": {
+      "type": "object",
+      "required": ["extractor_version", "provider", "model", "prompt_version", "calls"],
+      "properties": {
+        "extractor_version": {"type": "string"},
+        "provider": {"type": "string"},
+        "model": {"type": "string"},
+        "prompt_version": {"type": "string"},
+        "prompt_sha256": {"type": "string"},
+        "calls": {"type": "array", "items": {"type": "object"}},
+        "notes_read": {"type": "integer"},
+        "notes_failed": {"type": "array", "description": "notes the model failed on (not read)",
+                         "items": {"type": "object", "required": ["doc_id", "error"]}},
+        "notes_skipped": {"type": "integer", "description": "notes outside the 365-day window"}
+      }
+    }
+  }
+}

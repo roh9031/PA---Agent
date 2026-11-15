@@ -296,7 +296,18 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   templated onset-date field with no narrated duration and no comment; it never reaches a note dated
   before it (the PT initial evaluation then states no onset).
 
-### Synthea pool facts
+#### Evidence extractor (`agent/extraction/`, design: `docs/design/extractor.md`)
+- Reads one FHIR bundle only (stand-in for the EHR MCP), strips `urn:pa-agent:*` tags and
+  identifiers, shows the model opaque note ids; **never reads `data/scenarios/` or `data/notes/`**
+  (an AST test enforces it). Structured resources become facts in code; notes inside the 365-day
+  window before the MRI order get one LLM call each; quotes are located by code and span-checked
+  (`agent/verification/deterministic/spans.py`), never fuzzy-matched. Output:
+  `schemas/extraction_result.schema.json` (facts + found / not_found coverage per required kind).
+- Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
+  only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
+  `eval/runs/cache/`. Iterate on mri-0001 and mri-0104; all 16 dev cases only for a milestone.
+
+## Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
   `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command
   are in `data/synthea/README.md`.

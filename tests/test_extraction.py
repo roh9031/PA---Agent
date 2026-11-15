@@ -1,0 +1,213 @@
+import ast
+import base64
+import json
+import pathlib
+import re
+
+import pytest
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+
+from agent.extraction import notes as note_llm
+from agent.extraction import structured
+from agent.extraction.chart import load_chart, sanitize
+from agent.extraction.extract import check_path, extract_chart
+from agent.llm.client import FakeProvider, LLMClient
+from data.generators import fhir_builder as fb
+from eval.extraction import cases, run
+from eval.extraction.match import gold_kind, score
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FIXTURES = ROOT / "tests" / "fixtures" / "synthea" / "fhir"
+SCHEMAS = {p.name: json.loads(p.read_text(encoding="utf-8"))
+           for p in (ROOT / "schemas").glob("*.schema.json")}
+REGISTRY = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in SCHEMAS.values())
+
+
+def note_entry(rid: str, day: str, text: str, tags=True) -> dict:
+    meta = {"tag": [{"system": "urn:pa-agent:tag", "code": "injected"},
+                    {"system": "urn:pa-agent:case-id", "code": "mri-9001"}]} if tags else {}
+    return {"fullUrl": f"urn:uuid:{rid}", "resource": {
+        "resourceType": "DocumentReference", "id": rid, "meta": meta,
+        "identifier": [{"system": "urn:pa-agent:note-slot", "value": "mri-9001:note-0"},
+                       {"system": "http://example.org/doc", "value": "keep-me"}],
+        "date": f"{day}T12:00:00+00:00", "description": "PCP progress note",
+        "type": {"text": "Progress note"},
+        "content": [{"attachment": {"contentType": "text/plain",
+                                    "data": base64.b64encode(text.encode()).decode()}}]}}
+
+
+def small_bundle() -> dict:
+    return {"resourceType": "Bundle", "type": "transaction", "entry": [
+        {"fullUrl": "urn:uuid:p1", "resource": {"resourceType": "Patient", "id": "p1",
+                                                "birthDate": "1980-01-01", "gender": "female"}},
+        {"fullUrl": "urn:uuid:sr", "resource": {
+            "resourceType": "ServiceRequest", "id": "sr", "authoredOn": "2026-03-01T09:00:00+00:00",
+            "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "72148"}]}}},
+        note_entry("zz-late", "2026-02-20", "Pt denies saddle anesthesia. PT x6 visits, no relief. "
+                   "PT x6 visits."),
+        note_entry("aa-early", "2026-01-05", "LBP since 12/01/25, 6/10."),
+        note_entry("old", "2024-01-05", "Annual exam, no complaints.", tags=False),
+    ]}
+
+
+# --- independence from the answer key --------------------------------------------------------
+
+def _code_strings_and_imports(path: pathlib.Path) -> tuple[list[str], list[str]]:
+    """String constants (docstrings excluded) and imported module names of one source file."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    docstrings = {id(n.body[0].value) for n in ast.walk(tree)
+                  if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body
+                  and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)}
+    strings = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)
+               and isinstance(n.value, str) and id(n) not in docstrings]
+    imports = [a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names]
+    imports += [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
+    return strings, imports
+
+
+def test_extractor_never_reads_the_answer_key():
+    for py in (ROOT / "agent" / "extraction").glob("*.py"):
+        strings, imports = _code_strings_and_imports(py)
+        assert not [s for s in strings if re.search(r"(scenarios|notes)[/\\]|evidence\.json", s)], py
+        assert not [m for m in imports if m.startswith(("eval", "data.generators.ground_truth",
+                                                        "data.generators.note_facts",
+                                                        "data.generators.auto_check"))], py
+    with pytest.raises(SystemExit, match="never reads data/scenarios"):
+        check_path(ROOT / "data" / "scenarios" / "mri-0001.json")
+    with pytest.raises(SystemExit, match="never reads data/notes"):
+        check_path(ROOT / "data" / "notes" / "mri-0001" / "note-0.txt")
+
+
+def test_chart_strips_local_tags_and_identifiers_and_hides_bundle_order():
+    chart = load_chart(small_bundle())
+    for r in chart.resources.values():
+        assert "urn:pa-agent" not in json.dumps(r)
+    doc = chart.resources["DocumentReference/zz-late"]
+    assert doc["identifier"] == [{"system": "http://example.org/doc", "value": "keep-me"}]
+    assert "meta" not in doc
+    # opaque ids follow note dates, not the bundle (injected notes come last there)
+    assert [(n.id, n.ref) for n in chart.notes] == [
+        ("N1", "DocumentReference/old"), ("N2", "DocumentReference/aa-early"),
+        ("N3", "DocumentReference/zz-late")]
+    assert chart.order_date.isoformat() == "2026-03-01"
+    assert [chart.in_window(n.date) for n in chart.notes] == [False, True, True]
+    assert sanitize({"meta": {"tag": [{"system": "urn:pa-agent:tag"}]}}) == {}
+
+
+# --- the note path: quotes located by code, never trusted offsets ------------------------------
+
+def fact(kind, quote, **kw):
+    base = {k: None for k in note_llm.VALUE_FIELDS}
+    return {**base, "kind": kind, "quote": quote, "text": kind, **kw}
+
+
+def test_note_facts_are_located_and_span_checked():
+    chart = load_chart(small_bundle())
+    note = chart.notes[2]
+    reply = {"facts": [fact("red_flag", "denies saddle anesthesia", present=False),
+                       fact("rehab_course", "PT x6 visits", count=6),
+                       fact("rehab_course", "PT x6 visits", count=6),  # 2nd occurrence
+                       fact("rehab_course", "PT x 6 visits", count=6)]}  # not verbatim
+    client = LLMClient("extractor", FakeProvider([reply]), "fake")
+    facts, rejected = note_llm.extract_note(client, note)
+    spans = [(f["source"]["char_start"], f["source"]["char_end"]) for f in facts]
+    assert [note.text[a:b] for a, b in spans] == ["denies saddle anesthesia", "PT x6 visits",
+                                                  "PT x6 visits"]
+    assert spans[1] != spans[2]  # the repeated quote took its next occurrence
+    assert facts[0]["value"]["present"] is False and facts[0]["source"]["doc_id"] == note.ref
+    assert [r["quote"] for r in rejected] == ["PT x 6 visits"]
+    # the model is shown the opaque id only, never the real id or any local tag
+    _, prompt = client.provider.prompts[0]
+    assert "N3" in prompt and "zz-late" not in prompt and "pa-agent" not in prompt
+
+
+def test_extract_chart_reads_only_the_window_and_reports_not_found():
+    replies = [{"facts": [fact("symptom_onset", "LBP since 12/01/25")]},
+               {"facts": [fact("rehab_course", "PT x6 visits", count=6)]}]
+    client = LLMClient("extractor", FakeProvider(replies), "fake")
+    result = extract_chart(load_chart(small_bundle()), client)
+    assert result["run"]["notes_read"] == 2 and result["run"]["notes_skipped"] == 1
+    assert [f["fact_id"] for f in result["facts"]] == [f"F{i}" for i in range(1, len(result["facts"]) + 1)]
+    cov = {c["kind"]: c["status"] for c in result["coverage"]}
+    assert cov["symptom_onset"] == "found" and cov["rehab_course"] == "found"
+    assert cov["rehab_discharge_summary"] == "not_found" and cov["medication_response"] == "not_found"
+    errors = list(Draft202012Validator(SCHEMAS["extraction_result.schema.json"],
+                                       registry=REGISTRY).iter_errors(result))
+    assert not errors, errors[0].message
+
+
+# --- the structured path on a real built case -------------------------------------------------
+
+def test_structured_facts_from_a_built_case():
+    spec = json.loads((ROOT / "data" / "scenarios" / "mri-0104.json").read_text(encoding="utf-8"))
+    spec["base_patient"] |= {"patient_file": "Alan10_Clean20_aaaa.json", "age_at_request": 30}
+    spec["mri_request_date"] = "2026-06-01"
+    chart = load_chart(fb.build_case(spec, FIXTURES, fb.load_codes()))
+    facts = structured.extract(chart)
+    quotes = {f["type"]: [] for f in facts}
+    for f in facts:
+        quotes[f["type"]].append(f["quote"])
+        assert structured.verify_resource_fact(chart, f)
+    assert any(q.startswith("ESR 72 mm/h (High)") for q in quotes["lab"])
+    assert any(q.startswith("temperature 38.7") for q in quotes["vital"])
+    assert any("Intravenous drug user" in q for q in quotes["history"])
+    assert any("ibuprofen 400" in q for q in quotes["medication_trial"])
+    assert quotes["order"] == ["order CPT 72148 on 2026-05-30 by DO, Emergency medicine"]
+    # a resource fact whose value was changed no longer verifies
+    lab = next(f for f in facts if f["type"] == "lab")
+    assert not structured.verify_resource_fact(chart, {**lab, "value": {**lab["value"], "number": 7}})
+
+
+# --- evaluation: dev only, matching, caching and budget ---------------------------------------
+
+def test_eval_refuses_test_split_cases(tmp_path):
+    (tmp_path / "mri-9001.json").write_text(json.dumps({"split": "test"}), encoding="utf-8")
+    (tmp_path / "mri-9002.json").write_text(json.dumps({"split": "dev"}), encoding="utf-8")
+    for reader in (cases.require_dev, cases.gold_notes, cases.fhir_findings, cases.bundle):
+        with pytest.raises(cases.NotDevError):
+            reader("mri-9001", tmp_path)
+    cases.require_dev("mri-9002", tmp_path)
+    notes = tmp_path / "notes"
+    (notes / "mri-9001").mkdir(parents=True)
+    (notes / "mri-9002").mkdir()
+    assert cases.dev_cases(tmp_path, notes) == ["mri-9002"]
+
+
+def test_gold_kinds_and_scoring():
+    assert gold_kind("medication:0:outcome") == "medication:outcome"
+    assert gold_kind("rehab:0:visit:2026-01-12") == "rehab:visit"
+    assert gold_kind("pain_score:2026-02-09") == "pain_score"
+    assert gold_kind("evaluation:2026-02-09:pcp") == "evaluation"
+    assert gold_kind("conflict:0:1") == "conflict"
+    doc = "DocumentReference/d1"
+    gold = [{"doc_id": doc, "slot": "x", "briefed": ["finding:0", "onset"],
+             "gold": [{"doc_id": doc, "kind": "finding:0", "quote": "saddle anesthesia",
+                       "start": 10, "end": 27},
+                      {"doc_id": doc, "kind": "onset", "quote": "since 12/01", "start": 40,
+                       "end": 51}]}]
+
+    def nf(fid, kind, a, b, **value):
+        return {"fact_id": fid, "type": kind, "value": value, "quote": "q",
+                "source": {"kind": "note", "doc_id": doc, "char_start": a, "char_end": b}}
+    result = {"facts": [nf("F1", "red_flag", 8, 27, present=False),   # matched, but polarity wrong
+                        nf("F2", "rehab_discharge_summary", 60, 70),  # never briefed: made up
+                        nf("F3", "pain_score", 40, 51, number=6)],    # wrong type for 'onset'
+              "rejected": [{"doc_id": doc, "quote": "x", "reason": "r"}]}
+    s = score(gold, result, [])
+    assert (s["matched"], s["gold_quotes"]) == (1, 2)
+    assert (s["fact_recall"], s["facts_never_found"]) == ("1/2", ["onset"])
+    assert [c["why"] for c in s["contradictions"]] == ["extracted as absent, the chart has it"]
+    assert [m["fact_id"] for m in s["made_up"]] == ["F2"]
+    assert s["quote_validity"] == 0.75
+
+
+def test_cache_and_budget(tmp_path):
+    inner = FakeProvider([{"facts": []}, {"facts": [1]}])
+    cp = run.CachingProvider(inner, tmp_path, max_calls=1)
+    c = LLMClient("extractor", cp, "m")
+    c.generate_json("s", "p", {"type": "object"})
+    c.generate_json("s", "p", {"type": "object"})  # same request: served from the cache
+    assert (cp.real_calls, cp.cache_hits) == (1, 1)
+    with pytest.raises(run.BudgetExceeded):
+        c.generate_json("s", "another prompt", {"type": "object"})

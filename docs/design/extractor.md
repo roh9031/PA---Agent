@@ -4,6 +4,33 @@
 Needs agreement with **P3** (policy engine, consumes the facts) and **P6 / Sonal** (drafter, cites
 them as `[F#]`); the open points are marked **[P3]** / **[P6]** / **[P2]**.
 
+## 0. Decisions (repo owner, 2026-11-15)
+
+P3, P6 and P2 left the open points below to the repo owner; these are now the contract.
+
+1. **Fact kinds and value shapes** are those in sections 4 and 5. `schemas/fact.schema.json` grows
+   additively (new `type` values, `source.kind`, value attributes); the old values stay valid.
+   A new `schemas/extraction_result.schema.json` wraps the facts with coverage records and a run header.
+2. **Conflicts arrive as several facts**, one per value and source; the extractor never resolves them.
+3. **The extractor reports attributes and the engine decides**: mechanism of injury, specialty,
+   credential, polarity, subject (patient / family), temporality, stated cause. "Significant
+   trauma", "eligible evaluator" and "explained" are P3's calls.
+4. **Note window:** the LLM reads notes dated within **365 days before the MRI order**
+   (`ServiceRequest.authoredOn`); 365 rather than 183 so C7's "surgery within a year" operative and
+   follow-up notes are read. Older history comes from structured Conditions, Procedures and
+   MedicationRequests only. A red flag that exists only in an older note is treated as historical.
+5. **Citations:** `fact_id`s (F1, F2, ...) are stable within one run; the drafter cites only the ids
+   it is given and gets the coverage records to write "not documented" sentences. `source` carries
+   the real FHIR resource id, so a citation points at the chart, not at the prompt's opaque id.
+6. **Sanitizing** happens in the chart reader (section 2); P2's EHR MCP should apply the same rules.
+7. **Known data issue, not the extractor's to fix:** the builder codes FHIR exam Observations with
+   the spec's own finding names (`urn:pa-agent:finding`, display "urinary symptoms non
+   neurologic", "sensory loss severe persistent or progressive"). The extractor reads them as exam
+   findings like any other chart evidence, but the wording hands the agent the answer key's
+   categories; the builder should use clinical wording (or SNOMED codes) instead.
+8. **Models:** `minimaxai/minimax-m3.1-flash` first (section 9); compare
+   `nvidia/nemotron-3.5-lightning-30b-a3b` at the first milestone.
+
 ## 1. Job and boundaries
 
 Given one case, produce every policy-relevant fact the chart supports, each tied to an exact,
@@ -220,7 +247,32 @@ budget) in the first milestone, and re-probe the queued models before then. Avoi
 writer's family may share its phrasing habits. No API response carried rate-limit or credit headers;
 the account's remaining credits and limits are only shown on build.nvidia.com.
 
-## 10. Not in scope here
+## 10. Status and first results (v0.1, 2026-11-15)
+
+Built: `agent/extraction/` (chart reader, structured path, note path, orchestrator),
+`schemas/extraction_result.schema.json`, `eval/extraction/` (dev-only gold, matcher, cached and
+budgeted runner, `--dry-run` oracle) and `tests/test_extraction.py`.
+
+Real runs with `minimaxai/minimax-m3.1-flash` (prompt `extractor-2`), dev cases only:
+
+| Case | Gold quotes found | Gold facts found | Quote validity | Made-up candidates | Contradictions | FHIR evidence |
+|---|---|---|---|---|---|---|
+| mri-0001 (C1 approved, 11 notes read) | 48/51 | 22/22 | 100% | 2 | 0 | none in spec |
+| mri-0104 (C6, FHIR-only ESR, 6 notes read) | 42/45 | 19/19 | 100% | 0 | 0 | 3/3 |
+
+- Every miss is a second mention of a fact found in another note (medication-list lines, "fever
+  38.7", "Hx of IV drug use since 2022"), so fact-level recall is complete.
+- The made-up candidates were real text, reviewed by hand: one genuine medication response the note
+  writer added ("takes the edge off some days"), and one real error: "if not improving consider PT
+  referal" extracted as a PT course. **Next prompt fix:** plans, referrals and "consider X" are not
+  completed treatment.
+- Prompt 1 filed routine exam results ("SLR + on L", "neuro screen WNL") as red flags; prompt 2
+  added `exam_finding` and none recur.
+- Cost: about 1,200 input and 2,000-3,000 output tokens per note with findings; 17 notes used 27
+  calls including 10 retries after NVIDIA 429s and 503s ("content safety screening is temporarily
+  unavailable"). Plan about 1.6 calls per note for the milestone run.
+
+## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
 (P2), and the step-therapy use case.

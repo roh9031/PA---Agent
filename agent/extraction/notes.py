@@ -1,0 +1,149 @@
+"""LLM extraction from note text, one call per note (docs/design/extractor.md, s3 path 2 and s6).
+
+The model returns, per fact, its kind, a normalized value and an exact quote; it never returns
+offsets. Code finds the quote in the note (first unused occurrence), computes the offsets and checks
+the span with agent.verification.deterministic.spans.verify_span. A quote that is not verbatim in its
+note is rejected and reported, never repaired: no fuzzy matching.
+"""
+
+from __future__ import annotations
+
+import hashlib
+
+from agent.extraction.chart import Note
+from agent.llm.client import LLMClient
+from agent.verification.deterministic.spans import verify_span
+
+PROMPT_VERSION = "extractor-2"  # 2: exam_finding kind; medication lists and visit counts
+
+KINDS = {
+    "symptom_onset": "when the back or leg pain began: a date, or a duration such as '3 wks' with the "
+                     "note date as its anchor",
+    "symptom_course": "whether symptoms are improving, unchanged or worsening despite treatment",
+    "pain_character": "where the pain is (axial low back, radiating down a leg, which side)",
+    "pain_score": "a 0-10 pain score",
+    "evaluation": "an evaluation or visit by a clinician for the back pain (who, specialty, date)",
+    "medication_trial": "a medication tried or started for the pain (drug, dose, dates); each drug "
+                        "in a medication list or treatment history is its own fact",
+    "medication_response": "the patient's response to a medication (relief, partial, no relief, "
+                           "side effects / stopped)",
+    "rehab_course": "a physical therapy or chiropractic course: how many visits were completed, "
+                    "dates, plan of care",
+    "rehab_visit": "one physical therapy or chiropractic visit, including a visit-number line",
+    "rehab_discharge_summary": "a PT or chiropractic discharge summary (this note is one, or one is "
+                               "referred to as received)",
+    "adl_interference": "a daily activity the pain prevents or limits",
+    "activity_modification": "an activity the patient changed or stopped because of the pain",
+    "red_flag": "a neurological or other warning finding: bladder or bowel symptoms, saddle "
+                "anesthesia, cauda equina, weakness with a grade, sensory loss, reflex changes, "
+                "clonus, Babinski, gait abnormality, wide-based gait, Romberg, claudication, pain "
+                "worse with standing or extension, fever, suspected infection, suspected malignancy, "
+                "unexplained or explained weight loss, new post-operative symptoms or complications, "
+                "hardware concern. Only these: a normal or routine exam result is exam_finding",
+    "exam_finding": "any other examination result: straight-leg raise, range of motion, "
+                    "tenderness, spasm, normal strength, reflexes or sensation",
+    "history": "past or current conditions that matter for back imaging: cancer, immune or "
+               "inflammatory disease, MS/ALS, HIV, transplant, IV drug use, infections, Paget's",
+    "lab": "a lab value (ESR, CRP, WBC, alkaline phosphatase)",
+    "vital": "temperature or weight",
+    "imaging": "an imaging result (X-ray, CT, MRI, bone scan) and its finding",
+    "procedure": "a spine surgery or spinal injection, with date and level",
+    "injury": "a trauma: fall, collision, assault, sports injury, and when; or a strain while lifting",
+    "order": "the MRI being ordered or requested",
+}
+
+SYSTEM = """You extract evidence from one clinical note for a prior-authorization review of a lumbar
+spine MRI. You report what the note says; you never decide whether a criterion is met.
+
+Rules:
+- Every fact needs a "quote" copied character for character from the note: same spelling (keep the
+  note's typos and abbreviations), same punctuation, same capitals. Keep quotes short: the smallest
+  span that states the fact, usually one clause or line. Never join text from two places.
+- Report negated findings too, with present=false ("denies saddle anesthesia" -> red_flag, present
+  false). A family member's condition is subject="family". A past, resolved problem is
+  temporality="historical".
+- If the note gives two different values for the same thing, report both as separate facts.
+- Never infer what the note does not say. No fact is better than a guessed one.
+- Leave a value field null when the note does not state it.
+- Keep "text" short (a few words); the quote carries the detail.
+
+Fact kinds:
+""" + "\n".join(f"- {k}: {v}" for k, v in KINDS.items())
+
+NULLABLE_STR = {"type": ["string", "null"]}
+SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["facts"],
+    "properties": {"facts": {"type": "array", "items": {
+        "type": "object", "additionalProperties": False,
+        "required": ["kind", "quote", "present", "subject", "temporality", "text", "number", "unit",
+                     "date", "drug", "response", "count", "specialty", "side"],
+        "properties": {
+            "kind": {"enum": sorted(KINDS)},
+            "quote": {"type": "string"},
+            "present": {"type": ["boolean", "null"]},
+            "subject": {"enum": ["patient", "family", None]},
+            "temporality": {"enum": ["current", "historical", None]},
+            "text": {"type": "string", "description": "the fact in plain words"},
+            "number": {"type": ["number", "null"], "description": "a score, grade, value or dose"},
+            "unit": NULLABLE_STR,
+            "date": {"type": ["string", "null"], "description": "YYYY-MM-DD only if the note states "
+                                                               "the date"},
+            "drug": NULLABLE_STR,
+            "response": {"enum": ["relief", "partial", "no_relief", "intolerant", None]},
+            "count": {"type": ["integer", "null"], "description": "a number of visits"},
+            "specialty": NULLABLE_STR,
+            "side": {"enum": ["left", "right", "bilateral", None]},
+        }}}},
+}
+PROMPT_SHA256 = hashlib.sha256((SYSTEM + str(SCHEMA)).encode()).hexdigest()
+
+
+def prompt(note: Note) -> str:
+    who = ", ".join(x for x in (note.author, note.credential, note.specialty) if x) or "unknown"
+    return (f"Note {note.id}\nDate: {note.date}\nType: {note.type}\nTitle: {note.title}\n"
+            f"Author: {who}\nSetting: {note.service or 'unknown'}\n"
+            f"----- note text -----\n{note.text}\n----- end of note -----\n\n"
+            "Extract every fact of the kinds listed. Return JSON only.")
+
+
+def locate(text: str, quote: str, used: set[tuple[int, int]]) -> tuple[int, int] | None:
+    """The first occurrence of `quote` in `text` not already used by another fact, else the first."""
+    if not quote:
+        return None
+    hits, start = [], text.find(quote)
+    while start != -1:
+        hits.append((start, start + len(quote)))
+        start = text.find(quote, start + 1)
+    if not hits:
+        return None
+    return next((h for h in hits if h not in used), hits[0])
+
+
+VALUE_FIELDS = ("present", "subject", "temporality", "text", "number", "unit", "date", "drug",
+                "response", "count", "specialty", "side")
+
+
+def extract_note(client: LLMClient, note: Note) -> tuple[list[dict], list[dict]]:
+    """(facts, rejected) for one note. Facts cite the note's real id."""
+    result = client.generate_json(SYSTEM, prompt(note), SCHEMA)
+    facts, rejected, used = [], [], set()
+    for item in result.data.get("facts", []):
+        quote = item.get("quote") or ""
+        span = locate(note.text, quote, used)
+        if span is None:
+            rejected.append({"doc_id": note.ref, "kind": item.get("kind", ""), "quote": quote,
+                             "reason": "quote not found verbatim in the note"})
+            continue
+        fact = {"type": item["kind"],
+                "value": {k: item.get(k) for k in VALUE_FIELDS if item.get(k) is not None},
+                "source": {"kind": "note", "doc_id": note.ref, "char_start": span[0],
+                           "char_end": span[1]},
+                "quote": quote}
+        if not verify_span(note.text, fact):  # cannot fail after locate(); kept as the hard gate
+            rejected.append({"doc_id": note.ref, "kind": item["kind"], "quote": quote,
+                             "reason": "span check failed"})
+            continue
+        fact["value"].setdefault("date_of_note", note.date.isoformat() if note.date else None)
+        used.add(span)
+        facts.append(fact)
+    return facts, rejected
