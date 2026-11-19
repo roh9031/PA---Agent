@@ -1,9 +1,9 @@
 {
   "_comment": "Every standard code fhir_builder.py may emit. Each was looked up online on verified_on, never typed from memory. Re-check with: python -m data.generators.verify_codes",
-  "verified_on": "2026-10-24",
+  "verified_on": "2026-11-19",
   "sources": {
     "rxnorm": "NLM RxNav REST API (rxnav.nlm.nih.gov, data version 05-Oct-2026): rxcui by exact name, then properties (name, tty=SCD) and historystatus (Active)",
-    "snomed": "HL7 tx.fhir.org CodeSystem/$lookup, SNOMED CT International 20250201",
+    "snomed": "HL7 tx.fhir.org CodeSystem/$lookup, SNOMED CT International 20250201; exam findings (exam_*) also checked active in SNOMED CT International 20260701",
     "loinc": "HL7 tx.fhir.org CodeSystem/$lookup, LOINC 2.82; NLM Clinical Tables",
     "icd10cm": "NLM Clinical Tables icd10cm API; HL7 tx.fhir.org CodeSystem/$lookup (ICD-10-CM 2026-04-01)",
     "cpt": "HL7 tx.fhir.org CodeSystem/$lookup (CPT 2023)",
@@ -99,6 +99,98 @@
     "iv_drug_use": {
       "code": "228388006",
       "display": "Intravenous drug user"
+    },
+    "exam_urinary_urgency": {
+      "code": "75088002",
+      "display": "Urgent desire to urinate"
+    },
+    "exam_urinary_frequency": {
+      "code": "162116003",
+      "display": "Increased frequency of urination"
+    },
+    "exam_urinary_retention": {
+      "code": "267064002",
+      "display": "Retention of urine"
+    },
+    "exam_overflow_incontinence": {
+      "code": "397878005",
+      "display": "Overflow incontinence of urine"
+    },
+    "exam_fecal_incontinence": {
+      "code": "72042002",
+      "display": "Incontinence of feces"
+    },
+    "exam_spasticity": {
+      "code": "221360009",
+      "display": "Spasticity"
+    },
+    "exam_hypoesthesia": {
+      "code": "397974008",
+      "display": "Hypoesthesia"
+    },
+    "exam_muscle_weakness": {
+      "code": "26544005",
+      "display": "Muscle weakness"
+    },
+    "exam_decreased_reflex": {
+      "code": "835279003",
+      "display": "Decreased reflex"
+    },
+    "exam_hyperreflexia": {
+      "code": "86854008",
+      "display": "Hyperreflexia"
+    },
+    "exam_clonus": {
+      "code": "36649002",
+      "display": "Clonus"
+    },
+    "exam_extensor_plantar": {
+      "code": "246586009",
+      "display": "Extensor plantar response"
+    },
+    "exam_chaddock": {
+      "code": "413813004",
+      "display": "Chaddock's reflex"
+    },
+    "exam_oppenheim": {
+      "code": "414949005",
+      "display": "Oppenheim's reflex"
+    },
+    "exam_hoffmann": {
+      "code": "74229007",
+      "display": "Hoffman's reflex"
+    },
+    "exam_abnormal_gait": {
+      "code": "22325002",
+      "display": "Abnormal gait"
+    },
+    "exam_ataxic_gait": {
+      "code": "25136009",
+      "display": "Ataxic gait"
+    },
+    "exam_foot_drop_gait": {
+      "code": "27253007",
+      "display": "Foot-drop gait"
+    },
+    "exam_spastic_gait": {
+      "code": "9447003",
+      "display": "Spastic gait"
+    },
+    "exam_antalgic_gait": {
+      "code": "67141003",
+      "display": "Antalgic gait"
+    },
+    "exam_cauda_equina": {
+      "code": "192970008",
+      "display": "Cauda equina syndrome"
+    },
+    "exam_saddle_numbness": {
+      "code": "449813001",
+      "display": "Numbness of saddle area"
+    },
+    "exam_romberg_positive": {
+      "code": "298310004",
+      "display": "Romberg's sign positive"
     }
   },
   "loinc": {

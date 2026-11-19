@@ -271,10 +271,13 @@ def test_findings_only_when_documented_in_fhir(spec):
          "detail": "ankle_dorsiflexion", "documented_in": ["fhir", "note"]},
         {"finding": "saddle_anesthesia", "days_before_request": 7, "documented_in": ["note"]},
     ]
-    obs = [o for o in injected(build(spec), "Observation")
-           if o["code"]["coding"][0]["system"] == fb.LOCAL["finding"]]
+    obs = [o for o in injected(build(spec), "Observation") if o["category"][0]["coding"][0]["code"] == "exam"]
     assert len(obs) == 1
-    assert obs[0]["valueInteger"] == 3 and obs[0]["note"][0]["text"] == "detail: ankle_dorsiflexion"
+    assert obs[0]["valueInteger"] == 3
+    assert obs[0]["code"]["text"] == "Ankle dorsiflexion strength (MRC grade)"
+    assert obs[0]["code"]["coding"][0] == {"system": "http://snomed.info/sct", "code": "26544005",
+                                           "display": "Muscle weakness"}
+    assert "note" not in obs[0]
 
 
 def _role(credential: str) -> str:

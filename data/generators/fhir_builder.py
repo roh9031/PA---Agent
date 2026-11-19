@@ -19,7 +19,9 @@ with these resources appended to the base transaction bundle:
 - Observations for pain scores (LOINC 72514-3, shaped like Synthea's) and exam Observations for exam
   findings documented in FHIR. Every pain score belongs to an encounter: a score on a day with no
   visit gets a short PCP telephone follow-up encounter that day. A FHIR-recorded exam finding needs an
-  in-person visit (evaluation, rehab or ED) that day.
+  in-person visit (evaluation, rehab or ED) that day. Exam Observations use clinical wording and a
+  verified SNOMED code where one fits (chart_data.EXAM_RECORD), never the spec's finding names;
+  validate() fails a bundle whose display text carries one (chart_data.finding_name_leaks).
 - chart_data (see chart_data.py for the link rule, checked first; any disagreement fails the build):
   labs (laboratory Observation with reference range and H/L/N interpretation) and vitals
   (temperature; body weight as a percent change from the base patient's last Synthea weight), taken
@@ -77,7 +79,6 @@ TAG_SYSTEM = "urn:pa-agent:tag"
 CASE_SYSTEM = "urn:pa-agent:case-id"
 LOCAL = {  # local code / identifier systems, used where no standard code was verifiable
     "credential": "urn:pa-agent:credential",
-    "finding": "urn:pa-agent:finding",
     "practitioner": "urn:pa-agent:practitioner",
     "practitioner-role": "urn:pa-agent:practitioner-role",
     "organization": "urn:pa-agent:organization",
@@ -872,20 +873,21 @@ class Builder:
             if not any(v["kind"] in EXAM_KINDS for v in self.visits_on(d)):
                 raise BuildError(f"{self.case}: finding {f['finding']} recorded in FHIR on {d}, "
                                  "but there is no in-person visit that day to examine the patient")
-            text = f["finding"].replace("_", " ")
+            # clinical wording a real exam record uses, never the spec's finding names (the
+            # answer key's categories); a verified SNOMED code where one fits, else text only
+            sct, text = cdm.exam_record(f["finding"], f.get("detail"))
             value = ({"valueInteger": f["value"]} if f["finding"] == "muscle_weakness"
                      else {"valueBoolean": True})
             self.add(f"finding-{i}", {
                 "resourceType": "Observation",
                 "status": "final",
                 "category": [self.concept("observation-category", "exam")],
-                "code": {"coding": [{"system": LOCAL["finding"], "code": f["finding"],
-                                     "display": text}], "text": text},
+                "code": {**({"coding": [self.coding("snomed", sct)]} if sct else {}),
+                         "text": text},
                 "subject": self.patient,
                 **self.encounter_ref(d),
                 "effectiveDateTime": self.at(d, "09:20:00"),
                 **value,
-                **({"note": [{"text": f"detail: {f['detail']}"}]} if f.get("detail") else {}),
             })
 
         # The MRI is ordered at the orderer's latest in-person visit; mri_request_date stays the PA
@@ -988,6 +990,9 @@ def validate(bundle: dict, case_id: str, request: date) -> list[str]:
                 problems.append(f"{where}: injected date(s) after request date: {late}")
     problems += [f"base {t} dated {d} after request date"
                  for t, d in base_dates_after(bundle, request)]
+    # the agent must never see the answer key's finding categories as display text
+    problems += [f"spec finding name in display text: {x}"
+                 for x in cdm.finding_name_leaks(bundle, load_codes()["snomed"])]
     lo, hi = payers.coverage_start(request).isoformat(), request.isoformat()
     for e in bundle["entry"]:
         r = e["resource"]
