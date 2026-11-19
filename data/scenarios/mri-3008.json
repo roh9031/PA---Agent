@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 3008,
-  "description": "Denied: Patient meets all C1 clinical requirements, but the lumbar MRI is ordered by a chiropractor (DC), who does not satisfy the eligible orderer requirement after a chiropractic course.",
+  "description": "Denied: C1 clinical requirements met (chiropractic course with a discharge summary, PCP and orthopedics evaluations), but the MRI is ordered by the treating chiropractor (DC), failing the orderer gate.",
   "tags": [
     "gate:orderer",
     "outcome:DENIED",
@@ -14,11 +14,11 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 25,
+      "max": 40
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
@@ -27,66 +27,65 @@
     "orderer_specialty": "chiropractic"
   },
   "episode": {
-    "onset_days_before_request": 120,
+    "onset_days_before_request": 100,
     "pain_type": "axial_and_radicular",
-    "laterality": "right",
-    "symptom_course": "worsening",
+    "laterality": "left",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
-      },
-      {
-        "days_before_request": 45,
+        "days_before_request": 92,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 50,
+        "score": 6
+      },
+      {
+        "days_before_request": 8,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "unable to sit through a full workday at a desk"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped yoga classes"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 92
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "orthopedics",
+      "days_before_request": 40
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 92,
       "end_days_before_request": 60,
       "outcome": "partial"
     },
     {
-      "name": "gabapentin 300 mg PO TID",
+      "name": "cyclobenzaprine 10 mg PO QHS",
       "start_days_before_request": 60,
-      "end_days_before_request": 5,
-      "outcome": "intolerant"
+      "end_days_before_request": 30,
+      "outcome": "no_relief"
     }
   ],
   "rehab_courses": [
     {
       "kind": "chiropractic",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72,
-        10
+        85,
+        78,
+        71,
+        64,
+        50,
+        8
       ],
       "discharge_summary": true,
       "outcome": "no_relief"
@@ -95,7 +94,7 @@
   "findings": [],
   "documentation": {
     "doc_style": [
-      "copy_forward"
+      "clean"
     ],
     "notes_count": 6
   }
