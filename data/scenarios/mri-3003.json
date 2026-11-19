@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 3003,
-  "description": "Needs info: Patient meets all other C1 requirements, but the responses to both medication trials are not documented.",
+  "description": "Needs info: C1 otherwise met (PCP and neurology evaluations, 6 PT visits with a discharge summary), but the response to both ibuprofen and gabapentin is never documented.",
   "tags": [
     "pathway:C1",
     "outcome:NEEDS_INFO",
@@ -14,66 +14,65 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 55,
+      "max": 70
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "pcp"
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
   },
   "episode": {
-    "onset_days_before_request": 120,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 170,
+    "pain_type": "radicular",
     "laterality": "right",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
+        "days_before_request": 165,
+        "score": 4
       },
       {
-        "days_before_request": 45,
+        "days_before_request": 119,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 7,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "can't walk the dog around the block"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped volunteering at the food pantry"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 165
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "neurology",
+      "days_before_request": 7
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
+      "name": "ibuprofen 400 mg PO TID",
+      "start_days_before_request": 165,
+      "end_days_before_request": 140,
       "outcome": "undocumented"
     },
     {
       "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
+      "start_days_before_request": 140,
+      "end_days_before_request": 30,
       "outcome": "undocumented"
     }
   ],
@@ -81,11 +80,12 @@
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72
+        150,
+        145,
+        140,
+        133,
+        126,
+        119
       ],
       "discharge_summary": true,
       "outcome": "no_relief"

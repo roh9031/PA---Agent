@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 3002,
-  "description": "Needs info: Patient meets all other C1 requirements, but the chiropractic discharge summary is missing despite completing 5 visits.",
+  "description": "Needs info: C1 otherwise met (PCP and pain management evaluations, ibuprofen then meloxicam), but the 5-visit chiropractic course has no discharge summary.",
   "tags": [
     "pathway:C1",
     "outcome:NEEDS_INFO",
@@ -14,78 +14,78 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 30,
+      "max": 45
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "pcp"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pain_management"
   },
   "episode": {
-    "onset_days_before_request": 120,
-    "pain_type": "axial_and_radicular",
-    "laterality": "right",
-    "symptom_course": "worsening",
+    "onset_days_before_request": 140,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 115,
+        "days_before_request": 130,
         "score": 5
       },
       {
-        "days_before_request": 45,
+        "days_before_request": 90,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 12,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "unable to sit for more than 30 minutes"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped playing pickup basketball",
+      "uses a standing desk at work"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 130
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "pain_management",
+      "days_before_request": 12
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
-      "outcome": "no_relief"
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 130,
+      "end_days_before_request": 100,
+      "outcome": "partial"
     },
     {
-      "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
-      "outcome": "partial"
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 100,
+      "end_days_before_request": 15,
+      "outcome": "no_relief"
     }
   ],
   "rehab_courses": [
     {
       "kind": "chiropractic",
       "visits_days_before_request": [
-        110,
-        93,
-        88,
-        79,
-        72
+        118,
+        111,
+        104,
+        97,
+        90
       ],
       "discharge_summary": false,
       "outcome": "no_relief"
@@ -94,7 +94,7 @@
   "findings": [],
   "documentation": {
     "doc_style": [
-      "copy_forward",
+      "clean",
       "missing_info"
     ],
     "notes_count": 6

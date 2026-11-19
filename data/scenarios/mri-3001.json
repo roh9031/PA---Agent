@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 3001,
-  "description": "Needs info: Patient meets all other C1 requirements, but the PT discharge summary is missing despite completing 5 visits.",
+  "description": "Needs info: C1 otherwise met (PCP and orthopedics evaluations, naproxen then cyclobenzaprine, 5 PT visits), but no PT discharge summary is documented.",
   "tags": [
     "pathway:C1",
     "outcome:NEEDS_INFO",
@@ -14,66 +14,65 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 40,
+      "max": 55
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "pcp"
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
   },
   "episode": {
-    "onset_days_before_request": 120,
+    "onset_days_before_request": 95,
     "pain_type": "axial_and_radicular",
-    "laterality": "right",
+    "laterality": "left",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
-      },
-      {
-        "days_before_request": 45,
+        "days_before_request": 88,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 53,
+        "score": 6
+      },
+      {
+        "days_before_request": 9,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "trouble getting in and out of the car"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "switched to light duty at work"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 88
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "orthopedics",
+      "days_before_request": 9
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 88,
+      "end_days_before_request": 50,
       "outcome": "no_relief"
     },
     {
-      "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
+      "name": "cyclobenzaprine 10 mg PO QHS",
+      "start_days_before_request": 50,
+      "end_days_before_request": 20,
       "outcome": "partial"
     }
   ],
@@ -81,11 +80,11 @@
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72
+        80,
+        74,
+        67,
+        60,
+        53
       ],
       "discharge_summary": false,
       "outcome": "no_relief"
@@ -94,7 +93,7 @@
   "findings": [],
   "documentation": {
     "doc_style": [
-      "copy_forward",
+      "abbreviated",
       "missing_info"
     ],
     "notes_count": 6

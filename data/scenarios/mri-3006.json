@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 3006,
-  "description": "Needs info: Patient meets all other C1 requirements, but the PT discharge summary and both medication trial responses are not documented.",
+  "description": "Needs info: two documentation gaps at once, no discharge summary for 4 PT visits and no documented response to naproxen or gabapentin; the rest of C1 is met.",
   "tags": [
     "pathway:C1",
     "outcome:NEEDS_INFO",
@@ -14,66 +14,66 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 60,
+      "max": 70
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "pcp"
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
   },
   "episode": {
-    "onset_days_before_request": 120,
+    "onset_days_before_request": 150,
     "pain_type": "axial_and_radicular",
     "laterality": "right",
-    "symptom_course": "worsening",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
-      },
-      {
-        "days_before_request": 45,
+        "days_before_request": 140,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 107,
+        "score": 6
+      },
+      {
+        "days_before_request": 11,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "difficulty climbing the stairs at home"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped golfing",
+      "sleeps in a recliner"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 140
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "neurosurgery",
+      "days_before_request": 11
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 140,
+      "end_days_before_request": 110,
       "outcome": "undocumented"
     },
     {
       "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
+      "start_days_before_request": 110,
+      "end_days_before_request": 20,
       "outcome": "undocumented"
     }
   ],
@@ -81,11 +81,10 @@
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72
+        125,
+        121,
+        114,
+        107
       ],
       "discharge_summary": false,
       "outcome": "no_relief"
