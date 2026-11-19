@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "dev",
   "seed": 3013,
-  "description": "Approved: PT discharge summary is missing under C1, but saddle anesthesia found at the ordering visit meets C2.",
+  "description": "Approved: C1 is incomplete (4 PT visits, no discharge summary), but saddle anesthesia documented at the ordering visit meets C2.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -18,74 +18,72 @@
       "max": 50
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
+    "orderer_credential": "MD",
     "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 120,
+    "onset_days_before_request": 80,
     "pain_type": "axial_and_radicular",
-    "laterality": "right",
+    "laterality": "bilateral",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
-      },
-      {
-        "days_before_request": 45,
+        "days_before_request": 75,
         "score": 6
       },
       {
-        "days_before_request": 3,
+        "days_before_request": 46,
+        "score": 7
+      },
+      {
+        "days_before_request": 2,
         "score": 8
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "difficulty getting dressed"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped coaching youth soccer"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 75
     },
     {
       "specialty": "pcp",
-      "days_before_request": 3
+      "days_before_request": 2
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
-      "outcome": "partial"
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 75,
+      "end_days_before_request": 45,
+      "outcome": "no_relief"
     },
     {
       "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
-      "outcome": "intolerant"
+      "start_days_before_request": 45,
+      "end_days_before_request": 3,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72
+        65,
+        60,
+        53,
+        46
       ],
       "discharge_summary": false,
       "outcome": "no_relief"
@@ -94,7 +92,7 @@
   "findings": [
     {
       "finding": "saddle_anesthesia",
-      "days_before_request": 3,
+      "days_before_request": 2,
       "documented_in": [
         "note"
       ]
@@ -102,7 +100,7 @@
   ],
   "documentation": {
     "doc_style": [
-      "copy_forward"
+      "abbreviated"
     ],
     "notes_count": 6
   }

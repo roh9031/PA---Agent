@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 3015,
-  "description": "Approved: Patient meets all C1 clinical requirements, including completing physical therapy at a non-named clinic, which is accepted under the default facility configuration.",
+  "description": "Approved: C1 met with 6 PT visits and a discharge summary at a non-named PT clinic, accepted under the default facility configuration.",
   "tags": [
     "pathway:C1",
     "outcome:APPROVED",
@@ -14,8 +14,8 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 50,
-      "max": 65
+      "min": 45,
+      "max": 60
     },
     "age_at_request": null,
     "sex": "any",
@@ -23,79 +23,79 @@
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "pcp"
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
   },
   "episode": {
-    "onset_days_before_request": 120,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 105,
+    "pain_type": "radicular",
     "laterality": "right",
-    "symptom_course": "worsening",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 115,
-        "score": 5
-      },
-      {
-        "days_before_request": 45,
+        "days_before_request": 98,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 56,
+        "score": 6
+      },
+      {
+        "days_before_request": 13,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "can't stand long enough to cook a meal"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped running"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 98
     },
     {
-      "specialty": "pcp",
-      "days_before_request": 3
+      "specialty": "orthopedics",
+      "days_before_request": 13
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
-      "outcome": "no_relief"
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 98,
+      "end_days_before_request": 70,
+      "outcome": "partial"
     },
     {
       "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
-      "end_days_before_request": 5,
-      "outcome": "partial"
+      "start_days_before_request": 70,
+      "end_days_before_request": 14,
+      "outcome": "no_relief"
     }
   ],
   "rehab_courses": [
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93,
-        86,
-        79,
-        72
+        90,
+        84,
+        77,
+        70,
+        63,
+        56
       ],
       "discharge_summary": true,
-      "facility": "other_pt_clinic",
-      "outcome": "no_relief"
+      "outcome": "no_relief",
+      "facility": "other_pt_clinic"
     }
   ],
   "findings": [],
   "documentation": {
     "doc_style": [
-      "copy_forward"
+      "clean"
     ],
     "notes_count": 6
   }
