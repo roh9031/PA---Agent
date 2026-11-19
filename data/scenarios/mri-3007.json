@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 3007,
-  "description": "Denied: Patient completed only 2 PT visits and has no discharge summary, failing the minimum rehabilitation requirement despite meeting all other C1 criteria.",
+  "description": "Denied: only 2 PT visits and no discharge summary; fewer than 3 visits is NOT_MET and outranks the missing summary, though the rest of C1 is met.",
   "tags": [
     "pathway:C1",
     "outcome:DENIED",
@@ -23,56 +23,55 @@
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
+    "orderer_credential": "MD",
     "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 120,
-    "pain_type": "axial_and_radicular",
-    "laterality": "right",
+    "onset_days_before_request": 65,
+    "pain_type": "axial",
+    "laterality": "none",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 115,
+        "days_before_request": 58,
         "score": 5
       },
       {
-        "days_before_request": 45,
+        "days_before_request": 38,
         "score": 6
       },
       {
-        "days_before_request": 3,
-        "score": 8
+        "days_before_request": 4,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to stand long enough to cook dinner"
+      "unable to carry the laundry basket"
     ],
     "activity_modification": [
-      "reduced to part-time hours",
-      "stopped gardening"
+      "stopped going to the gym"
     ]
   },
   "evaluations": [
     {
       "specialty": "pcp",
-      "days_before_request": 115
+      "days_before_request": 58
     },
     {
       "specialty": "pcp",
-      "days_before_request": 3
+      "days_before_request": 4
     }
   ],
   "medication_trials": [
     {
-      "name": "meloxicam 15 mg PO daily",
-      "start_days_before_request": 115,
-      "end_days_before_request": 60,
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 58,
+      "end_days_before_request": 40,
       "outcome": "no_relief"
     },
     {
-      "name": "gabapentin 300 mg PO TID",
-      "start_days_before_request": 60,
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 40,
       "end_days_before_request": 5,
       "outcome": "partial"
     }
@@ -81,8 +80,8 @@
     {
       "kind": "physical_therapy",
       "visits_days_before_request": [
-        100,
-        93
+        45,
+        38
       ],
       "discharge_summary": false,
       "outcome": "no_relief"
@@ -91,9 +90,9 @@
   "findings": [],
   "documentation": {
     "doc_style": [
-      "copy_forward",
+      "abbreviated",
       "missing_info"
     ],
-    "notes_count": 6
+    "notes_count": 5
   }
 }
