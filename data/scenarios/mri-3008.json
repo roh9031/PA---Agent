@@ -18,7 +18,7 @@
       "max": 40
     },
     "age_at_request": null,
-    "sex": "female",
+    "sex": "any",
     "allowed_confounders": [],
     "patient_file": null
   },
