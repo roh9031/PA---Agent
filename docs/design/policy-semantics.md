@@ -52,7 +52,11 @@ A fact is evidence of a type when all of these hold. One fact can be evidence of
    - **Negation.** A term preceded, within 4 words of its clause, by a negation (no, not, without,
      denies, denied, negative, never, none, nor, neither, hasn't, isn't, wasn't, doesn't, didn't…)
      does not occur: "no significant improvement" has no "improvement", "denies saddle anesthesia" no
-     "saddle". Words that limit rather than deny ("cannot", "unable", "little") are not negations.
+     "saddle". "negative" reaches only 2 words ("negative Babinski", "negative for clonus"; in "SLR
+     negative bilaterally with ataxic gait" the gait is not negated), and no negation reaches past
+     but, however, although, though, yet, except, whereas, aside or apart ("no fever but sustained
+     clonus" has clonus). Words that limit rather than deny ("cannot", "unable", "little") are not
+     negations.
      A fact the extractor already marked as a denial (`present: false`) is read without this rule, so
      its words still match and the leaf sees the denial.
    - Every clause holding a `terms_none` term is dropped. Then a `terms_any` term must occur in the
@@ -156,6 +160,8 @@ node reports as its facts those of its children whose result equals its own.
 The first care date is the earliest date of a fact of an `evaluation.episode_care` entry (evidence type
 and allowed sources), on or before the request date. An onset value later than it is impossible (the
 patient was treated before the pain began), so it is dropped from `symptom_onset` before any leaf runs,
+but only when it is later even at its earliest reading: a duration-derived onset is compared minus its
+precision (section 2: "1 month" before a note is that date +/- 15 days),
 and flagged with the `conflict_flag` of each leaf on `symptom_onset` (ADR 0009 flags a resolvable
 conflict too; its `conflicts` entry has `resolved: true`). If every onset value would be dropped, none
 is.
@@ -163,8 +169,10 @@ is.
 ## 10. Denials before the first report (`drop_denials_before_first_report`)
 
 For an evidence type that keeps denials (`present` includes false), a denial dated before the
-earliest documented (present) fact of the same side is the finding's onset, not a conflict: it is
-dropped before any leaf runs. Undated denials are kept.
+earliest documented (present) fact covering its side is the finding's onset, not a conflict: it is
+dropped before any leaf runs. Sides compare as section 6.4 groups them (by first word, so "left leg"
+is "left"); a present fact with no side or a bilateral one covers every side, and a denial with no
+side or a bilateral one is covered only by such a fact. Undated denials are kept.
 
 ## Implementation
 

@@ -76,6 +76,15 @@ def _known(value) -> bool:
     return value is not None and value is not UNSTATED
 
 
+def group_value(value: dict, name: str):
+    """Section 6.4: a value's group attribute, a text one by its first word ("left leg" is "left").
+    None, which belongs to every group, when unstated or a bilateral side."""
+    v = value.get(name)
+    if v is None or (name == "side" and normalize(v) == "bilateral"):
+        return None
+    return str(v).strip().lower().split()[0] if isinstance(v, str) and v.strip() else v
+
+
 def _shown(value):
     return "not stated" if value is UNSTATED else value.isoformat() if isinstance(value, date) else value
 
@@ -208,8 +217,11 @@ class Evaluation:
             return
         first = min(care)
         onsets = self.items[ONSET]
+        # A duration-derived onset is later only if even its earliest reading is ("1 month" before
+        # a note is that date +/- 15 days).
         keep = [item for item in onsets
-                if not (item.value.get(ONSET_DATE) and item.value[ONSET_DATE] > first)]
+                if not (item.value.get(ONSET_DATE) and item.value[ONSET_DATE]
+                        - timedelta(days=item.precision.get(ONSET_DATE, 0)) > first)]
         if len(keep) < len(onsets) and any(item.value.get(ONSET_DATE) for item in keep):
             dropped = [item for item in onsets if item not in keep]
             self.items[ONSET] = keep
@@ -224,16 +236,23 @@ class Evaluation:
         for eid, et in self.evidence.items():
             if False not in et["match"].get("present", []):
                 continue
-            first: dict = {}
+            first: dict = {}  # side -> earliest present date; None: no side or bilateral
             for item in self.items[eid]:
-                side = item.value.get("side")
+                side = group_value(item.value, "side")
                 if item.value.get("present") and item.date:
                     first[side] = min(first.get(side, item.date), item.date)
+
+            def reported_since(item, first=first):
+                """The first report covering the denial's side: the same side, or one with no side
+                or a bilateral one (which covers every side), as section 6.4 groups them."""
+                side = group_value(item.value, "side")
+                dates = [first[s] for s in {side, None} if s in first]
+                return min(dates) if dates else None
+
             self.items[eid] = [
                 item for item in self.items[eid]
                 if item.value.get("present") or item.date is None
-                or first.get(item.value.get("side")) is None
-                or item.date >= first[item.value.get("side")]]
+                or reported_since(item) is None or item.date >= reported_since(item)]
 
     # --- rules -----------------------------------------------------------------------------------
 
@@ -418,14 +437,9 @@ class Evaluation:
     def _groups(values, names: list[str]) -> list[list]:
         """Section 6.4: values grouped by the group_by attributes; an unstated value (or a bilateral
         side) belongs to every group."""
-        def part(item, name):
-            v = item.value.get(name)
-            if v is None or (name == "side" and normalize(v) == "bilateral"):
-                return None
-            return str(v).strip().lower().split()[0] if isinstance(v, str) and v.strip() else v
         def fits(key, group):
             return all(a is None or a == b for a, b in zip(key, group))
-        keyed = [(tuple(part(i, n) for n in names), (i, v, p)) for i, v, p in values]
+        keyed = [(tuple(group_value(i.value, n) for n in names), (i, v, p)) for i, v, p in values]
         concrete = sorted({k for k, _ in keyed if None not in k}, key=str)
         if not concrete:
             return [[entry for _, entry in keyed]]

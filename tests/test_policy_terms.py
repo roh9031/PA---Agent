@@ -89,6 +89,11 @@ CASES = [
     ("spinal_cyst_or_mass", fact("imaging", "Ultrasound knee", conclusion="Baker's cyst"), False),
     # A negation vetoes only its own clause (review of 0.3.0).
     ("radiologic_spinal_stenosis", fact("imaging", "CT", conclusion="Severe central canal stenosis at L4-L5. No significant stenosis at other levels."), True),
+    # Negation scope inside a clause: "negative" reaches 2 words, and "but" ends any negation.
+    ("neurological_gait_abnormality", fact("exam_finding", "SLR negative bilaterally with ataxic gait"), True),
+    ("clonus", fact("red_flag", "no fever but sustained clonus at the left ankle"), True),
+    ("pathologic_reflexes", fact("red_flag", "negative Babinski"), False),
+    ("clonus", fact("red_flag", "negative for clonus"), False),
     ("positive_bone_scan", fact("imaging", "Bone scan", conclusion="Increased uptake at L3. Otherwise normal."), True),
     ("suspicious_imaging_lesion", fact("imaging", "MRI", conclusion="Lytic lesion in L2. Otherwise unremarkable."), True),
     ("spinal_cyst_or_mass", fact("imaging", "MRI", conclusion="Tarlov cyst at S2. No mass."), True),

@@ -26,6 +26,12 @@ NEGATIONS = {"no", "not", "without", "denies", "denied", "deny", "denying", "neg
              "none", "nor", "neither", "hasn't", "hasnt", "haven't", "isn't", "wasn't", "doesn't",
              "didn't", "wouldn't"}
 NEGATION_WINDOW = 4
+# A shorter reach for negations that name only what follows them closely: "negative Babinski" and
+# "negative for clonus" are negated, but in "SLR negative bilaterally with ataxic gait" the
+# "negative" belongs to the SLR, not to the gait.
+NEGATION_REACH = {"negative": 2}
+# A negation never reaches past one of these: "no fever but sustained clonus" has clonus.
+SCOPE_ENDS = {"but", "however", "although", "though", "yet", "except", "whereas", "aside", "apart"}
 
 
 @cache
@@ -36,9 +42,15 @@ def _pattern(term: str) -> re.Pattern:
 
 
 def negated(clause: str, start: int) -> bool:
-    """A negation word among the NEGATION_WINDOW words before position start."""
+    """A negation word among the NEGATION_WINDOW words before position start (fewer for a word in
+    NEGATION_REACH), with no SCOPE_ENDS word between it and the term."""
     before = re.findall(r"[a-z']+", clause[:start])[-NEGATION_WINDOW:]
-    return any(word in NEGATIONS for word in before)
+    for distance, word in enumerate(reversed(before), 1):
+        if word in SCOPE_ENDS:
+            return False
+        if word in NEGATIONS and distance <= NEGATION_REACH.get(word, NEGATION_WINDOW):
+            return True
+    return False
 
 
 def hits(clause: str, terms, negation: bool = True, want_negated: bool = False) -> bool:

@@ -184,6 +184,22 @@ def test_findings_on_different_sides_are_not_a_conflict():
     assert result["nodes"]["C2.pathologic_reflexes"]["result"] == MET and result["flags"] == []
 
 
+@pytest.mark.parametrize("denied_side, found_side", [("left", "bilateral"), ("Left", "left leg"),
+                                                     ("left", None)])
+def test_a_later_report_covering_the_side_settles_an_earlier_denial(denied_side, found_side):
+    """Section 10 compares sides as section 6.4 groups them."""
+    later = {"side": found_side} if found_side else {}
+    result = run([ORDER, note("red_flag", "Babinski downgoing", 20, side=denied_side, present=False),
+                  note("red_flag", "Babinski upgoing", 5, **later)])
+    assert result["nodes"]["C2.pathologic_reflexes"]["result"] == MET and result["flags"] == []
+
+
+def test_a_one_sided_report_does_not_settle_a_sideless_denial():
+    result = run([ORDER, note("red_flag", "Babinski downgoing", 20, present=False),
+                  note("red_flag", "Babinski upgoing", 5, side="left")])
+    assert result["flags"] == ["conflicting_evidence:finding_present"]
+
+
 def test_antalgic_gait_does_not_meet_c2_adr_0007():
     assert run([ORDER, note("red_flag", "antalgic gait", 5)])["criteria"]["C2"] == NOT_MET
 
@@ -221,6 +237,17 @@ def test_onset_after_first_care_is_dropped_and_flagged():
     assert result["nodes"]["C1.duration"]["result"] == MET
     assert "conflicting_evidence:onset_days_before_request" in result["flags"]
     assert [c["resolved"] for c in result["conflicts"]] == [True]
+
+
+def test_rounded_onset_within_its_precision_is_kept():
+    """'x 1 month' in a note 2 days before the request reads as 32 days +/- 15: three days after
+    the first care at 35 days, but possible, and the same value as the chart's 40 days."""
+    facts = [ORDER, chart("symptom_onset", "Low back pain", 40, temporality="current"),
+             note("evaluation", "office visit for back pain", 35, specialty="Primary care"),
+             note("symptom_onset", "LBP x 1 month", 2, number=1, unit="month")]
+    result = run(facts)
+    assert result["flags"] == [] and result["conflicts"] == []
+    assert len(result["nodes"]["C1.duration"]["facts"]) == 2
 
 
 def test_base_record_prescription_is_not_episode_care():
