@@ -44,6 +44,12 @@ def resources(bundle: dict, rtype: str) -> list[dict]:
     return [e["resource"] for e in fb.injected(bundle) if e["resource"]["resourceType"] == rtype]
 
 
+def is_exam(o: dict) -> bool:
+    """An injected exam-finding Observation."""
+    return (any(t["code"] == "injected" for t in o.get("meta", {}).get("tag", []))
+            and any(c["code"] == "exam" for cat in o.get("category", []) for c in cat["coding"]))
+
+
 def by_url(bundle: dict) -> dict:
     return {e["fullUrl"]: e["resource"] for e in bundle["entry"]}
 
@@ -231,8 +237,7 @@ def test_imaging_report(spec):
     assert len(notes) == 1
     assert notes[0]["context"]["related"] == [{"reference": f"urn:uuid:{report['id']}"}]
     # chart-backed findings are recorded by the report, not by an exam Observation
-    assert not [o for o in resources(built, "Observation")
-                if o["code"]["coding"][0]["system"] == fb.LOCAL["finding"]]
+    assert not [o for o in resources(built, "Observation") if is_exam(o)]
 
 
 def test_esr_lab_at_evaluation_visit(spec):
@@ -418,9 +423,8 @@ def test_fever_vital(spec):
 
 def test_exam_findings_unchanged(spec):
     spec["findings"] = [fhir("clonus", 7)]
-    obs = [o for o in resources(build(spec), "Observation")
-           if o["code"]["coding"][0]["system"] == fb.LOCAL["finding"]]
-    assert [o["code"]["coding"][0]["code"] for o in obs] == ["clonus"]
+    obs = [o for o in resources(build(spec), "Observation") if is_exam(o)]
+    assert [o["code"]["coding"][0]["code"] for o in obs] == ["36649002"]  # SNOMED Clonus
 
 
 def test_exam_finding_at_radiology_visit_fails(spec):
@@ -542,3 +546,85 @@ def test_selector_needs_matching_condition_for_from_base(from_base_spec):
                "base_conditions": []}  # e.g. matched only through chemotherapy procedures
     assert not sel.fits(from_base_spec, patient)
     assert sel.fits(from_base_spec, patient | {"base_conditions": ["cancer"]})
+
+
+# --- exam findings: clinical wording, never the spec's finding names -----------------------------
+
+def _details() -> dict[str, list[str]]:
+    """Schema detail vocabulary per finding."""
+    out = {}
+    for rule in SCHEMA["$defs"]["finding_entry"]["allOf"]:
+        cond = rule["if"]["properties"]["finding"]
+        names = [cond["const"]] if "const" in cond else cond.get("enum", [])
+        enum = rule["then"].get("properties", {}).get("detail", {}).get("enum")
+        for name in names if enum else []:
+            out[name] = enum
+    return out
+
+
+def test_every_exam_finding_and_detail_has_clinical_wording():
+    details = _details()
+    assert set(cdm.EXAM_RECORD) == cdm.EXAM
+    for name, rows in cdm.EXAM_RECORD.items():
+        assert None in rows, name  # a spec may omit the detail
+        assert set(rows) - {None} <= set(details.get(name, [])), name
+        for d in details.get(name, []):
+            assert d in rows, (name, d)
+        for key, text in rows.values():
+            assert key is None or key in CODES["snomed"], key  # only verified codes
+    probe = {"entry": [{"resource": {"resourceType": "Observation", "id": f"{n}-{d}",
+                                     "code": {"text": t}}}
+                       for n, rows in cdm.EXAM_RECORD.items() for d, (_, t) in rows.items()]}
+    assert cdm.finding_name_leaks(probe, CODES["snomed"]) == []
+    # no text merely restates a multi-word finding name (only a real SNOMED term may equal one)
+    for name, rows in cdm.EXAM_RECORD.items():
+        for key, text in rows.values():
+            if "_" in name and text.lower() == name.replace("_", " "):
+                assert key and CODES["snomed"][key]["display"] == text, (name, text)
+
+
+def test_exam_observations_use_clinical_wording(spec):
+    details = _details()
+    spec["findings"] = []
+    for name in sorted(cdm.EXAM):
+        for d in details.get(name, [None]):
+            f = fhir(name, 7, **({"detail": d} if d else {}))
+            if name == "muscle_weakness":
+                f["value"] = 3
+            spec["findings"].append(f)
+    built = build(spec)  # build() asserts fb.validate, which includes the finding-name check
+    obs = [o for o in resources(built, "Observation") if is_exam(o)]
+    assert len(obs) == len(spec["findings"])
+    assert cdm.finding_name_leaks(built, CODES["snomed"]) == []
+    texts = {o["code"]["text"] for o in obs}
+    assert {"Babinski sign positive (extensor plantar response)", "Steppage gait (foot drop)",
+            "Low back pain worse with standing and lumbar extension"} <= texts
+    for o in obs:
+        assert all(c["system"] == "http://snomed.info/sct" for c in o["code"].get("coding", []))
+        assert "note" not in o  # the detail is in the wording, not a "detail: ..." note
+
+
+def test_finding_name_leak_check_catches_category_names():
+    leaked = {"resourceType": "Observation", "id": "x",
+              "code": {"coding": [{"system": "urn:x", "code": "x",
+                                   "display": "pain worse standing or extension"}],
+                       "text": "Positive: wide_based_gait_or_abnormal_romberg"}}
+    found = cdm.finding_name_leaks({"entry": [{"resource": leaked}]}, CODES["snomed"])
+    assert len(found) == 2
+    fine = {"resourceType": "Observation", "id": "y",
+            "code": {"text": "Antalgic gait"}, "valueString": "clonus"}
+    assert cdm.finding_name_leaks({"entry": [{"resource": fine}]}, CODES["snomed"]) == []
+
+
+BUILT = ROOT / "data" / "synthea" / "built"
+
+
+@pytest.mark.skipif(not list(BUILT.glob("mri-*.json")), reason="no built bundles (gitignored)")
+def test_no_built_bundle_shows_a_spec_finding_name():
+    problems = {}
+    for path in sorted(BUILT.glob("mri-*.json")):
+        leaks = cdm.finding_name_leaks(json.loads(path.read_text(encoding="utf-8")),
+                                       CODES["snomed"])
+        if leaks:
+            problems[path.name] = leaks[:3]
+    assert problems == {}
