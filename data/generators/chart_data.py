@@ -64,6 +64,112 @@ EXAM = {
     "antalgic_gait", "cauda_equina_syndrome", "saddle_anesthesia",
     "wide_based_gait_or_abnormal_romberg", "pain_worse_standing_or_extension",
 }
+# How a FHIR exam Observation records each exam finding: (verified SNOMED key or None, clinical
+# text), by finding and then by detail (None = no detail in the spec). The spec's finding names are
+# the answer key's categories; they never appear in a built bundle (the agent must not see them).
+# Where no single SNOMED finding fits, the Observation carries text only.
+_URINARY = {
+    None: (None, "Urinary urgency and frequency"),
+    "urgency": ("exam_urinary_urgency", "Urinary urgency"),
+    "frequency": ("exam_urinary_frequency", "Increased urinary frequency"),
+    "retention": ("exam_urinary_retention", "Urinary retention"),
+    "overflow_incontinence": ("exam_overflow_incontinence", "Overflow incontinence of urine"),
+}
+EXAM_RECORD = {
+    # the Observation records the symptom; whether its cause is neurological (ADR 0008) is the
+    # chart's other evidence (a UTI, a diuretic, ...), never a label on the symptom itself
+    "urinary_urgency_frequency_retention_or_overflow": _URINARY,
+    "urinary_symptoms_non_neurologic": _URINARY,
+    "fecal_incontinence": {None: ("exam_fecal_incontinence", "Incontinence of feces")},
+    "spasticity": {None: ("exam_spasticity", "Spasticity of lower extremities")},
+    "sensory_loss_severe_persistent_or_progressive": {
+        None: ("exam_hypoesthesia", "Decreased sensation, lower extremity"),
+        "l4_dermatome": ("exam_hypoesthesia", "Decreased sensation in L4 dermatome"),
+        "l5_dermatome": ("exam_hypoesthesia", "Decreased sensation in L5 dermatome"),
+        "s1_dermatome": ("exam_hypoesthesia", "Decreased sensation in S1 dermatome"),
+        "multidermatomal": ("exam_hypoesthesia",
+                            "Decreased sensation in multiple lumbosacral dermatomes"),
+    },
+    "muscle_weakness": {  # the MRC grade is the Observation's valueInteger
+        None: ("exam_muscle_weakness", "Lower extremity strength (MRC grade)"),
+        "ankle_dorsiflexion": ("exam_muscle_weakness", "Ankle dorsiflexion strength (MRC grade)"),
+        "great_toe_extension": ("exam_muscle_weakness", "Great toe extension strength (MRC grade)"),
+        "ankle_plantarflexion": ("exam_muscle_weakness",
+                                 "Ankle plantarflexion strength (MRC grade)"),
+        "knee_extension": ("exam_muscle_weakness", "Knee extension strength (MRC grade)"),
+        "hip_flexion": ("exam_muscle_weakness", "Hip flexion strength (MRC grade)"),
+    },
+    "asymmetric_reflexes": {
+        None: (None, "Deep tendon reflexes unequal side to side"),
+        "patellar_hyporeflexia": ("exam_decreased_reflex", "Patellar reflex diminished on one side"),
+        "achilles_hyporeflexia": ("exam_decreased_reflex", "Achilles reflex diminished on one side"),
+        "patellar_hyperreflexia": ("exam_hyperreflexia", "Patellar reflex brisk on one side"),
+        "achilles_hyperreflexia": ("exam_hyperreflexia", "Achilles reflex brisk on one side"),
+    },
+    "clonus": {None: ("exam_clonus", "Clonus present")},
+    "pathologic_reflexes": {
+        None: (None, "Upper motor neuron reflex sign present"),
+        "babinski": ("exam_extensor_plantar", "Babinski sign positive (extensor plantar response)"),
+        "chaddock": ("exam_chaddock", "Chaddock sign positive"),
+        "oppenheim": ("exam_oppenheim", "Oppenheim sign positive"),
+        "grasp": (None, "Grasp reflex present"),
+        "hoffmann": ("exam_hoffmann", "Hoffmann sign positive"),
+    },
+    "gait_abnormality": {
+        None: ("exam_abnormal_gait", "Abnormal gait"),
+        "ataxic": ("exam_ataxic_gait", "Ataxic gait"),
+        "steppage_foot_drop": ("exam_foot_drop_gait", "Steppage gait (foot drop)"),
+        "spastic": ("exam_spastic_gait", "Spastic gait"),
+        "wide_based": ("exam_abnormal_gait", "Wide-based gait"),
+    },
+    "antalgic_gait": {None: ("exam_antalgic_gait", "Antalgic gait")},
+    "cauda_equina_syndrome": {None: ("exam_cauda_equina", "Cauda equina syndrome")},
+    "saddle_anesthesia": {None: ("exam_saddle_numbness", "Numbness of saddle area")},
+    "wide_based_gait_or_abnormal_romberg": {None: ("exam_romberg_positive",
+                                                   "Romberg sign positive, wide-based stance")},
+    "pain_worse_standing_or_extension": {
+        None: (None, "Low back pain worse with standing and lumbar extension")},
+}
+
+
+def exam_record(finding: str, detail: str | None) -> tuple[str | None, str]:
+    """(SNOMED key or None, clinical text) for a FHIR exam Observation of this finding."""
+    by_detail = EXAM_RECORD[finding]
+    return by_detail.get(detail, by_detail[None])
+
+
+def finding_name_leaks(bundle: dict, snomed: dict) -> list[str]:
+    """Display or text strings in a bundle that carry a spec finding name (the answer key's
+    categories), e.g. "pain_worse_standing_or_extension" or "pain worse standing or extension".
+    Checked for every multi-word name, as written and with spaces; single words ("clonus", "fever")
+    are ordinary clinical words. A string that is exactly the verified SNOMED display of an exam
+    code ("Antalgic gait", "Muscle weakness", "Cauda equina syndrome") is a real clinical term, not
+    a leak. `snomed` is verified_codes.json's snomed table."""
+    names = [n for n in (*CHART_BACKED, *EXAM, *NOTES_ONLY) if "_" in n]
+    forms = [(n, f) for n in names for f in (n, n.replace("_", " "))]
+    allowed = {snomed[k]["display"].lower() for rows in EXAM_RECORD.values()
+               for k, _ in rows.values() if k}
+    found: list[str] = []
+
+    def walk(o, where: str) -> None:
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("display", "text") and isinstance(v, str):
+                    low = v.lower()
+                    if low not in allowed:
+                        found.extend(f"{where}.{k}: {v!r} names {n}" for n, f in forms if f in low)
+                elif k != "content":  # DocumentReference note text is not display text
+                    walk(v, where)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, where)
+
+    for e in bundle.get("entry", []):
+        r = e.get("resource", {})
+        walk(r, f"{r.get('resourceType')}/{r.get('id')}")
+    return found
+
+
 NOTES_ONLY = {
     "suspected_malignancy", "suspected_spinal_infection", "significant_new_postop_symptoms",
     "postop_complication_affecting_adls", "neurogenic_claudication",
