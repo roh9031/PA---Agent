@@ -183,6 +183,13 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   follow-up encounter that day (spec dates are never moved). A FHIR-recorded exam finding needs an
   in-person visit (evaluation, rehab or ED) that day, or the build fails. A medication trial that starts
   before any evaluation is patient-reported (`reportedBoolean`, requester = patient).
+- **Exam Observations never show the spec's finding names** (the answer key's categories, e.g.
+  "pain worse standing or extension"): `chart_data.EXAM_RECORD` gives clinical wording per finding
+  and detail ("Babinski sign positive (extensor plantar response)") with a verified SNOMED code
+  where one fits, else text only. `fhir_builder.validate` fails any bundle whose display / text
+  carries a multi-word finding name (`chart_data.finding_name_leaks`; an exact SNOMED display such
+  as "Antalgic gait" is allowed). Urinary symptoms are recorded the same whether or not their cause
+  is neurological; the cause is other chart evidence (ADR 0008).
 - **chart_data** (`data/generators/chart_data.py`; guide section 5b): labs, vitals, imaging, history,
   procedures, injuries and background_meds become real FHIR evidence (lab/vital Observations,
   ImagingStudy + DiagnosticReport, problem-list Conditions, surgical/ED Encounters with Procedures or
