@@ -74,6 +74,18 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
   Then any criterion `MET` -> `APPROVED`; else any `INSUFFICIENT_EVIDENCE` -> `NEEDS_INFO`; else `DENIED` /
   `criteria_not_met`. **`DENIED` is the agent's recommendation ("criteria not met, route to physician
   reviewer"), not a final determination.**
+- **Policy encoding:** `policies/mri_lumbar/chp_mri_lumbar_outpatient_com.json` (`schemas/policy.schema.json`):
+  gates, then C1-C10 as `all` / `any` trees of leaves over the policy's own evidence types, three-valued.
+  Each evidence type says how the engine finds it in the extractor's facts (fact types, `terms_any` /
+  `terms_none` word lists, attribute filters): the extractor reports what the chart says, the policy
+  decides what it means. ADR readings are parameters (0004, 0006), look-alikes that never count (0007,
+  0008, 0010) or windows (0011); every rule has a `source_ref`, every open interpretation a
+  `review_note`. `mcp_servers/payer_policy/integrity.py` checks cross-references; `scripts/validate_schemas.py`
+  runs it on every policy. **`docs/design/policy-semantics.md` is normative for what each construct
+  means at run time**; `agent/criteria/match.py` implements its fact matching, and
+  `tests/test_policy_terms.py` checks the word lists against real phrasing (add a row with every
+  list change). Draft until reviewed against the PDF; bump `version` on every change; tune term lists
+  on dev cases only.
 - **Background conditions matter:** Synthea history can independently satisfy criteria 3, 4, 6, or 7 (cancer,
   RA, lupus, MS, HIV, immunosuppressants, spinal surgery). Base-patient selection must account for this or the
   ground truth is wrong.

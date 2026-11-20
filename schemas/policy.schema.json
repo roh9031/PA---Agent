@@ -2,58 +2,628 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "policy.schema.json",
   "title": "Policy",
+  "description": "A payer's prior-authorization criteria for one service, encoded from its source document and human-reviewed. The policy engine reads only this encoding, never the source PDF. The engine first sorts the extractor's facts (schemas/fact.schema.json) into the policy's evidence types (evidence_types[].match), then evaluates rules: trees of all / any groups over leaves; each leaf tests one evidence type and yields MET, NOT_MET or INSUFFICIENT_EVIDENCE (three-valued: all = any NOT_MET -> NOT_MET, else any INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE, else MET; any = any MET -> MET, else any INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE, else NOT_MET). Day counts are measured back from evaluation.reference_date. What every construct means at evaluation time (dates, missing attributes, select, derived evidence, exclusions, conflicts, the decision) is normative in docs/design/policy-semantics.md.",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "policy_id",
     "version",
-    "source_url",
-    "reviewed_by",
+    "title",
+    "source",
+    "review",
+    "applies_to",
+    "evaluation",
+    "evidence_types",
+    "gates",
     "criteria",
-    "logic"
+    "decision"
   ],
   "properties": {
     "policy_id": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
     },
     "version": {
+      "description": "Version of this encoding (semver). Bump it on every change; the payer's own approval dates live in source.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.]+)?$"
+    },
+    "title": {
       "type": "string"
     },
-    "source_url": {
-      "type": "string"
-    },
-    "reviewed_by": {
-      "type": "string"
-    },
-    "criteria": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "type",
-          "description"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "type": {
-            "enum": [
-              "duration",
-              "failed_therapy",
-              "red_flag",
-              "lab_threshold",
-              "medication_history"
-            ]
-          },
-          "description": {
-            "type": "string"
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_title", "payer", "file", "effective_date"],
+      "properties": {
+        "document_title": {"type": "string"},
+        "payer": {"type": "string"},
+        "file": {
+          "description": "Path of the source document, relative to the repo root.",
+          "type": "string"
+        },
+        "url": {"type": ["string", "null"]},
+        "pages": {
+          "description": "Page count of the source document; every source_ref.page must be within it.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "effective_date": {
+          "description": "The payer's latest approval date for this version of the document (YYYY-MM-DD).",
+          "type": "string",
+          "format": "date"
+        },
+        "approval_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["body", "date"],
+            "properties": {
+              "body": {"type": "string"},
+              "date": {"type": "string", "format": "date"}
+            }
           }
         }
       }
     },
-    "logic": {
-      "type": "string"
+    "review": {
+      "description": "Human review of this encoding against the source document. The agent should refuse a policy whose status is not reviewed outside development.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "encoded_by", "reviewed_by", "reviewed_on"],
+      "properties": {
+        "status": {"enum": ["draft", "in_review", "reviewed"]},
+        "encoded_by": {"type": "string"},
+        "reviewed_by": {"type": ["string", "null"]},
+        "reviewed_on": {"type": ["string", "null"], "format": "date"},
+        "notes": {"type": "string"}
+      },
+      "if": {"properties": {"status": {"const": "reviewed"}}},
+      "then": {
+        "properties": {"reviewed_by": {"type": "string"}, "reviewed_on": {"type": "string"}}
+      }
+    },
+    "applies_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["products", "setting", "services", "prior_auth_required"],
+      "properties": {
+        "products": {
+          "description": "Plan products the criteria apply to, e.g. Commercial.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "setting": {"enum": ["outpatient", "inpatient", "any"]},
+        "services": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/code"}
+        },
+        "prior_auth_required": {"type": "boolean"}
+      }
+    },
+    "approvers": {
+      "description": "Roles the policy allows to make medical-necessity determinations.",
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "parameters": {
+      "description": "Named switches for readings of ambiguous text, each tied to a decision record. Rules branch on them with a parameter node.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "default", "description", "decision_refs"],
+        "properties": {
+          "type": {"const": "boolean"},
+          "default": {"type": "boolean"},
+          "description": {"type": "string"},
+          "decision_refs": {"$ref": "#/$defs/decision_refs"}
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference_date", "conflicting_evidence", "fact_defaults", "term_fields"],
+      "properties": {
+        "reference_date": {
+          "description": "Date every within_days / elapsed_days is measured from: the date the request is evaluated, supplied by intake (not the order's authoredOn). A fact's own date is value.date, else value.date_of_note.",
+          "enum": ["request_date"]
+        },
+        "episode_care": {
+          "description": "The facts that count as care for this episode when resolving onsets (drop_onset_after_first_care): an evidence type and the fact sources allowed for it. Structured data without a link to the episode (a base-record prescription) should be left out.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["evidence", "sources"],
+            "properties": {
+              "evidence": {"$ref": "#/$defs/evidence_id"},
+              "sources": {"$ref": "#/$defs/source_list"}
+            }
+          }
+        },
+        "conflicting_evidence": {
+          "description": "evaluate_each_value: when the chart gives competing values for one fact, a leaf with select each is evaluated once per value; differing results make it INSUFFICIENT_EVIDENCE, and the conflict is always flagged.",
+          "enum": ["evaluate_each_value"]
+        },
+        "drop_onset_after_first_care": {
+          "description": "An onset value later than the first documented care for the episode (an evaluation, a medication start or a rehab visit) is a charting error: it is dropped before evaluation and still flagged.",
+          "type": "boolean"
+        },
+        "drop_denials_before_first_report": {
+          "description": "A denial (present false) dated before the finding is first documented is the finding's onset, not a conflict: it is dropped before evaluation.",
+          "type": "boolean"
+        },
+        "fact_defaults": {
+          "description": "Which facts count at all, unless an evidence type overrides present or temporality. A fact that does not state present is read as present (a stated finding); null subject or temporality means not stated.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["present", "subject", "temporality"],
+          "properties": {
+            "present": {"$ref": "#/$defs/present_list"},
+            "subject": {"type": "array", "minItems": 1, "items": {"enum": ["patient", "family", null]}},
+            "temporality": {"$ref": "#/$defs/temporality_list"}
+          }
+        },
+        "term_fields": {
+          "description": "The fact fields that terms_any / terms_also_any / terms_none are matched against, unless a match lists its own fields. Terms match case-insensitively as whole words or phrases.",
+          "$ref": "#/$defs/fact_fields"
+        },
+        "decision_refs": {"$ref": "#/$defs/decision_refs"}
+      }
+    },
+    "evidence_types": {
+      "description": "The policy's own vocabulary of evidence, keyed by id. Each type says how the engine finds it (match): in the extractor's facts, in a chart field, or derived from other evidence types. Leaves refer to evidence types by id.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "found_in", "match"],
+        "properties": {
+          "description": {"type": "string"},
+          "found_in": {
+            "description": "Where the evidence is normally documented: structured FHIR data, free-text notes, or both.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["fhir", "notes"]}
+          },
+          "match": {
+            "oneOf": [
+              {"$ref": "#/$defs/fact_match"},
+              {"$ref": "#/$defs/chart_match"},
+              {"$ref": "#/$defs/derived_match"}
+            ]
+          },
+          "excluded_by": {
+            "description": "A matching fact does not count when a fact of another evidence type, dated within window_days of it, explains it.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["evidence", "window_days", "reason"],
+              "properties": {
+                "evidence": {"$ref": "#/$defs/evidence_id"},
+                "window_days": {"type": "integer", "minimum": 0},
+                "reason": {"type": "string"},
+                "decision_refs": {"$ref": "#/$defs/decision_refs"}
+              }
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["type", "description"],
+              "properties": {
+                "type": {"enum": ["string", "integer", "number", "boolean", "date"]},
+                "description": {"type": "string"},
+                "enum": {"type": "array", "items": {"type": "string"}},
+                "derived": {
+                  "description": "Computed by the engine rather than copied from the fact.",
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "decision_refs": {"$ref": "#/$defs/decision_refs"},
+          "review_note": {"type": "string"}
+        }
+      }
+    },
+    "documents": {
+      "description": "Kinds of chart documents a request may attach, keyed by id; criteria and gates list the ones that support them (get_required_attachments).",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "gates": {
+      "description": "Administrative checks applied before the criteria. A failed gate gives on_fail even when a criterion is met.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "rule", "on_fail", "source_ref"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "description": {"type": "string"},
+          "rule": {"$ref": "#/$defs/node"},
+          "on_fail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["decision", "reason"],
+            "properties": {
+              "decision": {"const": "DENIED"},
+              "reason": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+            }
+          },
+          "supporting_documents": {"$ref": "#/$defs/document_ids"},
+          "source_ref": {"$ref": "#/$defs/source_ref"},
+          "decision_refs": {"$ref": "#/$defs/decision_refs"},
+          "review_note": {"type": "string"}
+        }
+      }
+    },
+    "criteria": {
+      "description": "Numbered medical-necessity criteria, each reported separately.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "rule", "source_ref"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^C[0-9]+$"},
+          "title": {"type": "string"},
+          "rule": {"$ref": "#/$defs/node"},
+          "supporting_documents": {"$ref": "#/$defs/document_ids"},
+          "source_ref": {"$ref": "#/$defs/source_ref"},
+          "decision_refs": {"$ref": "#/$defs/decision_refs"},
+          "review_note": {"type": "string"}
+        }
+      }
+    },
+    "decision": {
+      "description": "How gate and criteria results become one decision: gates first; then criteria_logic gives MET -> APPROVED, INSUFFICIENT_EVIDENCE -> NEEDS_INFO, NOT_MET -> DENIED with criteria_not_met_reason.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criteria_logic", "criteria_not_met_reason", "gate_insufficient", "denied_means"],
+      "properties": {
+        "criteria_logic": {"$ref": "#/$defs/node"},
+        "criteria_not_met_reason": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "gate_insufficient": {
+          "description": "Decision when a gate cannot be evaluated (e.g. orderer credential undocumented).",
+          "const": "NEEDS_INFO"
+        },
+        "denied_means": {"type": "string"},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"},
+    "evidence_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "decision_refs": {
+      "description": "Decision records (docs/decisions/) that fix how the source text is read.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "^ADR [0-9]{4}$"}
+    },
+    "document_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    },
+    "source_ref": {
+      "description": "Where in the source document the rule comes from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "section"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "section": {"type": "string"}
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "code", "display"],
+      "properties": {
+        "system": {"type": "string"},
+        "code": {"type": "string"},
+        "display": {"type": "string"}
+      }
+    },
+    "fact_type": {
+      "description": "A fact type the extractor produces (schemas/fact.schema.json).",
+      "enum": [
+        "symptom_onset", "symptom_course", "pain_character", "pain_score", "evaluation",
+        "medication_trial", "medication_response", "rehab_course", "rehab_visit",
+        "rehab_discharge_summary", "adl_interference", "activity_modification", "red_flag",
+        "exam_finding", "lab", "vital", "imaging", "history", "procedure", "injury", "order"
+      ]
+    },
+    "fact_fields": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["text", "conclusion", "drug", "specialty", "test", "quote"]}
+    },
+    "temporality_list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["current", "historical", "planned", null]}
+    },
+    "source_list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["note", "resource"]}
+    },
+    "present_list": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "boolean"}
+    },
+    "terms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9 &'/+.-]*$"}
+    },
+    "fact_match": {
+      "description": "Facts of one of fact_types (and sources) that pass where, present, temporality and the term tests. Terms: every clause holding a terms_none term is dropped; then one terms_any term (and one terms_also_any term, when given) must appear in the clauses left. A where filter on an attribute the fact does not state passes. Full rules: docs/design/policy-semantics.md section 3.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_types"],
+      "properties": {
+        "fact_types": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/fact_type"}},
+        "sources": {
+          "description": "Fact sources that count: note (an LLM-read note) and/or resource (structured FHIR data). Default both.",
+          "$ref": "#/$defs/source_list"
+        },
+        "fields": {"$ref": "#/$defs/fact_fields"},
+        "terms_any": {"$ref": "#/$defs/terms"},
+        "terms_also_any": {"$ref": "#/$defs/terms"},
+        "terms_none": {"$ref": "#/$defs/terms"},
+        "where": {
+          "description": "Attribute filters on the fact's value, keyed by attribute name.",
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/comparison"}
+        },
+        "present": {
+          "description": "Overrides evaluation.fact_defaults.present, e.g. [true, false] so a leaf can see a finding documented and then denied (ADR 0009).",
+          "$ref": "#/$defs/present_list"
+        },
+        "temporality": {
+          "description": "Overrides evaluation.fact_defaults.temporality for this evidence type.",
+          "$ref": "#/$defs/temporality_list"
+        },
+        "classify": {
+          "description": "Sets a derived attribute from the fact's words: the first class whose term test passes gives the value; no class leaves the attribute unstated. It runs before where, so where may filter on it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute", "classes"],
+          "properties": {
+            "attribute": {"type": "string"},
+            "classes": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["value", "terms_any"],
+                "properties": {
+                  "value": {"type": "string"},
+                  "terms_any": {"$ref": "#/$defs/terms"},
+                  "terms_also_any": {"$ref": "#/$defs/terms"},
+                  "terms_none": {"$ref": "#/$defs/terms"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chart_match": {
+      "description": "A value read directly from the chart (e.g. the member's birth date), not from an extracted fact.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chart_field"],
+      "properties": {
+        "chart_field": {"enum": ["Patient.birthDate"]}
+      }
+    },
+    "derived_match": {
+      "description": "Computed by the engine from other evidence types, as method describes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["derived_from", "method"],
+      "properties": {
+        "derived_from": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_id"}},
+        "method": {"type": "string"}
+      }
+    },
+    "comparison": {
+      "description": "One or more comparisons; all must hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "gt": {"type": "number"},
+        "gte": {"type": "number"},
+        "lt": {"type": "number"},
+        "lte": {"type": "number"},
+        "eq": {"type": ["string", "number", "boolean"]},
+        "in": {"type": "array", "minItems": 1, "items": {"type": ["string", "number"]}},
+        "not_in": {"type": "array", "minItems": 1, "items": {"type": ["string", "number"]}}
+      }
+    },
+    "node": {
+      "oneOf": [
+        {"$ref": "#/$defs/group_all"},
+        {"$ref": "#/$defs/group_any"},
+        {"$ref": "#/$defs/criterion_ref"},
+        {"$ref": "#/$defs/parameter_switch"},
+        {"$ref": "#/$defs/leaf"}
+      ]
+    },
+    "group_all": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "all": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}},
+        "source_ref": {"$ref": "#/$defs/source_ref"},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"},
+        "review_note": {"type": "string"}
+      }
+    },
+    "group_any": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["any"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "any": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}},
+        "source_ref": {"$ref": "#/$defs/source_ref"},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"},
+        "review_note": {"type": "string"}
+      }
+    },
+    "criterion_ref": {
+      "description": "Uses a criterion's result (decision.criteria_logic only).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion"],
+      "properties": {
+        "criterion": {"type": "string", "pattern": "^C[0-9]+$"}
+      }
+    },
+    "parameter_switch": {
+      "description": "Evaluates when_true or when_false according to a named parameter.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parameter", "when_true", "when_false"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "parameter": {"type": "string"},
+        "when_true": {"$ref": "#/$defs/node"},
+        "when_false": {"$ref": "#/$defs/node"},
+        "source_ref": {"$ref": "#/$defs/source_ref"},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"},
+        "review_note": {"type": "string"}
+      }
+    },
+    "leaf": {
+      "description": "Tests one evidence type. Its facts are first filtered by where and within_days; then the test (count, value or elapsed_days; none = at least one fact exists) decides MET or NOT_MET. No qualifying fact gives if_absent; a qualifying fact missing the tested attribute gives INSUFFICIENT_EVIDENCE.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "evidence"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "evidence": {"$ref": "#/$defs/evidence_id"},
+        "where": {
+          "description": "Attribute filters a fact must pass to count, keyed by attribute name. Unlike a match's where, a fact that does not state the attribute does not pass.",
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/comparison"}
+        },
+        "within_days": {
+          "description": "Only facts dated at most this many days before the reference date count (undated facts do not).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "since": {
+          "description": "Only facts dated on or after the earliest value of another evidence type's date attribute count, e.g. treatment on or after the pain's onset. Not applied when that evidence has no value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evidence", "attribute"],
+          "properties": {
+            "evidence": {"$ref": "#/$defs/evidence_id"},
+            "attribute": {"type": "string"}
+          }
+        },
+        "conflict_flag": {
+          "description": "Flag raised when a select each test sees competing values (ADR 0009); the engine appends ':' and the evidence type.",
+          "type": "string",
+          "pattern": "^conflicting_evidence:[a-z][a-z0-9_]*$"
+        },
+        "count": {
+          "description": "Test on the number of qualifying facts.",
+          "$ref": "#/$defs/comparison"
+        },
+        "value": {
+          "description": "Test on one attribute of the qualifying facts.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute", "select", "test"],
+          "properties": {
+            "attribute": {"type": "string"},
+            "select": {
+              "description": "Which value is tested: the most recent fact's, any one, every one, or each distinct value (ADR 0009: all pass -> MET, none -> NOT_MET, mixed -> INSUFFICIENT_EVIDENCE with a conflict flag).",
+              "enum": ["most_recent", "any", "all", "each"]
+            },
+            "test": {"$ref": "#/$defs/comparison"}
+          }
+        },
+        "elapsed_days": {
+          "description": "Test on days between a date attribute and the reference date; select as in value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["attribute", "select", "test"],
+          "properties": {
+            "attribute": {"type": "string"},
+            "select": {"enum": ["most_recent", "any", "all", "each"]},
+            "test": {"$ref": "#/$defs/comparison"}
+          }
+        },
+        "if_absent": {
+          "description": "Result when no qualifying fact is documented. Default NOT_MET.",
+          "enum": ["NOT_MET", "INSUFFICIENT_EVIDENCE"],
+          "default": "NOT_MET"
+        },
+        "does_not_qualify": {
+          "description": "Look-alike evidence that must not satisfy this leaf: guidance for reviewers, the extractor and the verifier. The engine enforces it through the evidence type's terms_none and excluded_by.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["evidence", "reason"],
+            "properties": {
+              "evidence": {"$ref": "#/$defs/evidence_id"},
+              "reason": {"type": "string"},
+              "decision_refs": {"$ref": "#/$defs/decision_refs"}
+            }
+          }
+        },
+        "source_ref": {"$ref": "#/$defs/source_ref"},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"},
+        "review_note": {
+          "description": "An interpretation the reviewer should confirm against the source.",
+          "type": "string"
+        }
+      }
     }
   }
 }
