@@ -23,11 +23,13 @@ P3, P6 and P2 left the open points below to the repo owner; these are now the co
    it is given and gets the coverage records to write "not documented" sentences. `source` carries
    the real FHIR resource id, so a citation points at the chart, not at the prompt's opaque id.
 6. **Sanitizing** happens in the chart reader (section 2); P2's EHR MCP should apply the same rules.
-7. **Known data issue, not the extractor's to fix:** the builder codes FHIR exam Observations with
-   the spec's own finding names (`urn:pa-agent:finding`, display "urinary symptoms non
-   neurologic", "sensory loss severe persistent or progressive"). The extractor reads them as exam
-   findings like any other chart evidence, but the wording hands the agent the answer key's
-   categories; the builder should use clinical wording (or SNOMED codes) instead.
+7. **Data issue, fixed on `main` (2026-11-19):** the builder coded FHIR exam Observations with the
+   spec's own finding names (`urn:pa-agent:finding`, display "pain worse standing or extension"),
+   handing the agent the answer key's categories. Exam Observations now use clinical wording
+   ("Low back pain worse with standing and lumbar extension", "Babinski sign positive (extensor
+   plantar response)") with a verified SNOMED code where one fits, and the builder's validator
+   fails any bundle whose display text carries a spec finding name. Of the 16 dev cases only
+   mri-0107 had one; it was rebuilt.
 8. **Models:** `minimaxai/minimax-m3.1-flash` first (section 9); compare
    `nvidia/nemotron-3.5-lightning-30b-a3b` at the first milestone.
 
@@ -271,6 +273,60 @@ Real runs with `minimaxai/minimax-m3.1-flash` (prompt `extractor-2`), dev cases 
 - Cost: about 1,200 input and 2,000-3,000 output tokens per note with findings; 17 notes used 27
   calls including 10 retries after NVIDIA 429s and 503s ("content safety screening is temporarily
   unavailable"). Plan about 1.6 calls per note for the milestone run.
+
+### First milestone: all 16 dev cases (prompt `extractor-3`, 2026-11-19)
+
+Prompt 3: plans, referrals and "consider X" are `temporality: "planned"`, never completed
+treatment; planned facts are not coverage and not made-up candidates, and a gold completed
+treatment extracted as planned is a contradiction. The matcher now lets one fact evidence several
+gold facts (a line that states a trial and its outcome); before that fix the same run scored
+532/593 quotes and 260/268 facts.
+
+| Case | Pathway / outcome | Gold quotes | Gold facts | Quote validity | Made-up | Contradictions | FHIR evidence |
+|---|---|---|---|---|---|---|---|
+| mri-0001 | C1 / APPROVED | 50/51 | 22/22 | 100% | 2 | 1 | none in spec |
+| mri-0002 | C1 / DENIED | 18/18 | 11/11 | 100% | 0 | 1 | none in spec |
+| mri-0003 | C1 / NEEDS_INFO | 56/57 | 22/22 | 100% | 2 | 0 | none in spec |
+| mri-0004 | C2 / APPROVED | 31/33 | 11/11 | 100% | 0 | 0 | none in spec |
+| mri-0005 | orderer gate / DENIED | 38/40 | 16/17 | 100% | 0 | 1 | none in spec |
+| mri-0006 | C2 / DENIED | 21/21 | 13/13 | 100% | 0 | 1 | none in spec |
+| mri-0007 | C1 / APPROVED | 54/55 | 25/25 | 100% | 0 | 1 | none in spec |
+| mri-0008 | C1 / NEEDS_INFO | 42/42 | 19/19 | 100% | 0 | 1 | none in spec |
+| mri-0101 | C3 / APPROVED | 33/37 | 15/17 | 99% | 1 | 1 | 2/2 |
+| mri-0102 | C4 / APPROVED | 30/33 | 15/16 | 100% | 0 | 0 | 2/2 |
+| mri-0103 | C5 / APPROVED | 24/31 | 14/15 | 100% | 1 | 0 | 1/1 |
+| mri-0104 | C6 / APPROVED | 43/45 | 19/19 | 100% | 0 | 0 | 3/3 |
+| mri-0105 | C7 / APPROVED | 31/32 | 15/15 | 100% | 0 | 0 | 1/1 |
+| mri-0106 | C8 / APPROVED | 27/30 | 14/14 | 100% | 0 | 1 | 1/1 |
+| mri-0107 | C9 / APPROVED | 31/34 | 16/16 | 100% | 0 | 0 | 2/2 |
+| mri-0108 | C10 / APPROVED | 30/34 | 16/16 | 100% | 1 | 1 | 1/1 |
+| **Total** | | **559/593 (94.3%)** | **263/268 (98.1%)** | **99.9%** (1 rejected) | **7** | **9** | **13/13** |
+
+109 notes read, none failed in the end. 153 real calls: the first pass used 149 (61 of them
+NVIDIA 429 / 529 retries) and lost 4 notes to 529 "overloaded" after 7 attempts; a second pass
+re-ran only those 4 (everything else from the cache).
+
+- **Contradictions (9), one systematic error:** a drug prescribed at the visit ("Rx sent to
+  pharmacy", "start today", "new Rx") is marked planned, against the prompt's own rule.
+- **Missed facts (5):** mri-0005's PT "Visit 1 / initial exam" typed `evaluation`; mri-0101 "woken
+  by back pain most nights" (ADL) typed `red_flag` and the note-only "new focal L2 lesion on bone
+  scan" (the DiagnosticReport is found); mri-0102 "suspect an inflammatory process" (twice: the
+  red-flag list never names suspicions of C4 processes); mri-0103's recent fall from height (three
+  mentions, one typed `imaging`; the FHIR injury is found).
+- **Made-up candidates (7), all verbatim:** 3 real kind errors (home heat as a medication
+  response; "Tolerated tx w/o adverse response" after a PT session as a medication response;
+  mri-0003 "final visit of POC." as a PT discharge summary, where the spec has none, which under
+  ADR 0004 could flip C1(a)); 4 true chart text no note was briefed with (radiology reports'
+  clinical-history lines: lung cancer, a 2024 ladder fall, Paget's; and the note writer's "takes
+  the edge off some days").
+- **Hardest pathways:** C5 trauma (24/31), C3 malignancy (2 facts missed) and C4 inflammatory
+  (the suspicion missed): their evidence is suspicions and injury narratives, not the treatment
+  history the prompt was tuned on. C1 cases are at 98-100% of quotes.
+- **Next prompt fix (`extractor-4`):** prescribed or started at this visit is `current` (with the
+  "Rx sent" / "start today" examples); suspicions (inflammatory, demyelinating, infection,
+  malignancy) and injuries narrated in a history are their own facts; home remedies are not
+  medications; a PT session's tolerance is not a medication response; a last visit of a plan of
+  care is not a discharge summary unless the note says discharged / discharge summary.
 
 ## 11. Not in scope here
 

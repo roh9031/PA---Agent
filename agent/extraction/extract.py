@@ -54,8 +54,11 @@ def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None)
     coverage = []
     for kind in REQUIRED_KINDS:
         kinds = COVERED_BY.get(kind, (kind,))
+        # a denied finding, or a planned treatment or evaluation (a referral, "consider PT", "to
+        # eval"), is not evidence that it happened; the MRI order is planned by nature
         ids = [f["fact_id"] for f in facts if f["type"] in kinds
-               and f["value"].get("present") is not False]
+               and f["value"].get("present") is not False
+               and (kind == "order" or f["value"].get("temporality") != "planned")]
         coverage.append({"kind": kind, "status": "found" if ids else "not_found", "fact_ids": ids,
                          "searched": searched_notes + ["structured resources"]})
     return {

@@ -2,7 +2,8 @@
 
 A gold quote is matched by an extracted note fact in the same note whose span overlaps it by at
 least half of the shorter span and whose type is compatible with the gold kind (GOLD_TYPES). Each
-gold quote and each fact is used at most once; larger overlaps win.
+gold quote is matched once and a fact at most once per gold fact (one line can state a trial and
+its outcome); larger overlaps win.
 """
 
 from __future__ import annotations
@@ -40,6 +41,9 @@ GOLD_TYPES = {
     "mri_order": {"order"},
 }
 ANY = set().union(*GOLD_TYPES.values())  # conflict quotes can be any kind
+# gold kinds that record treatment that happened (a fact marked planned contradicts them)
+DONE = {"rehab:visits", "rehab:visit", "rehab:discharge_summary", "medication:start",
+        "medication:outcome"}
 # fact types that assert something clinically relevant; an unmatched one is a made-up candidate
 CLAIM_TYPES = {"red_flag", "history", "injury", "procedure", "rehab_discharge_summary",
                "rehab_course", "rehab_visit", "medication_response", "lab", "imaging"}
@@ -74,11 +78,13 @@ def match(gold: list[dict], facts: list[dict]) -> dict[int, str]:
             ov = _overlap((g["start"], g["end"]), (s["char_start"], s["char_end"]))
             if ov >= 0.5:
                 pairs.append((ov, gi, f["fact_id"]))
+    # A fact may evidence several gold facts at once ("naproxen ... 09/02-09/15 - partial relief"
+    # is both the trial and its outcome), so it is used at most once per gold fact, not once overall.
     out, used = {}, set()
     for _, gi, fid in sorted(pairs, reverse=True):
-        if gi not in out and fid not in used:
+        if gi not in out and (fid, gold[gi]["kind"]) not in used:
             out[gi] = fid
-            used.add(fid)
+            used.add((fid, gold[gi]["kind"]))
     return out
 
 
@@ -109,6 +115,8 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
             continue
         if f["type"] not in CLAIM_TYPES or f["value"].get("present") is False:
             continue
+        if f["value"].get("temporality") == "planned":  # a plan claims no treatment happened
+            continue
         briefed = {gold_kind(b) for b in gold_docs[s["doc_id"]]["briefed"]}
         row = {"fact_id": f["fact_id"], "type": f["type"], "doc_id": s["doc_id"], "quote": f["quote"]}
         # no briefed fact of a compatible kind in that note: the note was never told this
@@ -121,6 +129,9 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
         if number is not None and f"{number:g}" not in gold[gi]["quote"] \
                 and f["type"] in ("pain_score", "lab", "vital", "red_flag"):
             contradictions.append({"fact_id": fid, "why": f"number {number:g} not in the gold quote",
+                                   "gold": gold[gi]["quote"]})
+        if f["value"].get("temporality") == "planned" and gold_kind(gold[gi]["kind"]) in DONE:
+            contradictions.append({"fact_id": fid, "why": "completed treatment marked planned",
                                    "gold": gold[gi]["quote"]})
         if f["value"].get("present") is False and gold_kind(gold[gi]["kind"]) == "finding":
             contradictions.append({"fact_id": fid, "why": "extracted as absent, the chart has it",

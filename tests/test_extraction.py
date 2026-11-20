@@ -137,6 +137,16 @@ def test_extract_chart_reads_only_the_window_and_reports_not_found():
     assert not errors, errors[0].message
 
 
+def test_a_planned_course_is_not_coverage():
+    replies = [{"facts": [fact("symptom_onset", "LBP since 12/01/25")]},
+               {"facts": [fact("rehab_course", "PT x6 visits", temporality="planned")]}]
+    result = extract_chart(load_chart(small_bundle()),
+                           LLMClient("extractor", FakeProvider(replies), "fake"))
+    cov = {c["kind"]: c for c in result["coverage"]}
+    planned = [f["fact_id"] for f in result["facts"] if f["value"].get("temporality") == "planned"]
+    assert planned and not set(planned) & set(cov["rehab_course"]["fact_ids"])
+
+
 # --- the structured path on a real built case -------------------------------------------------
 
 def test_structured_facts_from_a_built_case():
@@ -200,6 +210,41 @@ def test_gold_kinds_and_scoring():
     assert [c["why"] for c in s["contradictions"]] == ["extracted as absent, the chart has it"]
     assert [m["fact_id"] for m in s["made_up"]] == ["F2"]
     assert s["quote_validity"] == 0.75
+
+
+def test_one_line_can_evidence_two_gold_facts():
+    doc = "DocumentReference/d1"
+    line = "Naproxen 500 mg BID taken 09/02/26 thru 09/15/26 - partial relief only"
+    gold = [{"doc_id": doc, "slot": "x", "briefed": ["medication:0", "medication:0:outcome"],
+             "gold": [{"doc_id": doc, "kind": "medication:0", "quote": line[:48], "start": 0,
+                       "end": 48},
+                      {"doc_id": doc, "kind": "medication:0:outcome", "quote": line, "start": 0,
+                       "end": len(line)}]}]
+    fact = {"fact_id": "F1", "type": "medication_trial", "value": {}, "quote": line,
+            "source": {"kind": "note", "doc_id": doc, "char_start": 0, "char_end": len(line)}}
+    s = score(gold, {"facts": [fact]}, [])
+    assert (s["matched"], s["fact_recall"]) == (2, "2/2")
+
+
+def test_planned_treatment_is_not_a_claim():
+    doc = "DocumentReference/d1"
+    gold = [{"doc_id": doc, "slot": "x", "briefed": ["rehab:0:visits"],
+             "gold": [{"doc_id": doc, "kind": "rehab:0:visits", "quote": "completed 6 PT visits",
+                       "start": 0, "end": 21}]}]
+
+    def nf(fid, kind, a, b, **value):
+        return {"fact_id": fid, "type": kind, "value": value, "quote": "q",
+                "source": {"kind": "note", "doc_id": doc, "char_start": a, "char_end": b}}
+    # a referral in a note never briefed with that course is a plan, not a made-up course
+    plan = nf("F2", "rehab_course", 40, 70, temporality="planned")
+    s = score(gold, {"facts": [nf("F1", "rehab_course", 0, 21), plan]}, [])
+    assert s["made_up"] == [] and s["unmatched_claims_for_review"] == []
+    # the same course, completed in the chart, marked planned is a contradiction
+    s = score(gold, {"facts": [nf("F1", "rehab_course", 0, 21, temporality="planned")]}, [])
+    assert [c["why"] for c in s["contradictions"]] == ["completed treatment marked planned"]
+    assert "planned" in note_llm.SCHEMA["properties"]["facts"]["items"]["properties"][
+        "temporality"]["enum"]
+    assert "planned" in note_llm.SYSTEM
 
 
 def test_cache_and_budget(tmp_path):

@@ -46,12 +46,12 @@
       ]
     },
     "value": {
-      "description": "Kind-specific value. Optional attributes shared by all kinds: present (false for a denied or absent finding), subject (patient | family), temporality (current | historical), date (YYYY-MM-DD), text (the normalized statement).",
+      "description": "Kind-specific value. Optional attributes shared by all kinds: present (false for a denied or absent finding), subject (patient | family), temporality (current | historical | planned: a referral, recommendation or intention, not treatment that happened), date (YYYY-MM-DD), text (the normalized statement).",
       "type": "object",
       "properties": {
         "present": {"type": ["boolean", "null"]},
         "subject": {"enum": ["patient", "family", null]},
-        "temporality": {"enum": ["current", "historical", null]},
+        "temporality": {"enum": ["current", "historical", "planned", null]},
         "date": {"type": ["string", "null"]},
         "text": {"type": ["string", "null"]}
       }

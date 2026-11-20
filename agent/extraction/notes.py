@@ -14,7 +14,8 @@ from agent.extraction.chart import Note
 from agent.llm.client import LLMClient
 from agent.verification.deterministic.spans import verify_span
 
-PROMPT_VERSION = "extractor-2"  # 2: exam_finding kind; medication lists and visit counts
+PROMPT_VERSION = "extractor-3"  # 2: exam_finding kind; medication lists and visit counts
+# 3: plans, referrals and "consider X" are temporality="planned", never completed treatment
 
 KINDS = {
     "symptom_onset": "when the back or leg pain began: a date, or a duration such as '3 wks' with the "
@@ -62,6 +63,12 @@ Rules:
 - Report negated findings too, with present=false ("denies saddle anesthesia" -> red_flag, present
   false). A family member's condition is subject="family". A past, resolved problem is
   temporality="historical".
+- A plan is not treatment that happened. A referral, recommendation, order, conditional or
+  intention ("refer to PT", "consider chiropractic", "if not improving consider PT", "will start
+  gabapentin", "may try a muscle relaxant", "plan of care 2x/wk x 6 wks") is temporality="planned".
+  Never report a plan as a completed course, a visit or a medication trial with temporality
+  "current". A drug prescribed or started at this visit, or one the patient is taking or took, is
+  "current".
 - If the note gives two different values for the same thing, report both as separate facts.
 - Never infer what the note does not say. No fact is better than a guessed one.
 - Leave a value field null when the note does not state it.
@@ -82,7 +89,7 @@ SCHEMA = {
             "quote": {"type": "string"},
             "present": {"type": ["boolean", "null"]},
             "subject": {"enum": ["patient", "family", None]},
-            "temporality": {"enum": ["current", "historical", None]},
+            "temporality": {"enum": ["current", "historical", "planned", None]},
             "text": {"type": "string", "description": "the fact in plain words"},
             "number": {"type": ["number", "null"], "description": "a score, grade, value or dose"},
             "unit": NULLABLE_STR,
