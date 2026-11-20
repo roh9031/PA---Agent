@@ -1,6 +1,6 @@
 {
   "policy_id": "chp_mri_lumbar_outpatient_com",
-  "version": "0.5.0",
+  "version": "0.9.0",
   "title": "Capital Health Plan: Precertification of Outpatient Lumbar Spine MRI (Commercial)",
   "source": {
     "document_title": "Medical Coverage Guidelines (Clinical Criteria) for UM Decisions: Precertification of Outpatient Lumbar Spine Magnetic Resonance Imaging (MRIs)",
@@ -99,12 +99,33 @@
         "age_years": {"type": "integer", "description": "Completed years of age on the reference date.", "derived": true}
       }
     },
+    "low_back_pain": {
+      "description": "Low back and/or radicular pain documented for this episode: the frame every criterion completes ('Low Back pain complicated by any one of the following').",
+      "found_in": ["fhir", "notes"],
+      "match": {
+        "fact_types": ["symptom_onset", "pain_character", "symptom_course"],
+        "terms_any": ["low back", "lower back", "back pain", "lbp", "lumbar", "lumbago", "sciatica", "radicular", "radiculopathy", "radiating"],
+        "temporality": ["current", null]
+      }
+    },
     "mri_order": {
       "description": "The lumbar MRI order and its ordering practitioner.",
       "found_in": ["fhir"],
-      "match": {"fact_types": ["order"], "where": {"cpt": {"in": ["72148", "72149", "72158"]}}},
+      "match": {
+        "fact_types": ["order"],
+        "where": {"cpt": {"in": ["72148", "72149", "72158"]}},
+        "fields": ["credential"],
+        "classify": {
+          "attribute": "orderer",
+          "classes": [
+            {"value": "md_or_do", "terms_any": ["md", "do", "doctor of medicine", "doctor of osteopathy", "doctor of osteopathic medicine"]},
+            {"value": "other", "terms_any": ["dc", "np", "pa", "pa-c", "aprn", "fnp", "crnp", "dnp", "pt", "dpt", "chiropractor", "doctor of chiropractic", "nurse practitioner", "physician assistant", "physical therapist"]}
+          ]
+        }
+      },
       "attributes": {
-        "credential": {"type": "string", "description": "Ordering practitioner's credential, upper-cased with periods removed (M.D. -> MD)."},
+        "orderer": {"type": "string", "description": "md_or_do when the credential names an M.D. or D.O. (also within \"MD, PhD\"), other for any other named credential; unstated when the credential is empty or unknown (INSUFFICIENT_EVIDENCE).", "enum": ["md_or_do", "other"], "derived": true},
+        "credential": {"type": "string", "description": "Ordering practitioner's credential as the chart writes it."},
         "specialty": {"type": "string", "description": "Ordering practitioner's specialty."},
         "cpt": {"type": "string", "description": "CPT code on the order."}
       }
@@ -117,7 +138,7 @@
       "attributes": {
         "onset_date": {
           "type": "date",
-          "description": "value.date when the fact states a date (a FHIR Condition onset or a dated note statement); else value.date_of_note minus value.number value.unit (days; weeks = 7; months = 30; years = 365).",
+          "description": "value.date when the fact states a date (a FHIR Condition onset or a dated note statement); else the note date minus the stated duration, with half a unit of precision (docs/design/policy-semantics.md section 2).",
           "derived": true
         }
       },
@@ -132,11 +153,11 @@
         "classify": {
           "attribute": "course",
           "classes": [
-            {"value": "worsening", "terms_any": ["worse", "worsening", "worsened", "progressive", "progressing", "increasing"],
-             "terms_none": ["no worse", "not worse", "no worsening", "not worsening", "not any worse"]},
+            {"value": "worsening", "terms_any": ["worse", "worsening", "worsened", "progressive", "progressing", "increasing"]},
             {"value": "improving", "terms_any": ["improving", "improved", "improvement", "better", "resolving", "resolved"],
-             "terms_none": ["not improving", "not improved", "no improvement", "without improvement", "no better", "not better", "not getting better", "not any better", "failed to improve", "minimal improvement"]},
-            {"value": "unchanged", "terms_any": ["unchanged", "no change", "not improving", "not improved", "no improvement", "without improvement", "no better", "not better", "not getting better", "not any better", "failed to improve", "minimal improvement", "persistent", "plateau", "plateaued", "same"]}
+             "terms_none": ["little improvement", "minimal improvement", "failed to improve"]},
+            {"value": "unchanged", "terms_any": ["unchanged", "no change", "persistent", "plateau", "plateaued", "same", "stable", "failed to improve", "little improvement", "minimal improvement"],
+             "terms_negated_any": ["improving", "improved", "improvement", "better", "resolving", "resolved", "worse", "worsening"]}
           ]
         }
       },
@@ -149,6 +170,7 @@
       "found_in": ["fhir", "notes"],
       "match": {
         "derived_from": ["rehab_visit", "rehab_course", "medication_trial"],
+        "function": "span_to_request_date",
         "method": "One derived fact: span_days = days from the earliest dated rehab visit, rehab course or medication trial inside the leaf's within_days window to the reference date."
       },
       "attributes": {
@@ -159,7 +181,7 @@
     "rehab_visit": {
       "description": "One physical therapy or chiropractic visit (FHIR encounters with CPT 97162 / 97110 / 98940, or a visit line in a note).",
       "found_in": ["fhir", "notes"],
-      "match": {"fact_types": ["rehab_visit"], "temporality": ["current", null]},
+      "match": {"fact_types": ["rehab_visit"]},
       "attributes": {
         "therapy": {"type": "string", "description": "physical therapy or chiropractic.", "enum": ["physical therapy", "chiropractic"]}
       }
@@ -167,7 +189,7 @@
     "rehab_course": {
       "description": "A physical therapy or chiropractic course as a note summarizes it (visits completed, dates).",
       "found_in": ["notes"],
-      "match": {"fact_types": ["rehab_course"], "temporality": ["current", null]},
+      "match": {"fact_types": ["rehab_course"]},
       "attributes": {
         "count": {"type": "integer", "description": "Visits completed, as the note states."}
       }
@@ -177,7 +199,8 @@
       "found_in": ["fhir", "notes"],
       "match": {
         "derived_from": ["rehab_visit", "rehab_course", "rehab_discharge_summary"],
-        "method": "Built from facts inside the leaf's window. FHIR value: the number of distinct days with a rehab_visit fact whose source is a resource; none gives no FHIR value. Notes value: the count stated in the latest note that is a rehab discharge summary (a rehab_course fact from the same note as a rehab_discharge_summary fact), else the largest count any note-sourced rehab_course or rehab_visit fact states (a running count 'visit 2' then 'completed 6' gives 6); a rehab_course fact with no count and no counted fact anywhere ('did some PT') gives a notes value that is not stated (INSUFFICIENT_EVIDENCE, ADR 0009); no rehab_course fact gives no notes value. The discharge summary is the therapist's own record, so it settles a lower count in another note (spec guide 5a)."
+        "function": "visit_count_by_source",
+        "method": "Built from facts inside the leaf's window (docs/design/policy-semantics.md section 5). FHIR value: the number of distinct days with a structured visit. Notes value: the count stated in the latest discharge-summary note (the therapist's own record settles a lower count elsewhere, spec guide 5a), else the largest count any note states (a running count 'visit 2' then 'completed 6' gives 6), else, with no structured visits, the number of days the notes date a visit; a course with no count anywhere ('did some PT') is a value that is not stated (INSUFFICIENT_EVIDENCE, ADR 0009). Different values are a conflict."
       },
       "attributes": {
         "visits": {"type": "integer", "description": "Visits documented by one source.", "derived": true}
@@ -189,13 +212,12 @@
       "found_in": ["notes"],
       "match": {
         "fact_types": ["rehab_discharge_summary", "rehab_course"],
+        "terms_apply_to": ["rehab_course"],
         "fields": ["text", "quote"],
-        "terms_any": ["discharge", "discharged", "discharge summary"],
-        "terms_none": ["not discharged", "no discharge", "no discharge summary"],
-        "temporality": ["current", null]
+        "terms_any": ["discharge", "discharged", "discharge summary", "d/c", "dc summary", "d/c'd", "dc'd"]
       },
       "decision_refs": ["ADR 0004"],
-      "review_note": "The extractor may type a discharge summary as rehab_course (its evaluator accepts either), so a rehab_course fact that says discharged counts too; a planned discharge never does."
+      "review_note": "A rehab_discharge_summary fact counts by its type ('d/c from PT'); the extractor may also type one as rehab_course (its evaluator accepts either), which counts only if it says discharged (terms_apply_to). A planned discharge never counts."
     },
     "named_pt_program": {
       "description": "Physical therapy at one of the two programs the policy names.",
@@ -223,7 +245,6 @@
       "match": {
         "fact_types": ["evaluation"],
         "fields": ["specialty", "text"],
-        "temporality": ["current", null],
         "terms_any": [
           "primary care", "pcp", "family medicine", "family practice", "internal medicine", "general practice",
           "rheumatology", "rheumatologist", "orthopedics", "orthopedic", "orthopaedics", "orthopaedic", "orthopedist",
@@ -248,8 +269,7 @@
           "prednisone", "methylprednisolone", "medrol", "lidocaine",
           "nsaid", "nsaids", "muscle relaxant", "analgesic", "analgesics", "anti-inflammatory", "pain medication", "pain reliever"
         ],
-        "where": {"immunosuppressant": {"eq": false}},
-        "temporality": ["current", null]
+        "where": {"immunosuppressant": {"eq": false}}
       },
       "review_note": "Only drugs used for back pain count: the structured chart lists every recent prescription (blood pressure, diabetes...), and those are not a trial for the pain. The list covers analgesics, NSAIDs, muscle relaxants, neuropathic agents, opioids and oral steroids; 'other appropriate medications' beyond it need adding here."
     },
@@ -259,8 +279,7 @@
       "match": {
         "fact_types": ["medication_response", "medication_trial"],
         "fields": ["text", "drug", "quote"],
-        "terms_none": ["physical therapy", "therapy session", "exercises", "home exercise", "stretching", "heat", "ice", "chiropractic", "manipulation", "massage"],
-        "temporality": ["current", null]
+        "terms_none": ["physical therapy", "therapy session", "exercises", "home exercise", "stretching", "heat", "ice", "chiropractic", "manipulation", "massage"]
       },
       "attributes": {
         "response": {"type": "string", "description": "The response the note documents.", "enum": ["relief", "partial", "no_relief", "intolerant"]}
@@ -270,12 +289,12 @@
     "adl_interference": {
       "description": "A daily activity the pain prevents or limits.",
       "found_in": ["notes"],
-      "match": {"fact_types": ["adl_interference"], "temporality": ["current", null]}
+      "match": {"fact_types": ["adl_interference"]}
     },
     "activity_modification": {
       "description": "An activity the patient changed or stopped because it exacerbates or produces symptoms.",
       "found_in": ["notes"],
-      "match": {"fact_types": ["activity_modification"], "temporality": ["current", null]}
+      "match": {"fact_types": ["activity_modification"]}
     },
 
     "urinary_symptoms": {
@@ -456,7 +475,7 @@
       "match": {
         "fact_types": ["history", "red_flag"],
         "terms_any": ["cancer", "carcinoma", "malignancy", "malignant", "lymphoma", "sarcoma", "leukemia", "myeloma", "melanoma", "neoplasm", "metastatic"],
-        "terms_none": ["benign"]
+        "terms_none": ["benign", "concern", "concerning", "concerned", "suspect", "suspected", "suspicion", "suspicious", "rule out", "r/o", "possible", "worrisome", "worry", "worried", "evaluate for", "query"]
       }
     },
     "unexplained_weight_loss": {
@@ -499,6 +518,7 @@
       "found_in": ["fhir"],
       "match": {
         "derived_from": ["body_weight"],
+        "function": "percent_change",
         "method": "One derived fact: percent = (latest weight - earliest weight) / earliest weight x 100, over body_weight facts in the same unit inside the leaf's within_days window; dated on the latest weight."
       },
       "excluded_by": [
@@ -568,7 +588,8 @@
         "fact_types": ["history", "red_flag", "procedure", "medication_trial"],
         "terms_any": ["chemotherapy", "chemo"],
         "temporality": ["current", null]
-      }
+      },
+      "review_note": "Not among the PDF's examples: current chemotherapy is read as 'immunosuppression'. Confirm."
     },
     "inflammatory_process": {
       "description": "A known or suspected inflammatory process, e.g. rheumatoid arthritis, lupus, ankylosing spondylitis.",
@@ -903,7 +924,7 @@
         "id": "G2.credential",
         "description": "The ordering practitioner is an MD or DO (not a DC, NP or PA).",
         "evidence": "mri_order",
-        "value": {"attribute": "credential", "select": "most_recent", "test": {"in": ["MD", "DO"]}},
+        "value": {"attribute": "orderer", "select": "most_recent", "test": {"eq": "md_or_do"}},
         "if_absent": "INSUFFICIENT_EVIDENCE"
       },
       "on_fail": {"decision": "DENIED", "reason": "administrative_orderer_not_eligible"},
@@ -911,6 +932,20 @@
       "source_ref": {"page": 1, "section": "ordering requirement (Medicare rules adopted)"},
       "decision_refs": ["ADR 0005"],
       "review_note": "'Assuming responsibility for management of the patient' is not tested separately; the orderer is taken to be managing the patient."
+    },
+    {
+      "id": "G3_low_back_pain",
+      "description": "The request is for low back pain: every criterion completes 'Low Back pain complicated by any one of the following'.",
+      "rule": {
+        "id": "G3.low_back_pain",
+        "description": "Low back and/or radicular pain is documented for this episode.",
+        "evidence": "low_back_pain",
+        "if_absent": "INSUFFICIENT_EVIDENCE"
+      },
+      "on_fail": {"decision": "DENIED", "reason": "low_back_pain_not_documented"},
+      "supporting_documents": ["office_notes"],
+      "source_ref": {"page": 1, "section": "criteria frame: 'Low Back pain complicated by any one of the following'"},
+      "review_note": "DECISION NEEDED (ADR candidate): the PDF frames every criterion as complicating low back pain, so a red flag alone (an RA history, an MS diagnosis) does not qualify without documented back pain. Undocumented back pain needs info; this gate never denies (its leaf has no failing test). The answer key assumes the episode: every spec has one."
     }
   ],
   "criteria": [
@@ -954,124 +989,88 @@
           },
           {
             "id": "C1.a",
-            "description": "(a) Active participation in physical therapy or chiropractic-directed care.",
+            "description": "(a) Active participation in a physical therapy program or chiropractic-directed care, either of which must include at least 3 visits and/or a discharge summary.",
             "source_ref": {"page": 1, "section": "1(a) and footnote (page 3)"},
-            "parameter": "require_named_pt_facility",
-            "when_false": {
-              "id": "C1.a.sessions",
-              "parameter": "require_discharge_summary",
-              "when_true": {
-                "id": "C1.a.strict",
-                "description": "At least 3 sessions in the last 6 months that include a discharge summary (footnote).",
+            "all": [
+              {
+                "id": "C1.a.sessions",
+                "description": "The sessions: the footnote's at least 3 sessions including a discharge summary, or the body's at least 3 visits and/or a discharge summary.",
+                "parameter": "require_discharge_summary",
                 "decision_refs": ["ADR 0004"],
-                "all": [
-                  {
-                    "id": "C1.a.strict.visits",
-                    "description": "At least 3 PT or chiropractic visits in the last 6 months.",
-                    "evidence": "rehab_visit_count",
-                    "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                    "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count",
-                    "decision_refs": ["ADR 0004", "ADR 0009"]
-                  },
-                  {
-                    "id": "C1.a.strict.discharge_summary",
-                    "description": "A PT or chiropractic discharge summary.",
-                    "evidence": "rehab_discharge_summary",
-                    "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                    "if_absent": "INSUFFICIENT_EVIDENCE",
-                    "decision_refs": ["ADR 0004"]
-                  }
-                ]
-              },
-              "when_false": {
-                "id": "C1.a.lenient",
-                "description": "At least 3 visits and/or a discharge summary (body text).",
-                "decision_refs": ["ADR 0004"],
-                "any": [
-                  {
-                    "id": "C1.a.lenient.visits",
-                    "description": "At least 3 PT or chiropractic visits in the last 6 months.",
-                    "evidence": "rehab_visit_count",
-                    "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                    "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count"
-                  },
-                  {
-                    "id": "C1.a.lenient.discharge_summary",
-                    "description": "A PT or chiropractic discharge summary.",
-                    "evidence": "rehab_discharge_summary",
-                    "within_days": 183
-                  }
-                ]
-              }
-            },
-            "when_true": {
-              "id": "C1.a.named",
-              "description": "Sessions as above, at a named PT program or with a chiropractor.",
-              "decision_refs": ["ADR 0006"],
-              "all": [
-                {
-                  "id": "C1.a.named.sessions",
-                  "parameter": "require_discharge_summary",
-                  "when_true": {
-                    "id": "C1.a.named.strict",
-                    "all": [
-                      {
-                        "id": "C1.a.named.strict.visits",
-                        "description": "At least 3 PT or chiropractic visits in the last 6 months.",
-                        "evidence": "rehab_visit_count",
-                        "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                        "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count"
-                      },
-                      {
-                        "id": "C1.a.named.strict.discharge_summary",
-                        "description": "A PT or chiropractic discharge summary.",
-                        "evidence": "rehab_discharge_summary",
-                        "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                        "if_absent": "INSUFFICIENT_EVIDENCE"
-                      }
-                    ]
-                  },
-                  "when_false": {
-                    "id": "C1.a.named.lenient",
-                    "any": [
-                      {
-                        "id": "C1.a.named.lenient.visits",
-                        "description": "At least 3 PT or chiropractic visits in the last 6 months.",
-                        "evidence": "rehab_visit_count",
-                        "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                        "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count"
-                      },
-                      {
-                        "id": "C1.a.named.lenient.discharge_summary",
-                        "description": "A PT or chiropractic discharge summary.",
-                        "evidence": "rehab_discharge_summary",
-                        "within_days": 183
-                      }
-                    ]
-                  }
+                "when_true": {
+                  "id": "C1.a.strict",
+                  "description": "At least 3 sessions in the last 6 months that include a discharge summary (footnote).",
+                  "all": [
+                    {
+                      "id": "C1.a.strict.visits",
+                      "description": "At least 3 PT or chiropractic visits in the last 6 months.",
+                      "evidence": "rehab_visit_count",
+                      "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
+                      "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count",
+                      "decision_refs": ["ADR 0004", "ADR 0009"]
+                    },
+                    {
+                      "id": "C1.a.strict.discharge_summary",
+                      "description": "A discharge summary from the physical therapist or chiropractor; 3+ visits without one is a documentation gap.",
+                      "evidence": "rehab_discharge_summary",
+                      "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
+                      "if_absent": "INSUFFICIENT_EVIDENCE",
+                      "decision_refs": ["ADR 0004"]
+                    }
+                  ]
                 },
-                {
-                  "id": "C1.a.named.program",
-                  "description": "Physical therapy at COSPT Back and Neck or TMH Outpatient Rehab, or chiropractic-directed care.",
+                "when_false": {
+                  "id": "C1.a.lenient",
+                  "description": "At least 3 visits and/or a discharge summary (body text).",
                   "any": [
                     {
-                      "id": "C1.a.named.program.pt",
+                      "id": "C1.a.lenient.visits",
+                      "description": "At least 3 PT or chiropractic visits in the last 6 months.",
+                      "evidence": "rehab_visit_count",
+                      "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
+                      "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count"
+                    },
+                    {
+                      "id": "C1.a.lenient.discharge_summary",
+                      "description": "A discharge summary from the physical therapist or chiropractor.",
+                      "evidence": "rehab_discharge_summary",
+                      "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"}
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "C1.a.program",
+                "description": "The program: physical therapy (COSPT Back and Neck Program, TMH Outpatient Rehab) or chiropractic-directed care.",
+                "parameter": "require_named_pt_facility",
+                "decision_refs": ["ADR 0006"],
+                "when_true": {
+                  "id": "C1.a.program.named",
+                  "description": "Physical therapy at one of the two named programs, or chiropractic-directed care (never restricted).",
+                  "any": [
+                    {
+                      "id": "C1.a.program.named.pt",
                       "description": "A named physical therapy program.",
                       "evidence": "named_pt_program",
                       "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
                       "if_absent": "INSUFFICIENT_EVIDENCE"
                     },
                     {
-                      "id": "C1.a.named.program.chiro",
+                      "id": "C1.a.program.named.chiro",
                       "description": "Chiropractic-directed care.",
                       "evidence": "chiropractic_care",
-                      "within_days": 183
+                      "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"}
                     }
                   ],
                   "review_note": "ADR 0006 makes a PT course at another named clinic NOT_MET; the encoding cannot yet tell another clinic from an undocumented facility and gives INSUFFICIENT_EVIDENCE for both."
+                },
+                "when_false": {
+                  "id": "C1.a.program.any",
+                  "description": "The named programs are examples: any physical therapy program or chiropractor counts.",
+                  "constant": "MET"
                 }
-              ]
-            }
+              }
+            ]
           },
           {
             "id": "C1.b",
@@ -1089,7 +1088,7 @@
                 "id": "C1.c.trial",
                 "description": "A medication trial in the last 6 months.",
                 "evidence": "medication_trial",
-                "within_days": 183
+                "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"}
               },
               {
                 "id": "C1.c.response",
@@ -1099,6 +1098,7 @@
                 "where": {"response": {"in": ["relief", "partial", "no_relief", "intolerant"]}},
                 "value": {"attribute": "response", "select": "each", "test": {"in": ["relief", "partial", "no_relief", "intolerant"]}},
                 "conflict_flag": "conflicting_evidence:medication_outcome",
+                "group_by": ["drug"],
                 "if_absent": "INSUFFICIENT_EVIDENCE",
                 "decision_refs": ["ADR 0005"]
               }
@@ -1132,36 +1132,36 @@
             "id": "C2.urinary",
             "description": "Urinary urgency, frequency, retention or overflow incontinence.",
             "evidence": "urinary_symptoms",
-            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present",
+            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"],
             "does_not_qualify": [
               {"evidence": "urinary_tract_infection", "reason": "Urinary symptoms explained by a UTI are not a neurological deficit.", "decision_refs": ["ADR 0008"]}
             ]
           },
-          {"id": "C2.fecal", "description": "Fecal incontinence.", "evidence": "fecal_incontinence", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
-          {"id": "C2.spasticity", "description": "Spasticity.", "evidence": "spasticity", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
-          {"id": "C2.sensory", "description": "Sensory loss that is severe, persistent or progressive.", "evidence": "severe_sensory_loss", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
+          {"id": "C2.fecal", "description": "Fecal incontinence.", "evidence": "fecal_incontinence", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
+          {"id": "C2.spasticity", "description": "Spasticity.", "evidence": "spasticity", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
+          {"id": "C2.sensory", "description": "Sensory loss that is severe, persistent or progressive.", "evidence": "severe_sensory_loss", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
           {
             "id": "C2.weakness",
             "description": "Objective muscle weakness of grade 3/5 or less.",
             "all": [
-              {"id": "C2.weakness.present", "description": "Weakness documented (not denied).", "evidence": "motor_weakness", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
+              {"id": "C2.weakness.present", "description": "Weakness documented (not denied).", "evidence": "motor_weakness", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
               {"id": "C2.weakness.grade", "description": "Strength grade of 3 or less, on a documented (not denied) weakness.", "evidence": "motor_weakness", "where": {"present": {"eq": true}}, "value": {"attribute": "number", "select": "any", "test": {"lte": 3}}}
             ]
           },
-          {"id": "C2.reflexes", "description": "Asymmetric hypo- or hyperreflexia.", "evidence": "asymmetric_reflexes", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
-          {"id": "C2.clonus", "description": "Clonus.", "evidence": "clonus", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
-          {"id": "C2.pathologic_reflexes", "description": "Pathologic reflexes (Babinski, Chaddock, Oppenheim, grasp).", "evidence": "pathologic_reflexes", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
+          {"id": "C2.reflexes", "description": "Asymmetric hypo- or hyperreflexia.", "evidence": "asymmetric_reflexes", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
+          {"id": "C2.clonus", "description": "Clonus.", "evidence": "clonus", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
+          {"id": "C2.pathologic_reflexes", "description": "Pathologic reflexes (Babinski, Chaddock, Oppenheim, grasp).", "evidence": "pathologic_reflexes", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
           {
             "id": "C2.gait",
             "description": "Gait abnormality (e.g. ataxic): neurological gaits only.",
             "evidence": "neurological_gait_abnormality",
-            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present",
+            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"],
             "does_not_qualify": [
               {"evidence": "antalgic_gait", "reason": "Antalgic gait (limping from pain) is not a neurological deficit.", "decision_refs": ["ADR 0007"]}
             ]
           },
-          {"id": "C2.cauda_equina", "description": "Cauda equina syndrome.", "evidence": "cauda_equina_syndrome", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"},
-          {"id": "C2.saddle", "description": "Saddle anesthesia.", "evidence": "saddle_anesthesia", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present"}
+          {"id": "C2.cauda_equina", "description": "Cauda equina syndrome.", "evidence": "cauda_equina_syndrome", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]},
+          {"id": "C2.saddle", "description": "Saddle anesthesia.", "evidence": "saddle_anesthesia", "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"]}
         ]
       }
     },

@@ -106,7 +106,9 @@ CASES = [
     ("pagets_disease", fact("imaging", "X-ray pelvis", conclusion="Findings of Paget's disease"), True),
     ("body_weight", fact("vital", "Temp 38.6 C", number=38.6, unit="C"), False),
     ("body_weight", fact("vital", "body weight", test="body weight", number=82, unit="kg"), True),
-    ("rehab_course", fact("rehab_course", "PT 2023 for a prior episode, 12 visits", temporality="historical", count=12), False),
+    # A historical course matches; the engine places it only by a date it states, so an undated
+    # prior episode never counts (test_policy_engine.py, review finding 10).
+    ("rehab_course", fact("rehab_course", "PT 2023 for a prior episode, 12 visits", temporality="historical", count=12), True),
     ("urinary_tract_infection", fact("history", "urinary tract infection", temporality="historical"), True),
     ("medication_trial", fact("medication_trial", "aspirin 81 mg daily", drug="aspirin 81 MG Oral Tablet"), False),
     # Wording the 0.4.0 lists missed (found by a dev-case coverage check; phrased generically here).

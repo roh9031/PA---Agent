@@ -361,7 +361,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": {"enum": ["text", "conclusion", "drug", "specialty", "test", "quote"]}
+      "items": {"enum": ["text", "conclusion", "drug", "specialty", "test", "credential", "quote"]}
     },
     "temporality_list": {
       "type": "array",
@@ -398,6 +398,10 @@
           "description": "Fact sources that count: note (an LLM-read note) and/or resource (structured FHIR data). Default both.",
           "$ref": "#/$defs/source_list"
         },
+        "terms_apply_to": {
+          "description": "The fact types the term tests apply to (default all of fact_types); facts of the other types match on their type alone, e.g. a rehab_discharge_summary fact needs no word while a rehab_course fact must say discharged.",
+          "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/fact_type"}
+        },
         "fields": {"$ref": "#/$defs/fact_fields"},
         "terms_any": {"$ref": "#/$defs/terms"},
         "terms_also_any": {"$ref": "#/$defs/terms"},
@@ -428,10 +432,15 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["value", "terms_any"],
+                "required": ["value"],
+                "anyOf": [{"required": ["terms_any"]}, {"required": ["terms_negated_any"]}],
                 "properties": {
                   "value": {"type": "string"},
                   "terms_any": {"$ref": "#/$defs/terms"},
+                  "terms_negated_any": {
+                    "description": "Words that give this class when negated (\"not improving\" is unchanged).",
+                    "$ref": "#/$defs/terms"
+                  },
                   "terms_also_any": {"$ref": "#/$defs/terms"},
                   "terms_none": {"$ref": "#/$defs/terms"}
                 }
@@ -451,12 +460,16 @@
       }
     },
     "derived_match": {
-      "description": "Computed by the engine from other evidence types, as method describes.",
+      "description": "Computed by the engine from other evidence types with a named function (docs/design/policy-semantics.md section 5); method says the same in words for reviewers.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["derived_from", "method"],
+      "required": ["derived_from", "function", "method"],
       "properties": {
         "derived_from": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_id"}},
+        "function": {
+          "description": "span_to_request_date: days from the earliest input date to the request date (any number of inputs). visit_count_by_source: one structured and one notes visit count (inputs in order: visits, courses, discharge summaries). percent_change: change from the earliest to the latest input number in one unit (one input).",
+          "enum": ["span_to_request_date", "visit_count_by_source", "percent_change"]
+        },
         "method": {"type": "string"}
       }
     },
@@ -481,8 +494,22 @@
         {"$ref": "#/$defs/group_any"},
         {"$ref": "#/$defs/criterion_ref"},
         {"$ref": "#/$defs/parameter_switch"},
+        {"$ref": "#/$defs/constant"},
         {"$ref": "#/$defs/leaf"}
       ]
+    },
+    "constant": {
+      "description": "A fixed result, for a parameter branch that adds no requirement (e.g. with the named-program reading off, any PT program counts).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constant"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string"},
+        "constant": {"enum": ["MET"]},
+        "decision_refs": {"$ref": "#/$defs/decision_refs"},
+        "review_note": {"type": "string"}
+      }
     },
     "group_all": {
       "type": "object",
@@ -565,9 +592,16 @@
           }
         },
         "conflict_flag": {
-          "description": "Flag raised when a select each test sees competing values (ADR 0009); the engine appends ':' and the evidence type.",
+          "description": "Flag raised when a select each test sees competing values (ADR 0009); the engine reports the details (evidence type, group, values, facts) beside it.",
           "type": "string",
           "pattern": "^conflicting_evidence:[a-z][a-z0-9_]*$"
+        },
+        "group_by": {
+          "description": "For select each: the attributes whose values name one thing, so only values about the same thing compete (default: no grouping); a text attribute groups by its first word, e.g. a drug name; for side, an unstated or bilateral value belongs to every side.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string"}
         },
         "count": {
           "description": "Test on the number of qualifying facts.",

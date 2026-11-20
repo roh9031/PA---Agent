@@ -91,7 +91,8 @@ def test_gates_follow_adr_0005(mri):
     gates = {g["id"]: g for g in mri["gates"]}
     assert gates["G1_age"]["rule"]["value"]["test"] == {"gte": 13}
     assert gates["G1_age"]["on_fail"]["reason"] == "administrative_age_not_eligible"
-    assert gates["G2_orderer"]["rule"]["value"]["test"] == {"in": ["MD", "DO"]}
+    assert gates["G2_orderer"]["rule"]["value"] == {"attribute": "orderer", "select": "most_recent",
+                                                    "test": {"eq": "md_or_do"}}
     assert gates["G2_orderer"]["on_fail"]["reason"] == "administrative_orderer_not_eligible"
     assert mri["decision"]["criteria_not_met_reason"] == "criteria_not_met"
     assert mri["decision"]["gate_insufficient"] == "NEEDS_INFO"
@@ -123,6 +124,13 @@ def test_c1_windows_and_thresholds(mri):
     # Physiatry, ED and chiropractic visits are not 1(b) evaluations.
     none = set(mri["evidence_types"]["eligible_evaluation"]["match"]["terms_none"])
     assert {"physiatry", "physical medicine", "emergency", "chiropractic"} <= none
+
+
+def test_c1_counts_only_care_since_the_onset(mri):
+    """Every windowed C1 leaf also requires the fact to be on or after the onset (this episode)."""
+    windowed = [n for n in _nodes(mri["criteria"][0]["rule"]) if "within_days" in n]
+    assert windowed and all(n.get("since") == {"evidence": "symptom_onset", "attribute": "onset_date"}
+                            for n in windowed), [n["id"] for n in windowed if "since" not in n]
 
 
 def test_conflicts_are_evaluated_per_value_adr_0009(mri):
@@ -381,7 +389,7 @@ def test_value_outside_the_attribute_enum(mri):
 
 def test_ordering_on_a_string_attribute(mri):
     _node(mri, "G2.credential")["value"]["test"] = {"gte": 3}
-    assert any("on 'credential', a string attribute" in p for p in _problems(mri))
+    assert any("on 'orderer', a string attribute" in p for p in _problems(mri))
 
 
 def test_derived_evidence_needs_a_window(mri):
@@ -407,6 +415,11 @@ def test_since_needs_a_date_attribute(mri):
 def test_episode_care_names_evidence(mri):
     mri["evaluation"]["episode_care"][0]["evidence"] = "pt_visit"
     assert any("'pt_visit' is not an evidence type" in p for p in _problems(mri))
+
+
+def test_terms_apply_to_only_the_matched_types(mri):
+    mri["evidence_types"]["rehab_discharge_summary"]["match"]["terms_apply_to"] = ["evaluation"]
+    assert any("terms_apply_to names fact types" in p for p in _problems(mri))
 
 
 def test_load_policy_refuses_a_broken_policy(tmp_path, example):

@@ -7,6 +7,7 @@ Use case A: Capital Health Plan, *Precertification of Outpatient Lumbar Spine MR
 |---|---|
 | `MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf` | The source document. Read by people, never by the agent. |
 | `chp_mri_lumbar_outpatient_com.json` | The encoding the policy engine reads (`schemas/policy.schema.json`). |
+| `pdf_crosswalk.md` | Every PDF requirement beside the rule that encodes it, and how it is read: the page to sign off against. |
 
 ## How the encoding is built
 
@@ -47,7 +48,7 @@ Use case A: Capital Health Plan, *Precertification of Outpatient Lumbar Spine MR
 
 ## Review
 
-_Status: draft (v0.5.0), not yet reviewed against the PDF. On the 16 dev cases the word lists
+_Status: draft (v0.9.0), not yet reviewed against the PDF. On the 16 dev cases the word lists
 recognise every red-flag quote the notes were written to show (53/53); test cases are never used._ Sign-off means a second person reads every
 rule against the PDF, confirms or changes each `review_note`, and sets `review.status` to `reviewed`
 with `reviewed_by` and `reviewed_on`.
@@ -85,6 +86,38 @@ with `reviewed_by` and `reviewed_on`.
 
 ## Changes
 
+- **0.9.0** (holistic review against the PDF, top to bottom; see `pdf_crosswalk.md`):
+  - New gate `G3_low_back_pain`: the PDF frames every criterion as "Low Back pain complicated by any
+    one of the following", so a red flag without documented back pain needs info (decision needed).
+  - C1(a) no longer repeats its rules under each parameter combination: the sessions (ADR 0004)
+    and the program (ADR 0006) are two independent switches; with the named-program reading off,
+    any program counts (`constant` node).
+  - Stale descriptions brought up to date (onset precision, the visit-count method, the discharge
+    summary note); current chemotherapy flagged as an interpretation.
+- **0.8.0** (independent review of the engine, on realistic extractor output the dev fixtures lack):
+  - C3: a suspicion of cancer is no longer also its supporting history (`cancer_history` vetoes
+    suspicion words).
+  - C1(a): a `rehab_discharge_summary` fact counts by its type ("d/c from PT"); only a
+    `rehab_course` fact must say discharged (`terms_apply_to`); "d/c" and "dc summary" added.
+  - Orderer gate: the credential is classified (`orderer`: M.D. or D.O., also within "MD, PhD" or
+    written "M.D."; another named credential; or unstated, which needs info) instead of compared
+    exactly.
+  - Symptom course: negated improvement ("no significant improvement", "not much better") is
+    unchanged (`terms_negated_any`); negation scope in every term test (semantics 3.4).
+  - Treatment facts tagged historical count when they state a date (a stopped trial); an undated
+    historical fact (a prior episode) never does.
+  - C2 conflicts are per side, with a sideless or bilateral report in every side's group; other
+    `each` tests do not group.
+- **0.7.0** (the engine on the 16 dev cases, `tests/test_engine_oracle.py`): with the facts a correct
+  extractor would emit, every decision, gate, criterion, C1 part and conflict flag matches the answer
+  key. Fixed on the way: responses to different drugs were compared as one conflict (C1(c) now
+  groups responses by drug, `group_by`); flags are the plain `conflict_flag` names, with the
+  details in the engine's `conflicts` list.
+- **0.6.1**: four windowed C1 leaves (the trial, chiropractic care and two lenient discharge-summary
+  leaves) lacked `since` the onset, so a prescription from before the episode counted as a trial;
+  found by the engine's tests. A test now requires `since` on every windowed C1 leaf.
+- **0.6.0**: derived evidence names its function (`span_to_request_date`, `visit_count_by_source`,
+  `percent_change`), so the engine (`agent/criteria/engine.py`) needs no policy-specific code.
 - **0.5.0** (dev coverage check and cross-check with the extractor):
   - A dev-only check fed every red-flag quote from the 16 dev cases' notes through the matcher:
     48/53 at 0.4.0, now 53/53. Fixed: saddle anesthesia by any name for the region (groin,
