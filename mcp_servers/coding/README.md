@@ -8,8 +8,8 @@ engine (`agent/criteria/`, reading `policies/`). A bad code is a flag on the req
 before sending"), not a different decision: the spec guide's retired-code case (P7 #8, M54.5 on the
 order) expects APPROVED.
 
-_Status: not started. This README is the contract, so it can be built in parallel with the policy
-engine._
+_Status: built to this contract (`service.py` pure logic, `lookups.py` data sources, `server.py` MCP
+tools; `tests/test_coding.py` runs the cases below). This README stays the contract._
 
 ## Tools (project deck, slide 17)
 
