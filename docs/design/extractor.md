@@ -278,9 +278,13 @@ Real runs with `minimaxai/minimax-m3.1-flash` (prompt `extractor-2`), dev cases 
 
 Prompt 3: plans, referrals and "consider X" are `temporality: "planned"`, never completed
 treatment; planned facts are not coverage and not made-up candidates, and a gold completed
-treatment extracted as planned is a contradiction. The matcher now lets one fact evidence several
-gold facts (a line that states a trial and its outcome); before that fix the same run scored
-532/593 quotes and 260/268 facts.
+treatment extracted as planned is a contradiction.
+
+**Matcher change, same run scored both ways:** before 532/593 quotes (89.7%) and 260/268 facts;
+after 559/593 (94.3%) and 263/268. The old matcher let each extracted fact match only one gold
+fact, so a single line stating both a trial and its outcome ("naproxen ... partial relief") left
+one of them unmatched; the extraction did not change, only the scoring. The table below uses the
+fixed matcher.
 
 | Case | Pathway / outcome | Gold quotes | Gold facts | Quote validity | Made-up | Contradictions | FHIR evidence |
 |---|---|---|---|---|---|---|---|
@@ -322,11 +326,40 @@ re-ran only those 4 (everything else from the cache).
 - **Hardest pathways:** C5 trauma (24/31), C3 malignancy (2 facts missed) and C4 inflammatory
   (the suspicion missed): their evidence is suspicions and injury narratives, not the treatment
   history the prompt was tuned on. C1 cases are at 98-100% of quotes.
-- **Next prompt fix (`extractor-4`):** prescribed or started at this visit is `current` (with the
-  "Rx sent" / "start today" examples); suspicions (inflammatory, demyelinating, infection,
+- **Next prompt fix (`extractor-4`):** prescribed or started at this visit is `current`; suspicions (inflammatory, demyelinating, infection,
   malignancy) and injuries narrated in a history are their own facts; home remedies are not
   medications; a PT session's tolerance is not a medication response; a last visit of a plan of
   care is not a discharge summary unless the note says discharged / discharge summary.
+
+### Re-check of the cases with errors (prompt `extractor-4`, 2026-11-19)
+
+Prompt 4 states the fixes above as general rules. Budget 70 calls: the first pass used 60 (18 of
+them NVIDIA 429 / 529 retries) and finished 6 cases; the second pass used the last 10, all refused
+with 529 "overloaded", so mri-0103 is incomplete (2 of 5 notes) and mri-0108 was not run.
+
+| Case | Gold quotes (3 -> 4) | Gold facts (3 -> 4) | Made-up (3 -> 4) | Contradictions (3 -> 4) |
+|---|---|---|---|---|
+| mri-0001 | 50 -> 49 / 51 | 22 -> 22 / 22 | 2 -> 1 | 1 -> 0 |
+| mri-0003 | 56 -> 55 / 57 | 22 -> 22 / 22 | 2 -> 0 | 0 -> 0 |
+| mri-0005 | 38 -> 38 / 40 | 16 -> 16 / 17 | 0 -> 0 | 1 -> 0 |
+| mri-0101 | 33 -> 34 / 37 | 15 -> 15 / 17 | 1 -> 1 | 1 -> 0 |
+| mri-0102 | 30 -> 33 / 33 | 15 -> 16 / 16 | 0 -> 0 | 0 -> 0 |
+| mri-0103 | 24 -> 21 / 31 (2 notes failed) | 14 -> 14 / 15 | 1 -> 0 | 0 -> 1 |
+| mri-0108 | not run | | | |
+
+Fixed: every "prescribed at this visit" contradiction, the PT-tolerance and home-heat medication
+responses, the "final visit" discharge summary, and the C4 suspicion. Still open: mri-0005's
+"Visit 1 / initial exam" (typed evaluation), mri-0101's sleep ADL and note-only bone-scan lesion.
+Remaining made-up candidates are the two true texts (the note writer's "takes the edge off" and
+a radiology clinical-history line). mri-0103 and mri-0108 need a rerun before the injury rule can
+be judged.
+
+**Rule for prompt fixes: write general rules, never phrases copied from the dev notes.** The 16
+dev cases are the only labelled notes the prompt is tuned on; a fix that quotes their wording
+("Rx sent", "final visit of POC") teaches the model those notes, not the rule, and the dev score
+would overstate how it does on the test split. Describe the clinical category instead (a drug
+prescribed at this visit; a self-care measure; the end of a plan of care), and treat any example
+in the prompt as generic, not taken from a case.
 
 ## 11. Not in scope here
 

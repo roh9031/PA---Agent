@@ -14,8 +14,11 @@ from agent.extraction.chart import Note
 from agent.llm.client import LLMClient
 from agent.verification.deterministic.spans import verify_span
 
-PROMPT_VERSION = "extractor-3"  # 2: exam_finding kind; medication lists and visit counts
+PROMPT_VERSION = "extractor-4"  # 2: exam_finding kind; medication lists and visit counts
 # 3: plans, referrals and "consider X" are temporality="planned", never completed treatment
+# 4: general rules (never phrases from dev notes): a drug prescribed at this visit is current;
+#    suspicions and injuries told in a history are facts; home remedies are not medications; PT
+#    tolerance is not a medication response; a last visit is not a discharge summary
 
 KINDS = {
     "symptom_onset": "when the back or leg pain began: a date, or a duration such as '3 wks' with the "
@@ -67,8 +70,21 @@ Rules:
   intention ("refer to PT", "consider chiropractic", "if not improving consider PT", "will start
   gabapentin", "may try a muscle relaxant", "plan of care 2x/wk x 6 wks") is temporality="planned".
   Never report a plan as a completed course, a visit or a medication trial with temporality
-  "current". A drug prescribed or started at this visit, or one the patient is taking or took, is
   "current".
+- A medication prescribed, started, added or sent to the pharmacy at this visit is a
+  medication_trial with temporality "current", even though the patient has not taken it yet. Only a
+  drug the clinician is still considering, or will start only if something happens, is "planned".
+- A clinician's suspicion or working diagnosis of a serious cause (an inflammatory, demyelinating,
+  infectious or malignant process) is its own red_flag fact, wherever the note states it: the
+  assessment, the history or the reason for a referral.
+- An injury told in the history (a fall, collision or strain and when it happened) is its own injury
+  fact, separate from any imaging result that describes what the injury caused.
+- medication_trial and medication_response are for drugs only. Heat, ice, rest, stretching, a brace
+  and other home or self-care measures are not medications; a patient tolerating a therapy session,
+  exercises or a manual treatment is not a medication response.
+- rehab_discharge_summary is only for a note that calls itself a discharge or discharge summary, or
+  says the patient was discharged from PT or chiropractic care, or says such a summary was received.
+  The last scheduled visit or the end of a plan of care alone is a rehab_visit or rehab_course.
 - If the note gives two different values for the same thing, report both as separate facts.
 - Never infer what the note does not say. No fact is better than a guessed one.
 - Leave a value field null when the note does not state it.
