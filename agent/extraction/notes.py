@@ -14,15 +14,17 @@ from agent.extraction.chart import Note
 from agent.llm.client import LLMClient
 from agent.verification.deterministic.spans import verify_span
 
-PROMPT_VERSION = "extractor-4"  # 2: exam_finding kind; medication lists and visit counts
+PROMPT_VERSION = "extractor-5"  # 2: exam_finding kind; medication lists and visit counts
 # 3: plans, referrals and "consider X" are temporality="planned", never completed treatment
 # 4: general rules (never phrases from dev notes): a drug prescribed at this visit is current;
 #    suspicions and injuries told in a history are facts; home remedies are not medications; PT
 #    tolerance is not a medication response; a last visit is not a discharge summary
+# 5: no quoted examples at all (several resembled dev-note wording), plain descriptions instead;
+#    a rehab initial evaluation is also a rehab visit; sleep disturbance from pain is an ADL limit
 
 KINDS = {
-    "symptom_onset": "when the back or leg pain began: a date, or a duration such as '3 wks' with the "
-                     "note date as its anchor",
+    "symptom_onset": "when the back or leg pain began: a date, or a duration counted back from the note "
+                     "date",
     "symptom_course": "whether symptoms are improving, unchanged or worsening despite treatment",
     "pain_character": "where the pain is (axial low back, radiating down a leg, which side)",
     "pain_score": "a 0-10 pain score",
@@ -33,10 +35,11 @@ KINDS = {
                            "side effects / stopped)",
     "rehab_course": "a physical therapy or chiropractic course: how many visits were completed, "
                     "dates, plan of care",
-    "rehab_visit": "one physical therapy or chiropractic visit, including a visit-number line",
+    "rehab_visit": "one physical therapy or chiropractic visit, including a visit-number line and "
+                   "the initial evaluation",
     "rehab_discharge_summary": "a PT or chiropractic discharge summary (this note is one, or one is "
                                "referred to as received)",
-    "adl_interference": "a daily activity the pain prevents or limits",
+    "adl_interference": "a daily activity the pain prevents or limits, including sleep",
     "activity_modification": "an activity the patient changed or stopped because of the pain",
     "red_flag": "a neurological or other warning finding: bladder or bowel symptoms, saddle "
                 "anesthesia, cauda equina, weakness with a grade, sensory loss, reflex changes, "
@@ -63,13 +66,12 @@ Rules:
 - Every fact needs a "quote" copied character for character from the note: same spelling (keep the
   note's typos and abbreviations), same punctuation, same capitals. Keep quotes short: the smallest
   span that states the fact, usually one clause or line. Never join text from two places.
-- Report negated findings too, with present=false ("denies saddle anesthesia" -> red_flag, present
-  false). A family member's condition is subject="family". A past, resolved problem is
+- Report negated findings too, with present=false: a warning sign the patient denies or the exam
+  finds absent is still a red_flag, with present false. A family member's condition is subject="family". A past, resolved problem is
   temporality="historical".
-- A plan is not treatment that happened. A referral, recommendation, order, conditional or
-  intention ("refer to PT", "consider chiropractic", "if not improving consider PT", "will start
-  gabapentin", "may try a muscle relaxant", "plan of care 2x/wk x 6 wks") is temporality="planned".
-  Never report a plan as a completed course, a visit or a medication trial with temporality
+- A plan is not treatment that happened. A referral, a recommendation, an order, a treatment that
+  depends on a condition, an intention for the future and a proposed schedule of therapy sessions
+  are temporality="planned". Never report a plan as a completed course, a visit or a medication trial with temporality
   "current".
 - A medication prescribed, started, added or sent to the pharmacy at this visit is a
   medication_trial with temporality "current", even though the patient has not taken it yet. Only a
@@ -85,6 +87,10 @@ Rules:
 - rehab_discharge_summary is only for a note that calls itself a discharge or discharge summary, or
   says the patient was discharged from PT or chiropractic care, or says such a summary was received.
   The last scheduled visit or the end of a plan of care alone is a rehab_visit or rehab_course.
+- A PT or chiropractic initial evaluation is also a rehab_visit (the first visit of the course),
+  besides any evaluation fact it supports.
+- Sleep the pain disturbs (waking from pain, unable to sleep, unable to lie in a position) is an
+  adl_interference fact, not a red_flag.
 - If the note gives two different values for the same thing, report both as separate facts.
 - Never infer what the note does not say. No fact is better than a guessed one.
 - Leave a value field null when the note does not state it.

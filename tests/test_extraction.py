@@ -256,3 +256,14 @@ def test_cache_and_budget(tmp_path):
     assert (cp.real_calls, cp.cache_hits) == (1, 1)
     with pytest.raises(run.BudgetExceeded):
         c.generate_json("s", "another prompt", {"type": "object"})
+
+
+def test_prompt_quotes_no_example_wording():
+    """Prompt fixes are general rules (design doc s10): the system prompt quotes only field names
+    and enum values, never example note wording that could match a dev note."""
+    allowed = set(note_llm.SCHEMA["properties"]["facts"]["items"]["properties"])
+    for f in ("subject", "temporality", "response", "side"):
+        allowed |= {v for v in note_llm.SCHEMA["properties"]["facts"]["items"]["properties"][f]
+                    ["enum"] if v}
+    quoted = re.findall(r'"([^"]{2,})"', note_llm.SYSTEM)
+    assert set(quoted) <= allowed, set(quoted) - allowed
