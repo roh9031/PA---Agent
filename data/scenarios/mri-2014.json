@@ -1,0 +1,93 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2014,
+  "description": "C1 span-vs-duration denial: 8 weeks of axial and radicular LBP, but all conservative treatment (ibuprofen and a 4-visit PT course) falls in the last 3 weeks, a 21-day span.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72149",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 56,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 50,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot climb the stairs to her bedroom without stopping"
+    ],
+    "activity_modification": [
+      "stopped her water aerobics class"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 50
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 21
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 21,
+      "end_days_before_request": 0,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        19,
+        14,
+        9,
+        4
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2011",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2011,
+  "description": "C1 failed-to-improve denial: 9 weeks of axial LBP that is improving on naproxen and a completed PT course (pain 7 to 4); every other Pathway 1 element met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 63,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "improving",
+    "pain_scores": [
+      {
+        "days_before_request": 60,
+        "score": 7
+      },
+      {
+        "days_before_request": 30,
+        "score": 5
+      },
+      {
+        "days_before_request": 4,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "cannot load boxes at his warehouse job"
+    ],
+    "activity_modification": [
+      "moved to lighter duties at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        50,
+        43,
+        36,
+        29,
+        22
+      ],
+      "discharge_summary": true,
+      "outcome": "partial"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

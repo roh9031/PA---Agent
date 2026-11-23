@@ -1,0 +1,97 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2012",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2012,
+  "description": "C1 ineligible-evaluator denial: every evaluation is by physiatry, which criterion 1(b) does not list; 11 weeks of radicular LBP with PT and medication otherwise meeting Pathway 1.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "physiatry"
+  },
+  "episode": {
+    "onset_days_before_request": 77,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 70,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot stand long enough to finish a nursing shift"
+    ],
+    "activity_modification": [
+      "stopped hiking on weekends"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "physiatry",
+      "days_before_request": 70
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 70,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 7,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        62,
+        55,
+        48,
+        41,
+        34,
+        27
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
