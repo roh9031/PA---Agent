@@ -1,0 +1,89 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2007,
+  "description": "C1 chiropractic threshold: exactly 3 chiropractic visits with a discharge summary after 10 weeks of axial LBP; everything else in Pathway 1 met, an MD in pain management orders.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "boundary:rehab_visits_3",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pain_management"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 65,
+        "score": 5
+      },
+      {
+        "days_before_request": 9,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot mow the lawn"
+    ],
+    "activity_modification": [
+      "gave up his weekly golf round"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 65
+    },
+    {
+      "specialty": "pain_management",
+      "days_before_request": 9
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 65,
+      "end_days_before_request": 15,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        45,
+        38,
+        31
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
