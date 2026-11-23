@@ -2,7 +2,7 @@
   "schema_version": "2.0",
   "case_id": "mri-2003",
   "use_case": "mri_lumbar",
-  "split": "dev",
+  "split": "test",
   "seed": 2003,
   "description": "C1 treatment-span boundary, at the line: conservative treatment spans exactly 42 days (naproxen from day 60 to day 18, PT inside it) after 80 days of axial LBP; everything else in Pathway 1 met (pair: mri-2004, 41 days).",
   "tags": [
