@@ -1,0 +1,2839 @@
+{
+  "patient_id": "Patient/98dc137c-5942-9e28-5795-477d2cd5ab17",
+  "order_date": "2026-07-12",
+  "facts": [
+    {
+      "fact_id": "F1",
+      "type": "vital",
+      "value": {
+        "date": "2025-04-03",
+        "number": 81.7,
+        "unit": "kg",
+        "test": "body weight"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/98dc137c-5942-9e28-f13c-34194388d2b9",
+        "path": "valueQuantity"
+      },
+      "quote": "body weight 81.7 kg on 2025-04-03"
+    },
+    {
+      "fact_id": "F2",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-04-09",
+        "number": 0,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/98dc137c-5942-9e28-a52d-5848f82b3e66",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 0 /10 on 2026-04-09"
+    },
+    {
+      "fact_id": "F3",
+      "type": "vital",
+      "value": {
+        "date": "2026-04-09",
+        "number": 75.4,
+        "unit": "kg",
+        "test": "body weight"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/98dc137c-5942-9e28-6fb6-12d4b57961d5",
+        "path": "valueQuantity"
+      },
+      "quote": "body weight 75.4 kg on 2026-04-09"
+    },
+    {
+      "fact_id": "F4",
+      "type": "vital",
+      "value": {
+        "date": "2026-06-12",
+        "number": 37.727,
+        "unit": "Cel",
+        "test": "temperature"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/98dc137c-5942-9e28-9e02-112ec01802d1",
+        "path": "valueQuantity"
+      },
+      "quote": "temperature 37.727 Cel on 2026-06-12"
+    },
+    {
+      "fact_id": "F5",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-03-22",
+        "number": 5,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/ca254a6d-c16e-56e1-a10b-5f3ecaf6f650",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 5 /10 on 2026-03-22"
+    },
+    {
+      "fact_id": "F6",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-05-31",
+        "number": 6,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/7da61ed3-2946-5452-b363-b26ce8836932",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 6 /10 on 2026-05-31"
+    },
+    {
+      "fact_id": "F7",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-07-12",
+        "number": 8,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/e96f2122-02b2-5975-b67e-94ca6e7aff12",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 8 /10 on 2026-07-12"
+    },
+    {
+      "fact_id": "F8",
+      "type": "rehab_visit",
+      "value": {
+        "date": "2026-04-06",
+        "text": "physical therapy visit (Physical therapy evaluation: moderate complexity, requiring )",
+        "therapy": "physical therapy",
+        "credential": "PT",
+        "specialty": "Physical therapy"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Procedure/360f714b-e723-5699-ae12-7f5e4b9885d9",
+        "path": "code"
+      },
+      "quote": "physical therapy visit (Physical therapy evaluation: moderate complexity, requiring ) on 2026-04-06 (PT, Physical therapy)"
+    },
+    {
+      "fact_id": "F9",
+      "type": "rehab_visit",
+      "value": {
+        "date": "2026-04-13",
+        "text": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the)",
+        "therapy": "physical therapy",
+        "credential": "PT",
+        "specialty": "Physical therapy"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Procedure/340b0bca-603d-5ca5-a9c7-074535aa08a9",
+        "path": "code"
+      },
+      "quote": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the) on 2026-04-13 (PT, Physical therapy)"
+    },
+    {
+      "fact_id": "F10",
+      "type": "rehab_visit",
+      "value": {
+        "date": "2026-04-20",
+        "text": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the)",
+        "therapy": "physical therapy",
+        "credential": "PT",
+        "specialty": "Physical therapy"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Procedure/d9cd4290-4d55-59f3-98cd-f9cc888cb631",
+        "path": "code"
+      },
+      "quote": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the) on 2026-04-20 (PT, Physical therapy)"
+    },
+    {
+      "fact_id": "F11",
+      "type": "rehab_visit",
+      "value": {
+        "date": "2026-04-27",
+        "text": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the)",
+        "therapy": "physical therapy",
+        "credential": "PT",
+        "specialty": "Physical therapy"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Procedure/63f4e93a-12c4-58d8-89a3-26234b1f09d8",
+        "path": "code"
+      },
+      "quote": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the) on 2026-04-27 (PT, Physical therapy)"
+    },
+    {
+      "fact_id": "F12",
+      "type": "rehab_visit",
+      "value": {
+        "date": "2026-05-04",
+        "text": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the)",
+        "therapy": "physical therapy",
+        "credential": "PT",
+        "specialty": "Physical therapy"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Procedure/2348fc9f-294f-5081-a997-ee7bf266aeda",
+        "path": "code"
+      },
+      "quote": "physical therapy visit (Therapeutic procedure, 1 or more areas, each 15 minutes; the) on 2026-05-04 (PT, Physical therapy)"
+    },
+    {
+      "fact_id": "F13",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-04-09",
+        "text": "General examination of patient (procedure)",
+        "encounter_class": "AMB",
+        "credential": "",
+        "specialty": "",
+        "practitioner": ""
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/98dc137c-5942-9e28-a936-12882978b5e1",
+        "path": "serviceType"
+      },
+      "quote": "General examination of patient (procedure) on 2026-04-09"
+    },
+    {
+      "fact_id": "F14",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-04-23",
+        "text": "Encounter for check up (procedure)",
+        "encounter_class": "AMB",
+        "credential": "",
+        "specialty": "",
+        "practitioner": ""
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/98dc137c-5942-9e28-8423-5141be6a3562",
+        "path": "serviceType"
+      },
+      "quote": "Encounter for check up (procedure) on 2026-04-23"
+    },
+    {
+      "fact_id": "F15",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-06-12",
+        "text": "Encounter for symptom (procedure)",
+        "encounter_class": "AMB",
+        "credential": "",
+        "specialty": "",
+        "practitioner": ""
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/98dc137c-5942-9e28-3dd1-bbf369d6afec",
+        "path": "serviceType"
+      },
+      "quote": "Encounter for symptom (procedure) on 2026-06-12"
+    },
+    {
+      "fact_id": "F16",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-03-22",
+        "text": "Primary care",
+        "encounter_class": "AMB",
+        "credential": "DO",
+        "specialty": "Primary care",
+        "practitioner": "Dr. Gregory Lindahl"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/b87f2db3-9d86-582d-a46e-9116443ed5e6",
+        "path": "serviceType"
+      },
+      "quote": "Primary care on 2026-03-22 (DO, Primary care)"
+    },
+    {
+      "fact_id": "F17",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-07-12",
+        "text": "Primary care",
+        "encounter_class": "AMB",
+        "credential": "DO",
+        "specialty": "Primary care",
+        "practitioner": "Dr. Gregory Lindahl"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/9090e3da-05ba-53c4-ab8a-020adb993cb3",
+        "path": "serviceType"
+      },
+      "quote": "Primary care on 2026-07-12 (DO, Primary care)"
+    },
+    {
+      "fact_id": "F18",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-05-31",
+        "text": "Primary care (telephone follow-up)",
+        "encounter_class": "VR",
+        "credential": "DO",
+        "specialty": "Primary care",
+        "practitioner": "Dr. Gregory Lindahl"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/aeb2f9db-e5ef-5421-b8e4-aebfc38aefb2",
+        "path": "serviceType"
+      },
+      "quote": "Primary care (telephone follow-up) on 2026-05-31 (DO, Primary care)"
+    },
+    {
+      "fact_id": "F19",
+      "type": "symptom_onset",
+      "value": {
+        "date": "2026-03-17",
+        "text": "Low back pain",
+        "status": "Active",
+        "abated": null,
+        "codes": [
+          "279039007",
+          "M54.50"
+        ],
+        "subject": "patient",
+        "temporality": "current"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Condition/36894cb4-5653-53a2-a4ff-2778c0d87714",
+        "path": "onsetDateTime"
+      },
+      "quote": "Low back pain (Active), onset 2026-03-17"
+    },
+    {
+      "fact_id": "F20",
+      "type": "symptom_onset",
+      "value": {
+        "date": "2026-03-17",
+        "text": "Lumbar radiculopathy, right",
+        "status": "Active",
+        "abated": null,
+        "codes": [
+          "M54.16"
+        ],
+        "subject": "patient",
+        "temporality": "current"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Condition/06e0e5a9-878b-5870-b86d-e3be87812f67",
+        "path": "onsetDateTime"
+      },
+      "quote": "Lumbar radiculopathy, right (Active), onset 2026-03-17"
+    },
+    {
+      "fact_id": "F21",
+      "type": "medication_trial",
+      "value": {
+        "date": "2026-04-23",
+        "drug": "",
+        "sig": null,
+        "status": "completed",
+        "end": null,
+        "patient_reported": false,
+        "credential": "",
+        "specialty": "",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/98dc137c-5942-9e28-6917-342845555851",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": ", completed, from 2026-04-23"
+    },
+    {
+      "fact_id": "F22",
+      "type": "medication_trial",
+      "value": {
+        "date": "2026-03-22",
+        "drug": "meloxicam 15 MG Oral Tablet",
+        "sig": "PO daily",
+        "status": "completed",
+        "end": "2026-05-16",
+        "patient_reported": false,
+        "credential": "DO",
+        "specialty": "Primary care",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/ecb2b1d6-9231-5f99-905f-7439285e88e3",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": "meloxicam 15 MG Oral Tablet PO daily, completed, from 2026-03-22 to 2026-05-16"
+    },
+    {
+      "fact_id": "F23",
+      "type": "medication_trial",
+      "value": {
+        "date": "2026-05-16",
+        "drug": "gabapentin 300 MG Oral Capsule",
+        "sig": "PO TID",
+        "status": "completed",
+        "end": "2026-07-10",
+        "patient_reported": false,
+        "credential": "DO",
+        "specialty": "Primary care",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/2e82f97d-b91e-5017-8cd5-7256ae7affc1",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": "gabapentin 300 MG Oral Capsule PO TID, completed, from 2026-05-16 to 2026-07-10"
+    },
+    {
+      "fact_id": "F24",
+      "type": "order",
+      "value": {
+        "date": "2026-07-12",
+        "cpt": "72148",
+        "reason_codes": [],
+        "credential": "DO",
+        "specialty": "Primary care"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "ServiceRequest/7f58a16d-e943-5d29-aafc-9bbc67880083",
+        "path": "code"
+      },
+      "quote": "order CPT 72148 on 2026-07-12 by DO, Primary care"
+    },
+    {
+      "fact_id": "F25",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain onset",
+        "date": "2026-03-17",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 107,
+        "char_end": 137
+      },
+      "quote": "LBP started 03/17/26, x5 days."
+    },
+    {
+      "fact_id": "F26",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 138,
+        "char_end": 180
+      },
+      "quote": "Pain low back w/ radiation down the R leg."
+    },
+    {
+      "fact_id": "F27",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain score",
+        "number": 5,
+        "unit": "/10",
+        "date": "2026-03-22",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 181,
+        "char_end": 192
+      },
+      "quote": "5/10 today."
+    },
+    {
+      "fact_id": "F28",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Unable to stand long enough to cook",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 193,
+        "char_end": 245
+      },
+      "quote": "Can't stand at the stove long enough to cook dinner."
+    },
+    {
+      "fact_id": "F29",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Reduced work hours; stopped gardening",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 246,
+        "char_end": 305
+      },
+      "quote": "Has cut back to part-time hours at work, stopped gardening."
+    },
+    {
+      "fact_id": "F30",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Fever denied",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 413,
+        "char_end": 421
+      },
+      "quote": "no fever"
+    },
+    {
+      "fact_id": "F31",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Weight loss denied",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 423,
+        "char_end": 433
+      },
+      "quote": "no wt loss"
+    },
+    {
+      "fact_id": "F32",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Bladder/bowel symptoms denied",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 435,
+        "char_end": 444
+      },
+      "quote": "no B/B sx"
+    },
+    {
+      "fact_id": "F33",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Numbness/tingling denied",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 446,
+        "char_end": 466
+      },
+      "quote": "no numbness/tingling"
+    },
+    {
+      "fact_id": "F34",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Leg weakness denied",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 468,
+        "char_end": 483
+      },
+      "quote": "no leg weakness"
+    },
+    {
+      "fact_id": "F35",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lumbar paraspinal tenderness, right greater than left",
+        "side": "right",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 497,
+        "char_end": 523
+      },
+      "quote": "Lumbar paraspinal TTP R>L."
+    },
+    {
+      "fact_id": "F36",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Painful lumbar flexion",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 524,
+        "char_end": 540
+      },
+      "quote": "Flexion painful."
+    },
+    {
+      "fact_id": "F37",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise positive on right",
+        "side": "right",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 541,
+        "char_end": 549
+      },
+      "quote": "SLR + R."
+    },
+    {
+      "fact_id": "F38",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Bilateral lower extremity strength 5/5",
+        "number": 5,
+        "unit": "/5",
+        "side": "bilateral",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 550,
+        "char_end": 571
+      },
+      "quote": "Strength 5/5 bilat LE"
+    },
+    {
+      "fact_id": "F39",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Deep tendon reflexes 2+ symmetric",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 573,
+        "char_end": 589
+      },
+      "quote": "DTR 2+ symmetric"
+    },
+    {
+      "fact_id": "F40",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 591,
+        "char_end": 607
+      },
+      "quote": "sensation intact"
+    },
+    {
+      "fact_id": "F41",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gait normal",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 609,
+        "char_end": 620
+      },
+      "quote": "gait normal"
+    },
+    {
+      "fact_id": "F42",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Primary care office visit",
+        "date": "2026-03-22",
+        "specialty": "Primary care",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 36,
+        "char_end": 61
+      },
+      "quote": "03/22/26   G. Lindahl, DO"
+    },
+    {
+      "fact_id": "F43",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Meloxicam started",
+        "number": 15,
+        "unit": "mg",
+        "date": "2026-03-22",
+        "drug": "meloxicam",
+        "date_of_note": "2026-03-22"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "char_start": 654,
+        "char_end": 683
+      },
+      "quote": "meloxicam 15 mg PO daily, new"
+    },
+    {
+      "fact_id": "F44",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Onset 03/17/26, ~3 wks.",
+        "date": "2026-03-17",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 114,
+        "char_end": 137
+      },
+      "quote": "Onset 03/17/26, ~3 wks."
+    },
+    {
+      "fact_id": "F45",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 138,
+        "char_end": 176
+      },
+      "quote": "Low back pain that travels down R leg."
+    },
+    {
+      "fact_id": "F46",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Meloxicam since PCP visit 03/22/26",
+        "date": "2026-03-22",
+        "drug": "meloxicam",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 177,
+        "char_end": 215
+      },
+      "quote": "On meloxicam since PCP visit 03/22/26."
+    },
+    {
+      "fact_id": "F47",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Cannot stand long enough to cook dinner",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 216,
+        "char_end": 255
+      },
+      "quote": "Can't stand long enough to cook dinner."
+    },
+    {
+      "fact_id": "F48",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Working part-time hours because of back",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 256,
+        "char_end": 300
+      },
+      "quote": "Working part-time hours now because of back."
+    },
+    {
+      "fact_id": "F49",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Stopped gardening",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 301,
+        "char_end": 319
+      },
+      "quote": "Stopped gardening."
+    },
+    {
+      "fact_id": "F50",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Tenderness right lumbar paraspinals",
+        "side": "right",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 323,
+        "char_end": 348
+      },
+      "quote": "TTP R lumbar paraspinals."
+    },
+    {
+      "fact_id": "F51",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lumbar flexion limited, reproduces right leg symptoms",
+        "side": "right",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 349,
+        "char_end": 390
+      },
+      "quote": "Lumbar flex limited, reproduces R leg sx."
+    },
+    {
+      "fact_id": "F52",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise right positive",
+        "side": "right",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 391,
+        "char_end": 399
+      },
+      "quote": "SLR R +."
+    },
+    {
+      "fact_id": "F53",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Manual muscle testing 5/5 bilateral lower extremities",
+        "side": "bilateral",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 400,
+        "char_end": 417
+      },
+      "quote": "MMT 5/5 bilat LE."
+    },
+    {
+      "fact_id": "F54",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact, DTRs 2+ equal",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 418,
+        "char_end": 446
+      },
+      "quote": "Sensation intact, DTRs 2+ =."
+    },
+    {
+      "fact_id": "F55",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gait within normal limits",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 447,
+        "char_end": 456
+      },
+      "quote": "Gait WNL."
+    },
+    {
+      "fact_id": "F56",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PT initial evaluation",
+        "date": "2026-04-06",
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 0,
+        "char_end": 26
+      },
+      "quote": "PT Initial Eval - 04/06/26"
+    },
+    {
+      "fact_id": "F57",
+      "type": "rehab_visit",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Visit 1 initial eval",
+        "date": "2026-04-06",
+        "count": 1,
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 40,
+        "char_end": 62
+      },
+      "quote": "Visit 1 (initial eval)"
+    },
+    {
+      "fact_id": "F58",
+      "type": "rehab_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "planned",
+        "text": "PT 1x/week x5 visits",
+        "count": 5,
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-06"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "char_start": 641,
+        "char_end": 657
+      },
+      "quote": "1x/wk x5 visits."
+    },
+    {
+      "fact_id": "F59",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Onset 03/17/26, ~5 wks.",
+        "date": "2026-03-17",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 118,
+        "char_end": 141
+      },
+      "quote": "Onset 03/17/26, ~5 wks."
+    },
+    {
+      "fact_id": "F60",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 142,
+        "char_end": 180
+      },
+      "quote": "Low back pain that travels down R leg."
+    },
+    {
+      "fact_id": "F61",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PT visit 3",
+        "date": "2026-04-20",
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 38,
+        "char_end": 66
+      },
+      "quote": "Visit 3 (POC began 04/06/26)"
+    },
+    {
+      "fact_id": "F62",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Meloxicam since 03/22/26",
+        "date": "2026-03-22",
+        "drug": "meloxicam",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 181,
+        "char_end": 219
+      },
+      "quote": "On meloxicam since PCP visit 03/22/26."
+    },
+    {
+      "fact_id": "F63",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Cannot stand long enough to cook dinner",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 220,
+        "char_end": 259
+      },
+      "quote": "Can't stand long enough to cook dinner."
+    },
+    {
+      "fact_id": "F64",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Reduced to part-time work",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 260,
+        "char_end": 304
+      },
+      "quote": "Working part-time hours now because of back."
+    },
+    {
+      "fact_id": "F65",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Stopped gardening",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 305,
+        "char_end": 323
+      },
+      "quote": "Stopped gardening."
+    },
+    {
+      "fact_id": "F66",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Tenderness right lumbar paraspinals",
+        "side": "right",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 359,
+        "char_end": 384
+      },
+      "quote": "TTP R lumbar paraspinals."
+    },
+    {
+      "fact_id": "F67",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lumbar flexion limited, reproduces right leg symptoms",
+        "side": "right",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 385,
+        "char_end": 426
+      },
+      "quote": "Lumbar flex limited, reproduces R leg sx."
+    },
+    {
+      "fact_id": "F68",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise right positive",
+        "side": "right",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 427,
+        "char_end": 435
+      },
+      "quote": "SLR R +."
+    },
+    {
+      "fact_id": "F69",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Manual muscle testing 5/5 bilateral lower extremities",
+        "side": "bilateral",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 436,
+        "char_end": 453
+      },
+      "quote": "MMT 5/5 bilat LE."
+    },
+    {
+      "fact_id": "F70",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact, DTRs 2+ equal",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 454,
+        "char_end": 482
+      },
+      "quote": "Sensation intact, DTRs 2+ =."
+    },
+    {
+      "fact_id": "F71",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gait WNL",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 483,
+        "char_end": 492
+      },
+      "quote": "Gait WNL."
+    },
+    {
+      "fact_id": "F72",
+      "type": "rehab_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Plan of care began 04/06/26",
+        "date": "2026-04-06",
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 47,
+        "char_end": 65
+      },
+      "quote": "POC began 04/06/26"
+    },
+    {
+      "fact_id": "F73",
+      "type": "rehab_visit",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PT visit 3",
+        "date": "2026-04-20",
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-04-20"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "char_start": 38,
+        "char_end": 66
+      },
+      "quote": "Visit 3 (POC began 04/06/26)"
+    },
+    {
+      "fact_id": "F74",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Onset 03/17/26, ~7 wks.",
+        "date": "03/17/26",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 118,
+        "char_end": 141
+      },
+      "quote": "Onset 03/17/26, ~7 wks."
+    },
+    {
+      "fact_id": "F75",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 142,
+        "char_end": 180
+      },
+      "quote": "Low back pain that travels down R leg."
+    },
+    {
+      "fact_id": "F76",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Meloxicam since PCP visit 03/22/26",
+        "date": "03/22/26",
+        "drug": "meloxicam",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 181,
+        "char_end": 219
+      },
+      "quote": "On meloxicam since PCP visit 03/22/26."
+    },
+    {
+      "fact_id": "F77",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Cannot stand long enough to cook dinner",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 220,
+        "char_end": 259
+      },
+      "quote": "Can't stand long enough to cook dinner."
+    },
+    {
+      "fact_id": "F78",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Reduced to part-time work",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 260,
+        "char_end": 304
+      },
+      "quote": "Working part-time hours now because of back."
+    },
+    {
+      "fact_id": "F79",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Stopped gardening",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 305,
+        "char_end": 323
+      },
+      "quote": "Stopped gardening."
+    },
+    {
+      "fact_id": "F80",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Leg pain worsening, no relief from PT",
+        "side": "right",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 356,
+        "char_end": 408
+      },
+      "quote": "States leg pain is getting worse, no relief from PT."
+    },
+    {
+      "fact_id": "F81",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Tenderness right lumbar paraspinals",
+        "side": "right",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 412,
+        "char_end": 437
+      },
+      "quote": "TTP R lumbar paraspinals."
+    },
+    {
+      "fact_id": "F82",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lumbar flexion limited, reproduces right leg symptoms",
+        "side": "right",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 438,
+        "char_end": 479
+      },
+      "quote": "Lumbar flex limited, reproduces R leg sx."
+    },
+    {
+      "fact_id": "F83",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise right positive",
+        "side": "right",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 480,
+        "char_end": 488
+      },
+      "quote": "SLR R +."
+    },
+    {
+      "fact_id": "F84",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Manual muscle testing 5/5 bilateral lower extremities",
+        "side": "bilateral",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 489,
+        "char_end": 506
+      },
+      "quote": "MMT 5/5 bilat LE."
+    },
+    {
+      "fact_id": "F85",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact, DTRs 2+ =",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 507,
+        "char_end": 535
+      },
+      "quote": "Sensation intact, DTRs 2+ =."
+    },
+    {
+      "fact_id": "F86",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gait WNL",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 536,
+        "char_end": 545
+      },
+      "quote": "Gait WNL."
+    },
+    {
+      "fact_id": "F87",
+      "type": "rehab_visit",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PT visit 5",
+        "date": "05/04/26",
+        "count": 5,
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 38,
+        "char_end": 66
+      },
+      "quote": "Visit 5 (POC began 04/06/26)"
+    },
+    {
+      "fact_id": "F88",
+      "type": "rehab_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "POC began 04/06/26",
+        "date": "04/06/26",
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 47,
+        "char_end": 65
+      },
+      "quote": "POC began 04/06/26"
+    },
+    {
+      "fact_id": "F89",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Symptoms not responding to PT, functional goals not met",
+        "date_of_note": "2026-05-04"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "char_start": 702,
+        "char_end": 752
+      },
+      "quote": "Sx not responding to PT, functional goals not met."
+    },
+    {
+      "fact_id": "F90",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain 6/10",
+        "number": 6,
+        "unit": "/10",
+        "date": "2026-05-31",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 93,
+        "char_end": 108
+      },
+      "quote": "pain 6/10 today"
+    },
+    {
+      "fact_id": "F91",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 110,
+        "char_end": 136
+      },
+      "quote": "still going down the R leg"
+    },
+    {
+      "fact_id": "F92",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Worsening",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 110,
+        "char_end": 154
+      },
+      "quote": "still going down the R leg and getting worse"
+    },
+    {
+      "fact_id": "F93",
+      "type": "rehab_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "PT course completed",
+        "count": 5,
+        "specialty": "physical therapy",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 156,
+        "char_end": 205
+      },
+      "quote": "Done w/ PT, 5 visits 04/06/26-05/04/26, no relief"
+    },
+    {
+      "fact_id": "F94",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Meloxicam",
+        "date": "2026-03-22 to 2026-05-16",
+        "drug": "Meloxicam",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 207,
+        "char_end": 234
+      },
+      "quote": "Meloxicam 03/22/26-05/16/26"
+    },
+    {
+      "fact_id": "F95",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "No relief, stopped",
+        "drug": "Meloxicam",
+        "response": "no_relief",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 207,
+        "char_end": 254
+      },
+      "quote": "Meloxicam 03/22/26-05/16/26, no relief, stopped"
+    },
+    {
+      "fact_id": "F96",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gabapentin 300 mg PO TID",
+        "date": "2026-05-16",
+        "drug": "gabapentin",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 256,
+        "char_end": 312
+      },
+      "quote": "Switched to gabapentin 300 mg PO TID 05/16/26, taking it"
+    },
+    {
+      "fact_id": "F97",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PCP telephone follow-up",
+        "date": "2026-05-31",
+        "specialty": "primary care",
+        "date_of_note": "2026-05-31"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "char_start": 20,
+        "char_end": 51
+      },
+      "quote": "05/31/26 14:00   G. Lindahl, DO"
+    },
+    {
+      "fact_id": "F98",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain onset",
+        "date": "2026-03-17",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 107,
+        "char_end": 127
+      },
+      "quote": "LBP started 03/17/26"
+    },
+    {
+      "fact_id": "F99",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Duration of pain",
+        "number": 17,
+        "unit": "weeks",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 129,
+        "char_end": 140
+      },
+      "quote": "~17 wks now"
+    },
+    {
+      "fact_id": "F100",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Worsening over time",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 236,
+        "char_end": 251
+      },
+      "quote": "worse over time"
+    },
+    {
+      "fact_id": "F101",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Worsening despite treatment",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 919,
+        "char_end": 961
+      },
+      "quote": "worsening despite NSAID, gabapentin and PT"
+    },
+    {
+      "fact_id": "F102",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain radiating down right leg",
+        "side": "right",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 142,
+        "char_end": 184
+      },
+      "quote": "Pain low back w/ radiation down the R leg."
+    },
+    {
+      "fact_id": "F103",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain score today",
+        "number": 8,
+        "unit": "0-10",
+        "date": "2026-07-12",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 185,
+        "char_end": 195
+      },
+      "quote": "8/10 today"
+    },
+    {
+      "fact_id": "F104",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Pain score at first PCP visit",
+        "number": 5,
+        "unit": "0-10",
+        "date": "2026-03-22",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 197,
+        "char_end": 233
+      },
+      "quote": "was 5/10 at first PCP visit 03/22/26"
+    },
+    {
+      "fact_id": "F105",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "First PCP visit",
+        "date": "2026-03-22",
+        "specialty": "Primary care",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 209,
+        "char_end": 233
+      },
+      "quote": "first PCP visit 03/22/26"
+    },
+    {
+      "fact_id": "F106",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "PCP office visit",
+        "date": "2026-07-12",
+        "specialty": "Primary care",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 36,
+        "char_end": 61
+      },
+      "quote": "07/12/26   G. Lindahl, DO"
+    },
+    {
+      "fact_id": "F107",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Meloxicam daily",
+        "number": 15,
+        "unit": "mg PO daily",
+        "date": "2026-03-22 to 2026-05-16",
+        "drug": "meloxicam",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 378,
+        "char_end": 420
+      },
+      "quote": "meloxicam 15 mg PO daily 03/22/26-05/16/26"
+    },
+    {
+      "fact_id": "F108",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "No relief",
+        "drug": "meloxicam",
+        "response": "no_relief",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 422,
+        "char_end": 431
+      },
+      "quote": "no relief"
+    },
+    {
+      "fact_id": "F109",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Gabapentin TID",
+        "number": 300,
+        "unit": "mg PO TID",
+        "date": "2026-05-16 to 2026-07-10",
+        "drug": "Gabapentin",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 433,
+        "char_end": 475
+      },
+      "quote": "Gabapentin 300 mg PO TID 05/16/26-07/10/26"
+    },
+    {
+      "fact_id": "F110",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Partial relief only, stopped",
+        "drug": "Gabapentin",
+        "response": "partial",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 477,
+        "char_end": 505
+      },
+      "quote": "partial relief only, stopped"
+    },
+    {
+      "fact_id": "F111",
+      "type": "rehab_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "PT course",
+        "date": "2026-04-06 to 2026-05-04",
+        "count": 5,
+        "specialty": "Physical therapy",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 507,
+        "char_end": 537
+      },
+      "quote": "PT x5 visits 04/06/26-05/04/26"
+    },
+    {
+      "fact_id": "F112",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "No relief",
+        "response": "no_relief",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 539,
+        "char_end": 548
+      },
+      "quote": "no relief"
+    },
+    {
+      "fact_id": "F113",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Unable to stand long enough to cook",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 253,
+        "char_end": 305
+      },
+      "quote": "Can't stand at the stove long enough to cook dinner."
+    },
+    {
+      "fact_id": "F114",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Reduced work hours",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 306,
+        "char_end": 345
+      },
+      "quote": "Has cut back to part-time hours at work"
+    },
+    {
+      "fact_id": "F115",
+      "type": "activity_modification",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Stopped gardening",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 347,
+        "char_end": 364
+      },
+      "quote": "stopped gardening"
+    },
+    {
+      "fact_id": "F116",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies fever",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 679,
+        "char_end": 687
+      },
+      "quote": "no fever"
+    },
+    {
+      "fact_id": "F117",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies weight loss",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 689,
+        "char_end": 699
+      },
+      "quote": "no wt loss"
+    },
+    {
+      "fact_id": "F118",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies bowel/bladder symptoms",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 701,
+        "char_end": 710
+      },
+      "quote": "no B/B sx"
+    },
+    {
+      "fact_id": "F119",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies numbness/tingling",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 712,
+        "char_end": 732
+      },
+      "quote": "no numbness/tingling"
+    },
+    {
+      "fact_id": "F120",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies leg weakness",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 734,
+        "char_end": 749
+      },
+      "quote": "no leg weakness"
+    },
+    {
+      "fact_id": "F121",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lumbar paraspinal tenderness, right greater than left",
+        "side": "right",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 763,
+        "char_end": 789
+      },
+      "quote": "Lumbar paraspinal TTP R>L."
+    },
+    {
+      "fact_id": "F122",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Painful lumbar flexion",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 790,
+        "char_end": 806
+      },
+      "quote": "Flexion painful."
+    },
+    {
+      "fact_id": "F123",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Positive straight-leg raise on right",
+        "side": "right",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 807,
+        "char_end": 815
+      },
+      "quote": "SLR + R."
+    },
+    {
+      "fact_id": "F124",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Normal bilateral lower extremity strength",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 816,
+        "char_end": 837
+      },
+      "quote": "Strength 5/5 bilat LE"
+    },
+    {
+      "fact_id": "F125",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Symmetric deep tendon reflexes",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 839,
+        "char_end": 855
+      },
+      "quote": "DTR 2+ symmetric"
+    },
+    {
+      "fact_id": "F126",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 857,
+        "char_end": 873
+      },
+      "quote": "sensation intact"
+    },
+    {
+      "fact_id": "F127",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Normal gait",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 875,
+        "char_end": 886
+      },
+      "quote": "gait normal"
+    },
+    {
+      "fact_id": "F128",
+      "type": "order",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "planned",
+        "text": "Lumbar spine MRI without contrast ordered",
+        "date_of_note": "2026-07-12"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "char_start": 964,
+        "char_end": 996
+      },
+      "quote": "MRI L-spine w/o contrast ordered"
+    }
+  ],
+  "coverage": [
+    {
+      "kind": "symptom_onset",
+      "status": "found",
+      "fact_ids": [
+        "F19",
+        "F20",
+        "F25",
+        "F44",
+        "F59",
+        "F74",
+        "F98",
+        "F99"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "symptom_course",
+      "status": "found",
+      "fact_ids": [
+        "F80",
+        "F89",
+        "F92",
+        "F100",
+        "F101"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "pain_character",
+      "status": "found",
+      "fact_ids": [
+        "F26",
+        "F45",
+        "F60",
+        "F75",
+        "F91",
+        "F102"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "pain_score",
+      "status": "found",
+      "fact_ids": [
+        "F2",
+        "F5",
+        "F6",
+        "F7",
+        "F27",
+        "F90",
+        "F103",
+        "F104"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "status": "found",
+      "fact_ids": [
+        "F13",
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F42",
+        "F56",
+        "F61",
+        "F97",
+        "F105",
+        "F106"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "medication_trial",
+      "status": "found",
+      "fact_ids": [
+        "F21",
+        "F22",
+        "F23",
+        "F43",
+        "F46",
+        "F62",
+        "F76",
+        "F94",
+        "F96",
+        "F107",
+        "F109"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "medication_response",
+      "status": "found",
+      "fact_ids": [
+        "F95",
+        "F108",
+        "F110",
+        "F112"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "rehab_course",
+      "status": "found",
+      "fact_ids": [
+        "F8",
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "F57",
+        "F72",
+        "F73",
+        "F87",
+        "F88",
+        "F93",
+        "F111"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "rehab_discharge_summary",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "adl_interference",
+      "status": "found",
+      "fact_ids": [
+        "F28",
+        "F47",
+        "F63",
+        "F77",
+        "F113"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "activity_modification",
+      "status": "found",
+      "fact_ids": [
+        "F29",
+        "F48",
+        "F49",
+        "F64",
+        "F65",
+        "F78",
+        "F79",
+        "F114",
+        "F115"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "red_flag",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "order",
+      "status": "found",
+      "fact_ids": [
+        "F24",
+        "F128"
+      ],
+      "searched": [
+        "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+        "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+        "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+        "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+        "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+        "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+        "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+        "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+        "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+        "structured resources"
+      ]
+    }
+  ],
+  "rejected": [],
+  "run": {
+    "extractor_version": "0.1",
+    "provider": "nvidia",
+    "model": "minimaxai/minimax-m3.1-flash",
+    "prompt_version": "extractor-5",
+    "prompt_sha256": "f4ed02f654929130ba5a3b5004e1912a1eb0a795ff2565fee5300183fc7e8bc8",
+    "calls": [
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1642,
+        "output_tokens": 2150,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1630,
+        "output_tokens": 1769,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1836,
+        "output_tokens": 5,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1645,
+        "output_tokens": 1840,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1767,
+        "output_tokens": 5,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1673,
+        "output_tokens": 1901,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1564,
+        "output_tokens": 1004,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1666,
+        "output_tokens": 5,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1749,
+        "output_tokens": 3566,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      }
+    ],
+    "notes_read": 9,
+    "notes_failed": [],
+    "notes_skipped": 26
+  }
+}

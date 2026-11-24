@@ -267,3 +267,40 @@ def test_prompt_quotes_no_example_wording():
                     ["enum"] if v}
     quoted = re.findall(r'"([^"]{2,})"', note_llm.SYSTEM)
     assert set(quoted) <= allowed, set(quoted) - allowed
+
+
+EXTRACTION_FIXTURES = ROOT / "tests" / "fixtures" / "extraction"
+
+
+def test_extraction_fixtures_are_valid_dev_output():
+    """Saved real extractor output for P3 / P6 to build against: schema-valid, dev cases only."""
+    files = sorted(EXTRACTION_FIXTURES.glob("mri-*.json"))
+    assert files, "no extraction fixtures"
+    validator = Draft202012Validator(SCHEMAS["extraction_result.schema.json"], registry=REGISTRY)
+    for p in files:
+        assert cases.split_of(p.stem) == "dev", p.name
+        result = json.loads(p.read_text(encoding="utf-8"))
+        errors = [e.message for e in validator.iter_errors(result)]
+        assert not errors, (p.name, errors[:3])
+
+
+def test_budgeted_run_saves_progress_after_every_call(tmp_path):
+    """A run stopped part-way (budget, memory, Ctrl-C) still shows what it spent."""
+    from agent.llm.client import OverloadedError
+    inner = FakeProvider([OverloadedError("529"), {"facts": []}])
+    progress = tmp_path / "run" / "progress.json"
+    cp = run.CachingProvider(inner, tmp_path / "cache", max_calls=5, progress=progress)
+    LLMClient("extractor", cp, "m", sleep=lambda s: None).generate_json("s", "p",
+                                                                        {"type": "object"})
+    saved = json.loads(progress.read_text(encoding="utf-8"))
+    assert saved["real_calls"] == 2 and saved["failed_calls"] == 1 and saved["max_calls"] == 5
+    assert "OverloadedError" in saved["errors"][0]
+
+
+@pytest.mark.skipif(not (cases.BUILT / "mri-0001.json").exists(),
+                    reason="needs the built bundle (gitignored local data)")
+def test_dry_run_writes_the_report_per_case(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "RUNS", tmp_path)
+    assert run.main(["mri-0001", "--dry-run"]) == 0
+    (report,) = tmp_path.glob("*/report.json")
+    assert [r["case"] for r in json.loads(report.read_text(encoding="utf-8"))] == ["mri-0001"]

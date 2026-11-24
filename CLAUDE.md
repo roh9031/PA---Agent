@@ -246,7 +246,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
   API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
   first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
-  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
+  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once; a 503 / 529 overload
+  waits 30 s doubling to 300 s), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
 - Note writer default: **`gemini-3.8-flash`** (free tier; Google publishes free-tier limits only in AI
@@ -305,7 +306,10 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   `schemas/extraction_result.schema.json` (facts + found / not_found coverage per required kind).
 - Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
   only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
-  `eval/runs/cache/`. Iterate on mri-0001 and mri-0104; all 16 dev cases only for a milestone.
+  `eval/runs/cache/`; `report.json` is saved after every case and `progress.json` after every
+  real call. Iterate on mri-0001 and mri-0104; all 16 dev cases only for a milestone. Prompt
+  fixes are general rules, never wording from dev notes (a test checks the prompt quotes no
+  examples). Real output for P3 / P6 to build against: `tests/fixtures/extraction/` (dev only).
 
 ## Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus

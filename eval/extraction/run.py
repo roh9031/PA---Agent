@@ -7,6 +7,9 @@
 Real calls go through the step's configured client (EXTRACTOR_PROVIDER / EXTRACTOR_MODEL, or
 --provider/--model) wrapped in an on-disk response cache (eval/runs/cache/, gitignored): re-running
 after a code-only change costs nothing. --max-calls aborts before the budget is overspent.
+Results are saved as the run goes (report.json after every finished case, progress.json after every
+real call), so a run stopped part-way still shows what it spent and finished; a rerun serves the
+finished notes from the cache.
 --dry-run answers every note with its own gold quotes (an oracle), to test the pipeline and the
 metrics at zero cost. Test-split cases are refused (cases.require_dev).
 """
@@ -38,12 +41,22 @@ class CachingProvider(llm.Provider):
     counts real calls against a budget."""
 
     def __init__(self, inner: llm.Provider, cache_dir: Path, max_calls: int | None,
-                 use_cache: bool = True):
+                 use_cache: bool = True, progress: Path | None = None):
         self.inner, self.cache_dir, self.max_calls, self.use_cache = (inner, cache_dir, max_calls,
                                                                       use_cache)
         self.name = inner.name
         self.real_calls = self.cache_hits = 0
         self.errors: list[str] = []  # failed real calls (each retry counts against the budget)
+        self.progress = progress  # rewritten after every real call, so a stopped run shows its spend
+
+    def _save_progress(self) -> None:
+        if self.progress is None:
+            return
+        self.progress.parent.mkdir(parents=True, exist_ok=True)
+        self.progress.write_text(json.dumps({
+            "real_calls": self.real_calls, "max_calls": self.max_calls,
+            "cache_hits": self.cache_hits, "failed_calls": len(self.errors),
+            "errors": self.errors}, indent=2) + "\n", encoding="utf-8")
 
     def complete(self, model, system, prompt, schema, *, temperature, max_tokens):
         key = hashlib.sha256(json.dumps([self.inner.name, model, system, prompt, schema,
@@ -60,9 +73,11 @@ class CachingProvider(llm.Provider):
                                        max_tokens=max_tokens)
         except llm.LLMError as e:
             self.errors.append(f"{type(e).__name__}: {str(e)[:200]}")
+            self._save_progress()
             raise
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(resp.__dict__), encoding="utf-8")
+        self._save_progress()
         return resp
 
 
@@ -120,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
             env["EXTRACTOR_MODEL"] = args.model
         base = llm.LLMClient.for_step("extractor", env=env, temperature=0, max_tokens=8192)
         base.provider = CachingProvider(base.provider, RUNS / "cache", args.max_calls,
-                                        not args.no_cache)
+                                        not args.no_cache, out_dir / "progress.json")
     try:
         for c in todo:
             if args.dry_run:
@@ -129,25 +144,11 @@ def main(argv: list[str] | None = None) -> int:
                 client = llm.LLMClient("extractor", base.provider, base.model,
                                        temperature=0, max_tokens=8192)
             reports.append(run_case(c, client))
+            save_report(out_dir, reports)  # a run stopped part-way keeps its finished cases
+            print_case(reports[-1])
     except BudgetExceeded as e:
         print(f"stopped: {e}; {len(reports)} case(s) finished", file=sys.stderr)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "report.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False) + "\n",
-                                         encoding="utf-8")
-    for r in reports:
-        s, run = r["score"], r["result"]["run"]
-        tokens = sum((c.get("input_tokens") or 0) + (c.get("output_tokens") or 0)
-                     for c in run["calls"])
-        print(f"{r['case']}: recall {s['matched']}/{s['gold_quotes']} ({s['recall']}), facts "
-              f"{s['fact_recall']} (never found: {', '.join(s['facts_never_found']) or 'none'}), quote "
-              f"validity {s['quote_validity']}, rejected {s['rejected_quotes']}, made-up "
-              f"{len(s['made_up'])}, contradictions {len(s['contradictions'])}, red flags typed "
-              f"as exam {len(s['findings_typed_as_exam'])}, review "
-              f"{len(s['unmatched_claims_for_review'])}, FHIR {s['fhir_recall']}, notes "
-              f"{run['notes_read']} read / {run['notes_skipped']} skipped / "
-              f"{len(run['notes_failed'])} failed, {len(run['calls'])} calls, {tokens} tokens")
-        for nf in run["notes_failed"]:
-            print(f"  note failed: {nf['doc_id']}: {nf['error']}")
+    save_report(out_dir, reports)
     if base is not None:
         print(f"real API calls {base.provider.real_calls}, cache hits {base.provider.cache_hits}; "
               f"report {out_dir / 'report.json'}")
@@ -156,6 +157,28 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"report {out_dir / 'report.json'}")
     return 0
+
+
+def save_report(out_dir: Path, reports: list[dict]) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "report.json").write_text(json.dumps(reports, indent=2, ensure_ascii=False) + "\n",
+                                         encoding="utf-8")
+
+
+def print_case(r: dict) -> None:
+    s, run = r["score"], r["result"]["run"]
+    tokens = sum((c.get("input_tokens") or 0) + (c.get("output_tokens") or 0) for c in run["calls"])
+    print(f"{r['case']}: recall {s['matched']}/{s['gold_quotes']} ({s['recall']}), facts "
+          f"{s['fact_recall']} (never found: {', '.join(s['facts_never_found']) or 'none'}), quote "
+          f"validity {s['quote_validity']}, rejected {s['rejected_quotes']}, made-up "
+          f"{len(s['made_up'])}, contradictions {len(s['contradictions'])}, red flags typed "
+          f"as exam {len(s['findings_typed_as_exam'])}, review "
+          f"{len(s['unmatched_claims_for_review'])}, FHIR {s['fhir_recall']}, notes "
+          f"{run['notes_read']} read / {run['notes_skipped']} skipped / "
+          f"{len(run['notes_failed'])} failed, {len(run['calls'])} calls, {tokens} tokens")
+    for nf in run["notes_failed"]:
+        print(f"  note failed: {nf['doc_id']}: {nf['error']}")
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":

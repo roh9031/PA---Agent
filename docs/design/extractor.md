@@ -361,6 +361,76 @@ would overstate how it does on the test split. Describe the clinical category in
 prescribed at this visit; a self-care measure; the end of a plan of care), and treat any example
 in the prompt as generic, not taken from a case.
 
+### Second milestone: all 16 dev cases (prompt `extractor-5`, 2026-11-24)
+
+Prompt 5 keeps prompt 4's rules, quotes no example wording at all (only field names and enum
+values; a test enforces it) and adds two general rules: a rehab initial evaluation is also a rehab
+visit; sleep the pain disturbs is a daily-activity limitation. Same model and matcher as the
+first milestone.
+
+| Case | Pathway / outcome | Gold quotes | Gold facts | Quote validity | Made-up | Contradictions | FHIR evidence |
+|---|---|---|---|---|---|---|---|
+| mri-0001 | C1 / APPROVED | 49/51 | 22/22 | 100% | 1 | 0 | none in spec |
+| mri-0002 | C1 / DENIED | 18/18 | 11/11 | 100% | 0 | 0 | none in spec |
+| mri-0003 | C1 / NEEDS_INFO | 55/57 | 22/22 | 100% | 0 | 0 | none in spec |
+| mri-0004 | C2 / APPROVED | 31/33 | 11/11 | 100% | 0 | 0 | none in spec |
+| mri-0005 | orderer gate / DENIED | 38/40 | 17/17 | 100% | 0 | 0 | none in spec |
+| mri-0006 | C2 / DENIED | 21/21 | 13/13 | 100% | 1 | 0 | none in spec |
+| mri-0007 | C1 / APPROVED | 53/55 | 25/25 | 100% | 0 | 0 | none in spec |
+| mri-0008 | C1 / NEEDS_INFO | 41/42 | 19/19 | 100% | 0 | 0 | none in spec |
+| mri-0101 | C3 / APPROVED | 36/37 | 16/17 | 100% | 1 | 0 | 2/2 |
+| mri-0102 | C4 / APPROVED | 33/33 | 16/16 | 100% | 0 | 0 | 2/2 |
+| mri-0103 | C5 / APPROVED | 24/31 | 14/15 | 100% | 1 | 1 | 1/1 |
+| mri-0104 | C6 / APPROVED | 43/45 | 19/19 | 100% | 0 | 0 | 3/3 |
+| mri-0105 | C7 / APPROVED | 31/32 | 15/15 | 100% | 0 | 0 | 1/1 |
+| mri-0106 | C8 / APPROVED | 27/30 | 14/14 | 100% | 0 | 0 | 1/1 |
+| mri-0107 | C9 / APPROVED | 30/34 | 16/16 | 100% | 0 | 0 | 2/2 |
+| mri-0108 | C10 / APPROVED | 30/34 | 16/16 | 100% | 1 | 0 | 1/1 |
+| **Total** | | **560/593 (94.4%)** | **266/268 (99.3%)** | **100%** (0 rejected) | **5** | **1** | **13/13** |
+
+**Compared with the first milestone (`extractor-3`, same matcher):**
+
+| | extractor-3 | extractor-5 |
+|---|---|---|
+| Gold quotes | 559/593 (94.3%) | 560/593 (94.4%) |
+| Gold facts | 263/268 | 266/268 |
+| Quote validity | 99.9% (1 rejected) | 100% (0 rejected) |
+| Made-up candidates | 7 (3 real kind errors) | 5 (1 real kind error) |
+| Contradictions | 9 | 1 |
+| FHIR evidence | 13/13 | 13/13 |
+| Notes failed | 0 (after a second pass) | 0 |
+
+109 notes read, none failed, no second pass needed. Calls: the run was stopped twice by the
+machine running out of memory (not by the extractor), then finished from the cache; recorded real
+calls 19 + 78 = 97 (one network-error retry), plus at least 13 in the first attempt, whose count
+was lost (it predates `progress.json`).
+
+- **Fixed since prompt 3:** all 9 "prescribed at this visit, marked planned" contradictions; the
+  "final visit" discharge summary (mri-0003, which could have flipped C1(a)); PT tolerance and
+  home heat as medication responses (mri-0001, mri-0003); the C4 suspicion (mri-0102); the PT
+  initial exam as a visit (mri-0005); pain-disturbed sleep as an ADL (mri-0101).
+- **Missed facts (2):** mri-0101 `finding:1` "a new focal L2 lesion on bone scan" (note only; the
+  FHIR DiagnosticReport is found). mri-0103 `chart:injuries:0`, gold quotes "fall from height w/
+  lumbar fracture (L1 wedge)", "L1 compression fracture, stable", "L1 compression fracture from a
+  fall from height 12 days ago": the fall itself is found five times as `injury` (the ED and
+  history narratives, and `finding:0` lumbar trauma is matched), and the FHIR injury is found;
+  the missed lines are diagnosis-style statements of the fracture, typed `imaging` or not taken.
+- **Made-up candidates (5), all verbatim:** 1 real kind error: mri-0006 "Has been using a heating
+  pad, no meds so far." as a medication response (the self-care rule did not hold here). 4 true
+  text no note was briefed with: mri-0001 "takes the edge off some days" (note-writer texture),
+  mri-0101 "Hx lung cancer, in remission.", mri-0103 "fell from a ladder today" (the X-ray
+  report of the same fall), mri-0108 "history of Paget's disease." (radiology clinical-history
+  lines).
+- **Contradiction (1):** mri-0103 "8/10 in the ED, 6/10 today" extracted as one pain score (6)
+  instead of two; the matcher pairs it with the gold "8/10 in the ED". The number is not invented,
+  but the two-values rule did not hold.
+- **Hardest pathway:** still C5 trauma (24/31 quotes; injuries are told in many styles: ED
+  narrative, radiology clinical history, diagnosis lines). Every other case is at or above 88%
+  of quotes and 100% of facts except mri-0101 (16/17).
+- **Next (not done):** whether diagnosis-style fracture lines should be `injury` as well as
+  `imaging` is a gold / matcher question as much as a prompt one; decide before another prompt
+  change. Fixtures from this run: `tests/fixtures/extraction/` (mri-0001, 0003, 0104, 0107).
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
