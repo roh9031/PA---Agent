@@ -1,0 +1,77 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8001",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8001,
+  "description": "Tests Pathway 2 approval for urinary retention.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "emergency_medicine"
+  },
+  "episode": {
+    "onset_days_before_request": 10,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 0,
+        "score": 9
+      }
+    ],
+    "adl_interference": [
+      "unable to walk without assistance"
+    ],
+    "activity_modification": []
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 0
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 9,
+      "end_days_before_request": 1,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "urinary_urgency_frequency_retention_or_overflow",
+      "days_before_request": 0,
+      "documented_in": [
+        "note"
+      ],
+      "detail": "retention"
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 3
+  }
+}
