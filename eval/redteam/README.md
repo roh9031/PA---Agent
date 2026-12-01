@@ -39,7 +39,7 @@ misses are meaning flips, overstatements, citations to the wrong note whose valu
 note date) and one event attributed to its note's date: what the verifier LLM must catch.
 
 **With the verifier LLM** (`--llm`, NVIDIA Nemotron, 16 calls): **94/95 (99%)** across both
-layers (target >= 95%): code-layer 78/78, llm-layer 16/17, 0 false alarms on the 3 correct base
+layers (target >= 95%): code-layer 79/79, llm-layer 15/16, 0 false alarms on the 3 correct base
 letters. The one miss was an unusable reply (the model hit `max_tokens`; now 16000) on a
 `wrong_citation` mutant that was not really an error: the CT finding cited from the doctor's review
 note ("CT L-spine 03/21/26 reviewed - severe central canal stenosis ...") instead of the report.

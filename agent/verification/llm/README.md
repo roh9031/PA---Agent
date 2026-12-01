@@ -35,6 +35,6 @@ Tests: `tests/test_llm_verifier.py` (FakeProvider).
 
 _Status: v0.1, prompt `verifier-llm-1`. Measured with `eval/redteam --llm` (Nemotron, 3 base
 letters, 95 injected errors): both layers together caught 94/95 (99%); the verifier LLM caught
-16/17 of the errors code cannot see (every overstatement and meaning flip) with 0 false alarms on
+15/16 of the errors code cannot see (every overstatement and meaning flip) with 0 false alarms on
 the correct letters. The one miss was an unusable reply (max_tokens), on a mutant that was not
 really an error (the same CT finding cited from the doctor's review note instead of the report)._
