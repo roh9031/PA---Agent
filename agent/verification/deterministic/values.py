@@ -21,8 +21,8 @@ _NAMED = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\
 _TAG = re.compile(r"\[[^\]]*\]")
 _ICD = re.compile(r"\b[A-Z]\d{2}(?:\.[0-9A-Z]{1,4})?\b")
 _CPT = re.compile(r"\b\d{5}\b")
-_CRITERION = re.compile(r"\b(?:criteri(?:on|a)\s+\d+(?:\s*(?:,|and|or)\s*\d+)*|C\d{1,2})\b",
-                        re.IGNORECASE)
+_CRITERION = re.compile(r"\b(?:criteri(?:on|a)\s+\d+(?:\s*(?:,\s*(?:and|or)?|and|or)\s*\d+)*|"
+                        r"C\d{1,2})\b", re.IGNORECASE)
 # a score on a fixed scale: only the score is a value ("7/10" -> 7; "3/5" -> 3)
 _SCALE = re.compile(r"\b(\d+(?:\.\d+)?)\s*/\s*(?:10|5)\b")
 # "x6" and "6wk" are numbers; spine levels ("L4", "S1", "T12") are not
@@ -31,10 +31,17 @@ WORD_NUMBERS = {w: n for n, w in enumerate(
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
      "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
      "nineteen", "twenty"])}
-_WORD_NUMBER = re.compile(r"\b(" + "|".join(WORD_NUMBERS) + r")\b", re.IGNORECASE)
-# dosing frequency: "TID" in a note and "three times daily" in a letter are the same number
+# a number word counts only as a count or amount ("five visits", "two weeks"), never in ordinary
+# prose ("one of her symptoms")
+_UNIT = (r"(?:visits?|sessions?|weeks?|wks?|days?|months?|mos?|years?|yrs?|times|tablets?|"
+         r"doses?|blocks?|minutes?|mins?|hours?|hrs?|levels?|trials?|courses?|episodes?)\b")
+_WORD_NUMBER = re.compile(r"\b(" + "|".join(WORD_NUMBERS) + r")\s+(?:\w+\s+)?" + _UNIT,
+                          re.IGNORECASE)
+# dosing frequency: "TID" in a note and "three times daily" in a letter are the same number;
+# "once" / "twice" only as a frequency ("twice daily"), not "once again"
 FREQUENCIES = {"qd": 1, "once": 1, "bid": 2, "twice": 2, "tid": 3, "thrice": 3, "qid": 4}
-_FREQUENCY = re.compile(r"\b(qd|once|bid|twice|tid|thrice|qid)\b", re.IGNORECASE)
+_FREQUENCY = re.compile(r"\b(qd|bid|tid|qid)\b|\b(once|twice|thrice)\s+(?:a\s+|per\s+)?"
+                        r"(?:daily|day|weekly|week|nightly)\b", re.IGNORECASE)
 
 # generic and brand names a back-pain letter might name -> generic
 DRUGS = {
@@ -113,7 +120,7 @@ def numbers(text: str) -> set[float]:
     text = _SCALE.sub(" ", text)
     out |= {float(m[0]) for m in _NUMBER.finditer(text)}
     out |= {float(WORD_NUMBERS[m[1].lower()]) for m in _WORD_NUMBER.finditer(text)}
-    out |= {float(FREQUENCIES[m[1].lower()]) for m in _FREQUENCY.finditer(text)}
+    out |= {float(FREQUENCIES[(m[1] or m[2]).lower()]) for m in _FREQUENCY.finditer(text)}
     return out
 
 
