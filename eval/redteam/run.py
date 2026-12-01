@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             env["VERIFIER_PROVIDER"] = args.provider
         if args.model:
             env["VERIFIER_MODEL"] = args.model
-        reviewer = llm.LLMClient.for_step("verifier", env=env, temperature=0, max_tokens=8000)
+        reviewer = llm.LLMClient.for_step("verifier", env=env, temperature=0, max_tokens=16000)
     try:
         report = score(load(args.cases), reviewer, args.max_calls)
     except BudgetExceeded as e:

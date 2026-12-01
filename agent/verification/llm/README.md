@@ -28,10 +28,13 @@ code missed and about each unchanged base letter (an objection there is a false 
 Model: `VERIFIER_PROVIDER` / `VERIFIER_MODEL`. The drafter runs on MiniMax
 (`minimaxai/minimax-m3.1-flash`), so the verifier uses NVIDIA Nemotron
 (`nvidia/nemotron-3.5-lightning-30b-a3b`); it reasons before answering (about 4-6k thinking tokens,
-~40 s per call), so give it `max_tokens` 8000.
+~40 s per call), so give it a large `max_tokens` (16000: at 8000 one review in the
+measurement ran out of room, `stopped early: length`, and counted as unusable, never as a pass).
 
 Tests: `tests/test_llm_verifier.py` (FakeProvider).
 
-_Status: v0.1, prompt `verifier-llm-1`. First real probe (Nemotron): the hand-made C9 letter
-passes with no objection; the planted "moderate" -> "severe" is flagged ("says severe-to-severe;
-the quote says moderate-to-severe")._
+_Status: v0.1, prompt `verifier-llm-1`. Measured with `eval/redteam --llm` (Nemotron, 3 base
+letters, 95 injected errors): both layers together caught 94/95 (99%); the verifier LLM caught
+16/17 of the errors code cannot see (every overstatement and meaning flip) with 0 false alarms on
+the correct letters. The one miss was an unusable reply (max_tokens), on a mutant that was not
+really an error (the same CT finding cited from the doctor's review note instead of the report)._

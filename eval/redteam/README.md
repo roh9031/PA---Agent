@@ -38,5 +38,11 @@ locally, not committed): code-layer 78/78 (100%), llm-layer 1/17, overall 79/95 
 misses are meaning flips, overstatements, citations to the wrong note whose values coincide (same
 note date) and one event attributed to its note's date: what the verifier LLM must catch.
 
-_Next: run the same mutants through the verifier LLM and report both layers together; add
-real base cases from every dev case once the extractor's output for them is available._
+**With the verifier LLM** (`--llm`, NVIDIA Nemotron, 16 calls): **94/95 (99%)** across both
+layers (target >= 95%): code-layer 78/78, llm-layer 16/17, 0 false alarms on the 3 correct base
+letters. The one miss was an unusable reply (the model hit `max_tokens`; now 16000) on a
+`wrong_citation` mutant that was not really an error: the CT finding cited from the doctor's review
+note ("CT L-spine 03/21/26 reviewed - severe central canal stenosis ...") instead of the report.
+The injector cannot tell when two facts state the same thing; such mutants inflate the miss count.
+
+_Next: more real base cases once the extractor's output for every dev case is available (P5)._
