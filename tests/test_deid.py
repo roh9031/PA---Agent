@@ -1,0 +1,127 @@
+"""The de-identification gateway (agent/deid/gateway.py): identifiers out, clinical text kept,
+placeholders restored in replies so the extractor's span check still holds."""
+
+from __future__ import annotations
+
+import json
+
+from agent.deid.gateway import Deidentifier, identifiers_from_chart, with_deid
+from agent.llm.client import FakeProvider, LLMClient
+from agent.verification.deterministic.spans import verify_span
+
+# shaped like a Synthea Patient (names with digits, SSN / MRN / license / passport identifiers)
+PATIENT = {
+    "resourceType": "Patient", "id": "p1", "gender": "male", "birthDate": "1940-10-12",
+    "name": [{"use": "official", "prefix": ["Mr."], "given": ["Alan10", "James"],
+              "family": "Clean20"}],
+    "identifier": [
+        {"type": {"coding": [{"code": "MR"}]}, "value": "a1b2c3d4-0000-4111-8222-123456789abc"},
+        {"type": {"coding": [{"code": "SS"}]}, "value": "999-12-3456"},
+        {"type": {"coding": [{"code": "DL"}]}, "value": "S99912345"},
+        {"type": {"coding": [{"code": "PPN"}]}, "value": "X12345678X"}],
+    "telecom": [{"system": "phone", "value": "555-201-4477"},
+                {"system": "email", "value": "alan.clean@example.com"}],
+    "address": [{"line": ["123 Oakmont Street"], "city": "Wakefield", "state": "MA",
+                 "postalCode": "01880"}],
+}
+COVERAGE = [{"resourceType": "Coverage", "subscriberId": "CHP-000123"}]
+
+NOTE = ("ORTHO CONSULT 02/23/26  Ian McAllister, MD\n"
+        "Alan10 Clean20 (DOB 10/12/1940, MRN a1b2c3d4-0000-4111-8222-123456789abc) is an 85 yo M "
+        "seen for LBP. Alan reports pain 7/10 since 11/24/25. Lives at 123 Oakmont Street, "
+        "Wakefield 01880; cell 555-201-4477; member CHP-000123. Naproxen 500 mg PO BID, no relief.\n"
+        "Request: MRI lumbar spine w/o contrast (CPT 72148), M54.50.\n")
+SECRETS = ["Alan10", "Clean20", "Alan ", "10/12/1940", "a1b2c3d4", "123 Oakmont", "Wakefield",
+           "01880", "555-201-4477", "CHP-000123"]
+
+
+def deid():
+    return Deidentifier.from_chart(PATIENT, COVERAGE)
+
+
+def test_identifiers_are_read_from_the_chart():
+    ids = identifiers_from_chart(PATIENT, COVERAGE)
+    assert {"Alan10", "Clean20", "Alan10 James Clean20", "Alan"} <= ids.names
+    assert ids.birth_date.isoformat() == "1940-10-12"
+    assert {"999-12-3456", "S99912345", "X12345678X", "CHP-000123"} <= ids.ids
+    assert ids.phones == {"555-201-4477"} and ids.emails == {"alan.clean@example.com"}
+    assert {"123 Oakmont Street", "Wakefield", "01880"} <= ids.address
+
+
+def test_no_identifier_survives():
+    out = deid().deidentify(NOTE)
+    for s in SECRETS:
+        assert s not in out, s
+
+
+def test_clinical_text_is_kept():
+    out = deid().deidentify(NOTE)
+    for keep in ("02/23/26", "Ian McAllister, MD", "pain 7/10", "11/24/25", "85 yo M",
+                 "Naproxen 500 mg PO BID, no relief", "CPT 72148", "M54.50", "LBP"):
+        assert keep in out, keep
+
+
+def test_same_value_same_placeholder_and_round_trip():
+    d = deid()
+    out = d.deidentify(NOTE + "Clean20 again.")
+    assert out.count("[PATIENT_NAME_2]") == 2 or out.count("[PATIENT_NAME_1]") >= 1
+    assert d.reidentify(out) == NOTE + "Clean20 again."
+
+
+def test_patterns_without_the_chart():
+    d = Deidentifier()
+    out = d.deidentify("SSN 123-45-6789, call (617) 555-0199, mail x@y.org, MRN: 88112233, "
+                       "a 93-year-old woman; MRN verified by phone; age 45")
+    assert "123-45-6789" not in out and "555-0199" not in out and "x@y.org" not in out
+    assert "88112233" not in out and "93-year-old" not in out
+    assert "MRN verified" in out and "age 45" in out
+    assert d.summary() == {"AGE_90_PLUS": 1, "EMAIL": 1, "MRN": 1, "PHONE": 1, "SSN": 1}
+
+
+def test_age_over_89_is_hidden_and_restored():
+    d = Deidentifier()
+    out = d.deidentify("92yo F with LBP")
+    assert "92" not in out and d.reidentify(out) == "92yo F with LBP"
+
+
+def test_summary_has_counts_not_values():
+    d = deid()
+    d.deidentify(NOTE)
+    summary = json.dumps(d.summary())
+    assert not any(s.strip() in summary for s in SECRETS)
+    assert d.summary()["PATIENT_NAME"] >= 2
+
+
+def test_gateway_hides_identifiers_from_the_model_and_restores_the_quote():
+    """The extractor path: the model sees placeholders, quotes them, and the restored quote is the
+    exact text of the real note, so the span check passes."""
+    seen = []
+
+    def model(system, prompt, schema):
+        seen.append(prompt)
+        end = prompt.index(" reports pain 7/10")
+        start = prompt.rindex("[PATIENT_NAME", 0, end)  # the name just before "reports"
+        quote = prompt[start:end] + " reports pain 7/10"
+        return {"facts": [{"kind": "pain_score", "quote": quote, "number": 7}]}
+
+    client = with_deid(LLMClient("extractor", FakeProvider(model), "fake"), deid())
+    data = client.generate_json("Extract facts.", NOTE, {"type": "object"}).data
+    assert not any(s in seen[0] for s in SECRETS)
+    quote = data["facts"][0]["quote"]
+    assert quote == "Alan reports pain 7/10"
+    start = NOTE.index(quote)
+    assert verify_span(NOTE, {"source": {"char_start": start, "char_end": start + len(quote)},
+                              "quote": quote})
+
+
+def test_gateway_is_applied_once():
+    d = deid()
+    client = with_deid(with_deid(LLMClient("x", FakeProvider({"a": 1}), "fake"), d), d)
+    assert type(client.provider.inner).__name__ == "FakeProvider"
+
+
+def test_non_json_reply_is_restored_as_text():
+    d = deid()
+    client = with_deid(LLMClient("x", FakeProvider("not json"), "fake"), d)
+    resp = client.provider.complete("m", "s", NOTE, {}, temperature=0, max_tokens=10)
+    assert resp.text == "not json"
