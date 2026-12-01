@@ -25,11 +25,13 @@ PHRASES = {
     "symptom_onset": "the date the symptoms began",
     "symptom_course": "whether the symptoms improved with treatment",
     "conservative_treatment": "the length of conservative treatment",
-    "rehab_visit_count": "the number of PT or chiropractic visits",
+    # worded so the verifier's absences check does not read a missing detail of a found item as
+    # the item itself missing ("the number of visits" is not "physical therapy is not documented")
+    "rehab_visit_count": "the number of visits in the therapy course",
     "rehab_discharge_summary": "a PT or chiropractic discharge summary",
-    "named_pt_program": "the PT program",
-    "chiropractic_care": "chiropractic care",
-    "eligible_evaluation": "an evaluation by an eligible clinician",
+    "named_pt_program": "the name of the therapy program",
+    "chiropractic_care": "spinal manipulation care",
+    "eligible_evaluation": "a visit with an eligible specialist",
     "medication_trial": "a medication trial",
     "medication_response": "the response to a medication trial",
     "adl_interference": "interference with daily activities",
@@ -93,6 +95,31 @@ def leaves(rule: dict):
             yield from leaves(rule[key])
 
 
+def _leaves_with_path(rule: dict, path: tuple = ()):
+    """(leaf, its ancestor nodes) under a policy rule, in policy order."""
+    if "evidence" in rule and "id" in rule:
+        yield rule, path
+    for key in ("all", "any"):
+        for child in rule.get(key, []):
+            yield from _leaves_with_path(child, (*path, rule))
+    for key in ("when_true", "when_false"):
+        if key in rule:
+            yield from _leaves_with_path(rule[key], (*path, rule))
+
+
+def _result(node: dict, engine: dict) -> str | None:
+    """The engine's result for a policy node; for an unnamed all / any, worked out from its
+    children the way the engine combines them."""
+    if node.get("id") and node["id"] in engine.get("nodes", {}):
+        return engine["nodes"][node["id"]].get("result")
+    kids = [_result(k, engine) for k in node.get("all", node.get("any", []))]
+    if not kids:
+        return None
+    if "any" in node:
+        return MET if MET in kids else (IE if IE in kids else NOT_MET)
+    return MET if all(k == MET for k in kids) else (NOT_MET if NOT_MET in kids else IE)
+
+
 def trusted_date(fact: dict) -> str | None:
     """A date written by code: a resource fact's own date, or the date of the note a quote is in.
     (A note fact's value.date is the model's reading and is not used.)"""
@@ -103,10 +130,13 @@ def trusted_date(fact: dict) -> str | None:
 
 
 def _pick(fact_ids: list[str], facts: dict[str, dict]) -> list[dict]:
-    """Up to MAX_FACTS_PER_POINT facts, most recent first, one per distinct quote."""
+    """Up to MAX_FACTS_PER_POINT facts, one per distinct quote: note facts first (the review packet
+    checks every cited fact against its note's text), then the most recent."""
     seen, out = set(), []
     known = [facts[f] for f in fact_ids if f in facts]
-    for f in sorted(known, key=lambda f: trusted_date(f) or "", reverse=True):
+    known.sort(key=lambda f: trusted_date(f) or "", reverse=True)
+    known.sort(key=lambda f: (f.get("source") or {}).get("kind") == "resource")
+    for f in known:
         key = re.sub(r"\W+", " ", f.get("quote", "")).strip().lower()
         if key in seen:
             continue
@@ -117,10 +147,12 @@ def _pick(fact_ids: list[str], facts: dict[str, dict]) -> list[dict]:
 
 def _points(criterion: str, rule: dict, engine: dict, facts: dict[str, dict]) -> list[Point]:
     out = []
-    for leaf in leaves(rule):
+    for leaf, path in _leaves_with_path(rule):
         node = engine.get("nodes", {}).get(leaf["id"]) or {}
         if node.get("result") is None:
             continue  # a parameter branch the engine did not take
+        if node["result"] != MET and any(_result(a, engine) == MET for a in path):
+            continue  # an alternative already satisfied this part ("any" met by a sibling)
         ids = list(node.get("deciding_facts") or node.get("facts") or [])
         out.append(Point(criterion, leaf["id"], leaf["evidence"], leaf.get("description", ""),
                          node.get("result"), node.get("reason", ""), _pick(ids, facts)))
@@ -133,7 +165,9 @@ def make_plan(engine: dict, policy: dict, facts: list[dict]) -> Plan:
 
     for gate in policy.get("gates", []):
         if engine.get("gates", {}).get(gate["id"]) == NOT_MET:
-            plan.failed_gate = next(iter(_points(gate["id"], gate["rule"], engine, by_id)), None)
+            pts = _points(gate["id"], gate["rule"], engine, by_id)
+            # the part that failed, not just the first one
+            plan.failed_gate = next((p for p in pts if p.result == NOT_MET), pts[0] if pts else None)
             break
     order_node = next((g for g in policy.get("gates", []) if any(
         leaf["evidence"] == "mri_order" for leaf in leaves(g["rule"]))), None)

@@ -152,9 +152,12 @@ def conclusions(plan: Plan) -> list[str]:
     for p in plan.missing:
         if "conflict" in (p.reason or "").lower():
             # documented, but the notes disagree (ADR 0009): never say "not documented"
-            tags = f" {_tags(p.facts)}" if p.facts else ""
-            lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: the chart gives "
-                         f"conflicting values for {p.phrase}{tags}.")
+            if p.facts:
+                lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: the chart gives "
+                             f"conflicting values for {p.phrase} {_tags(p.facts)}.")
+            else:  # one clause, so it reads as a statement about the criterion, not a claim
+                lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed because of "
+                             f"conflicting documentation of {p.phrase}.")
         else:
             lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: {p.phrase} is not "
                          "documented.")

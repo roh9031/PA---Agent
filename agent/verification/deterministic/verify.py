@@ -173,7 +173,8 @@ def _claim_text(s: Sentence) -> str:
 
 def _has_values(text: str) -> bool:
     """A number, date or drug: things only a cited quote can support."""
-    return bool(values.numbers(text) or values.dates(text) or values.drugs(text))
+    return bool(values.numbers(text) or values.dates(text) or values.month_days(text)
+                or values.drugs(text))
 
 
 def _is_claim(s: Sentence) -> bool:
