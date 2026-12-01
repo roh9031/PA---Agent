@@ -233,6 +233,66 @@ def test_denied_by_gate_letter_passes_verification():
     assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
 
 
+# --- second review ---------------------------------------------------------------------------------
+
+def test_a_part_an_alternative_already_satisfied_is_not_missing():
+    # C9 is NEEDS_INFO on claudication; "worse standing" already satisfies the any(), so the
+    # gait leaf beside it must not be listed as missing
+    eng = engine("NEEDS_INFO", c1="NOT_MET", c9="INSUFFICIENT_EVIDENCE")
+    eng["nodes"]["C9.claudication"] = {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}
+    eng["nodes"]["C9.gait_romberg"] = {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}
+    plan = make_plan(eng, POLICY, FACTS_ALL)
+    assert [p.node_id for p in plan.missing] == ["C9.claudication"]
+
+
+def test_a_failed_gate_names_the_part_that_failed():
+    policy = {**POLICY, "gates": [{"id": "G2_orderer", "rule": {"id": "G2.all", "all": [
+        {"id": "G2.credential", "evidence": "mri_order"},
+        {"id": "G2.managing", "evidence": "managing_clinician"}]}}]}
+    eng = engine("DENIED", gate="NOT_MET")
+    eng["nodes"]["G2.credential"]["result"] = "MET"
+    eng["nodes"]["G2.managing"] = {"result": "NOT_MET", "deciding_facts": []}
+    assert make_plan(eng, policy, FACTS_ALL).failed_gate.node_id == "G2.managing"
+
+
+def test_a_missing_detail_of_a_found_item_passes_the_absences_check():
+    # the PT course is found, its visit count is not: the code line must not read as "PT is not
+    # documented" against coverage that found it
+    policy = {**POLICY, "criteria": [{"id": "C1", "rule": {"id": "C1.all", "all": [
+        {"id": "C1.duration", "evidence": "symptom_onset"},
+        {"id": "C1.a.visits", "evidence": "rehab_visit_count"}]}}, POLICY["criteria"][1]]}
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.a.visits": {"result": "INSUFFICIENT_EVIDENCE", "reason": "no qualifying fact",
+                        "deciding_facts": []}})
+    coverage = [{"kind": "rehab_course", "status": "found", "fact_ids": ["F9"]},
+                {"kind": "evaluation", "status": "found", "fact_ids": ["F12"]}]
+    reply = {"sentences": [{"text": "Low back pain radiating to both legs began on 03/31/26.",
+                            "facts": ["F1"]}]}
+    c = client(reply)
+    d = draft_letter(c, FACTS_ALL, eng, policy, DOCS, coverage=coverage)
+    assert "the number of visits in the therapy course is not documented" in d.letter
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+
+
+def test_a_conflict_with_no_facts_still_passes():
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.duration": {"result": "INSUFFICIENT_EVIDENCE", "reason": "conflicting values",
+                        "deciding_facts": []}})
+    reply = {"sentences": [{"text": "Meloxicam for 2 weeks gave no relief.", "facts": ["F3"]}]}
+    d, _ = run(reply, eng=eng)
+    assert ("Criterion 1 cannot be confirmed because of conflicting documentation of the date "
+            "the symptoms began.") in d.letter
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+
+
+def test_note_facts_are_offered_before_resource_facts():
+    eng = engine()
+    eng["nodes"]["C9.imaging.report"]["deciding_facts"] = ["F10", "F1"]  # resource, then note
+    plan = make_plan(eng, POLICY, FACTS_ALL)
+    picked = plan.argued["C9"][0].facts
+    assert [f["source"]["kind"] for f in picked] == ["note", "resource"]
+
+
 def test_denied_by_gate():
     reply = {"sentences": [{"text": "The order is from an MD in orthopedics.", "facts": ["F12"]}]}
     d, _ = run(reply, eng=engine("DENIED", c9="MET", gate="NOT_MET"))
