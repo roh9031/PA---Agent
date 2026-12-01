@@ -33,7 +33,7 @@ class BudgetExceeded(RuntimeError):
 def verify(case: dict):
     return verify_letter(case["letter"], case["facts"], case["documents"],
                          criteria=case.get("criteria"), decision=case.get("decision"),
-                         coverage=case.get("coverage"))
+                         coverage=case.get("coverage"), denial_reason=case.get("denial_reason"))
 
 
 def score(cases: list[dict], reviewer: llm.LLMClient | None = None,

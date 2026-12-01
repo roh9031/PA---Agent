@@ -199,6 +199,40 @@ def test_a_wrong_missing_line_from_upstream_is_flagged_not_redrafted():
     assert len(c.calls) == 1  # not sent back to the LLM
 
 
+def test_a_conflict_is_not_written_as_not_documented():
+    # mri-0008-style: the engine is INSUFFICIENT_EVIDENCE because values conflict, and coverage
+    # found the evidence: the line must say "conflicting", cite the facts, and pass the absences check
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.c.response": {"result": "INSUFFICIENT_EVIDENCE", "reason": "conflicting values",
+                          "deciding_facts": ["F3"]}})
+    coverage = [{"kind": "medication_response", "status": "found", "fact_ids": ["F3"]}]
+    reply = {"sentences": [{"text": "Low back pain radiating to both legs began on 03/31/26.",
+                            "facts": ["F1"]}]}
+    d, _ = run(reply, eng=eng, coverage=coverage)
+    assert d.letter.splitlines()[-1] == ("Criterion 1 cannot be confirmed: the chart gives "
+                                         "conflicting values for the response to a medication "
+                                         "trial [F3].")
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+
+
+def test_two_sentences_in_one_item_are_split_and_reported():
+    reply = {"sentences": [
+        {"text": "CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and\n"
+                 "L4-L5. The patient walks half a block, then has to sit.", "facts": ["F10", "F5"]},
+        {"text": "On exam, pain is worse with standing and lumbar extension.", "facts": ["F6"]}]}
+    d, _ = run(reply, GOOD)
+    assert "item 1 held 2 sentences" in " ".join(d.history[0]["reply_problems"])
+    assert d.verification.passed and d.attempts == 2
+
+
+def test_denied_by_gate_letter_passes_verification():
+    reply = {"sentences": [{"text": "The order is from an MD in orthopedics.", "facts": ["F12"]}]}
+    eng = engine("DENIED", c9="MET", gate="NOT_MET")
+    eng["denial_reason"] = "administrative_orderer_not_eligible"
+    d, _ = run(reply, eng=eng)
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+
+
 def test_denied_by_gate():
     reply = {"sentences": [{"text": "The order is from an MD in orthopedics.", "facts": ["F12"]}]}
     d, _ = run(reply, eng=engine("DENIED", c9="MET", gate="NOT_MET"))

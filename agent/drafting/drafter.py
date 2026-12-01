@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 from agent.drafting.plan import CPT_NAMES, Plan, Point, make_plan, trusted_date
 from agent.llm.client import LLMClient, LLMError
+from agent.verification.deterministic.letter import split_sentences
 from agent.verification.deterministic.verify import Result, criteria_from_engine, verify_letter
 from agent.verification.llm.reviewer import Review, review_letter
 
@@ -151,8 +152,14 @@ def conclusions(plan: Plan) -> list[str]:
         chosen = [p.facts[0] for p in points if p.facts][:4]
         lines.append(f"These findings meet criterion {_n(criterion)} {_tags(chosen)}.")
     for p in plan.missing:
-        lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: {p.phrase} is not "
-                     "documented.")
+        if "conflict" in (p.reason or "").lower():
+            # documented, but the notes disagree (ADR 0009): never say "not documented"
+            tags = f" {_tags(p.facts)}" if p.facts else ""
+            lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: the chart gives "
+                         f"conflicting values for {p.phrase}{tags}.")
+        else:
+            lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: {p.phrase} is not "
+                         "documented.")
     if plan.failed_gate:
         tag = f" {_tags(plan.failed_gate.facts[:1])}" if plan.failed_gate.facts else ""
         lines.append(f"Recommendation: refer to a physician reviewer; {plan.failed_gate.phrase} "
@@ -179,18 +186,28 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
     items = data.get("sentences")
     if not isinstance(items, list) or not items:
         return [], ["the reply has no sentences"]
-    for i, s in enumerate(items, 1):
+    for item_no, s in enumerate(items, 1):
         if not (isinstance(s, dict) and isinstance(s.get("text"), str) and s["text"].strip()
                 and isinstance(s.get("facts"), list)):
-            problems.append(f"sentence {i} is not {{\"text\": str, \"facts\": [ids]}}")
+            problems.append(f"item {item_no} is not {{\"text\": str, \"facts\": [ids]}}")
             continue
         facts = [f for f in s["facts"] if isinstance(f, str)]
-        outside = [f for f in facts if f not in allowed]
-        if outside:
-            problems.append(f"sentence {i} cites {', '.join(outside)}, which are not in the list")
+        # one line per sentence, numbered as it will appear (feedback refers to these numbers)
+        text = re.sub(r"\s+", " ", re.sub(r"\s*\[F\d+[^\]]*\]", "", s["text"])).strip()
+        parts = [p.plain for p in split_sentences(text)] or [text]
+        for part in parts:
+            n = len(sentences) + 1
+            outside = [f for f in facts if f not in allowed]
+            if outside:
+                problems.append(f"sentence {n} cites {', '.join(outside)}, which are not in the "
+                                "list")
+            sentences.append({"text": part, "facts": facts})
         if re.search(r"\[F\d+", s["text"]):
-            problems.append(f"sentence {i} has [F#] tags in its text; put ids in \"facts\" only")
-        sentences.append({"text": re.sub(r"\s*\[F\d+[^\]]*\]", "", s["text"]), "facts": facts})
+            problems.append(f"sentence {len(sentences)} has [F#] tags in its text; put ids in "
+                            "\"facts\" only")
+        if len(parts) > 1:
+            problems.append(f"item {item_no} held {len(parts)} sentences; give each sentence its "
+                            "own item with only the facts it rests on")
     return sentences, problems
 
 
@@ -219,7 +236,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         sentences, shape = _clean(data, allowed)
         letter = assemble(plan, sentences)
         result = verify_letter(letter, facts, documents, criteria=criteria,
-                               decision=plan.decision, coverage=coverage)
+                               decision=plan.decision, coverage=coverage,
+                               denial_reason=plan.denial_reason)
         first_code_line = 2 + len(sentences)  # line 1 is the request line
         fixable = [p for p in result.problems if p.line and 2 <= p.line < first_code_line]
         review = None
@@ -241,7 +259,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
     if best is None:  # every call failed
         letter = assemble(plan, [])
         result = verify_letter(letter, facts, documents, criteria=criteria,
-                               decision=plan.decision, coverage=coverage)
+                               decision=plan.decision, coverage=coverage,
+                               denial_reason=plan.denial_reason)
         best = Draft(letter, result, max_attempts, plan, [])
     best.history = history
     best.attempts = len(history)
