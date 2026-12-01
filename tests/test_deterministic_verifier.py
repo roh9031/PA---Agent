@@ -165,6 +165,12 @@ def test_date_without_a_year_matches_a_cited_date():
     assert "04/20" in bad[0].message
 
 
+def test_a_date_that_looks_like_a_score_is_still_a_date():
+    assert values.month_days("MRI ordered 12/10") == {(12, 10)}   # 12/10 cannot be a score
+    assert values.month_days("pain 7/10") == set()                 # a score
+    assert values.month_days("seen on 7/10") == {(7, 10)}           # a date word first
+
+
 def test_scores_are_not_dates():
     assert values.month_days("pain 7/10, weakness 3/5, seen 01/05 and 1/12") == {(1, 5), (1, 12)}
     assert values.numbers("seen 01/05, pain 7/10") == {7.0}

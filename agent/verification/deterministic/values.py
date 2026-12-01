@@ -93,11 +93,19 @@ def dates(text: str) -> set[date]:
 _MONTH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
 
 
+_DATE_CUE = re.compile(r"\b(?:on|since|from|until|through|to|by|dated|of)\s*$", re.IGNORECASE)
+
+
 def _is_month_day(m: re.Match) -> bool:
+    """A date without a year. "7/10" and "3/5" are scores (the score is at most the scale) unless a
+    date word comes first ("on 7/10"); "12/10" can only be a date."""
     month, day = int(m[1]), int(m[2])
     if not (1 <= month <= 12 and 1 <= day <= 31):
         return False
-    return not (m[2] in ("10", "5") and not m[1].startswith("0"))  # "7/10" is a score
+    looks_like_score = m[2] in ("10", "5") and not m[1].startswith("0") and month <= int(m[2])
+    if not looks_like_score:
+        return True
+    return bool(_DATE_CUE.search(m.string[max(0, m.start() - 12):m.start()]))
 
 
 def month_days(text: str) -> set[tuple[int, int]]:
