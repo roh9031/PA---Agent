@@ -1,0 +1,111 @@
+"""The verifier LLM (agent/verification/llm/reviewer.py), its use in the drafter's redraft loop and
+in the injected-error report. The model is a FakeProvider throughout."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from agent.drafting.drafter import draft_letter
+from agent.llm.client import FakeProvider, LLMClient, LLMError
+from agent.verification.llm.reviewer import SYSTEM, prompt, review_letter, reviewable
+from eval.redteam.run import render, score
+from tests.test_deterministic_verifier import FACTS, LETTER
+from tests.test_drafter import DOCS, FACTS_ALL, GOOD, POLICY, engine
+
+CASE = Path(__file__).resolve().parents[1] / "eval" / "redteam" / "cases" / "handmade-c9.json"
+
+
+def client(replies):
+    return LLMClient("verifier", FakeProvider(replies), "fake-verifier")
+
+
+def all_supported(system, prompt_text, schema):
+    n = len(re.findall(r"^Sentence \d+:", prompt_text, re.MULTILINE))
+    return {"sentences": [{"n": i, "supported": True, "issue": ""} for i in range(1, n + 1)]}
+
+
+def test_only_narrative_sentences_are_reviewed():
+    texts = [s.plain for _, s in reviewable(LETTER)]
+    assert not any(t.startswith("Request:") for t in texts)
+    assert not any("criterion" in t.lower() for t in texts)
+    assert len(texts) == 5
+
+
+def test_prompt_pairs_each_sentence_with_its_quotes_dates_and_marks():
+    facts = {f["fact_id"]: f for f in FACTS}
+    text = prompt(reviewable(LETTER), facts)
+    assert 'Sentence 1: Low back pain radiating to both legs began on 03/31/26 .' in text
+    assert 'quote F1 (in a note written 2026-04-22): "low back pain radiating' in text
+    assert 'quote F10 (recorded 2026-04-26)' in text
+    assert "quote F7 (in a note written 2026-04-22) [DENIED]" in text
+    assert "a note's date is when it was written" in SYSTEM
+
+
+def test_supported_letter_passes():
+    r = review_letter(client(all_supported), LETTER, FACTS)
+    assert r.passed is True and not r.problems
+    assert r.to_packet() == {"passed": True, "model": "fake-verifier", "notes": []}
+
+
+def test_an_objection_names_the_line():
+    def reply(system, p, schema):
+        data = all_supported(system, p, schema)
+        data["sentences"][1].update(supported=False, issue="says severe; the quote says moderate")
+        return data
+    r = review_letter(client(reply), LETTER, FACTS)
+    assert r.passed is False
+    assert r.problems == [{"line": 3, "sentence": r.problems[0]["sentence"],
+                           "issue": "says severe; the quote says moderate"}]
+    assert r.to_packet()["notes"] == ["line 3: says severe; the quote says moderate"]
+
+
+def test_missing_verdicts_and_errors_are_not_a_pass():
+    r = review_letter(client({"sentences": [{"n": 1, "supported": True, "issue": ""}]}),
+                      LETTER, FACTS)
+    assert r.passed is None and "no verdict for sentence(s) [2, 3, 4, 5]" in r.notes[0]
+    r = review_letter(client([LLMError("HTTP 500")]), LETTER, FACTS)
+    assert r.passed is None and "verifier LLM failed" in r.notes[0]
+
+
+def test_drafter_sends_the_reviewers_objection_back():
+    objections = [{"sentences": [{"n": 1, "supported": True, "issue": ""},
+                                 {"n": 2, "supported": False, "issue": "overstates the walking"},
+                                 {"n": 3, "supported": True, "issue": ""}]}, all_supported]
+    reviewer = client(objections)
+    writer = LLMClient("drafter", FakeProvider([GOOD, GOOD]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=reviewer)
+    assert d.attempts == 2 and d.review.passed is True
+    assert "sentence 2: a second reviewer says: overstates the walking" in \
+        writer.provider.prompts[1][1]
+
+
+def test_reviewer_is_not_asked_when_code_already_fails():
+    bad = json.loads(json.dumps(GOOD))
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    reviewer = client(all_supported)
+    writer = LLMClient("drafter", FakeProvider([bad, GOOD]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=reviewer)
+    assert d.verification.passed and len(reviewer.calls) == 1  # only the passing draft
+
+
+def test_redteam_counts_the_verifier_llm_and_its_false_alarms():
+    base = json.loads(CASE.read_text(encoding="utf-8"))
+
+    def reviewer_reply(system, p, schema):  # flags exactly the overstated / flipped sentences
+        data = all_supported(system, p, schema)
+        for item, line in zip(data["sentences"], re.findall(r"^Sentence \d+: (.*)$", p, re.MULTILINE)):
+            # "moderate-to-severe" is the base letter's own wording, not an overstatement
+            if re.search(r"(?<!-to-)\bsevere\b|\b(significant|good relief|better|improving)\b",
+                         line):
+                item.update(supported=False, issue="changes the meaning")
+        return data
+
+    report = score([base], client(reviewer_reply))
+    code_only = score([base])
+    assert report["by_layer"]["llm"]["caught"] > code_only["by_layer"]["llm"]["caught"]
+    assert report["by_layer"]["code"]["rate"] == 1.0
+    assert report["llm"]["false_alarms_on_base_letters"] == []
+    assert any(r["caught_by"] == "llm" for r in report["rows"])
+    assert "Deterministic verifier + verifier LLM" in render(report, True)

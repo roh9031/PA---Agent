@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from agent.drafting.plan import CPT_NAMES, Plan, Point, make_plan, trusted_date
 from agent.llm.client import LLMClient, LLMError
 from agent.verification.deterministic.verify import Result, criteria_from_engine, verify_letter
+from agent.verification.llm.reviewer import Review, review_letter
 
 PROMPT_VERSION = "drafter-1"
 
@@ -67,6 +68,7 @@ class Draft:
     plan: Plan
     sentences: list[dict] = field(default_factory=list)   # the LLM's accepted sentences
     history: list[dict] = field(default_factory=list)     # per attempt: problems found
+    review: Review | None = None                          # the verifier LLM's review, if run
 
     @property
     def run(self) -> dict:
@@ -195,7 +197,10 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
 # --- the loop --------------------------------------------------------------------------------------
 
 def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dict, documents,
-                 coverage: list[dict] | None = None, max_attempts: int = 3) -> Draft:
+                 coverage: list[dict] | None = None, max_attempts: int = 3,
+                 reviewer: LLMClient | None = None) -> Draft:
+    """`reviewer`: the verifier LLM's client (a different model family). When given, a draft that
+    passes the deterministic verifier is also reviewed, and its objections are sent back too."""
     plan = make_plan(engine, policy, facts)
     criteria = criteria_from_engine(engine, policy)
     allowed = plan.allowed_fact_ids()
@@ -217,14 +222,20 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
                                decision=plan.decision, coverage=coverage)
         first_code_line = 2 + len(sentences)  # line 1 is the request line
         fixable = [p for p in result.problems if p.line and 2 <= p.line < first_code_line]
+        review = None
+        if reviewer is not None and result.passed and not shape:
+            review = review_letter(reviewer, letter, facts)
+        objections = review.problems if review else []
         history.append({"attempt": attempt, "problems": [p.as_dict() for p in result.problems],
-                        "reply_problems": shape})
-        score = len(result.problems) + len(shape)
+                        "reply_problems": shape, "review_problems": objections})
+        score = len(result.problems) + len(shape) + len(objections)
         if best is None or score < best_score:
-            best, best_score = Draft(letter, result, attempt, plan, sentences), score
+            best, best_score = Draft(letter, result, attempt, plan, sentences, review=review), score
         if score == 0:
             break
         feedback = shape + [f"sentence {p.line - 1}: {p.message}" for p in fixable]
+        feedback += [f"sentence {o['line'] - 1}: a second reviewer says: {o['issue']}"
+                     for o in objections if 2 <= o["line"] < first_code_line]
         if not feedback:
             break  # only code-written lines fail: a redraft cannot fix them
     if best is None:  # every call failed
