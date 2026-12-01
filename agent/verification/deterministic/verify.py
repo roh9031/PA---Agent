@@ -14,6 +14,8 @@ Inputs
 - `criteria` (optional): {"C9": {"result": "MET", "facts": ["F3", ...]}, ...}; build it from the
   policy engine's output with `criteria_from_engine`.
 - `decision` (optional): the engine's decision (APPROVED / DENIED / NEEDS_INFO).
+- `coverage` (optional): the extractor's coverage records; a sentence saying something is not
+  documented must not contradict a `found` record.
 
 What counts as support: only text the chart really contains. A number, date or drug in a sentence
 must appear in the quote of a fact that sentence cites, and so must any finding that decides a
@@ -40,10 +42,11 @@ from agent.verification.deterministic import values
 from agent.verification.deterministic.letter import Sentence, split_sentences
 from agent.verification.deterministic.spans import verify_span
 
-CHECKS = ("tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity", "criteria")
+CHECKS = ("tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity", "absences",
+          "criteria")
 
-NON_CLAIM_PREFIXES = ("request:", "to:", "re:", "from:", "date:", "patient:", "member id:",
-                      "dear ", "sincerely", "thank you", "regards", "prepared by",
+NON_CLAIM_PREFIXES = ("request:", "recommendation:", "to:", "re:", "from:", "date:", "patient:",
+                      "member id:", "dear ", "sincerely", "thank you", "regards", "prepared by",
                       "this letter was drafted")
 NEGATION = re.compile(r"\b(?:not|no|cannot|can't|unable|without|insufficient|missing|"
                       r"undocumented|lacks?|absent|denies|denied|neither|nor|negative)\b",
@@ -56,6 +59,18 @@ PLANNED = re.compile(r"\b(?:plan(?:ned|s)?|refer(?:red|ral)?|recommend(?:ed|s)?|
 ABSENCE = re.compile(r"\b(?:(?:is|are|was|were)\s+not\s+(?:documented|recorded|found)|"
                      r"no\s+(?:\w+\s+){0,4}(?:is|are|was|were)\s+documented|"
                      r"not\s+(?:yet\s+)?documented|undocumented)\b", re.IGNORECASE)
+# what an absence sentence says is missing -> the extractor's coverage kind (first match wins)
+ABSENCE_KINDS = tuple((re.compile(rx, re.IGNORECASE), kind) for rx, kind in (
+    (r"discharge\w*\s+summar", "rehab_discharge_summary"),
+    (r"\bresponse\b|\brelief\b", "medication_response"),
+    (r"medication|analgesic|\bdrug\b", "medication_trial"),
+    (r"physical therapy|\bPT\b|chiropract|rehab", "rehab_course"),
+    (r"evaluat|\bseen by\b", "evaluation"),
+    (r"daily activit|\bADLs?\b", "adl_interference"),
+    (r"activity modification|modif\w+ (?:his|her|their)? ?activit", "activity_modification"),
+    (r"\bonset\b|\bduration\b|began", "symptom_onset"),
+    (r"pain score", "pain_score"),
+))
 _CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,|and|or)\s*\d+)*)", re.IGNORECASE)
 # a sentence that says a criterion is NOT met (narrower than NEGATION: "pain not improving" is a
 # reason a criterion is met, not a denial of it)
@@ -220,6 +235,21 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
                                                  f"{src.get('doc_id')}"))
 
 
+def _check_absences(sentences: list[Sentence], coverage: list[dict], out: Result) -> None:
+    """A sentence that says something is not documented must agree with the extractor's coverage:
+    "the medication response is not documented" fails if coverage found medication_response."""
+    found = {c["kind"]: c.get("fact_ids", []) for c in coverage if c.get("status") == "found"}
+    for s in sentences:
+        if not ABSENCE.search(s.plain):
+            continue
+        kind = next((k for rx, k in ABSENCE_KINDS if rx.search(s.plain)), None)
+        if kind in found:
+            ids = ", ".join(found[kind][:5])
+            out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
+                                                    f"documented, but the extractor found it "
+                                                    f"({ids})", s.plain, s.line))
+
+
 def _criteria_mentioned(s: Sentence) -> set[str]:
     found = set()
     for m in _CRITERION_REF.finditer(s.plain):
@@ -267,7 +297,7 @@ def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | N
 # --- entry point -----------------------------------------------------------------------------------
 
 def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | None = None,
-                  decision: str | None = None) -> Result:
+                  decision: str | None = None, coverage: list[dict] | None = None) -> Result:
     by_id = {f["fact_id"]: f for f in facts}
     docs = _documents(documents)
     out = Result()
@@ -278,6 +308,8 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
     for s in sentences:
         _check_sentence(s, by_id, out)
     _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out)
+    if coverage is not None:
+        _check_absences(sentences, coverage, out)
     if criteria is not None:
         _check_criteria(sentences, criteria, decision, out)
     return out

@@ -1,0 +1,213 @@
+"""The drafter (agent/drafting/): plan from the engine result, LLM sentences, code conclusions,
+verification and redrafts. The LLM is a FakeProvider; the case is the verifier tests' C9 approval,
+with an engine result and policy in the shapes agent/criteria produces and reads."""
+
+from __future__ import annotations
+
+import copy
+
+from agent.drafting.drafter import SYSTEM, assemble, draft_letter, prompt
+from agent.drafting.plan import make_plan
+from agent.llm.client import FakeProvider, LLMClient, LLMError
+from agent.verification.deterministic.verify import verify_letter
+from tests.test_deterministic_verifier import DOCS, FACTS
+
+ORDER = {"fact_id": "F12", "type": "order",
+         "value": {"date": "2026-05-05", "cpt": "72148", "credential": "MD",
+                   "specialty": "Orthopedics"},
+         "source": {"kind": "resource", "resource_id": "ServiceRequest/mri", "path": "code"},
+         "quote": "order CPT 72148 on 2026-05-05 by MD, Orthopedics"}
+FACTS_ALL = [*FACTS, ORDER]
+
+POLICY = {
+    "gates": [{"id": "G2_orderer", "rule": {"id": "G2.credential", "evidence": "mri_order"},
+               "on_fail": {"reason": "administrative_orderer_not_eligible"}}],
+    "criteria": [
+        {"id": "C1", "rule": {"id": "C1.all", "all": [
+            {"id": "C1.duration", "evidence": "symptom_onset", "description": "Pain beyond 6 weeks."},
+            {"id": "C1.c.response", "evidence": "medication_response",
+             "description": "A documented response to the trial."},
+            {"id": "C1.a.strict.discharge_summary", "evidence": "rehab_discharge_summary",
+             "description": "A discharge summary."}]}},
+        {"id": "C9", "rule": {"id": "C9.all", "all": [
+            {"id": "C9.imaging.report", "evidence": "radiologic_spinal_stenosis",
+             "description": "In an imaging report."},
+            {"id": "C9.claudication", "evidence": "neurogenic_claudication",
+             "description": "Neurogenic claudication."},
+            {"id": "C9.support", "any": [
+                {"id": "C9.standing_extension", "evidence": "pain_worse_standing_or_extension",
+                 "description": "Pain worse with standing and extension."},
+                {"id": "C9.gait_romberg", "evidence": "wide_based_gait_or_abnormal_romberg",
+                 "description": "Wide-based gait or abnormal Romberg."}]}]}},
+    ],
+}
+
+
+def engine(decision="APPROVED", c1="NOT_MET", c9="MET", gate="MET", c1_nodes=None):
+    nodes = {
+        "G2.credential": {"result": gate, "deciding_facts": ["F12"]},
+        "C1.duration": {"result": "MET", "deciding_facts": ["F1"]},
+        "C1.c.response": {"result": "MET", "deciding_facts": ["F3"]},
+        "C1.a.strict.discharge_summary": {"result": "NOT_MET", "deciding_facts": []},
+        "C1.all": {"result": c1, "facts": []},
+        "C9.imaging.report": {"result": "MET", "deciding_facts": ["F10"]},
+        "C9.claudication": {"result": "MET", "deciding_facts": ["F5"]},
+        "C9.standing_extension": {"result": "MET", "deciding_facts": ["F6"]},
+        "C9.gait_romberg": {"result": "NOT_MET", "deciding_facts": []},
+        "C9.all": {"result": c9, "facts": ["F10", "F5", "F6"]},
+    }
+    nodes.update(c1_nodes or {})
+    return {"decision": decision, "denial_reason": None, "gates": {"G2_orderer": gate},
+            "criteria": {"C1": c1, "C9": c9}, "nodes": nodes}
+
+
+GOOD = {"sentences": [
+    {"text": "CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5.",
+     "facts": ["F10"]},
+    {"text": "The patient walks half a block, then has to sit.", "facts": ["F5"]},
+    {"text": "On exam, pain is worse with standing and lumbar extension.", "facts": ["F6"]},
+]}
+
+
+def client(*replies):
+    return LLMClient("drafter", FakeProvider(list(replies)), "fake-model")
+
+
+def run(*replies, eng=None, coverage=None, **kw):
+    c = client(*replies)
+    d = draft_letter(c, FACTS_ALL, eng or engine(), POLICY, DOCS, coverage=coverage, **kw)
+    return d, c
+
+
+# --- the plan ---------------------------------------------------------------------------------------
+
+def test_plan_for_an_approval_argues_the_met_leaves_only():
+    plan = make_plan(engine(), POLICY, FACTS_ALL)
+    assert list(plan.argued) == ["C9"]
+    assert [p.node_id for p in plan.argued["C9"]] == ["C9.imaging.report", "C9.claudication",
+                                                      "C9.standing_extension"]
+    assert plan.order["fact_id"] == "F12"
+    assert plan.allowed_fact_ids() == {"F5", "F6", "F10"}
+
+
+def test_plan_for_needs_info_lists_documented_and_missing():
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.a.strict.discharge_summary": {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}})
+    plan = make_plan(eng, POLICY, FACTS_ALL)
+    assert [p.node_id for p in plan.documented["C1"]] == ["C1.duration", "C1.c.response"]
+    assert [p.phrase for p in plan.missing] == ["a PT or chiropractic discharge summary"]
+
+
+def test_plan_for_a_failed_gate():
+    plan = make_plan(engine("DENIED", c9="MET", gate="NOT_MET"), POLICY, FACTS_ALL)
+    assert plan.failed_gate.node_id == "G2.credential" and not plan.argued
+
+
+def test_prompt_shows_quotes_marks_and_no_conclusions():
+    facts = copy.deepcopy(FACTS_ALL)
+    facts[4]["value"]["present"] = False  # F5 as a denial
+    text = prompt(make_plan(engine(), POLICY, facts))
+    assert '"Walks half a block, then has to sit"' in text and "F5 (2026-05-05" in text
+    assert "[DENIED]" in text
+    assert "criterion" not in text.lower()
+    assert "Do not name the policy's criteria" in SYSTEM
+
+
+# --- drafting ---------------------------------------------------------------------------------------
+
+def test_a_good_draft_passes_first_time():
+    d, c = run(GOOD)
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+    assert d.attempts == 1 and len(c.calls) == 1
+    lines = d.letter.splitlines()
+    assert lines[0] == "Request: MRI lumbar spine, without contrast (CPT 72148)."
+    assert lines[1] == ("CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 "
+                        "and L4-L5 [F10].")
+    assert lines[-1] == "These findings meet criterion 9 [F10][F5][F6]."
+
+
+def test_a_bad_sentence_is_sent_back_and_fixed():
+    bad = copy.deepcopy(GOOD)
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    d, c = run(bad, GOOD)
+    assert d.verification.passed and d.attempts == 2
+    second_prompt = c.provider.prompts[1][1]
+    assert "sentence 2: 2 not in the cited quote" in second_prompt
+    assert "The patient walks 2 blocks" in second_prompt  # its own draft comes back with it
+
+
+def test_citing_outside_the_list_is_a_problem():
+    bad = copy.deepcopy(GOOD)
+    bad["sentences"][1]["facts"] = ["F2"]  # a real fact, but not one the plan offered
+    d, c = run(bad, GOOD)
+    assert d.attempts == 2 and d.verification.passed
+    assert "cites F2, which are not in the list" in c.provider.prompts[1][1]
+
+
+def test_tags_in_the_text_are_removed_and_reported():
+    bad = copy.deepcopy(GOOD)
+    bad["sentences"][0]["text"] += " [F10]"
+    d, c = run(bad, GOOD)
+    assert "[F10] [F10]" not in d.letter and d.verification.passed
+    assert "has [F#] tags in its text" in c.provider.prompts[1][1]
+
+
+def test_gives_up_after_max_attempts_and_keeps_the_best():
+    worse = copy.deepcopy(GOOD)  # two wrong sentences
+    worse["sentences"][1]["text"] = "The patient walks 3 blocks, then has to sit."
+    worse["sentences"][0]["text"] = "CT on 04/20/26 shows stenosis."
+    bad = copy.deepcopy(GOOD)    # one wrong sentence
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    d, _ = run(worse, bad, worse, max_attempts=3)
+    assert not d.verification.passed and d.attempts == 3
+    assert "walks 2 blocks, then has to sit [F5]." in d.letter  # the attempt with fewest problems
+    assert len(d.history) == 3
+
+
+def test_llm_errors_are_recorded_and_retried():
+    d, _ = run(LLMError("HTTP 500"), GOOD)
+    assert d.verification.passed and d.history[0]["error"] == "HTTP 500"
+
+
+def test_every_call_failing_still_returns_a_checked_letter():
+    d, _ = run(LLMError("down"), LLMError("down"), max_attempts=2)
+    assert d.letter.startswith("Request:") and len(d.history) == 2
+
+
+def test_needs_info_letter_states_what_is_missing():
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.a.strict.discharge_summary": {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}})
+    reply = {"sentences": [
+        {"text": "Low back pain radiating to both legs began on 03/31/26.", "facts": ["F1"]},
+        {"text": "Meloxicam for 2 weeks gave no relief.", "facts": ["F3"]}]}
+    d, _ = run(reply, eng=eng)
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+    assert d.letter.splitlines()[-1] == ("Criterion 1 cannot be confirmed: a PT or chiropractic "
+                                         "discharge summary is not documented.")
+
+
+def test_a_wrong_missing_line_from_upstream_is_flagged_not_redrafted():
+    # the engine says the medication response is missing, but the extractor found one: the
+    # conclusion is code-written, so a redraft cannot fix it; it is flagged for the nurse
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.c.response": {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}})
+    coverage = [{"kind": "medication_response", "status": "found", "fact_ids": ["F3"]}]
+    reply = {"sentences": [{"text": "Low back pain radiating to both legs began on 03/31/26.",
+                            "facts": ["F1"]}]}
+    d, c = run(reply, eng=eng, coverage=coverage)
+    assert [p.check for p in d.verification.problems] == ["absences"]
+    assert len(c.calls) == 1  # not sent back to the LLM
+
+
+def test_denied_by_gate():
+    reply = {"sentences": [{"text": "The order is from an MD in orthopedics.", "facts": ["F12"]}]}
+    d, _ = run(reply, eng=engine("DENIED", c9="MET", gate="NOT_MET"))
+    assert d.letter.splitlines()[-1] == ("Recommendation: refer to a physician reviewer; the "
+                                         "ordering clinician's credential does not meet the "
+                                         "policy's requirement [F12].")
+
+
+def test_assembled_letter_round_trips_through_the_verifier():
+    plan = make_plan(engine(), POLICY, FACTS_ALL)
+    letter = assemble(plan, GOOD["sentences"])
+    assert verify_letter(letter, FACTS_ALL, DOCS).passed

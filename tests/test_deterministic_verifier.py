@@ -268,6 +268,21 @@ def test_a_referral_cited_for_a_missing_summary_is_caught():
     only(run(letter, criteria=criteria, decision="NEEDS_INFO"), "polarity")
 
 
+def test_absence_contradicting_coverage():
+    criteria = {"C1": {"result": "INSUFFICIENT_EVIDENCE", "facts": []}}
+    coverage = [{"kind": "medication_response", "status": "found", "fact_ids": ["F3"]},
+                {"kind": "rehab_discharge_summary", "status": "not_found", "fact_ids": []}]
+    ok = "Criterion 1 cannot be confirmed: a PT discharge summary is not documented.\n"
+    assert run(ok, criteria=criteria, decision="NEEDS_INFO").passed
+    assert verify_letter(ok, FACTS, DOCS, criteria=criteria, decision="NEEDS_INFO",
+                         coverage=coverage).passed
+    bad = "Criterion 1 cannot be confirmed: the response to a medication trial is not documented.\n"
+    r = verify_letter(bad, FACTS, DOCS, criteria=criteria, decision="NEEDS_INFO",
+                      coverage=coverage)
+    assert [p.check for p in r.problems] == ["absences"]
+    assert "(F3)" in r.problems[0].message
+
+
 def test_packet_detail_names_the_line():
     packet = run(LETTER.replace("is 7/10 now [F4]", "is 8/10 now [F4]")).to_packet()
     numbers = next(c for c in packet["checks"] if c["name"] == "numbers")
