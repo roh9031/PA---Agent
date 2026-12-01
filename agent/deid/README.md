@@ -17,7 +17,7 @@ deid.summary()   # {"DOB": 1, "PATIENT_NAME": 3, ...}: counts only, never values
 
 | From the chart (this patient's own values) | By pattern (any chart) |
 |---|---|
-| every name and name part (Synthea's "Alan10" also as "Alan") | SSN-shaped `123-45-6789` |
+| every name and name part, matched as written (Synthea's "Alan10" also as "Alan", unless that is an ordinary word or month: "May45" yes, "May" no) | SSN-shaped `123-45-6789` |
 | birth date, in the formats notes use (`10/12/1940`, `1940-10-12`, `October 12, 1940`, ...) | phone numbers, email addresses |
 | identifier values: MRN, SSN, driver's license, passport | `MRN <value with a digit>` |
 | phone, email, street address, city, ZIP; coverage member id | ages over 89 (HIPAA's 90+) |
@@ -33,6 +33,10 @@ deid.summary()   # {"DOB": 1, "PATIENT_NAME": 3, ...}: counts only, never values
 7/10"); `DeidProvider` puts the original back in every string of the reply ("Alan reports pain
 7/10"), which is the exact text of the note, so `verify_span` passes. Placeholders are unique per
 original string, so the round trip is exact.
+
+**Trade-off:** a first name that is also an ordinary word or month ("Joy", "May", "White") is not
+removed when written without its Synthea digits, so "May 12" and "white blood cell" stay intact; the
+digit form ("Joy12") always is. A city is matched only capitalized.
 
 **Not yet:** free-text names that are not in the chart (a relative or employer named in a note).
 Presidio (named-entity recognition) can add them; it is a large dependency, so it needs the team's

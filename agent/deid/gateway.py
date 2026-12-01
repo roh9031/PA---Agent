@@ -51,6 +51,16 @@ PATTERNS = (
                                r"\bage[d:]?\s+(?:9\d|1[01]\d)\b", re.IGNORECASE)),
 )
 _PLACEHOLDER = re.compile(r"\[[A-Z0-9_+]+_\d+\]")
+# names that are also ordinary words, months or days: never matched without their digits
+COMMON_WORDS = {m.lower() for m in MONTHS} | {m[:3].lower() for m in MONTHS} | {
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "white", "black", "brown", "green", "gray", "grey", "young", "long", "little", "short", "rich",
+    "rose", "joy", "hope", "faith", "grace", "will", "mark", "bill", "sue", "pat", "art", "dawn",
+    "iris", "ivy", "sky", "star", "love", "king", "hill", "wood", "field", "cook", "baker",
+    "hunter", "mason", "carter", "page", "case", "chase", "lane", "ray", "dale", "glen", "frank",
+    "earnest", "clay", "drew", "lee", "may", "summer", "winter", "autumn", "spring", "reading",
+    "bath", "march", "back", "walker", "street", "park", "rest", "early", "west", "north", "south",
+    "east", "sharp", "strong", "small", "power", "good", "best", "bell", "price", "cash", "hart"}
 
 
 @dataclass
@@ -141,12 +151,16 @@ class Deidentifier:
         literal("ID", ids.ids, words=False, case=True)
         literal("EMAIL", ids.emails, words=False)
         literal("PHONE", ids.phones, words=False)
-        literal("ADDRESS", ids.address)
-        # names: full names first; a digitless short form only matches with its capital ("Alan")
-        full = {n for n in ids.names if re.search(r"\d|\s", n) or len(n) > 3}
-        literal("PATIENT_NAME", full)
-        short = ids.names - full
-        literal("PATIENT_NAME", short, case=True)
+        # street lines and ZIP carry digits and match in any case; a city is matched only as
+        # written (capitalized), so "BP reading" survives a patient from Reading
+        literal("ADDRESS", {a for a in ids.address if re.search(r"\d", a)})
+        literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)}, case=True)
+        # names match only as written (capitalized). A name with its Synthea digits ("May45",
+        # "White78") is unambiguous; the digitless form ("May", "White") is used only when it is
+        # not an ordinary word or a month, so "May 12" and "white blood cell" stay clinical text
+        literal("PATIENT_NAME", {n for n in ids.names if re.search(r"\d|\s", n)}, case=True)
+        literal("PATIENT_NAME", {n for n in ids.names if not re.search(r"\d|\s", n)
+                                 and n.lower() not in COMMON_WORDS}, case=True)
         rules += list(PATTERNS)
         return rules
 

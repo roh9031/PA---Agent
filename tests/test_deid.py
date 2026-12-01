@@ -131,6 +131,16 @@ def test_a_reused_client_switches_to_the_next_patient():
     assert "Bea7" not in seen[0] and "02/03/1975" not in seen[0]
 
 
+def test_names_that_are_ordinary_words_do_not_erase_clinical_text():
+    d = Deidentifier.from_chart({"name": [{"given": ["May45", "Joy12"], "family": "White78"}],
+                                 "address": [{"line": ["9 Elm Rd"], "city": "Reading",
+                                              "postalCode": "01867"}]})
+    text = "Seen May 12, 2026; white blood cell count normal; BP reading 120/80. Joy reports pain."
+    assert d.deidentify(text) == text  # nothing here is the patient's identifier
+    out = d.deidentify("May45 White78 of Reading, 9 Elm Rd, 01867.")
+    assert not any(s in out for s in ("May45", "White78", "Reading", "9 Elm Rd", "01867"))
+
+
 def test_more_ways_of_writing_an_age_over_89():
     d = Deidentifier()
     out = d.deidentify("92 y.o. male. Patient is 93 years of age. 91 yo F. Age 95.")
