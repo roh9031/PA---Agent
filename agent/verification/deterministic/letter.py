@@ -15,9 +15,10 @@ TAG = re.compile(r"\[\s*(F\d+(?:\s*,\s*F\d+)*)\s*\]")
 _TAG_ID = re.compile(r"F\d+")
 # a sentence ends at . ! or ? followed by whitespace and the start of the next sentence
 _BOUNDARY = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\[\"'])")
-# words whose trailing period never ends a sentence
-ABBREVIATIONS = {"dr", "mr", "mrs", "ms", "st", "vs", "e.g", "i.e", "approx", "pt", "pts", "hx",
-                 "dx", "tx", "rx", "sx", "fx", "no", "wk", "wks", "yr", "yrs", "mo", "mos", "inc",
+# words whose trailing period never ends a sentence. Clinical shorthand that often ends one ("6
+# visits of PT.", "for 3 wks.", "Hx.") is deliberately not here: merging two claims would pool
+# their citations.
+ABBREVIATIONS = {"dr", "mr", "mrs", "ms", "st", "vs", "e.g", "i.e", "approx", "inc",
                  "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov",
                  "dec", "fig", "ref"}
 

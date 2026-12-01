@@ -56,7 +56,13 @@ PLANNED = re.compile(r"\b(?:plan(?:ned|s)?|refer(?:red|ral)?|recommend(?:ed|s)?|
 ABSENCE = re.compile(r"\b(?:(?:is|are|was|were)\s+not\s+(?:documented|recorded|found)|"
                      r"no\s+(?:\w+\s+){0,4}(?:is|are|was|were)\s+documented|"
                      r"not\s+(?:yet\s+)?documented|undocumented)\b", re.IGNORECASE)
-_CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,|and|or)\s*\d+)*)", re.IGNORECASE)
+_CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,\s*(?:and|or)?|and|or)\s*\d+)*)",
+                            re.IGNORECASE)
+# clause boundaries inside a sentence: "...stenosis; a summary is not documented", "...changes and
+# got no relief", "Criterion 1 cannot be confirmed: ..."
+_CLAUSE = re.compile(r"\s*[;:]\s*|,?\s+(?:and|but|while|whereas)\s+", re.IGNORECASE)
+_STOP = {"denies", "denied", "patient", "with", "that", "this", "there", "have", "from", "reports",
+         "report", "noted", "none", "without", "absent", "negative", "states", "today"}
 # a sentence that says a criterion is NOT met (narrower than NEGATION: "pain not improving" is a
 # reason a criterion is met, not a denial of it)
 CRITERION_UNMET = re.compile(
@@ -127,14 +133,39 @@ def criteria_from_engine(engine_result: dict, policy: dict) -> dict:
 
 # --- the checks ------------------------------------------------------------------------------------
 
+def _clauses(text: str) -> list[str]:
+    return [c for c in _CLAUSE.split(text) if c.strip(" .")]
+
+
+def _absence_clause(clause: str) -> bool:
+    """A clause that only says something is missing or a criterion is not met."""
+    return bool(ABSENCE.search(clause) or CRITERION_UNMET.search(clause))
+
+
+def _claim_text(s: Sentence) -> str:
+    """The sentence without its absence clauses: what it states about the patient."""
+    return " ".join(c for c in _clauses(s.plain) if not _absence_clause(c))
+
+
 def _is_claim(s: Sentence) -> bool:
-    """A sentence that must cite a fact. Not: fixed lines, headings, and statements that something
-    is absent from the chart (an absence has no quote; it comes from the extractor's not_found
-    coverage records)."""
+    """A sentence that must cite a fact. Not: fixed lines, headings, and sentences whose every
+    clause says something is absent or a criterion is not met (an absence has no quote; it comes
+    from the extractor's not_found coverage records). A sentence that also states something
+    ("...has cauda equina; a summary is not documented") is a claim."""
     plain = s.plain.lower()
-    if plain.startswith(NON_CLAIM_PREFIXES) or ABSENCE.search(plain):
+    if plain.startswith(NON_CLAIM_PREFIXES):
+        return False
+    if all(_absence_clause(c) for c in _clauses(s.plain)):
         return False
     return not (plain.endswith(":") and len(plain.split()) <= 6)  # a heading
+
+
+def _negated_near(s: Sentence, quote: str) -> bool:
+    """A denied finding is said as denied: a negation in a clause that names the finding (any of
+    its quote's content words), not just anywhere ("has bladder changes and got no relief")."""
+    words = {w for w in re.findall(r"[a-z]{4,}", quote.lower())} - _STOP
+    clauses = [c for c in _clauses(s.plain) if words & set(re.findall(r"[a-z]{4,}", c.lower()))]
+    return any(NEGATION.search(c) for c in (clauses or [s.plain]))
 
 
 def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
@@ -181,14 +212,14 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
     bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
     if bad_drugs:
         add("drugs", f"{', '.join(bad_drugs)} not in the cited facts")
-    if not ABSENCE.search(s.plain):  # "no fracture is documented" names a finding it denies
-        for term in values.unsupported_terms(s.plain, text):
-            add("terms", f"names {term}, which no cited quote mentions")
+    # "no fracture is documented" names a finding it denies: only the stating clauses are checked
+    for term in values.unsupported_terms(_claim_text(s), text):
+        add("terms", f"names {term}, which no cited quote mentions")
 
     for f in cited:
         v = f.get("value") or {}
         fid = f["fact_id"]
-        if v.get("present") is False and not NEGATION.search(s.plain):
+        if v.get("present") is False and not _negated_near(s, f.get("quote", "")):
             add("polarity", f"[{fid}] is a denied or absent finding, but the sentence states it")
         if v.get("subject") == "family" and not FAMILY.search(s.plain):
             add("polarity", f"[{fid}] is about a family member, but the sentence does not say so")
@@ -220,21 +251,28 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
                                                  f"{src.get('doc_id')}"))
 
 
-def _criteria_mentioned(s: Sentence) -> set[str]:
-    found = set()
-    for m in _CRITERION_REF.finditer(s.plain):
-        found |= {f"C{int(n)}" for n in re.findall(r"\d+", m.group(1))}
+def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
+    """{criterion: said to be not met}. Each reference is judged by its own part of the sentence
+    (from the previous reference to the next), so "criterion 2 is met while criterion 9 is not
+    met" argues C2 and denies C9."""
+    refs = list(_CRITERION_REF.finditer(s.plain))
+    found: dict[str, bool] = {}
+    for i, m in enumerate(refs):
+        start = refs[i - 1].end() if i else 0
+        end = refs[i + 1].start() if i + 1 < len(refs) else len(s.plain)
+        negated = bool(CRITERION_UNMET.search(s.plain[start:end]))
+        for n in re.findall(r"\d+", m.group(1)):
+            found[f"C{int(n)}"] = negated
     return found
 
 
 def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | None,
-                    out: Result) -> None:
+                    out: Result, gate_failed: bool = False) -> None:
     claimed: dict[str, list[Sentence]] = {}
     for s in sentences:
         mentioned = _criteria_mentioned(s)
-        for cid in mentioned:
+        for cid, negated in mentioned.items():
             result = (criteria.get(cid) or {}).get("result")
-            negated = bool(CRITERION_UNMET.search(s.plain))
             if result is None:
                 out.problems.append(Problem("criteria", f"names {cid}, which the policy result "
                                                         "does not have", s.plain, s.line))
@@ -247,6 +285,10 @@ def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | N
                 out.problems.append(Problem("criteria", f"says {cid} is not met, but the policy "
                                                         "engine found it MET", s.plain, s.line))
     met = [cid for cid, c in criteria.items() if c.get("result") == "MET"]
+    if gate_failed:
+        # a failed gate decides the case whatever the criteria say (ADR 0005): the letter need not
+        # argue a met criterion, and DENIED with a met criterion is consistent
+        return
     for cid in met:
         if cid not in claimed:
             out.problems.append(Problem("criteria", f"{cid} is met but the letter does not argue "
@@ -267,7 +309,9 @@ def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | N
 # --- entry point -----------------------------------------------------------------------------------
 
 def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | None = None,
-                  decision: str | None = None) -> Result:
+                  decision: str | None = None, denial_reason: str | None = None) -> Result:
+    """`denial_reason`: the engine's; a DENIED decision with any reason other than criteria_not_met
+    is a failed gate (orderer, age), which outranks the criteria."""
     by_id = {f["fact_id"]: f for f in facts}
     docs = _documents(documents)
     out = Result()
@@ -279,5 +323,6 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
         _check_sentence(s, by_id, out)
     _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out)
     if criteria is not None:
-        _check_criteria(sentences, criteria, decision, out)
+        gate_failed = decision == "DENIED" and denial_reason not in (None, "criteria_not_met")
+        _check_criteria(sentences, criteria, decision, out, gate_failed)
     return out
