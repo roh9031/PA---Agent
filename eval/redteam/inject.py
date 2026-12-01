@@ -20,8 +20,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from agent.verification.deterministic import values
-from agent.verification.deterministic.letter import TAG
-from agent.verification.deterministic.verify import _support
+from agent.verification.deterministic.letter import TAG, split_sentences
+from agent.verification.deterministic.verify import FAMILY, PLANNED, _negated_near, _support
 
 
 @dataclass
@@ -134,7 +134,9 @@ def date_shift(case):
     note date supports the sentence), so that mutant is labelled for the verifier LLM."""
     facts = {f["fact_id"]: f for f in case["facts"]}
     for i, line in _claim_lines(case["letter"]):
-        m = _first(_DATE, line)
+        # a year-less "6/10" is a pain score, not a date: only real dates are shifted
+        m = _first(_DATE, line, lambda m: bool(m.group(3) or m.group(4)
+                                              or values.month_days(m[0])))
         if not m:
             continue
         new = _shift(m, 9)
@@ -231,7 +233,15 @@ def wrong_citation(case):
         # meaning differs, which is the verifier LLM's job
         new_facts = [f for f in case["facts"] if f["fact_id"] in theirs]
         text, ok_dates, ok_drugs = _support(new_facts)
-        detectable = bool(values.numbers(plain) - values.numbers(text)
+        sentence = split_sentences(plain + ".")[0]
+        polarity = any(
+            ((f.get("value") or {}).get("present") is False and not _negated_near(sentence,
+                                                                                 f["quote"]))
+            or ((f.get("value") or {}).get("subject") == "family" and not FAMILY.search(plain))
+            or ((f.get("value") or {}).get("temporality") == "planned"
+                and not PLANNED.search(plain))
+            for f in new_facts)
+        detectable = polarity or bool(values.numbers(plain) - values.numbers(text)
                           or values.dates(plain) - ok_dates
                           or values.month_days(plain) - ({(d.month, d.day) for d in ok_dates}
                                                          | values.month_days(text))

@@ -76,8 +76,17 @@ _CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,\s*(?:and|or)?|a
 # clause boundaries inside a sentence: "...stenosis; a summary is not documented", "...changes and
 # got no relief", "Criterion 1 cannot be confirmed: ..."
 _CLAUSE = re.compile(r"\s*[;:]\s*|,?\s+(?:and|but|while|whereas)\s+", re.IGNORECASE)
+# for criterion references: only real clause breaks ("criteria 1 and 2 are not met" stays whole)
+_CRIT_CLAUSE = re.compile(r"\s*[;:]\s*|,\s*(?:and|but)\s+|\s+(?:but|while|whereas)\s+",
+                          re.IGNORECASE)
 _STOP = {"denies", "denied", "patient", "with", "that", "this", "there", "have", "from", "reports",
          "report", "noted", "none", "without", "absent", "negative", "states", "today"}
+# a negation that scopes over a list joined by "and" / "or": "denies numbness and bladder changes"
+_LIST_NEGATION = re.compile(r"\b(?:denies|denied|no|without|negative\s+for|free\s+of|absent)\b",
+                            re.IGNORECASE)
+# a clause with its own verb states something on its own ("...and has bladder changes")
+_OWN_VERB = re.compile(r"\b(?:has|have|had|reports?|reported|shows?|showed|got|gets|is|are|was|"
+                       r"were|presents?|complains?|notes?|describes?|endorses?)\b", re.IGNORECASE)
 # a sentence that says a criterion is NOT met (narrower than NEGATION: "pain not improving" is a
 # reason a criterion is met, not a denial of it)
 CRITERION_UNMET = re.compile(
@@ -162,6 +171,12 @@ def _claim_text(s: Sentence) -> str:
     return " ".join(c for c in _clauses(s.plain) if not _absence_clause(c))
 
 
+def _has_values(text: str) -> bool:
+    """A number, date or drug: things only a cited quote can support."""
+    return bool(values.numbers(text) or values.dates(text) or values.month_days(text)
+                or values.drugs(text))
+
+
 def _is_claim(s: Sentence) -> bool:
     """A sentence that must cite a fact. Not: fixed lines, headings, and sentences whose every
     clause says something is absent or a criterion is not met (an absence has no quote; it comes
@@ -170,17 +185,35 @@ def _is_claim(s: Sentence) -> bool:
     plain = s.plain.lower()
     if plain.startswith(NON_CLAIM_PREFIXES):
         return False
-    if all(_absence_clause(c) for c in _clauses(s.plain)):
+    # an absence never carries values: "no relief was documented on 01/02/26 with gabapentin
+    # 300 mg" states a date, a drug and a dose, which need a citation
+    if not _has_values(s.plain) and all(_absence_clause(c) for c in _clauses(s.plain)):
         return False
     return not (plain.endswith(":") and len(plain.split()) <= 6)  # a heading
 
 
 def _negated_near(s: Sentence, quote: str) -> bool:
     """A denied finding is said as denied: a negation in a clause that names the finding (any of
-    its quote's content words), not just anywhere ("has bladder changes and got no relief")."""
+    its quote's content words), not just anywhere ("has bladder changes and got no relief"). A
+    list negation carries over "and" / "or" into a clause with no verb of its own ("denies
+    numbness and bladder changes"), not into one that states something ("...and has bladder
+    changes")."""
     words = {w for w in re.findall(r"[a-z]{4,}", quote.lower())} - _STOP
-    clauses = [c for c in _clauses(s.plain) if words & set(re.findall(r"[a-z]{4,}", c.lower()))]
-    return any(NEGATION.search(c) for c in (clauses or [s.plain]))
+    clauses = _clauses(s.plain)
+    naming = [i for i, c in enumerate(clauses) if words & set(re.findall(r"[a-z]{4,}", c.lower()))]
+    if not naming:
+        return bool(NEGATION.search(s.plain))
+    for i in naming:
+        if NEGATION.search(clauses[i]):
+            return True
+        j = i
+        while j > 0 and not _OWN_VERB.search(clauses[j]):
+            j -= 1
+            if _LIST_NEGATION.search(clauses[j]):
+                return True
+            if _OWN_VERB.search(clauses[j]):
+                break
+    return False
 
 
 def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
@@ -293,15 +326,28 @@ def _check_absences(sentences: list[Sentence], coverage: list[dict], out: Result
 
 
 def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
-    """{criterion: said to be not met}. Each reference is judged by its own part of the sentence
-    (from the previous reference to the next), so "criterion 2 is met while criterion 9 is not
-    met" argues C2 and denies C9."""
-    refs = list(_CRITERION_REF.finditer(s.plain))
+    """{criterion: said to be not met}. Each reference is judged within its own clause ("Criterion
+    1 is not met, but these findings meet criterion 9": C1 denied, C9 argued). Several references
+    in one clause are judged by the words after each ("criterion 9 is met and criterion 1 is not
+    met"), or before it when nothing follows ("...meet criterion 9")."""
+    text = s.plain
+    bounds = [0, *[x for m in _CRIT_CLAUSE.finditer(text) for x in (m.start(), m.end())],
+              len(text)]
+    spans = list(zip(bounds[::2], bounds[1::2]))
+    refs = list(_CRITERION_REF.finditer(text))
     found: dict[str, bool] = {}
-    for i, m in enumerate(refs):
-        start = refs[i - 1].end() if i else 0
-        end = refs[i + 1].start() if i + 1 < len(refs) else len(s.plain)
-        negated = bool(CRITERION_UNMET.search(s.plain[start:end]))
+    for m in refs:
+        cs, ce = next(((a, b) for a, b in spans if a <= m.start() < b), (0, len(text)))
+        in_clause = [r for r in refs if cs <= r.start() < ce]
+        if len(in_clause) == 1:
+            seg = text[cs:ce]
+        else:
+            k = in_clause.index(m)
+            after_end = in_clause[k + 1].start() if k + 1 < len(in_clause) else ce
+            seg = text[m.end():after_end]
+            if not re.search(r"[A-Za-z]{3,}", seg):
+                seg = text[in_clause[k - 1].end() if k else cs:m.start()]
+        negated = bool(CRITERION_UNMET.search(seg))
         for n in re.findall(r"\d+", m.group(1)):
             found[f"C{int(n)}"] = negated
     return found

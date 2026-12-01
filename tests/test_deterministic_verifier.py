@@ -352,6 +352,32 @@ def test_a_denial_needs_its_negation_in_its_own_clause():
                         "[F3][F7].\n").passed
 
 
+def test_a_list_negation_carries_over_and():
+    assert run(LETTER + "The patient denies numbness and bladder or bowel changes [F7].\n").passed
+    bad = only(run(LETTER + "The patient denies numbness and has bladder or bowel changes "
+                            "[F7].\n"), "polarity")
+    assert "[F7]" in bad[0].message
+
+
+def test_criteria_in_separate_clauses():
+    from agent.verification.deterministic.verify import _criteria_mentioned
+    one = split_sentences("Criterion 1 is not met, but these findings meet criterion 9 [F10].")[0]
+    assert _criteria_mentioned(one) == {"C1": True, "C9": False}
+    two = split_sentences("Criterion 9 is met and criterion 1 is not met.")[0]
+    assert _criteria_mentioned(two) == {"C9": False, "C1": True}
+    both = split_sentences("Criteria 1 and 2 are not met.")[0]
+    assert _criteria_mentioned(both) == {"C1": True, "C2": True}
+    assert run(LETTER.replace("These findings meet criterion 9 [F10][F5][F6].",
+                              "Criterion 1 is not met, but these findings meet criterion 9 "
+                              "[F10][F5][F6].")).passed
+
+
+def test_an_absence_with_values_is_a_claim():
+    bad = only(run(LETTER + "No relief was documented on 01/02/26 with gabapentin 300 mg.\n"),
+               "cited")
+    assert "gabapentin" in bad[0].sentence
+
+
 def test_number_words_count_only_as_counts():
     assert values.numbers("One of her symptoms is pain once again") == set()
     assert values.numbers("five visits, two weeks, twice daily, gabapentin TID") == {5, 2, 3}
