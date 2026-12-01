@@ -1,0 +1,283 @@
+"""Deterministic verifier: checks a drafted letter against the facts it cites. No LLM.
+
+    result = verify_letter(letter_text, facts, documents, criteria=..., decision=...)
+    result.passed            # True only if every check passed
+    result.problems          # what failed, sentence by sentence (feedback for a redraft)
+    result.to_packet()       # review_packet.schema.json `verification.deterministic`
+
+Inputs
+- `facts`: the extractor's facts (schemas/fact.schema.json). A note fact has
+  `source = {doc_id, char_start, char_end}` (optionally `kind: "note"`); a resource fact has
+  `source = {kind: "resource", resource_id, path}` and a quote rendered by code.
+- `documents`: the note texts the offsets index into, as {doc_id: text} or the packet's
+  `documents` list ([{doc_id, text, ...}]).
+- `criteria` (optional): {"C9": {"result": "MET", "facts": ["F3", ...]}, ...}; build it from the
+  policy engine's output with `criteria_from_engine`.
+- `decision` (optional): the engine's decision (APPROVED / DENIED / NEEDS_INFO).
+
+What counts as support: only text the chart really contains. A number, date or drug in a sentence
+must appear in the quote of a fact that sentence cites, and so must any finding that decides a
+criterion (values.KEY_TERMS: a discharge summary, a fracture, fever, stenosis, cancer, ...). A note fact's `value` fields come from the
+model and are not trusted; the exceptions are values written by code: a note's own date
+(`value.date_of_note`) and every field of a resource fact.
+
+Letter conventions the drafter follows (so the checks can read it):
+- every sentence that states something about the patient carries at least one [F#] tag;
+- untagged lines are only the fixed ones in NON_CLAIM_PREFIXES, short headings ending in ":", and
+  statements that the chart lacks something ("a PT discharge summary is not documented"), which
+  come from the extractor's not_found coverage (checking them against it is the drafter's job);
+- a criterion is named as "criterion N" ("criteria 1 and 2"); a sentence about a criterion that
+  is not met says so in words ("is not met", "cannot be confirmed", "is not documented").
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import date
+
+from agent.verification.deterministic import values
+from agent.verification.deterministic.letter import Sentence, split_sentences
+from agent.verification.deterministic.spans import verify_span
+
+CHECKS = ("tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity", "criteria")
+
+NON_CLAIM_PREFIXES = ("request:", "to:", "re:", "from:", "date:", "patient:", "member id:",
+                      "dear ", "sincerely", "thank you", "regards", "prepared by",
+                      "this letter was drafted")
+NEGATION = re.compile(r"\b(?:not|no|cannot|can't|unable|without|insufficient|missing|"
+                      r"undocumented|lacks?|absent|denies|denied|neither|nor|negative)\b",
+                      re.IGNORECASE)
+FAMILY = re.compile(r"\b(?:family|mother|father|sister|brother|sibling|parent|grandmother|"
+                    r"grandfather|aunt|uncle|daughter|son)\b", re.IGNORECASE)
+PLANNED = re.compile(r"\b(?:plan(?:ned|s)?|refer(?:red|ral)?|recommend(?:ed|s)?|consider(?:ed)?|"
+                     r"will|schedul(?:ed|e)|order(?:ed|s)?|to start|pending)\b", re.IGNORECASE)
+# a statement that the chart lacks something ("a PT discharge summary is not documented")
+ABSENCE = re.compile(r"\b(?:(?:is|are|was|were)\s+not\s+(?:documented|recorded|found)|"
+                     r"no\s+(?:\w+\s+){0,4}(?:is|are|was|were)\s+documented|"
+                     r"not\s+(?:yet\s+)?documented|undocumented)\b", re.IGNORECASE)
+_CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,|and|or)\s*\d+)*)", re.IGNORECASE)
+# a sentence that says a criterion is NOT met (narrower than NEGATION: "pain not improving" is a
+# reason a criterion is met, not a denial of it)
+CRITERION_UNMET = re.compile(
+    r"\b(?:(?:is|are|was|were)\s+not\s+(?:yet\s+)?(?:met|satisfied|established|confirmed)|"
+    r"(?:does|do|did)\s+not\s+(?:meet|satisfy)|cannot\s+be\s+(?:met|confirmed|established|"
+    r"verified|evaluated)|not\s+met|unmet|insufficient\s+evidence|not\s+(?:yet\s+)?documented)\b",
+    re.IGNORECASE)
+
+
+@dataclass
+class Problem:
+    check: str
+    message: str
+    sentence: str | None = None
+    line: int | None = None
+
+    def as_dict(self) -> dict:
+        return {k: v for k, v in self.__dict__.items() if v is not None}
+
+
+@dataclass
+class Result:
+    problems: list[Problem] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)  # information that is not a failure
+
+    @property
+    def passed(self) -> bool:
+        return not self.problems
+
+    def failed(self, check: str) -> list[Problem]:
+        return [p for p in self.problems if p.check == check]
+
+    def to_packet(self) -> dict:
+        """review_packet.schema.json `verification.deterministic`."""
+        checks = []
+        for name in CHECKS:
+            bad = self.failed(name)
+            item = {"name": name, "passed": not bad}
+            if bad:
+                item["detail"] = "; ".join(
+                    (f"line {p.line}: " if p.line else "") + p.message for p in bad)
+            checks.append(item)
+        return {"passed": self.passed, "checks": checks}
+
+
+# --- inputs ----------------------------------------------------------------------------------------
+
+def _documents(documents) -> dict[str, str]:
+    if isinstance(documents, dict):
+        return documents
+    return {d["doc_id"]: d["text"] for d in documents or []}
+
+
+def is_resource_fact(fact: dict) -> bool:
+    return fact.get("source", {}).get("kind") == "resource"
+
+
+def criteria_from_engine(engine_result: dict, policy: dict) -> dict:
+    """{criterion id: {"result", "facts"}} from agent/criteria's evaluate() output: the result per
+    criterion and the facts that decided it (the node of the criterion's top rule)."""
+    out = {}
+    for c in policy["criteria"]:
+        node = engine_result.get("nodes", {}).get(c["rule"].get("id"), {})
+        out[c["id"]] = {"result": engine_result["criteria"][c["id"]],
+                        "facts": list(node.get("deciding_facts") or node.get("facts") or [])}
+    return out
+
+
+# --- the checks ------------------------------------------------------------------------------------
+
+def _is_claim(s: Sentence) -> bool:
+    """A sentence that must cite a fact. Not: fixed lines, headings, and statements that something
+    is absent from the chart (an absence has no quote; it comes from the extractor's not_found
+    coverage records)."""
+    plain = s.plain.lower()
+    if plain.startswith(NON_CLAIM_PREFIXES) or ABSENCE.search(plain):
+        return False
+    return not (plain.endswith(":") and len(plain.split()) <= 6)  # a heading
+
+
+def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
+    """The text, dates and drugs the cited facts really contain."""
+    text = " ".join(f.get("quote", "") for f in cited)
+    trusted_dates: set[date] = set()
+    trusted_drugs: set[str] = set()
+    for f in cited:
+        v = f.get("value") or {}
+        keys = ("date", "end", "abated", "date_of_note") if is_resource_fact(f) else ("date_of_note",)
+        for k in keys:
+            if isinstance(v.get(k), str):
+                trusted_dates |= values.dates(v[k])
+        if is_resource_fact(f) and isinstance(v.get("drug"), str):
+            trusted_drugs |= values.drugs(v["drug"])
+    return text, values.dates(text) | trusted_dates, values.drugs(text) | trusted_drugs
+
+
+def _fmt(n: float) -> str:
+    return f"{n:g}"
+
+
+def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
+    def add(check: str, message: str) -> None:
+        out.problems.append(Problem(check, message, s.plain, s.line))
+
+    unknown = [t for t in s.tags if t not in facts]
+    for t in unknown:
+        add("tags", f"[{t}] names no fact")
+    cited = [facts[t] for t in dict.fromkeys(s.tags) if t in facts]
+    if not s.tags and _is_claim(s):
+        add("cited", "a claim with no [F#] citation")
+    if not cited:
+        return
+
+    text, ok_dates, ok_drugs = _support(cited)
+    missing = sorted(values.numbers(s.plain) - values.numbers(text))
+    if missing:
+        add("numbers", f"{', '.join(_fmt(n) for n in missing)} not in the cited "
+                       f"{'quote' if len(cited) == 1 else 'quotes'}")
+    bad_dates = sorted(values.dates(s.plain) - ok_dates)
+    if bad_dates:
+        add("dates", f"{', '.join(d.isoformat() for d in bad_dates)} not in the cited facts")
+    bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
+    if bad_drugs:
+        add("drugs", f"{', '.join(bad_drugs)} not in the cited facts")
+    if not ABSENCE.search(s.plain):  # "no fracture is documented" names a finding it denies
+        for term in values.unsupported_terms(s.plain, text):
+            add("terms", f"names {term}, which no cited quote mentions")
+
+    for f in cited:
+        v = f.get("value") or {}
+        fid = f["fact_id"]
+        if v.get("present") is False and not NEGATION.search(s.plain):
+            add("polarity", f"[{fid}] is a denied or absent finding, but the sentence states it")
+        if v.get("subject") == "family" and not FAMILY.search(s.plain):
+            add("polarity", f"[{fid}] is about a family member, but the sentence does not say so")
+        if v.get("temporality") == "planned" and not PLANNED.search(s.plain):
+            add("polarity", f"[{fid}] is a plan or referral, but the sentence states it as done")
+
+
+def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, str],
+                 out: Result) -> None:
+    for fid in sorted(cited_ids, key=lambda x: int(x[1:])):
+        f = facts.get(fid)
+        if f is None:
+            continue  # reported by the tags check
+        src = f.get("source") or {}
+        if is_resource_fact(f):
+            if not src.get("resource_id"):
+                out.problems.append(Problem("spans", f"[{fid}] is a resource fact with no "
+                                                     "resource_id"))
+            else:
+                out.notes.append(f"[{fid}] is a resource fact: its quote was rendered by code and "
+                                 "is not span-checked here")
+            continue
+        doc = docs.get(src.get("doc_id"))
+        if doc is None:
+            out.problems.append(Problem("spans", f"[{fid}] cites {src.get('doc_id')}, which is not "
+                                                 "among the documents"))
+        elif not verify_span(doc, f):
+            out.problems.append(Problem("spans", f"[{fid}]'s quote is not the text at its span in "
+                                                 f"{src.get('doc_id')}"))
+
+
+def _criteria_mentioned(s: Sentence) -> set[str]:
+    found = set()
+    for m in _CRITERION_REF.finditer(s.plain):
+        found |= {f"C{int(n)}" for n in re.findall(r"\d+", m.group(1))}
+    return found
+
+
+def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | None,
+                    out: Result) -> None:
+    claimed: dict[str, list[Sentence]] = {}
+    for s in sentences:
+        mentioned = _criteria_mentioned(s)
+        for cid in mentioned:
+            result = (criteria.get(cid) or {}).get("result")
+            negated = bool(CRITERION_UNMET.search(s.plain))
+            if result is None:
+                out.problems.append(Problem("criteria", f"names {cid}, which the policy result "
+                                                        "does not have", s.plain, s.line))
+            elif not negated:
+                claimed.setdefault(cid, []).append(s)
+                if result != "MET":
+                    out.problems.append(Problem("criteria", f"argues {cid}, but the policy engine "
+                                                            f"found it {result}", s.plain, s.line))
+            elif result == "MET":
+                out.problems.append(Problem("criteria", f"says {cid} is not met, but the policy "
+                                                        "engine found it MET", s.plain, s.line))
+    met = [cid for cid, c in criteria.items() if c.get("result") == "MET"]
+    for cid in met:
+        if cid not in claimed:
+            out.problems.append(Problem("criteria", f"{cid} is met but the letter does not argue "
+                                                    "it"))
+            continue
+        deciding = set(criteria[cid].get("facts") or [])
+        cited = {t for s in claimed[cid] for t in s.tags}
+        if deciding and not deciding & cited:
+            out.problems.append(Problem("criteria", f"{cid} is argued without citing any fact that "
+                                                    f"decided it ({', '.join(sorted(deciding))})"))
+    if decision == "APPROVED" and not met:
+        out.problems.append(Problem("criteria", "the decision is APPROVED but no criterion is MET"))
+    if decision in ("DENIED", "NEEDS_INFO") and met:
+        out.problems.append(Problem("criteria", f"the decision is {decision} but "
+                                                f"{', '.join(met)} is MET"))
+
+
+# --- entry point -----------------------------------------------------------------------------------
+
+def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | None = None,
+                  decision: str | None = None) -> Result:
+    by_id = {f["fact_id"]: f for f in facts}
+    docs = _documents(documents)
+    out = Result()
+    sentences = split_sentences(letter)
+    if not sentences:
+        out.problems.append(Problem("cited", "the letter is empty"))
+        return out
+    for s in sentences:
+        _check_sentence(s, by_id, out)
+    _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out)
+    if criteria is not None:
+        _check_criteria(sentences, criteria, decision, out)
+    return out

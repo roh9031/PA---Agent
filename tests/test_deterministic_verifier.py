@@ -1,0 +1,319 @@
+"""The deterministic letter verifier (agent/verification/deterministic/verify.py).
+
+A small hand-made case in the extractor's fact format (a C9 approval like mri-6005): two notes, note
+facts located in them, two resource facts, a letter that passes, then one planted error per check.
+"""
+
+from __future__ import annotations
+
+import copy
+from datetime import date
+
+import pytest
+
+from agent.verification.deterministic import values
+from agent.verification.deterministic.letter import split_sentences, tags_in
+from agent.verification.deterministic.verify import (
+    CHECKS,
+    criteria_from_engine,
+    verify_letter,
+)
+
+PCP = ("PCP visit 04/22/26. 64M with low back pain radiating to both legs since 03/31/26. "
+       "Pain 6/10. Start meloxicam 15 mg daily. Denies bladder or bowel changes. "
+       "Mother had lumbar stenosis.\n")
+ORTHO = ("Ortho consult 05/05/26, A. Patel, MD. Meloxicam x2 wks, no relief. Pain 7/10. Walks half "
+         "a block, then has to sit; relieved by leaning forward. Exam: pain worse with standing and "
+         "lumbar extension. Plan: PT referral. MRI L-spine ordered.\n")
+DOCS = {"DocumentReference/pcp": PCP, "DocumentReference/ortho": ORTHO}
+
+
+def note_fact(fid, ftype, doc_id, quote, **value):
+    start = DOCS[doc_id].index(quote)
+    date_of_note = "2026-04-22" if doc_id.endswith("pcp") else "2026-05-05"
+    return {"fact_id": fid, "type": ftype,
+            "value": {"present": True, "subject": "patient", "temporality": "current",
+                      "date_of_note": date_of_note, **value},
+            "source": {"kind": "note", "doc_id": doc_id, "char_start": start,
+                       "char_end": start + len(quote)},
+            "quote": quote}
+
+
+def resource_fact(fid, ftype, rid, quote, **value):
+    return {"fact_id": fid, "type": ftype, "value": value,
+            "source": {"kind": "resource", "resource_id": rid, "path": "conclusion"},
+            "quote": quote}
+
+
+FACTS = [
+    note_fact("F1", "symptom_onset", "DocumentReference/pcp",
+              "low back pain radiating to both legs since 03/31/26"),
+    note_fact("F2", "medication_trial", "DocumentReference/pcp", "Start meloxicam 15 mg daily",
+              drug="meloxicam"),
+    note_fact("F3", "medication_response", "DocumentReference/ortho", "Meloxicam x2 wks, no relief",
+              drug="meloxicam", response="no_relief"),
+    note_fact("F4", "pain_score", "DocumentReference/ortho", "Pain 7/10", number=7),
+    note_fact("F5", "red_flag", "DocumentReference/ortho", "Walks half a block, then has to sit"),
+    note_fact("F6", "red_flag", "DocumentReference/ortho",
+              "pain worse with standing and lumbar extension"),
+    note_fact("F7", "red_flag", "DocumentReference/pcp", "Denies bladder or bowel changes",
+              present=False),
+    note_fact("F8", "history", "DocumentReference/pcp", "Mother had lumbar stenosis",
+              subject="family"),
+    note_fact("F9", "rehab_course", "DocumentReference/ortho", "Plan: PT referral",
+              temporality="planned"),
+    resource_fact("F10", "imaging", "DiagnosticReport/ct",
+                  "CT lumbar spine on 2026-04-26: Moderate-to-severe central canal stenosis at "
+                  "L3-L4 and L4-L5.", date="2026-04-26"),
+    resource_fact("F11", "pain_score", "Observation/pain1", "pain score 6 /10 on 2026-04-22",
+                  date="2026-04-22", number=6),
+]
+
+LETTER = """Request: MRI lumbar spine without contrast (CPT 72148).
+Low back pain radiating to both legs began on 03/31/26 [F1].
+CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5 [F10].
+The patient walks half a block, then has to sit [F5], and pain is worse with standing and lumbar extension on exam [F6].
+Meloxicam 15 mg was started [F2] and gave no relief [F3]; pain was 6/10 on 04/22/26 [F11] and is 7/10 now [F4].
+The patient denies bladder or bowel changes [F7].
+These findings meet criterion 9 [F10][F5][F6].
+Criterion 1 is not met [F1].
+"""
+
+CRITERIA = {f"C{n}": {"result": "NOT_MET", "facts": []} for n in range(1, 11)}
+CRITERIA["C9"] = {"result": "MET", "facts": ["F5", "F6", "F10"]}
+
+
+def run(letter=LETTER, facts=FACTS, docs=DOCS, criteria=CRITERIA, decision="APPROVED"):
+    return verify_letter(letter, facts, docs, criteria=criteria, decision=decision)
+
+
+def only(result, check):
+    """The result failed exactly this check (one planted error, one finding)."""
+    assert not result.passed
+    assert {p.check for p in result.problems} == {check}, [p.as_dict() for p in result.problems]
+    return result.failed(check)
+
+
+# --- a correct letter passes ----------------------------------------------------------------------
+
+def test_a_correct_letter_passes():
+    r = run()
+    assert r.passed, [p.as_dict() for p in r.problems]
+    packet = r.to_packet()
+    assert packet["passed"] is True
+    assert [c["name"] for c in packet["checks"]] == list(CHECKS)
+    assert all(c["passed"] for c in packet["checks"])
+
+
+def test_documents_can_be_the_packet_list():
+    docs = [{"doc_id": k, "title": "", "text": v} for k, v in DOCS.items()]
+    assert run(docs=docs).passed
+
+
+def test_resource_facts_are_not_span_checked_but_noted():
+    r = run()
+    assert any("[F10] is a resource fact" in n for n in r.notes)
+
+
+# --- one planted error per check -------------------------------------------------------------------
+
+def test_unknown_tag():
+    bad = only(run(LETTER.replace("[F3]", "[F99]")), "tags")
+    assert "[F99]" in bad[0].message
+
+
+def test_uncited_claim():
+    bad = only(run(LETTER + "The patient has severe stenosis.\n"), "cited")
+    assert bad[0].sentence == "The patient has severe stenosis."
+
+
+def test_quote_not_in_the_note():
+    facts = copy.deepcopy(FACTS)
+    facts[2]["quote"] = "Meloxicam x2 wks, partial relief"
+    letter = LETTER.replace("gave no relief [F3]", "gave partial relief [F3]")
+    bad = only(run(letter, facts), "spans")
+    assert "[F3]" in bad[0].message
+
+
+def test_cited_note_missing_from_documents():
+    docs = {"DocumentReference/pcp": PCP}
+    bad = only(run(docs=docs), "spans")
+    assert {p.message.split("]")[0] + "]" for p in bad} == {"[F3]", "[F4]", "[F5]", "[F6]"}
+
+
+def test_number_not_in_the_quote():
+    bad = only(run(LETTER.replace("is 7/10 now [F4]", "is 8/10 now [F4]")), "numbers")
+    assert bad[0].message.startswith("8 ")
+
+
+def test_number_from_the_model_value_is_not_support():
+    # F4's value says 9, but its quote says 7/10: the value is model output, the quote is the chart
+    facts = copy.deepcopy(FACTS)
+    facts[3]["value"]["number"] = 9
+    only(run(LETTER.replace("is 7/10 now [F4]", "is 9/10 now [F4]"), facts), "numbers")
+
+
+def test_date_not_in_the_cited_fact():
+    bad = only(run(LETTER.replace("began on 03/31/26", "began on 03/21/26")), "dates")
+    assert "2026-03-21" in bad[0].message
+
+
+def test_resource_fact_date_counts_as_support():
+    letter = LETTER.replace("CT on 04/26/26 shows", "On April 26, 2026, CT shows")
+    assert run(letter).passed
+
+
+def test_drug_not_in_the_cited_fact():
+    bad = only(run(LETTER.replace("Meloxicam 15 mg was started [F2]",
+                                  "Ibuprofen 15 mg was started [F2]")), "drugs")
+    assert "ibuprofen" in bad[0].message
+
+
+def test_key_finding_not_in_the_cited_quote():
+    # the claim that decides mri-0003-style cases: a discharge summary the quote never mentions
+    bad = only(run(LETTER + "A PT discharge summary was received [F3].\n"), "terms")
+    assert "discharge summary" in bad[0].message
+
+
+def test_key_finding_in_the_cited_quote_passes():
+    assert run(LETTER + "Moderate-to-severe stenosis is reported on CT [F10].\n").passed
+
+
+def test_absence_of_a_key_finding_needs_no_quote():
+    assert run(LETTER + "No fracture is documented.\n").passed
+
+
+def test_dosing_shorthand_matches_words():
+    facts = [*FACTS, note_fact("F12", "medication_trial", "DocumentReference/pcp",
+                               "Start meloxicam 15 mg daily")]
+    facts[-1]["quote"] = "Start meloxicam 15 mg daily"
+    assert values.numbers("gabapentin 300 mg TID") == values.numbers("gabapentin 300 mg three "
+                                                                     "times daily")
+    assert run(LETTER, facts).passed
+
+
+def test_denied_finding_stated_as_present():
+    bad = only(run(LETTER.replace("The patient denies bladder or bowel changes [F7].",
+                                  "The patient has bladder or bowel changes [F7].")), "polarity")
+    assert "denied" in bad[0].message
+
+
+def test_family_history_stated_as_the_patients():
+    bad = only(run(LETTER + "The patient has lumbar stenosis [F8].\n"), "polarity")
+    assert "family" in bad[0].message
+
+
+def test_family_history_said_as_family_passes():
+    assert run(LETTER + "Family history includes lumbar stenosis in the mother [F8].\n").passed
+
+
+def test_plan_stated_as_done():
+    bad = only(run(LETTER + "The patient completed physical therapy [F9].\n"), "polarity")
+    assert "plan" in bad[0].message
+
+
+def test_plan_said_as_a_plan_passes():
+    assert run(LETTER + "Physical therapy has been referred [F9].\n").passed
+
+
+# --- criteria ---------------------------------------------------------------------------------------
+
+def test_met_criterion_not_argued():
+    letter = LETTER.replace("These findings meet criterion 9 [F10][F5][F6].\n", "")
+    bad = only(run(letter), "criteria")
+    assert "C9 is met but the letter does not argue it" in bad[0].message
+
+
+def test_met_criterion_argued_without_its_deciding_facts():
+    bad = only(run(LETTER.replace("criterion 9 [F10][F5][F6]", "criterion 9 [F2]")), "criteria")
+    assert "without citing any fact that decided it" in bad[0].message
+
+
+def test_argues_a_criterion_the_engine_did_not_meet():
+    bad = only(run(LETTER + "Criterion 1 is also met [F3].\n"), "criteria")
+    assert "argues C1" in bad[0].message
+
+
+def test_says_a_met_criterion_is_not_met():
+    letter = LETTER.replace("These findings meet criterion 9", "Criterion 9 is not met")
+    problems = run(letter).failed("criteria")
+    assert any("says C9 is not met" in p.message for p in problems)
+
+
+def test_reasons_with_not_are_still_an_argument():
+    letter = LETTER.replace("These findings meet criterion 9 [F10][F5][F6].",
+                            "Pain is not improving, so criterion 9 applies [F10][F5][F6].")
+    assert run(letter).passed
+
+
+def test_decision_and_criteria_disagree():
+    bad = only(run(decision="NEEDS_INFO"), "criteria")
+    assert "NEEDS_INFO" in bad[0].message
+
+
+def test_needs_info_letter_passes():
+    criteria = {f"C{n}": {"result": "NOT_MET", "facts": []} for n in range(1, 11)}
+    criteria["C1"] = {"result": "INSUFFICIENT_EVIDENCE", "facts": ["F1"]}
+    letter = ("Request: MRI lumbar spine without contrast (CPT 72148).\n"
+              "Low back pain radiating to both legs began on 03/31/26 [F1].\n"
+              "Criterion 1 cannot be confirmed: a PT discharge summary is not documented.\n")
+    r = run(letter, criteria=criteria, decision="NEEDS_INFO")
+    assert r.passed, [p.as_dict() for p in r.problems]
+
+
+def test_a_referral_cited_for_a_missing_summary_is_caught():
+    # an absence needs no citation, but citing a plan in it still reads the plan as done
+    letter = ("Criterion 1 cannot be confirmed: a PT discharge summary is not documented [F9].\n")
+    criteria = {"C1": {"result": "INSUFFICIENT_EVIDENCE", "facts": []}}
+    only(run(letter, criteria=criteria, decision="NEEDS_INFO"), "polarity")
+
+
+def test_packet_detail_names_the_line():
+    packet = run(LETTER.replace("is 7/10 now [F4]", "is 8/10 now [F4]")).to_packet()
+    numbers = next(c for c in packet["checks"] if c["name"] == "numbers")
+    assert packet["passed"] is False and numbers["passed"] is False
+    assert numbers["detail"].startswith("line 5: 8 ")
+
+
+def test_criteria_from_engine():
+    policy = {"criteria": [{"id": "C1", "rule": {"id": "C1.all"}},
+                           {"id": "C9", "rule": {"id": "C9.all"}}]}
+    engine = {"criteria": {"C1": "NOT_MET", "C9": "MET"},
+              "nodes": {"C1.all": {"result": "NOT_MET", "facts": []},
+                        "C9.all": {"result": "MET", "facts": ["F5", "F6", "F10"]}}}
+    assert criteria_from_engine(engine, policy) == {
+        "C1": {"result": "NOT_MET", "facts": []},
+        "C9": {"result": "MET", "facts": ["F5", "F6", "F10"]}}
+
+
+# --- reading the letter -----------------------------------------------------------------------------
+
+def test_sentences_and_tags():
+    s = split_sentences("Dr. Patel saw the patient [F4]. Pain is 7/10 [F4].\n\n"
+                        "Dx M54.50 noted [F1]. No relief. [F3][F2]\nSeen by J. Smith [F5, F6].")
+    assert [x.plain for x in s] == ["Dr. Patel saw the patient .", "Pain is 7/10 .",
+                                    "Dx M54.50 noted .", "No relief.", "Seen by J. Smith ."]
+    assert [x.tags for x in s] == [["F4"], ["F4"], ["F1"], ["F3", "F2"], ["F5", "F6"]]
+    assert [x.line for x in s] == [1, 1, 3, 3, 4]
+    assert tags_in("a [F1, F2] b [F3]") == ["F1", "F2", "F3"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Pain 7/10, PT x6 visits, naproxen 500 mg, L4-L5", {7, 6, 500}),
+    ("weakness 3/5 on 04/22/26 per criterion 9, CPT 72148, M54.50", {3}),
+    ("ESR 64 mm/h, temp 38.3, two visits", {64, 38.3, 2}),
+    ("6wk of pain", {6}),
+])
+def test_numbers(text, expected):
+    assert values.numbers(text) == {float(n) for n in expected}
+
+
+def test_dates():
+    assert values.dates("04/22/26, 2026-04-26, April 5, 2026 and 4/5/2026") == {
+        date(2026, 4, 22), date(2026, 4, 26), date(2026, 4, 5)}
+    assert values.dates("13/45/26") == set()
+
+
+def test_drugs():
+    assert values.drugs("Mobic and Flexeril, then naproxen") == {"meloxicam", "cyclobenzaprine",
+                                                                 "naproxen"}
