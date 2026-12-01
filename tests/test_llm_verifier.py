@@ -81,6 +81,21 @@ def test_drafter_sends_the_reviewers_objection_back():
         writer.provider.prompts[1][1]
 
 
+def test_a_draft_that_passes_code_beats_one_that_fails_it():
+    # attempt 1 fails code (1 problem, not reviewed); attempt 2 passes code but draws 2 objections;
+    # attempt 3 errors. The kept draft must be attempt 2.
+    bad = json.loads(json.dumps(GOOD))
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    two_objections = {"sentences": [{"n": 1, "supported": False, "issue": "a"},
+                                    {"n": 2, "supported": False, "issue": "b"},
+                                    {"n": 3, "supported": True, "issue": ""}]}
+    writer = LLMClient("drafter", FakeProvider([bad, GOOD, LLMError("down")]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS,
+                     reviewer=client([two_objections]), max_attempts=3)
+    assert d.verification.passed and d.review.passed is False
+    assert "walks 2 blocks" not in d.letter
+
+
 def test_reviewer_is_not_asked_when_code_already_fails():
     bad = json.loads(json.dumps(GOOD))
     bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."

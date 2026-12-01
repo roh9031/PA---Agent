@@ -246,10 +246,12 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         objections = review.problems if review else []
         history.append({"attempt": attempt, "problems": [p.as_dict() for p in result.problems],
                         "reply_problems": shape, "review_problems": objections})
-        score = len(result.problems) + len(shape) + len(objections)
+        # rank: passing the deterministic verifier first, then the reviewer's objections (only
+        # drafts that pass code are reviewed, so a raw sum would favour a draft that failed code)
+        score = (len(result.problems) + len(shape), len(objections))
         if best is None or score < best_score:
             best, best_score = Draft(letter, result, attempt, plan, sentences, review=review), score
-        if score == 0:
+        if score == (0, 0):
             break
         feedback = shape + [f"sentence {p.line - 1}: {p.message}" for p in fixable]
         feedback += [f"sentence {o['line'] - 1}: a second reviewer says: {o['issue']}"
