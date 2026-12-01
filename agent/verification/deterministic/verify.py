@@ -153,7 +153,11 @@ def _is_claim(s: Sentence) -> bool:
 
 
 def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
-    """The text, dates and drugs the cited facts really contain."""
+    """The text, dates and drugs the cited facts really contain. A note fact's own date
+    (`date_of_note`) counts: "reviewed on 04/01" citing "CT 03/21/26 reviewed" in a note of 04/01 is
+    right. Code cannot tell that from "finished PT on 01/21" citing "Finished all 6 PT visits on
+    01/12" in a note of 01/21 (wrong): attributing an event to its note's date is left to the
+    verifier LLM (eval/redteam measures it as an llm-layer error)."""
     text = " ".join(f.get("quote", "") for f in cited)
     trusted_dates: set[date] = set()
     trusted_drugs: set[str] = set()
