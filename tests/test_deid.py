@@ -120,6 +120,25 @@ def test_gateway_is_applied_once():
     assert type(client.provider.inner).__name__ == "FakeProvider"
 
 
+def test_a_reused_client_switches_to_the_next_patient():
+    seen = []
+    client = LLMClient("x", FakeProvider(lambda s, p, sc: seen.append(p) or {"ok": True}), "fake")
+    with_deid(client, deid())
+    other = Deidentifier.from_chart({"name": [{"given": ["Bea7"], "family": "Other9"}],
+                                     "birthDate": "1975-02-03"})
+    with_deid(client, other)
+    client.generate_json("s", "Bea7 Other9, DOB 02/03/1975, reports pain.", {})
+    assert "Bea7" not in seen[0] and "02/03/1975" not in seen[0]
+
+
+def test_more_ways_of_writing_an_age_over_89():
+    d = Deidentifier()
+    out = d.deidentify("92 y.o. male. Patient is 93 years of age. 91 yo F. Age 95.")
+    assert not any(n in out for n in ("92", "93", "91", "95"))
+    assert d.reidentify(out) == "92 y.o. male. Patient is 93 years of age. 91 yo F. Age 95."
+    assert Deidentifier().deidentify("45 y.o. male, 60 years of age") == "45 y.o. male, 60 years of age"
+
+
 def test_non_json_reply_is_restored_as_text():
     d = deid()
     client = with_deid(LLMClient("x", FakeProvider("not json"), "fake"), d)

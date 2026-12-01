@@ -46,9 +46,9 @@ PATTERNS = (
     ("PHONE", re.compile(r"(?<!\d)(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")),
     ("MRN", re.compile(r"\b(?:MRN|medical record (?:number|no\.?)|Med\.? Rec\.? #?)\s*[:#]?\s*"
                        r"(?=[A-Za-z-]*\d)[A-Za-z0-9-]{4,}\b", re.IGNORECASE)),
-    ("AGE_90_PLUS", re.compile(r"\b(?:9\d|1[01]\d)\s*(?:-?\s*(?:yo|y/o|y\.o\.)|[- ]?years?[- ]old|"
-                               r"[- ]?yrs?[- ]old)\b|\bage[d:]?\s+(?:9\d|1[01]\d)\b",
-                               re.IGNORECASE)),
+    ("AGE_90_PLUS", re.compile(r"\b(?:9\d|1[01]\d)\s*(?:-?\s*(?:yo|y/o|y\.o\.?)|[- ]?years?[- ]old|"
+                               r"[- ]?yrs?[- ]old|\s*years?\s+of\s+age|\s*yrs?\s+of\s+age)(?!\w)|"
+                               r"\bage[d:]?\s+(?:9\d|1[01]\d)\b", re.IGNORECASE)),
 )
 _PLACEHOLDER = re.compile(r"\[[A-Z0-9_+]+_\d+\]")
 
@@ -206,7 +206,11 @@ class DeidProvider(Provider):
 
 
 def with_deid(client: LLMClient, deid: Deidentifier) -> LLMClient:
-    """The same client, with every call going through the gateway."""
-    if not isinstance(client.provider, DeidProvider):
+    """The same client, with every call going through the gateway for this patient. Called again
+    with another patient's Deidentifier (a client reused across cases), it switches to that one:
+    the earlier patient's identifiers must never be the only ones removed."""
+    if isinstance(client.provider, DeidProvider):
+        client.provider.deid = deid
+    else:
         client.provider = DeidProvider(client.provider, deid)
     return client
