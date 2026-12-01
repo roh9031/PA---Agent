@@ -193,6 +193,11 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
     bad_dates = sorted(values.dates(s.plain) - ok_dates)
     if bad_dates:
         add("dates", f"{', '.join(d.isoformat() for d in bad_dates)} not in the cited facts")
+    # a date written without a year ("01/05") must match a cited date's month and day
+    ok_month_days = {(d.month, d.day) for d in ok_dates} | values.month_days(text)
+    bad_md = sorted(values.month_days(s.plain) - ok_month_days)
+    if bad_md:
+        add("dates", f"{', '.join(f'{m:02d}/{d:02d}' for m, d in bad_md)} not in the cited facts")
     bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
     if bad_drugs:
         add("drugs", f"{', '.join(bad_drugs)} not in the cited facts")

@@ -158,6 +158,18 @@ def test_date_not_in_the_cited_fact():
     assert "2026-03-21" in bad[0].message
 
 
+def test_date_without_a_year_matches_a_cited_date():
+    # mri-0001's real draft: "visits documented on 01/05" citing a record dated 2026-01-05
+    assert run(LETTER.replace("CT on 04/26/26 shows", "CT on 04/26 shows")).passed
+    bad = only(run(LETTER.replace("CT on 04/26/26 shows", "CT on 04/20 shows")), "dates")
+    assert "04/20" in bad[0].message
+
+
+def test_scores_are_not_dates():
+    assert values.month_days("pain 7/10, weakness 3/5, seen 01/05 and 1/12") == {(1, 5), (1, 12)}
+    assert values.numbers("seen 01/05, pain 7/10") == {7.0}
+
+
 def test_resource_fact_date_counts_as_support():
     letter = LETTER.replace("CT on 04/26/26 shows", "On April 26, 2026, CT shows")
     assert run(letter).passed

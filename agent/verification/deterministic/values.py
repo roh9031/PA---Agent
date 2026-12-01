@@ -82,10 +82,28 @@ def dates(text: str) -> set[date]:
     return out
 
 
+# a date with no year ("01/05", "1/12"): not a score on a 10- or 5-point scale ("7/10", "3/5")
+_MONTH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+
+
+def _is_month_day(m: re.Match) -> bool:
+    month, day = int(m[1]), int(m[2])
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return False
+    return not (m[2] in ("10", "5") and not m[1].startswith("0"))  # "7/10" is a score
+
+
+def month_days(text: str) -> set[tuple[int, int]]:
+    """(month, day) of dates written without a year, after full dates are removed."""
+    for rx in (_TAG, _ISO, _US, _NAMED):
+        text = rx.sub(" ", text)
+    return {(int(m[1]), int(m[2])) for m in _MONTH_DAY.finditer(text) if _is_month_day(m)}
+
+
 def _without_dates_and_codes(text: str) -> str:
     for rx in (_TAG, _ISO, _US, _NAMED, _CRITERION, _ICD, _CPT):
         text = rx.sub(" ", text)
-    return text
+    return _MONTH_DAY.sub(lambda m: " " if _is_month_day(m) else m[0], text)
 
 
 def numbers(text: str) -> set[float]:
