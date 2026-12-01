@@ -165,6 +165,12 @@ def test_date_without_a_year_matches_a_cited_date():
     assert "04/20" in bad[0].message
 
 
+def test_a_date_that_looks_like_a_score_is_still_a_date():
+    assert values.month_days("MRI ordered 12/10") == {(12, 10)}   # 12/10 cannot be a score
+    assert values.month_days("pain 7/10") == set()                 # a score
+    assert values.month_days("seen on 7/10") == {(7, 10)}           # a date word first
+
+
 def test_scores_are_not_dates():
     assert values.month_days("pain 7/10, weakness 3/5, seen 01/05 and 1/12") == {(1, 5), (1, 12)}
     assert values.numbers("seen 01/05, pain 7/10") == {7.0}
@@ -293,6 +299,67 @@ def test_absence_contradicting_coverage():
                       coverage=coverage)
     assert [p.check for p in r.problems] == ["absences"]
     assert "(F3)" in r.problems[0].message
+
+
+# --- found in the cross-branch review ---------------------------------------------------------------
+
+def test_a_failed_gate_outranks_met_criteria():
+    # orderer gate failed: C9 is still MET in the engine's result, the decision is DENIED, and the
+    # letter need not argue C9 (ADR 0005)
+    letter = ("Request: MRI lumbar spine without contrast (CPT 72148).\n"
+              "CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5 "
+              "[F10].\n")
+    r = run(letter, decision="DENIED")
+    assert r.passed is False  # without the reason, DENIED + met C9 is inconsistent
+    r = verify_letter(letter, FACTS, DOCS, criteria=CRITERIA, decision="DENIED",
+                      denial_reason="administrative_orderer_not_eligible")
+    assert r.passed, [p.as_dict() for p in r.problems]
+    r = verify_letter(letter + "Criterion 1 is met [F1].\n", FACTS, DOCS, criteria=CRITERIA,
+                      decision="DENIED", denial_reason="administrative_orderer_not_eligible")
+    assert {p.check for p in r.problems} == {"criteria"}  # still no arguing an unmet criterion
+
+
+def test_an_absence_clause_does_not_hide_a_claim():
+    bad = only(run(LETTER + "She has cauda equina syndrome; a discharge summary is not "
+                            "documented.\n"), "cited")
+    assert "cauda equina" in bad[0].sentence
+    bad = only(run(LETTER + "Saddle anesthesia is present; no imaging is documented [F4].\n"),
+               "terms")
+    assert "saddle anesthesia" in bad[0].message
+
+
+def test_each_criterion_is_judged_by_its_own_clause():
+    criteria = {**CRITERIA, "C2": {"result": "NOT_MET", "facts": []}}
+    r = run(LETTER.replace("These findings meet criterion 9 [F10][F5][F6].",
+                           "These findings meet criterion 9 [F10][F5][F6], and criterion 2 is not "
+                           "met."), criteria=criteria)
+    assert r.passed, [p.as_dict() for p in r.problems]
+    r = run(LETTER + "Criterion 2 is met while criterion 9 is not met [F10].\n", criteria=criteria)
+    messages = " ".join(p.message for p in r.failed("criteria"))
+    assert "argues C2" in messages and "says C9 is not met" in messages
+
+
+def test_a_list_with_an_oxford_comma_names_every_criterion():
+    r = run(LETTER + "Criteria 2, 3, and 1 are met [F1].\n")
+    assert "argues C1" in " ".join(p.message for p in r.failed("criteria"))
+
+
+def test_a_denial_needs_its_negation_in_its_own_clause():
+    bad = only(run(LETTER + "The patient has bladder or bowel changes and got no relief "
+                            "[F7][F3].\n"), "polarity")
+    assert "[F7]" in bad[0].message
+    assert run(LETTER + "Meloxicam gave no relief, and bladder or bowel changes are denied "
+                        "[F3][F7].\n").passed
+
+
+def test_number_words_count_only_as_counts():
+    assert values.numbers("One of her symptoms is pain once again") == set()
+    assert values.numbers("five visits, two weeks, twice daily, gabapentin TID") == {5, 2, 3}
+
+
+def test_clinical_shorthand_ends_a_sentence():
+    s = split_sentences("She completed 6 visits of PT. [F2] Naproxen 500 mg gave no relief [F3].")
+    assert [x.tags for x in s] == [["F2"], ["F3"]]
 
 
 def test_packet_detail_names_the_line():
