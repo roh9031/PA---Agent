@@ -34,7 +34,7 @@ or coverage record disagrees); "llm" errors change only meaning and are the veri
 
 **Results (deterministic verifier only):** on the committed hand-made case plus the real mri-0107
 and mri-0001 letters (drafter run on the extractor's fixtures; those two base cases are built
-locally, not committed): code-layer 78/78 (100%), llm-layer 1/17, overall 79/95 (83%). The 16
+locally, not committed): code-layer 79/79 (100%), llm-layer 0/16, overall 79/95 (83%). The 16
 misses are meaning flips, overstatements, citations to the wrong note whose values coincide (same
 note date) and one event attributed to its note's date: what the verifier LLM must catch.
 
