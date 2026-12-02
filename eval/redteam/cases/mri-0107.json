@@ -1,0 +1,2301 @@
+{
+ "case": "mri-0107",
+ "note": "Dev case. letter: a real drafter letter (minimax-m3.1-flash via NVIDIA, prompt drafter-1), frozen here; facts and coverage: tests/fixtures/extraction/mri-0107.json at commit 210d2b4 (the extractor's prompt-5 milestone); documents: data/notes/mri-0107/note-*.txt; criteria and decision: P3's policy engine (policy/engine branch) on those facts. Frozen so the catch rate is reproducible from committed files.",
+ "letter": "Request: MRI lumbar spine, without contrast (CPT 72148).\nOn 2026-04-01, the patient reported leg heaviness and aching brought on by walking, with relief obtained by sitting [F66][F77].\nOn 2026-04-01, examination showed low back pain worse with standing and lumbar extension, and the pain was reported as worse with prolonged standing [F6][F67][F80].\nNeurogenic claudication was attributed to severe L4-L5 central canal stenosis [F102].\nA CT of the lumbar spine without contrast material on 2026-03-21 showed severe central canal stenosis at L4-L5 from a disc bulge, facet hypertrophy and ligamentum flavum thickening [F19][F23].\nThe CT L-spine from 03/21/26 was reviewed on 2026-04-01, with the same findings of severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening [F101].\nThese findings meet criterion 9 [F101][F102][F6].\n",
+ "facts": [
+  {
+   "fact_id": "F1",
+   "type": "vital",
+   "value": {
+    "date": "2025-01-02",
+    "number": 80.6,
+    "unit": "kg",
+    "test": "body weight"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/1a589945-298a-fabb-1d13-5b9cd55b0a3f",
+    "path": "valueQuantity"
+   },
+   "quote": "body weight 80.6 kg on 2025-01-02"
+  },
+  {
+   "fact_id": "F2",
+   "type": "pain_score",
+   "value": {
+    "date": "2026-01-08",
+    "number": 1,
+    "unit": "/10",
+    "test": "pain score"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/1a589945-298a-fabb-f004-a479b1036514",
+    "path": "valueQuantity"
+   },
+   "quote": "pain score 1 /10 on 2026-01-08"
+  },
+  {
+   "fact_id": "F3",
+   "type": "vital",
+   "value": {
+    "date": "2026-01-08",
+    "number": 74,
+    "unit": "kg",
+    "test": "body weight"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/1a589945-298a-fabb-8c07-cdd17f29bde5",
+    "path": "valueQuantity"
+   },
+   "quote": "body weight 74 kg on 2026-01-08"
+  },
+  {
+   "fact_id": "F4",
+   "type": "pain_score",
+   "value": {
+    "date": "2026-03-21",
+    "number": 6,
+    "unit": "/10",
+    "test": "pain score"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/57a80ac5-a780-5f95-a83c-d28537323068",
+    "path": "valueQuantity"
+   },
+   "quote": "pain score 6 /10 on 2026-03-21"
+  },
+  {
+   "fact_id": "F5",
+   "type": "pain_score",
+   "value": {
+    "date": "2026-04-01",
+    "number": 7,
+    "unit": "/10",
+    "test": "pain score"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/24d97417-57a9-57eb-b1a7-e96a3050551f",
+    "path": "valueQuantity"
+   },
+   "quote": "pain score 7 /10 on 2026-04-01"
+  },
+  {
+   "fact_id": "F6",
+   "type": "red_flag",
+   "value": {
+    "date": "2026-04-01",
+    "text": "Low back pain worse with standing and lumbar extension",
+    "number": null,
+    "detail": null,
+    "present": true,
+    "subject": "patient",
+    "temporality": "current"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/40834211-d6d1-5abb-be2d-aeba5188525d",
+    "path": "valueBoolean"
+   },
+   "quote": "exam: Low back pain worse with standing and lumbar extension (present) on 2026-04-01"
+  },
+  {
+   "fact_id": "F7",
+   "type": "evaluation",
+   "value": {
+    "date": "2026-01-08",
+    "text": "General examination of patient (procedure)",
+    "encounter_class": "AMB",
+    "credential": "",
+    "specialty": "",
+    "practitioner": ""
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Encounter/1a589945-298a-fabb-9ccd-95dad2c577de",
+    "path": "serviceType"
+   },
+   "quote": "General examination of patient (procedure) on 2026-01-08"
+  },
+  {
+   "fact_id": "F8",
+   "type": "evaluation",
+   "value": {
+    "date": "2026-03-20",
+    "text": "Encounter for problem (procedure)",
+    "encounter_class": "AMB",
+    "credential": "",
+    "specialty": "",
+    "practitioner": ""
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Encounter/1a589945-298a-fabb-248f-b75bec400c67",
+    "path": "serviceType"
+   },
+   "quote": "Encounter for problem (procedure) on 2026-03-20"
+  },
+  {
+   "fact_id": "F9",
+   "type": "evaluation",
+   "value": {
+    "date": "2026-03-21",
+    "text": "Primary care",
+    "encounter_class": "AMB",
+    "credential": "DO",
+    "specialty": "Primary care",
+    "practitioner": "Dr. Gregory Lindahl"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Encounter/5019b636-28a7-5c6f-a6e6-1f5f32d2e06b",
+    "path": "serviceType"
+   },
+   "quote": "Primary care on 2026-03-21 (DO, Primary care)"
+  },
+  {
+   "fact_id": "F10",
+   "type": "evaluation",
+   "value": {
+    "date": "2026-04-01",
+    "text": "Orthopedics",
+    "encounter_class": "AMB",
+    "credential": "DO",
+    "specialty": "Orthopedics",
+    "practitioner": "Dr. Renee Kaminski"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Encounter/134bb11e-108f-5793-9877-1a2d68e290f0",
+    "path": "serviceType"
+   },
+   "quote": "Orthopedics on 2026-04-01 (DO, Orthopedics)"
+  },
+  {
+   "fact_id": "F11",
+   "type": "evaluation",
+   "value": {
+    "date": "2026-03-21",
+    "text": "Radiology (CT lumbar spine without contrast)",
+    "encounter_class": "AMB",
+    "credential": "MD",
+    "specialty": "Radiology",
+    "practitioner": "Dr. Samuel Achterberg"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Encounter/5d8281a5-8c99-5c97-b220-2b236c83e85c",
+    "path": "serviceType"
+   },
+   "quote": "Radiology (CT lumbar spine without contrast) on 2026-03-21 (MD, Radiology)"
+  },
+  {
+   "fact_id": "F12",
+   "type": "history",
+   "value": {
+    "date": "2019-06-27",
+    "text": "Infection of tooth (disorder)",
+    "status": null,
+    "abated": "2019-06-27",
+    "codes": [
+     "427898007"
+    ],
+    "subject": "patient",
+    "temporality": "historical"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Condition/1a589945-298a-fabb-5eca-fbf2a2a53b3c",
+    "path": "code"
+   },
+   "quote": "Infection of tooth (disorder) (unknown status), onset 2019-06-27, abated 2019-06-27"
+  },
+  {
+   "fact_id": "F13",
+   "type": "symptom_onset",
+   "value": {
+    "date": "2026-03-01",
+    "text": "Low back pain",
+    "status": "Active",
+    "abated": null,
+    "codes": [
+     "279039007",
+     "M54.50"
+    ],
+    "subject": "patient",
+    "temporality": "current"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Condition/d2438e25-a869-52f5-a68c-fe31d5a46835",
+    "path": "onsetDateTime"
+   },
+   "quote": "Low back pain (Active), onset 2026-03-01"
+  },
+  {
+   "fact_id": "F14",
+   "type": "symptom_onset",
+   "value": {
+    "date": "2026-03-01",
+    "text": "Lumbar radiculopathy, bilateral",
+    "status": "Active",
+    "abated": null,
+    "codes": [
+     "M54.16"
+    ],
+    "subject": "patient",
+    "temporality": "current"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Condition/fa1aa1b5-0a4b-5812-826c-481592ee8841",
+    "path": "onsetDateTime"
+   },
+   "quote": "Lumbar radiculopathy, bilateral (Active), onset 2026-03-01"
+  },
+  {
+   "fact_id": "F15",
+   "type": "medication_trial",
+   "value": {
+    "date": "2013-02-07",
+    "drug": "Naproxen sodium 220 MG Oral Tablet",
+    "sig": null,
+    "status": "active",
+    "end": null,
+    "patient_reported": false,
+    "credential": "",
+    "specialty": "",
+    "immunosuppressant": false
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "MedicationRequest/1a589945-298a-fabb-9b87-c27933beb90d",
+    "path": "medicationCodeableConcept"
+   },
+   "quote": "Naproxen sodium 220 MG Oral Tablet, active, from 2013-02-07"
+  },
+  {
+   "fact_id": "F16",
+   "type": "medication_trial",
+   "value": {
+    "date": "2026-01-08",
+    "drug": "lisinopril 10 MG Oral Tablet",
+    "sig": null,
+    "status": "active",
+    "end": null,
+    "patient_reported": false,
+    "credential": "",
+    "specialty": "",
+    "immunosuppressant": false
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "MedicationRequest/1a589945-298a-fabb-0f9b-2b0ade8455a5",
+    "path": "medicationCodeableConcept"
+   },
+   "quote": "lisinopril 10 MG Oral Tablet, active, from 2026-01-08"
+  },
+  {
+   "fact_id": "F17",
+   "type": "medication_trial",
+   "value": {
+    "date": "2026-01-08",
+    "drug": "Alendronic acid 10 MG Oral Tablet",
+    "sig": null,
+    "status": "active",
+    "end": null,
+    "patient_reported": false,
+    "credential": "",
+    "specialty": "",
+    "immunosuppressant": false
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "MedicationRequest/1a589945-298a-fabb-bb82-5a67a833f096",
+    "path": "medicationCodeableConcept"
+   },
+   "quote": "Alendronic acid 10 MG Oral Tablet, active, from 2026-01-08"
+  },
+  {
+   "fact_id": "F18",
+   "type": "medication_trial",
+   "value": {
+    "date": "2026-03-21",
+    "drug": "naproxen 500 MG Oral Tablet",
+    "sig": "PO BID",
+    "status": "completed",
+    "end": "2026-04-01",
+    "patient_reported": false,
+    "credential": "DO",
+    "specialty": "Primary care",
+    "immunosuppressant": false
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "MedicationRequest/6609b39b-0f93-5e16-b5a0-357dfeff3540",
+    "path": "medicationCodeableConcept"
+   },
+   "quote": "naproxen 500 MG Oral Tablet PO BID, completed, from 2026-03-21 to 2026-04-01"
+  },
+  {
+   "fact_id": "F19",
+   "type": "imaging",
+   "value": {
+    "date": "2026-03-21",
+    "text": "Computed tomography, lumbar spine; without contrast material",
+    "conclusion": "Severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening."
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "DiagnosticReport/dfc35821-ac9c-509a-8673-d8086c41a773",
+    "path": "conclusion"
+   },
+   "quote": "Computed tomography, lumbar spine; without contrast material on 2026-03-21: Severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening."
+  },
+  {
+   "fact_id": "F20",
+   "type": "order",
+   "value": {
+    "date": "2026-04-01",
+    "cpt": "72148",
+    "reason_codes": [],
+    "credential": "DO",
+    "specialty": "Orthopedics"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "ServiceRequest/4bf533ed-24f3-5862-b43d-407533e14e96",
+    "path": "code"
+   },
+   "quote": "order CPT 72148 on 2026-04-01 by DO, Orthopedics"
+  },
+  {
+   "fact_id": "F21",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "CT lumbar spine without contrast",
+    "date": "03/21/26",
+    "specialty": "Radiology",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "char_start": 18,
+    "char_end": 56
+   },
+   "quote": "EXAM: CT LUMBAR SPINE WITHOUT CONTRAST"
+  },
+  {
+   "fact_id": "F22",
+   "type": "pain_character",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "low back and bilateral leg pain",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "char_start": 144,
+    "char_end": 175
+   },
+   "quote": "low back and bilateral leg pain"
+  },
+  {
+   "fact_id": "F23",
+   "type": "imaging",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "severe central canal stenosis at L4-L5",
+    "date": "03/21/26",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "char_start": 327,
+    "char_end": 446
+   },
+   "quote": "L4-L5: Disc bulge, facet hypertrophy and ligamentum flavum thickening combine to produce severe central canal stenosis."
+  },
+  {
+   "fact_id": "F24",
+   "type": "symptom_onset",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Low back pain onset",
+    "date": "2026-03-01",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 112,
+    "char_end": 139
+   },
+   "quote": "LBP since 03/01/26, ~3 wks."
+  },
+  {
+   "fact_id": "F25",
+   "type": "pain_character",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Low back pain radiating to both calves",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 140,
+    "char_end": 203
+   },
+   "quote": "Pain in the low back w/ radiation down both legs to the calves."
+  },
+  {
+   "fact_id": "F26",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pain score",
+    "number": 6,
+    "unit": "0-10",
+    "date": "2026-03-21",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 204,
+    "char_end": 215
+   },
+   "quote": "6/10 today."
+  },
+  {
+   "fact_id": "F27",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Claudication with walking",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 216,
+    "char_end": 262
+   },
+   "quote": "Has to sit down after walking about 100 yards."
+  },
+  {
+   "fact_id": "F28",
+   "type": "adl_interference",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Grocery shopping limited",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 263,
+    "char_end": 341
+   },
+   "quote": "When grocery shopping she leans on the shopping cart to get through the store."
+  },
+  {
+   "fact_id": "F29",
+   "type": "injury",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No injury",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 342,
+    "char_end": 352
+   },
+   "quote": "No injury."
+  },
+  {
+   "fact_id": "F30",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Osteoporosis",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 359,
+    "char_end": 371
+   },
+   "quote": "osteoporosis"
+  },
+  {
+   "fact_id": "F31",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Knee osteoarthritis",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 373,
+    "char_end": 380
+   },
+   "quote": "OA knee"
+  },
+  {
+   "fact_id": "F32",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Metabolic syndrome",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 387,
+    "char_end": 405
+   },
+   "quote": "metabolic syndrome"
+  },
+  {
+   "fact_id": "F33",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Anemia",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 438,
+    "char_end": 444
+   },
+   "quote": "anemia"
+  },
+  {
+   "fact_id": "F34",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Naproxen sodium OTC prn",
+    "number": 220,
+    "unit": "mg",
+    "drug": "naproxen sodium",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 504,
+    "char_end": 534
+   },
+   "quote": "naproxen sodium 220 mg OTC prn"
+  },
+  {
+   "fact_id": "F35",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No fever",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 605,
+    "char_end": 613
+   },
+   "quote": "no fever"
+  },
+  {
+   "fact_id": "F36",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No weight loss",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 615,
+    "char_end": 625
+   },
+   "quote": "no wt loss"
+  },
+  {
+   "fact_id": "F37",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No bladder/bowel symptoms",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 627,
+    "char_end": 636
+   },
+   "quote": "no B/B sx"
+  },
+  {
+   "fact_id": "F38",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No saddle numbness",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 638,
+    "char_end": 656
+   },
+   "quote": "no saddle numbness"
+  },
+  {
+   "fact_id": "F39",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No leg weakness",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 680,
+    "char_end": 695
+   },
+   "quote": "no leg weakness"
+  },
+  {
+   "fact_id": "F40",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No falls",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 697,
+    "char_end": 705
+   },
+   "quote": "no falls"
+  },
+  {
+   "fact_id": "F41",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Bilateral lumbar paraspinal tenderness",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 719,
+    "char_end": 746
+   },
+   "quote": "Lumbar paraspinal TTP bilat"
+  },
+  {
+   "fact_id": "F42",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Lumbar flexion limited",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 748,
+    "char_end": 763
+   },
+   "quote": "flexion limited"
+  },
+  {
+   "fact_id": "F43",
+   "type": "exam_finding",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Negative straight-leg raise",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 765,
+    "char_end": 778
+   },
+   "quote": "SLR neg bilat"
+  },
+  {
+   "fact_id": "F44",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Normal bilateral leg strength",
+    "number": 5,
+    "unit": "5/5",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 780,
+    "char_end": 801
+   },
+   "quote": "Strength 5/5 bilat LE"
+  },
+  {
+   "fact_id": "F45",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Symmetric deep tendon reflexes",
+    "number": 2,
+    "unit": "2+",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 803,
+    "char_end": 819
+   },
+   "quote": "DTR 2+ symmetric"
+  },
+  {
+   "fact_id": "F46",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Sensation intact",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 821,
+    "char_end": 837
+   },
+   "quote": "sensation intact"
+  },
+  {
+   "fact_id": "F47",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Normal gait",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 839,
+    "char_end": 850
+   },
+   "quote": "gait normal"
+  },
+  {
+   "fact_id": "F48",
+   "type": "imaging",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "CT lumbar spine: severe L4-L5 central canal stenosis",
+    "date": "2026-03-21",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 853,
+    "char_end": 1003
+   },
+   "quote": "CT L-spine w/o contrast today (read 1100): severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening."
+  },
+  {
+   "fact_id": "F49",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Naproxen 500 mg PO BID new Rx",
+    "number": 500,
+    "unit": "mg",
+    "date": "2026-03-21",
+    "drug": "naproxen",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "char_start": 1078,
+    "char_end": 1117
+   },
+   "quote": "naproxen 500 mg PO BID w/ food, new Rx."
+  },
+  {
+   "fact_id": "F50",
+   "type": "symptom_onset",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Back and bilateral leg pain for about 3 weeks",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 46,
+    "char_end": 93
+   },
+   "quote": "back pain and both legs hurt w/ walking, ~3 wks"
+  },
+  {
+   "fact_id": "F51",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pain 6/10 at check-in",
+    "number": 6,
+    "unit": "/10",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 94,
+    "char_end": 116
+   },
+   "quote": "Pain 6/10 at check-in."
+  },
+  {
+   "fact_id": "F52",
+   "type": "pain_character",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Both legs hurt with walking",
+    "side": "bilateral",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 60,
+    "char_end": 85
+   },
+   "quote": "both legs hurt w/ walking"
+  },
+  {
+   "fact_id": "F53",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Alendronate 10 mg",
+    "unit": "10 mg",
+    "drug": "alendronate",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 132,
+    "char_end": 149
+   },
+   "quote": "alendronate 10 mg"
+  },
+  {
+   "fact_id": "F54",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Lisinopril 10 mg",
+    "unit": "10 mg",
+    "drug": "lisinopril",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 151,
+    "char_end": 167
+   },
+   "quote": "lisinopril 10 mg"
+  },
+  {
+   "fact_id": "F55",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "OTC naproxen sodium",
+    "drug": "naproxen sodium",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 169,
+    "char_end": 188
+   },
+   "quote": "OTC naproxen sodium"
+  },
+  {
+   "fact_id": "F56",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Seen by Dr. Lindahl",
+    "date": "03/21/26",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 204,
+    "char_end": 229
+   },
+   "quote": "Dr. Lindahl in to see pt."
+  },
+  {
+   "fact_id": "F57",
+   "type": "imaging",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "CT L-spine done this AM",
+    "date": "03/21/26",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 237,
+    "char_end": 274
+   },
+   "quote": "CT L-spine done this AM per MD order."
+  },
+  {
+   "fact_id": "F58",
+   "type": "imaging",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Severe spinal stenosis at L4-L5",
+    "date_of_note": "2026-03-21"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "char_start": 304,
+    "char_end": 341
+   },
+   "quote": "shows severe spinal stenosis at L4-L5"
+  },
+  {
+   "fact_id": "F59",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "New ortho spine consult",
+    "date": "04/01/26",
+    "specialty": "Orthopedics",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 65,
+    "char_end": 97
+   },
+   "quote": "New pt consult, LBP + both legs."
+  },
+  {
+   "fact_id": "F60",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "PCP visit",
+    "date": "03/21/26",
+    "specialty": "Primary care",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 98,
+    "char_end": 135
+   },
+   "quote": "Referred by PCP after 03/21/26 visit."
+  },
+  {
+   "fact_id": "F61",
+   "type": "pain_character",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Low back and both legs",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 81,
+    "char_end": 96
+   },
+   "quote": "LBP + both legs"
+  },
+  {
+   "fact_id": "F62",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pain score",
+    "number": 7,
+    "unit": "/10",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 136,
+    "char_end": 146
+   },
+   "quote": "Pain 7/10."
+  },
+  {
+   "fact_id": "F63",
+   "type": "symptom_course",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Worsening each week",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 147,
+    "char_end": 184
+   },
+   "quote": "States it is getting worse each week."
+  },
+  {
+   "fact_id": "F64",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Naproxen 500 mg BID",
+    "number": 500,
+    "unit": "mg",
+    "date": "03/21/26 to today 04/01/26",
+    "drug": "Naproxen",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 185,
+    "char_end": 231
+   },
+   "quote": "Naproxen 500 mg BID 03/21/26 to today 04/01/26"
+  },
+  {
+   "fact_id": "F65",
+   "type": "medication_response",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No relief",
+    "drug": "Naproxen",
+    "response": "no_relief",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 233,
+    "char_end": 284
+   },
+   "quote": "pt says \"didn't help at all\" - no relief, stopping."
+  },
+  {
+   "fact_id": "F66",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Claudication",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 296,
+    "char_end": 353
+   },
+   "quote": "legs ache when she walks and she has to sit to get relief"
+  },
+  {
+   "fact_id": "F67",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Worse with standing and extension",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 458,
+    "char_end": 505
+   },
+   "quote": "pain worse w/ standing and w/ extension on exam"
+  },
+  {
+   "fact_id": "F68",
+   "type": "order",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Lumbar spine MRI without contrast",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "char_start": 507,
+    "char_end": 554
+   },
+   "quote": "MRI L-spine w/o contrast ordered; PA submitted."
+  },
+  {
+   "fact_id": "F69",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Orthopedic spine consultation",
+    "date": "04/01/26",
+    "specialty": "Orthopedics",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 32,
+    "char_end": 57
+   },
+   "quote": "Date of service: 04/01/26"
+  },
+  {
+   "fact_id": "F70",
+   "type": "evaluation",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "PCP evaluation for back pain",
+    "date": "03/21/26",
+    "specialty": "Primary care",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 307,
+    "char_end": 347
+   },
+   "quote": "First seen for it by her PCP on 03/21/26"
+  },
+  {
+   "fact_id": "F71",
+   "type": "symptom_onset",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Low back pain onset",
+    "date": "03/01/26",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 223,
+    "char_end": 251
+   },
+   "quote": "low back pain since 03/01/26"
+  },
+  {
+   "fact_id": "F72",
+   "type": "symptom_onset",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pain duration",
+    "number": 4,
+    "unit": "weeks",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 253,
+    "char_end": 263
+   },
+   "quote": "~4 wks now"
+  },
+  {
+   "fact_id": "F73",
+   "type": "pain_character",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Radiating into calves",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 265,
+    "char_end": 305
+   },
+   "quote": "radiating down both legs into the calves"
+  },
+  {
+   "fact_id": "F74",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Pain score at PCP visit",
+    "number": 6,
+    "unit": "0-10",
+    "date": "03/21/26",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 349,
+    "char_end": 371
+   },
+   "quote": "when she rated it 6/10"
+  },
+  {
+   "fact_id": "F75",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pain score today",
+    "number": 7,
+    "unit": "0-10",
+    "date": "04/01/26",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 373,
+    "char_end": 383
+   },
+   "quote": "today 7/10"
+  },
+  {
+   "fact_id": "F76",
+   "type": "symptom_course",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Progressively worse",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 385,
+    "char_end": 433
+   },
+   "quote": "She describes it as getting progressively worse."
+  },
+  {
+   "fact_id": "F77",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Claudication with walking",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 434,
+    "char_end": 485
+   },
+   "quote": "Walking brings on heaviness and aching in both legs"
+  },
+  {
+   "fact_id": "F78",
+   "type": "adl_interference",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Must sit after walking",
+    "number": 100,
+    "unit": "yards",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 491,
+    "char_end": 538
+   },
+   "quote": "she must sit down after walking about 100 yards"
+  },
+  {
+   "fact_id": "F79",
+   "type": "activity_modification",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Uses shopping cart to lean",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 601,
+    "char_end": 669
+   },
+   "quote": "In stores she uses a shopping cart to lean on so she can keep going."
+  },
+  {
+   "fact_id": "F80",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Worse with prolonged standing",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 670,
+    "char_end": 711
+   },
+   "quote": "The pain is worse with prolonged standing"
+  },
+  {
+   "fact_id": "F81",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Worse with lumbar extension",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 716,
+    "char_end": 760
+   },
+   "quote": "worse when she leans back (lumbar extension)"
+  },
+  {
+   "fact_id": "F82",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Naproxen trial",
+    "number": 500,
+    "unit": "mg BID",
+    "date": "03/21/26-04/01/26",
+    "drug": "Naproxen",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 762,
+    "char_end": 799
+   },
+   "quote": "Naproxen 500 mg BID 03/21/26-04/01/26"
+  },
+  {
+   "fact_id": "F83",
+   "type": "medication_response",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "No relief",
+    "drug": "Naproxen",
+    "response": "no_relief",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 800,
+    "char_end": 814
+   },
+   "quote": "gave no relief"
+  },
+  {
+   "fact_id": "F84",
+   "type": "medication_response",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Stopped naproxen",
+    "date": "04/01/26",
+    "drug": "Naproxen",
+    "response": "no_relief",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 816,
+    "char_end": 837
+   },
+   "quote": "she stopped it today."
+  },
+  {
+   "fact_id": "F85",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Osteoporosis",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 844,
+    "char_end": 856
+   },
+   "quote": "osteoporosis"
+  },
+  {
+   "fact_id": "F86",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Metabolic syndrome",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 872,
+    "char_end": 890
+   },
+   "quote": "metabolic syndrome"
+  },
+  {
+   "fact_id": "F87",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "Anemia",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 923,
+    "char_end": 929
+   },
+   "quote": "anemia"
+  },
+  {
+   "fact_id": "F88",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No fever, chills, weight loss",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1078,
+    "char_end": 1104
+   },
+   "quote": "no fever, chills, wt loss."
+  },
+  {
+   "fact_id": "F89",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No bowel or bladder dysfunction",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1105,
+    "char_end": 1136
+   },
+   "quote": "no bowel or bladder dysfunction"
+  },
+  {
+   "fact_id": "F90",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No saddle anesthesia",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1138,
+    "char_end": 1159
+   },
+   "quote": "no saddle anesthesia."
+  },
+  {
+   "fact_id": "F91",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Denies numbness, tingling, leg weakness",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1160,
+    "char_end": 1200
+   },
+   "quote": "denies numbness, tingling, leg weakness."
+  },
+  {
+   "fact_id": "F92",
+   "type": "injury",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "No falls",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1201,
+    "char_end": 1210
+   },
+   "quote": "no falls."
+  },
+  {
+   "fact_id": "F93",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Slightly flexed standing posture",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1218,
+    "char_end": 1264
+   },
+   "quote": "Standing posture slightly flexed at the waist."
+  },
+  {
+   "fact_id": "F94",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Extension reproduces leg pain",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1265,
+    "char_end": 1340
+   },
+   "quote": "Lumbar extension reproduces her bilateral leg pain; flexion is comfortible."
+  },
+  {
+   "fact_id": "F95",
+   "type": "exam_finding",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "SLR negative",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1341,
+    "char_end": 1366
+   },
+   "quote": "SLR negative bilaterally."
+  },
+  {
+   "fact_id": "F96",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Normal strength",
+    "number": 5,
+    "unit": "5/5",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1367,
+    "char_end": 1395
+   },
+   "quote": "Strength 5/5 bilateral L2-S1"
+  },
+  {
+   "fact_id": "F97",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Sensation intact",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1397,
+    "char_end": 1428
+   },
+   "quote": "sensation intact to light touch"
+  },
+  {
+   "fact_id": "F98",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Reflexes 2+ symmetric",
+    "number": 2,
+    "unit": "2+",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1430,
+    "char_end": 1452
+   },
+   "quote": "reflexes 2+ symmetric."
+  },
+  {
+   "fact_id": "F99",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Normal gait",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1453,
+    "char_end": 1485
+   },
+   "quote": "Gait normal over short distance."
+  },
+  {
+   "fact_id": "F100",
+   "type": "exam_finding",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Pedal pulses palpable",
+    "side": "bilateral",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1486,
+    "char_end": 1514
+   },
+   "quote": "Pedal pulses palpable bilat."
+  },
+  {
+   "fact_id": "F101",
+   "type": "imaging",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "historical",
+    "text": "CT: severe L4-L5 stenosis",
+    "date": "03/21/26",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1525,
+    "char_end": 1663
+   },
+   "quote": "CT L-spine 03/21/26 reviewed - severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening."
+  },
+  {
+   "fact_id": "F102",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "text": "Neurogenic claudication",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1677,
+    "char_end": 1741
+   },
+   "quote": "Neurogenic claudication from severe L4-L5 central canal stenosis"
+  },
+  {
+   "fact_id": "F103",
+   "type": "order",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "planned",
+    "text": "MRI L-spine w/o contrast ordered",
+    "date_of_note": "2026-04-01"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "char_start": 1857,
+    "char_end": 1968
+   },
+   "quote": "MRI L-spine w/o contrast ordered to define the neural compression for treatment planning; prior auth requested."
+  }
+ ],
+ "documents": {
+  "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af": "RADIOLOGY REPORT\n\nEXAM: CT LUMBAR SPINE WITHOUT CONTRAST\nDATE: 03/21/26\nREADING RADIOLOGIST: Samuel Achterberg, MD\n\nCLINICAL HISTORY: 61 y/o F, low back and bilateral leg pain.\n\nTECHNIQUE: Axial CT images of the lumbar spine were obtained without IV contrast, with sagittal and coronal reformats.\n\nCOMPARISON: None.\n\nFINDINGS:\nL4-L5: Disc bulge, facet hypertrophy and ligamentum flavum thickening combine to produce severe central canal stenosis.\n\nIMPRESSION:\nSevere central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening.\n",
+  "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f": "Lindahl Primary Care - Office Visit\n03/21/26   G. Lindahl, DO\n\nCC: low back pain into both legs\n\nHPI: 61 y/o F, LBP since 03/01/26, ~3 wks. Pain in the low back w/ radiation down both legs to the calves. 6/10 today. Has to sit down after walking about 100 yards. When grocery shopping she leans on the shopping cart to get through the store. No injury.\n\nPMH: osteoporosis, OA knee, HTN, metabolic syndrome, prediabetes, chronic migraine, anemia, hx miscarriage\nMeds: alendronate 10 mg, lisinopril 10 mg, naproxen sodium 220 mg OTC prn\nAll: NKDA\nSH: primary school educ. hx of intimate partner abuse.\nROS: no fever, no wt loss, no B/B sx, no saddle numbness. no numbness/tingling, no leg weakness. no falls.\n\nExam: NAD. Lumbar paraspinal TTP bilat, flexion limited. SLR neg bilat. Strength 5/5 bilat LE, DTR 2+ symmetric, sensation intact, gait normal.\n\nCT L-spine w/o contrast today (read 1100): severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening.\n\nA/P: LBP w/ bilat leg pain ~3 wks, CT w/ severe L4-L5 central stenosis\n- naproxen 500 mg PO BID w/ food, new Rx. stop OTC naproxen sodium\n- referal to ortho spine\n- f/u prn\n",
+  "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8": "Nursing intake 03/21/26 0855\nP. Raman RN\n\nCC: back pain and both legs hurt w/ walking, ~3 wks\nPain 6/10 at check-in.\nMeds reviewed: alendronate 10 mg, lisinopril 10 mg, OTC naproxen sodium. NKDA.\nRoomed, Dr. Lindahl in to see pt.\n\n1120: CT L-spine done this AM per MD order. Dr. Lindahl reviewed w/ pt - shows severe spinal stenosis at L4-L5. Ortho referal info given to pt.\n",
+  "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f": "ORTHOPEDIC SPINE - CONSULTATION\nDate of service: 04/01/26\nPhysician: Renee Kaminski, DO\nReferring: Gregory Lindahl, DO (PCP)\n\nReason for referral: low back and bilateral leg pain, CT w/ L4-L5 stenosis\n\nHPI: 61 y/o woman w/ low back pain since 03/01/26, ~4 wks now, radiating down both legs into the calves. First seen for it by her PCP on 03/21/26, when she rated it 6/10; today 7/10. She describes it as getting progressively worse. Walking brings on heaviness and aching in both legs, and she must sit down after walking about 100 yards; sitting or bending forward relieves it within a few minutes. In stores she uses a shopping cart to lean on so she can keep going. The pain is worse with prolonged standing and worse when she leans back (lumbar extension). Naproxen 500 mg BID 03/21/26-04/01/26 gave no relief; she stopped it today.\n\nPMH: osteoporosis, knee OA, HTN, metabolic syndrome, prediabetes, chronic migraine, anemia\nMEDS: alendronate 10 mg, lisinopril 10 mg, naproxen sodium OTC prn (not taking)\nALLERGIES: NKDA\nSOCIAL: lives alone, primary school education.\nROS: no fever, chills, wt loss. no bowel or bladder dysfunction, no saddle anesthesia. denies numbness, tingling, leg weakness. no falls.\n\nEXAM:\nStanding posture slightly flexed at the waist.\nLumbar extension reproduces her bilateral leg pain; flexion is comfortible.\nSLR negative bilaterally.\nStrength 5/5 bilateral L2-S1, sensation intact to light touch, reflexes 2+ symmetric. Gait normal over short distance.\nPedal pulses palpable bilat.\n\nIMAGING: CT L-spine 03/21/26 reviewed - severe central canal stenosis at L4-L5 from disc bulge, facet hypertrophy and ligamentum flavum thickening.\n\nASSESSMENT:\nNeurogenic claudication from severe L4-L5 central canal stenosis, worsening over 4 wks, with pain worse w/ prolonged standing and lumbar extension; no relief from NSAID.\n\nPLAN:\n1. MRI L-spine w/o contrast ordered to define the neural compression for treatment planning; prior auth requested.\n2. Flexion-based activity, lean on a cart for longer distances as needed.\n3. RTC after MRI to discuss options.\n",
+  "DocumentReference/b73b251f-bb71-5698-9191-15583385331a": "Ortho Spine Clinic - Nursing Intake\n04/01/26 0850   P. Raman RN\n\nNew pt consult, LBP + both legs. Referred by PCP after 03/21/26 visit.\nPain 7/10. States it is getting worse each week.\nNaproxen 500 mg BID 03/21/26 to today 04/01/26, pt says \"didn't help at all\" - no relief, stopping.\nPt reports legs ache when she walks and she has to sit to get relief; standing in line is the worst.\nNKDA, meds reconciled.\n\n0940 per Dr. Kaminski: neurogenic claudication, pain worse w/ standing and w/ extension on exam. MRI L-spine w/o contrast ordered; PA submitted.\n"
+ },
+ "criteria": {
+  "C1": {
+   "result": "NOT_MET",
+   "facts": [
+    "F13",
+    "F14",
+    "F18",
+    "F24",
+    "F34",
+    "F49",
+    "F55",
+    "F64",
+    "F72"
+   ]
+  },
+  "C2": {
+   "result": "NOT_MET",
+   "facts": [
+    "F37",
+    "F38",
+    "F39",
+    "F89",
+    "F90",
+    "F91"
+   ]
+  },
+  "C3": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C4": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C5": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C6": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C7": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C8": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C9": {
+   "result": "MET",
+   "facts": [
+    "F101",
+    "F102",
+    "F19",
+    "F23",
+    "F27",
+    "F48",
+    "F58",
+    "F6",
+    "F66",
+    "F67",
+    "F77",
+    "F80",
+    "F81"
+   ]
+  },
+  "C10": {
+   "result": "NOT_MET",
+   "facts": []
+  }
+ },
+ "decision": "APPROVED",
+ "coverage": [
+  {
+   "kind": "symptom_onset",
+   "status": "found",
+   "fact_ids": [
+    "F13",
+    "F14",
+    "F24",
+    "F50",
+    "F71",
+    "F72"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "symptom_course",
+   "status": "found",
+   "fact_ids": [
+    "F63",
+    "F76"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "pain_character",
+   "status": "found",
+   "fact_ids": [
+    "F22",
+    "F25",
+    "F52",
+    "F61",
+    "F73"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "pain_score",
+   "status": "found",
+   "fact_ids": [
+    "F2",
+    "F4",
+    "F5",
+    "F26",
+    "F51",
+    "F62",
+    "F74",
+    "F75"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "evaluation",
+   "status": "found",
+   "fact_ids": [
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F21",
+    "F56",
+    "F59",
+    "F60",
+    "F69",
+    "F70"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "medication_trial",
+   "status": "found",
+   "fact_ids": [
+    "F15",
+    "F16",
+    "F17",
+    "F18",
+    "F34",
+    "F49",
+    "F53",
+    "F54",
+    "F55",
+    "F64",
+    "F82"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "medication_response",
+   "status": "found",
+   "fact_ids": [
+    "F65",
+    "F83",
+    "F84"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "rehab_course",
+   "status": "not_found",
+   "fact_ids": [],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "rehab_discharge_summary",
+   "status": "not_found",
+   "fact_ids": [],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "adl_interference",
+   "status": "found",
+   "fact_ids": [
+    "F28",
+    "F78"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "activity_modification",
+   "status": "found",
+   "fact_ids": [
+    "F79"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "red_flag",
+   "status": "found",
+   "fact_ids": [
+    "F6",
+    "F27",
+    "F66",
+    "F67",
+    "F77",
+    "F80",
+    "F81",
+    "F102"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  },
+  {
+   "kind": "order",
+   "status": "found",
+   "fact_ids": [
+    "F20",
+    "F68",
+    "F103"
+   ],
+   "searched": [
+    "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+    "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+    "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
+    "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
+    "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
+    "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
+    "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
+    "structured resources"
+   ]
+  }
+ ]
+}
