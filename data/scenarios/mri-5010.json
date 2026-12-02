@@ -1,0 +1,178 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5010,
+  "description": "C6 decoy (P5 #10): a hairdresser with 4 weeks of right-sided radicular back pain came down with influenza last week, with a fever of 38.4 C and an ESR of 31 at her PCP visit; the PCP attributes both to the flu and no clinician suspects a spinal infection. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-07-18",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 55
+    },
+    "age_at_request": 43,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Rudy520_Erdman779_5077fcce-8f34-32be-9c58-d3340bcb1776.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 27,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 6
+      },
+      {
+        "days_before_request": 7,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot stand through a full day at the salon"
+    ],
+    "activity_modification": [
+      "cut her bookings to half days"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 7
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "fever",
+      "days_before_request": 7,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "elevated_esr",
+      "days_before_request": 7,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 7,
+        "value": 38.4
+      },
+      {
+        "vital": "body_temperature",
+        "days_before_request": 2,
+        "value": 36.8
+      }
+    ],
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 7,
+        "value": 31
+      },
+      {
+        "test": "wbc",
+        "days_before_request": 7,
+        "value": 7.2
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 43 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 27 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 17 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C6 red-flag criterion: elevated_esr, fever -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

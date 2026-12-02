@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3009",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3009,
+  "description": "Denied: C1 clinical requirements met (orthopedics evaluation, 6 PT visits with a discharge summary, gabapentin with partial relief), but the MRI is ordered by a nurse practitioner (NP), failing the orderer gate.",
+  "tags": [
+    "gate:orderer",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-04-10",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": 64,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": "Hubert238_Hermiston71_7cc4f8e0-7338-6d1f-9cb6-c84db679f1ce.json"
+  },
+  "order": {
+    "orderer_credential": "NP",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 85,
+    "pain_type": "radicular",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 80,
+        "score": 6
+      },
+      {
+        "days_before_request": 35,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "trouble standing at his workbench"
+    ],
+    "activity_modification": [
+      "cut back on shifts",
+      "stopped weekend fishing trips"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 80
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 30
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO TID",
+      "start_days_before_request": 80,
+      "end_days_before_request": 60,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "NOT_MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "administrative_orderer_not_eligible",
+    "flags": [],
+    "explanation": [
+      "Gate age: 64 y (>= 13) -> MET",
+      "Gate orderer: NP (not MD/DO) -> NOT_MET",
+      "C1 duration: symptoms 85 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 70 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO TID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (administrative_orderer_not_eligible); gate failure overrides criteria C1 met. Route to physician reviewer."
+    ]
+  }
+}

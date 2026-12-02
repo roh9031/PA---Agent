@@ -62,6 +62,15 @@ DRUGS = {
     "hydrocodone": "hydrocodone", "norco": "hydrocodone", "prednisone": "prednisone",
     "methylprednisolone": "methylprednisolone", "medrol": "methylprednisolone",
     "methotrexate": "methotrexate", "tacrolimus": "tacrolimus",
+    # more analgesics and adjuncts a back-pain chart may name; a drug missing from this list is
+    # still caught when it carries a dose ("X 15 mg", verify._DOSE)
+    "hydromorphone": "hydromorphone", "dilaudid": "hydromorphone", "morphine": "morphine",
+    "codeine": "codeine", "fentanyl": "fentanyl", "tapentadol": "tapentadol",
+    "nucynta": "tapentadol", "oxycontin": "oxycodone", "percocet": "oxycodone",
+    "vicodin": "hydrocodone", "buprenorphine": "buprenorphine", "methadone": "methadone",
+    "aspirin": "aspirin", "indomethacin": "indomethacin", "ketoprofen": "ketoprofen",
+    "diazepam": "diazepam", "valium": "diazepam", "lidocaine": "lidocaine",
+    "dexamethasone": "dexamethasone", "triamcinolone": "triamcinolone", "venlafaxine": "venlafaxine",
 }
 _DRUG = re.compile(r"\b(" + "|".join(sorted(DRUGS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
 

@@ -378,6 +378,91 @@ def test_an_absence_with_values_is_a_claim():
     assert "gabapentin" in bad[0].sentence
 
 
+# --- PR #30 review ------------------------------------------------------------------------------------
+
+def test_a_gate_with_missing_evidence_outranks_met_criteria():
+    letter = ("Request: MRI lumbar spine without contrast (CPT 72148).\n"
+              "Pain is 7/10 [F4].\n")
+    assert not run(letter, decision="NEEDS_INFO").passed
+    r = verify_letter(letter, FACTS, DOCS, criteria=CRITERIA, decision="NEEDS_INFO",
+                      gates={"G1_age": "MET", "G2_orderer": "INSUFFICIENT_EVIDENCE"})
+    assert r.passed, [p.as_dict() for p in r.problems]
+
+
+def test_a_claim_in_an_absence_clause_needs_a_citation():
+    only(run(LETTER + "The patient reports saddle anesthesia which is not documented on exam.\n"),
+         "cited")
+    assert run(LETTER + "No fracture is documented.\n").passed
+
+
+def test_prefixed_lines_and_headings_are_checked():
+    # without code_lines, a prefix does not hide a finding or a value
+    only(run(LETTER + "Patient: has cauda equina syndrome.\n"), "cited")
+    only(run(LETTER + "Patient: fever of 39 C:\n"), "cited")
+    # with code_lines, only the lines the drafter wrote are fixed lines
+    letter = LETTER + "Patient: has cauda equina syndrome.\n"
+    r = verify_letter(letter, FACTS, DOCS, code_lines={1})
+    assert {p.check for p in r.problems} == {"cited"}
+    assert verify_letter(LETTER, FACTS, DOCS, code_lines={1, 7, 8}).passed
+
+
+def test_a_dosed_drug_missing_from_the_list_is_still_checked():
+    bad = only(run(LETTER.replace("Meloxicam 15 mg was started [F2]",
+                                  "Zebrafenac 15 mg was started [F2]")), "drugs")
+    assert "zebrafenac" in bad[0].message
+    only(run(LETTER.replace("Meloxicam 15 mg", "Hydromorphone 15 mg")), "drugs")
+
+
+def test_a_bare_criterion_code_counts_where_a_criterion_is_meant():
+    only(run(LETTER + "The patient also meets C1 [F3].\n"), "criteria")
+    only(run(LETTER + "C1 is met [F3].\n"), "criteria")
+    assert run(LETTER + "Prior imaging noted C5-C6 disc changes [F10].\n").failed("criteria") == []
+
+
+def test_malformed_input_is_reported_not_raised():
+    for breaking in (lambda f: f[0].pop("fact_id"),
+                     lambda f: f[1]["source"].pop("char_start"),
+                     lambda f: f[2].update(quote=None),
+                     lambda f: f[3].update(source="nope"),
+                     lambda f: f.append(dict(f[0]))):  # a duplicate fact_id
+        facts = copy.deepcopy(FACTS)
+        breaking(facts)
+        r = verify_letter(LETTER, facts, DOCS, criteria=CRITERIA, decision="APPROVED")
+        assert not r.passed and "facts" in {p.check for p in r.problems}
+    r = verify_letter(LETTER, FACTS, [{"doc_id": None}, "junk", {"doc_id": "x", "text": None}])
+    assert not r.passed  # no crash; the spans fail
+
+
+def test_a_note_whose_text_changed_fails_its_fingerprint():
+    import hashlib
+    index = [{"doc_id": k, "text_sha256": hashlib.sha256(v.encode()).hexdigest()}
+             for k, v in DOCS.items()]
+    assert verify_letter(LETTER, FACTS, DOCS, document_index=index).passed
+    changed = {**DOCS, "DocumentReference/ortho": DOCS["DocumentReference/ortho"] + " addendum"}
+    r = verify_letter(LETTER, FACTS, changed, document_index=index)
+    assert {p.check for p in r.problems} == {"spans"}
+    assert "text_sha256 differs" in r.problems[0].message
+
+
+def test_real_extractor_fingerprints_match_the_committed_notes():
+    import glob
+    import hashlib
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    fx = json.loads((root / "tests/fixtures/extraction/mri-0003.json").read_text(encoding="utf-8"))
+    index = {d["doc_id"]: d["text_sha256"] for d in fx.get("documents", [])}
+    checked = 0
+    for ev in glob.glob(str(root / "data/notes/mri-0003/note-*.evidence.json")):
+        m = json.loads(Path(ev).read_text(encoding="utf-8"))
+        doc = "DocumentReference/" + m["slot"]["docref"].rsplit(":", 1)[-1]
+        text = Path(ev.replace(".evidence.json", ".txt")).read_text(encoding="utf-8")
+        if doc in index:
+            assert hashlib.sha256(text.encode("utf-8")).hexdigest() == index[doc], doc
+            checked += 1
+    assert checked >= 3
+
+
 def test_number_words_count_only_as_counts():
     assert values.numbers("One of her symptoms is pain once again") == set()
     assert values.numbers("five visits, two weeks, twice daily, gabapentin TID") == {5, 2, 3}
