@@ -1,0 +1,117 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5001",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 5001,
+  "description": "C5 approval (P5 #1): a restaurant server in her thirties slipped on wet kitchen stairs 30 days ago and landed on her lower back; seen in the ED that day (injury, normal X-ray), then by her PCP and orthopedics. C1 fails on duration.",
+  "tags": [
+    "pathway:C5",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 39
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 30,
+        "score": 8
+      },
+      {
+        "days_before_request": 16,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "trouble getting in and out of the car"
+    ],
+    "activity_modification": [
+      "switched from serving to hosting shifts"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 30
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 16
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 16,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 16,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "lumbar_trauma",
+      "days_before_request": 30,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "injuries": [
+      {
+        "injury": "lower_back_injury",
+        "mechanism": "fall",
+        "days_before_request": 30
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 30,
+        "shows": [],
+        "impression": "No acute fracture or malalignment of the lumbar spine. Straightening of the normal lordosis, which may reflect muscle spasm."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

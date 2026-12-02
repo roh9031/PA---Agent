@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5011",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 5011,
+  "description": "C6 decoy (P5 #11): a city bus driver has 3 weeks of axial back pain with night pain and the orthopedist documents concern for a disc-space infection, but he is afebrile, his ESR is normal and he has no IV drug use, recent surgery, procedure or other infection: no supporting finding, so C6 is not met. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 22,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a full shift behind the wheel"
+    ],
+    "activity_modification": [
+      "stepped down from coaching his son's soccer team"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 11,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 11,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 4,
+      "detail": "disc_space_infection",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 4,
+        "value": 36.9
+      }
+    ],
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 4,
+        "value": 9
+      },
+      {
+        "test": "crp",
+        "days_before_request": 4,
+        "value": 7
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

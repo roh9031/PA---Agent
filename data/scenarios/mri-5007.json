@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5007,
+  "description": "C6 approval (P5 #7): a dental hygienist had an L5-S1 discectomy 38 days ago and her leg pain resolved, but 3 weeks ago new, severe low back pain began and her neurosurgeon suspects a post-operative disc-space infection. She is afebrile; the recent spinal surgery is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 14,
+        "score": 7
+      },
+      {
+        "days_before_request": 6,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "cannot sit in a chair for more than 20 minutes"
+    ],
+    "activity_modification": [
+      "went back on medical leave from work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 14
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 14,
+      "end_days_before_request": 6,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "prior_lumbar_surgery",
+      "days_before_request": 38,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "recent_spinal_surgery",
+      "days_before_request": 38,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 6,
+      "detail": "disc_space_infection",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "procedures": [
+      {
+        "procedure": "lumbar_discectomy",
+        "days_before_request": 38,
+        "level": "L5-S1"
+      }
+    ],
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 6,
+        "value": 37.3
+      }
+    ],
+    "labs": [
+      {
+        "test": "crp",
+        "days_before_request": 6,
+        "value": 29
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

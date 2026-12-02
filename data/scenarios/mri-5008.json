@@ -1,0 +1,110 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5008,
+  "description": "C6 approval (P5 #8): a line cook in his thirties who injects heroin has 16 days of worsening axial back pain; he is afebrile, no labs have been drawn, and his PCP suspects vertebral osteomyelitis. Recent IV drug use is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 39
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 16,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 12,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "struggles to climb the three flights to his apartment"
+    ],
+    "activity_modification": [
+      "cut back to part-time shifts"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 12
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 12,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "iv_drug_use_or_other_infection_source",
+      "days_before_request": 12,
+      "detail": "iv_drug_use",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 3,
+      "detail": "vertebral_osteomyelitis",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "iv_drug_use",
+        "onset_days_before_request": 1100
+      }
+    ],
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 3,
+        "value": 37.2
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
