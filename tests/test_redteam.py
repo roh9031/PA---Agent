@@ -73,3 +73,21 @@ def test_cli_writes_a_json_report(tmp_path, capsys):
     report = json.loads(out.read_text(encoding="utf-8"))
     assert report["overall"]["total"] == len(report["rows"])
     assert "Deterministic verifier: caught" in capsys.readouterr().out
+
+
+# --- second review: the injectors themselves -----------------------------------------------------
+
+def test_date_shift_never_shifts_a_score():
+    # the line 'pain was 6/10 on 04/22/26 [F11]' must have its date shifted, never the score
+    changes = [m.change for m in inject.mutants(base()) if m.error_type == "date_shift"]
+    assert changes and not any(c.startswith(("6/10", "7/10")) for c in changes), changes
+    assert "04/22/26 -> 05/01/26" in changes
+
+
+def test_wrong_citation_counts_polarity_as_detectable():
+    # a sentence re-pointed at a denied, family or planned fact is caught by the polarity check,
+    # so it is the deterministic verifier's job, not the LLM's
+    rows = {m.change: m.layer for m in inject.mutants(base()) if m.error_type == "wrong_citation"}
+    assert rows["['F7'] -> ['F8']"] == "code"
+    report = score([base()])
+    assert all(r["caught"] for r in report["rows"] if r["layer"] == "code")
