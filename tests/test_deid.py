@@ -8,7 +8,7 @@ import re
 
 import pytest
 
-from agent.deid.gateway import Deidentifier, identifiers_from_chart, with_deid
+from agent.deid.gateway import Deidentifier, DeidProvider, identifiers_from_chart, with_deid
 from agent.llm.client import FakeProvider, LLMClient
 from agent.verification.deterministic.spans import verify_span
 
@@ -47,7 +47,8 @@ def test_identifiers_are_read_from_the_chart():
     assert {"Alan10", "Clean20", "Alan10 James Clean20", "Alan"} <= ids.names
     assert ids.birth_date.isoformat() == "1940-10-12"
     assert {"999-12-3456", "S99912345", "X12345678X", "CHP-000123"} <= ids.ids
-    assert ids.phones == {"555-201-4477"} and ids.emails == {"alan.clean@example.com"}
+    assert {"555-201-4477", "5552014477", "(555) 201-4477"} <= ids.phones
+    assert ids.emails == {"alan.clean@example.com"}
     assert {"123 Oakmont Street", "Wakefield", "01880"} <= ids.address
 
 
@@ -123,15 +124,24 @@ def test_gateway_is_applied_once():
     assert type(client.provider.inner).__name__ == "FakeProvider"
 
 
-def test_a_reused_client_switches_to_the_next_patient():
+def test_with_deid_returns_a_new_client_per_patient():
+    # a client shared across cases: each patient gets its own wrapper, and the shared client is
+    # never changed, so patient A's prompts are never cleaned with patient B's identifiers
     seen = []
-    client = LLMClient("x", FakeProvider(lambda s, p, sc: seen.append(p) or {"ok": True}), "fake")
-    with_deid(client, deid())
+    shared = LLMClient("x", FakeProvider(lambda s, p, sc: seen.append(p) or {"ok": True}), "fake")
     other = Deidentifier.from_chart({"name": [{"given": ["Bea7"], "family": "Other9"}],
                                      "birthDate": "1975-02-03"})
-    with_deid(client, other)
-    client.generate_json("s", "Bea7 Other9, DOB 02/03/1975, reports pain.", {})
-    assert "Bea7" not in seen[0] and "02/03/1975" not in seen[0]
+    for_a, for_b = with_deid(shared, deid()), with_deid(shared, other)
+    assert for_a is not shared and for_b is not shared and for_a is not for_b
+    assert not isinstance(shared.provider, DeidProvider)
+    for_a.generate_json("s", "Alan10 Clean20, DOB 10/12/1940, reports pain.", {})
+    for_b.generate_json("s", "Bea7 Other9, DOB 02/03/1975, reports pain.", {})
+    assert "Alan10" not in seen[0] and "10/12/1940" not in seen[0]
+    assert "Bea7" not in seen[1] and "02/03/1975" not in seen[1]
+    # re-wrapping a wrapped client replaces its gateway instead of stacking two
+    again = with_deid(for_a, other)
+    assert isinstance(again.provider, DeidProvider) and again.provider.inner is shared.provider
+    assert again.provider.deid is other and for_a.provider.deid is not other
 
 
 def test_names_that_are_ordinary_words_do_not_erase_clinical_text():
@@ -199,3 +209,53 @@ def test_more_name_date_and_age_forms_are_removed(text):
                                   "seen 10-12-26"])
 def test_clinical_text_that_looks_like_an_identifier_is_kept(text):
     assert Deidentifier.from_chart(WALKER).deidentify(text) == text
+
+
+# --- PR #35 review --------------------------------------------------------------------------------
+
+JOY = {"name": [{"given": ["Joy15", "Ann3"], "family": "Brown22"}],
+       "telecom": [{"system": "phone", "value": "617-555-0142"}],
+       "address": [{"line": ["12 Elm Street"], "city": "Boston", "postalCode": "02115"}]}
+
+
+@pytest.mark.parametrize("text", [
+    "CLEAN20 ALAN10 seen today", "clean20, alan10", "ALAN CLEAN", "alan10 clean20",
+])
+def test_digit_and_full_name_forms_match_in_any_case(text):
+    d = deid()
+    out = d.deidentify(text)
+    assert not re.search(r"alan|clean", out, re.IGNORECASE), out
+    assert d.reidentify(out) == text
+
+
+@pytest.mark.parametrize("text", [
+    "Ms. Joy reports pain", "Mrs. Brown is here", "MS. BROWN", "Joy Ann came in", "Joy B. seen",
+    "Brown, Joy", "JOY BROWN", "Mrs. Joy Brown", "Ann Brown", "brown22 joy15",
+])
+def test_ordinary_word_names_after_a_title_or_next_to_another_name_part(text):
+    d = Deidentifier.from_chart(JOY)
+    out = d.deidentify(text)
+    assert not re.search(r"\b(?:joy|brown|ann)\b", out, re.IGNORECASE), out
+    assert d.reidentify(out) == text
+
+
+@pytest.mark.parametrize("text", ["brown discharge noted", "she felt joy", "Joy reports pain",
+                                  "brown and white stool", "Dr. Brown examined her"])
+def test_an_ordinary_word_alone_stays(text):
+    assert Deidentifier.from_chart(JOY).deidentify(text) == text
+
+
+@pytest.mark.parametrize("text", ["call 6175550142", "(617) 555-0142", "617.555.0142",
+                                  "+1 617 555 0142", "1-617-555-0142", "12 Elm St.",
+                                  "12 elm st", "12 ELM STREET", "12  Elm Street"])
+def test_unformatted_phones_and_street_suffix_variants(text):
+    d = Deidentifier.from_chart(JOY)
+    out = d.deidentify(text)
+    assert not re.search(r"555|elm", out, re.IGNORECASE), out
+    assert d.reidentify(out) == text
+
+
+def test_more_dob_forms():
+    d = deid()
+    for text in ("12-Oct-1940", "1940/10/12", "12-OCT-40", "Oct. 12, 1940"):
+        assert "[DOB_" in d.deidentify(text), text
