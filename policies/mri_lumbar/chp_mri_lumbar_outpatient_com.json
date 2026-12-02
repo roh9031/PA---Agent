@@ -1,6 +1,6 @@
 {
   "policy_id": "chp_mri_lumbar_outpatient_com",
-  "version": "0.9.0",
+  "version": "0.13.0",
   "title": "Capital Health Plan: Precertification of Outpatient Lumbar Spine MRI (Commercial)",
   "source": {
     "document_title": "Medical Coverage Guidelines (Clinical Criteria) for UM Decisions: Precertification of Outpatient Lumbar Spine Magnetic Resonance Imaging (MRIs)",
@@ -76,6 +76,7 @@
     "reference_date": "request_date",
     "conflicting_evidence": "evaluate_each_value",
     "drop_onset_after_first_care": true,
+    "historical_at_note_date": ["medication_trial", "medication_response"],
     "episode_care": [
       {"evidence": "rehab_visit", "sources": ["note", "resource"]},
       {"evidence": "eligible_evaluation", "sources": ["note"]},
@@ -119,7 +120,7 @@
           "attribute": "orderer",
           "classes": [
             {"value": "md_or_do", "terms_any": ["md", "do", "doctor of medicine", "doctor of osteopathy", "doctor of osteopathic medicine"]},
-            {"value": "other", "terms_any": ["dc", "np", "pa", "pa-c", "aprn", "fnp", "crnp", "dnp", "pt", "dpt", "chiropractor", "doctor of chiropractic", "nurse practitioner", "physician assistant", "physical therapist"]}
+            {"value": "other", "terms_any": ["dpm", "podiatrist", "rn", "registered nurse", "lpn", "anp", "anp-bc", "agnp", "cnm", "od", "dds", "dmd", "phd", "psyd", "chiropractic physician", "dc", "np", "pa", "pa-c", "aprn", "fnp", "crnp", "dnp", "pt", "dpt", "chiropractor", "doctor of chiropractic", "nurse practitioner", "physician assistant", "physical therapist"]}
           ]
         }
       },
@@ -153,11 +154,11 @@
         "classify": {
           "attribute": "course",
           "classes": [
-            {"value": "worsening", "terms_any": ["worse", "worsening", "worsened", "progressive", "progressing", "increasing"]},
-            {"value": "improving", "terms_any": ["improving", "improved", "improvement", "better", "resolving", "resolved"],
+            {"value": "worsening", "terms_any": ["worse", "worsening", "worsened", "progressive", "progressing", "increasing"], "terms_none": ["progressing well", "progressing nicely", "tolerance", "function", "functional", "strength"]},
+            {"value": "improving", "terms_any": ["improving", "improved", "improvement", "better", "resolving", "resolved", "progressing well", "progressing nicely"],
              "terms_none": ["little improvement", "minimal improvement", "failed to improve"]},
-            {"value": "unchanged", "terms_any": ["unchanged", "no change", "persistent", "plateau", "plateaued", "same", "stable", "failed to improve", "little improvement", "minimal improvement"],
-             "terms_negated_any": ["improving", "improved", "improvement", "better", "resolving", "resolved", "worse", "worsening"]}
+            {"value": "unchanged", "terms_any": ["unchanged", "no change", "persistent", "plateau", "plateaued", "same", "stable", "failed to improve", "little improvement", "minimal improvement", "remains", "ongoing"],
+             "terms_negated_any": ["improving", "improved", "improvement", "better", "resolving", "resolved", "worse", "worsening", "changed", "change"]}
           ]
         }
       },
@@ -170,13 +171,13 @@
       "found_in": ["fhir", "notes"],
       "match": {
         "derived_from": ["rehab_visit", "rehab_course", "medication_trial"],
-        "function": "span_to_request_date",
-        "method": "One derived fact: span_days = days from the earliest dated rehab visit, rehab course or medication trial inside the leaf's within_days window to the reference date."
+        "function": "treatment_span",
+        "method": "One derived fact: span_days = days from the earliest dated rehab visit, rehab course or medication trial inside the leaf's within_days window to the latest end of treatment: a visit or course on its date, a medication trial at its stated end (an active prescription with no end: the request date)."
       },
       "attributes": {
         "span_days": {"type": "integer", "description": "Days of documented treatment inside the window.", "derived": true}
       },
-      "review_note": "'6 weeks of documented ... conservative treatment' read as at least 42 days from the first treatment in the last 6 months to the request date. Confirm whether the span should end at the last documented treatment instead."
+      "review_note": "'6 weeks of documented ... conservative treatment' read as at least 42 days from the first to the last documented treatment in the last 6 months (the answer key's reading), not to the request date: 4 weeks of therapy that stopped a month ago is 4 weeks. A note-only medication with no stated end counts on its start date only. Confirm."
     },
     "rehab_visit": {
       "description": "One physical therapy or chiropractic visit (FHIR encounters with CPT 97162 / 97110 / 98940, or a visit line in a note).",
@@ -214,7 +215,8 @@
         "fact_types": ["rehab_discharge_summary", "rehab_course"],
         "terms_apply_to": ["rehab_course"],
         "fields": ["text", "quote"],
-        "terms_any": ["discharge", "discharged", "discharge summary", "d/c", "dc summary", "d/c'd", "dc'd"]
+        "terms_any": ["discharge", "discharged", "discharge summary", "d/c", "dc summary", "d/c'd", "dc'd"],
+        "terms_none": ["not received", "not yet received", "pending", "awaiting", "requested", "not available", "to be sent"]
       },
       "decision_refs": ["ADR 0004"],
       "review_note": "A rehab_discharge_summary fact counts by its type ('d/c from PT'); the extractor may also type one as rehab_course (its evaluator accepts either), which counts only if it says discharged (terms_apply_to). A planned discharge never counts."
@@ -245,14 +247,18 @@
       "match": {
         "fact_types": ["evaluation"],
         "fields": ["specialty", "text"],
-        "terms_any": [
-          "primary care", "pcp", "family medicine", "family practice", "internal medicine", "general practice",
-          "rheumatology", "rheumatologist", "orthopedics", "orthopedic", "orthopaedics", "orthopaedic", "orthopedist",
-          "ortho", "pain management", "pain medicine", "neurology", "neurologist", "neurosurgery", "neurosurgeon"
-        ],
-        "terms_none": ["physical medicine", "physiatry", "physiatrist", "emergency", "emergency department", "urgent care", "chiropractic", "chiropractor", "physical therapy", "physical therapist"]
+        "terms_any": ["primary care", "pcp", "family medicine", "family practice", "internal medicine", "general practice", "rheumatology", "rheumatologist", "orthopedics", "orthopedic", "orthopaedics", "orthopaedic", "orthopedist", "ortho", "pain management", "pain medicine", "neurology", "neurologist", "neurosurgery", "neurosurgeon", "rheum", "neurosurg", "pain clinic", "family med", "internal med", "neurological surgery"],
+        "terms_none": ["physical medicine", "physiatry", "physiatrist", "emergency", "emergency department", "urgent care", "chiropractic", "chiropractor", "physical therapy", "physical therapist"],
+        "classify": {
+          "attribute": "contact",
+          "classes": [{"value": "telephone", "terms_any": ["telephone follow-up", "telephone follow up", "telephone encounter", "telephone visit", "telephone call", "telephone contact", "phone call", "phone visit", "phone encounter", "phone follow-up", "phone follow up", "by telephone", "via telephone"]}]
+        },
+        "where": {"contact": {"not_in": ["telephone"]}}
       },
-      "review_note": "Matched on the specialty and the visit's own words, so a note-only visit with no specialty field still counts. Physiatry (PM&R), emergency medicine, urgent care, spine surgery and other specialties are not on the PDF's list, so they do not count (the answer key agrees; no ADR yet). Confirm, and write the ADR."
+      "attributes": {
+        "contact": {"type": "string", "description": "telephone when the visit's words say it was a telephone contact (a PCP telephone follow-up), which is not an evaluation.", "enum": ["telephone"], "derived": true}
+      },
+      "review_note": "Matched on the specialty and the visit's own words, so a note-only visit with no specialty field still counts. A telephone contact (a PCP telephone follow-up recording a pain score) is not an evaluation; a video visit is not excluded. Physiatry (PM&R), emergency medicine, urgent care, spine surgery and other specialties are not on the PDF's list, so they do not count (the answer key agrees; no ADR yet). Confirm, and write the ADR."
     },
     "medication_trial": {
       "description": "A trial of an analgesic or other medication for the pain.",
@@ -260,18 +266,12 @@
       "match": {
         "fact_types": ["medication_trial"],
         "fields": ["drug", "text"],
-        "terms_any": [
-          "naproxen", "ibuprofen", "meloxicam", "diclofenac", "celecoxib", "etodolac", "nabumetone", "ketorolac",
-          "acetaminophen", "paracetamol", "tylenol", "advil", "motrin", "aleve",
-          "cyclobenzaprine", "methocarbamol", "tizanidine", "baclofen", "carisoprodol", "metaxalone", "orphenadrine",
-          "gabapentin", "pregabalin", "duloxetine", "amitriptyline", "nortriptyline",
-          "tramadol", "tapentadol", "oxycodone", "hydrocodone", "codeine", "morphine", "hydromorphone",
-          "prednisone", "methylprednisolone", "medrol", "lidocaine",
-          "nsaid", "nsaids", "muscle relaxant", "analgesic", "analgesics", "anti-inflammatory", "pain medication", "pain reliever"
-        ],
+        "terms_any": ["naproxen", "ibuprofen", "meloxicam", "diclofenac", "celecoxib", "etodolac", "nabumetone", "ketorolac", "acetaminophen", "paracetamol", "tylenol", "advil", "motrin", "aleve", "cyclobenzaprine", "methocarbamol", "tizanidine", "baclofen", "carisoprodol", "metaxalone", "orphenadrine", "gabapentin", "pregabalin", "duloxetine", "amitriptyline", "nortriptyline", "tramadol", "tapentadol", "oxycodone", "hydrocodone", "codeine", "morphine", "hydromorphone", "prednisone", "methylprednisolone", "medrol", "lidocaine", "nsaid", "nsaids", "muscle relaxant", "analgesic", "analgesics", "anti-inflammatory", "pain medication", "pain reliever", "flexeril", "mobic", "norco", "celebrex", "neurontin", "lyrica", "ultram", "robaxin", "skelaxin", "zanaflex", "soma", "vicodin", "percocet", "voltaren", "toradol", "cymbalta", "elavil", "diazepam", "valium", "muscle relaxants", "muscle relaxer", "muscle relaxers", "anti-inflammatories", "pain medications"],
+        "terms_none": ["dextromethorphan", "doxylamine", "guaifenesin", "nyquil", "dayquil"],
         "where": {"immunosuppressant": {"eq": false}}
       },
-      "review_note": "Only drugs used for back pain count: the structured chart lists every recent prescription (blood pressure, diabetes...), and those are not a trial for the pain. The list covers analgesics, NSAIDs, muscle relaxants, neuropathic agents, opioids and oral steroids; 'other appropriate medications' beyond it need adding here."
+      "corroborated_by": {"evidence": ["medication_trial", "medication_response"], "attribute": "drug"},
+      "review_note": "Only drugs used for back pain count: the structured chart lists every recent prescription (blood pressure, diabetes...), and those are not a trial for the pain. The list covers analgesics, NSAIDs, muscle relaxants, neuropathic agents, opioids and oral steroids; 'other appropriate medications' beyond it need adding here. A structured prescription counts only when a note names the same drug (corroborated_by): the structured chart lists every prescription (a base-record acetaminophen for bronchitis), and the injected trials are the ones the notes discuss. Replace with the prescription's reason once the extractor sends it. Confirm. An undated finished trial in a note inside the window ('tried meloxicam, no relief, stopped') is placed on its note's date (evaluation.historical_at_note_date, a P3 decision, 0.13.0): it counts for C1(c) but never extends the treatment span."
     },
     "medication_response": {
       "description": "The documented response to a medication trial (relief, partial relief, no relief, side effects).",
@@ -284,7 +284,7 @@
       "attributes": {
         "response": {"type": "string", "description": "The response the note documents.", "enum": ["relief", "partial", "no_relief", "intolerant"]}
       },
-      "review_note": "A response may arrive on its own fact or on the trial's fact (the extractor's evaluator accepts either); only facts that state a response count (the leaf's where). A PT or self-care outcome is not a medication response. The encoding does not yet tie a response to a particular trial's drug."
+      "review_note": "A response may arrive on its own fact or on the trial's fact (the extractor's evaluator accepts either); only facts that state a response count (the leaf's where). A PT or self-care outcome is not a medication response. The encoding does not yet tie a response to a particular trial's drug. An undated response to a finished trial is placed on its note's date like the trial (evaluation.historical_at_note_date, 0.13.0)."
     },
     "adl_interference": {
       "description": "A daily activity the pain prevents or limits.",
@@ -303,12 +303,17 @@
       "match": {
         "fact_types": ["red_flag"],
         "terms_any": ["urgency", "frequency", "retention", "overflow", "voiding", "urinary", "bladder", "micturition"],
-        "terms_none": ["urinary tract infection", "uti", "cystitis", "dysuria", "urine culture", "fluid retention", "water retention"],
+        "terms_none": ["urinary tract infection", "uti", "cystitis", "dysuria", "urine culture", "fluid retention", "water retention", "stress incontinence", "stress urinary incontinence"],
+        "classify": {"attribute": "symptom", "classes": [{"value": "urgency", "terms_any": ["urgency"]}, {"value": "frequency", "terms_any": ["frequency", "nocturia"]}, {"value": "retention", "terms_any": ["retention", "unable to void", "difficulty voiding", "incomplete emptying", "hesitancy"]}, {"value": "incontinence", "terms_any": ["incontinence", "incontinent", "overflow", "leakage"]}]},
         "present": [true, false],
         "temporality": ["current", null]
       },
+      "attributes": {
+        "symptom": {"type": "string", "description": "Which urinary symptom the fact names, so a denial of one (\"denies retention\") does not compete with another (urgency); a fact naming none (\"denies bladder changes\") competes with all.", "enum": ["urgency", "frequency", "retention", "incontinence"], "derived": true}
+      },
       "excluded_by": [
-        {"evidence": "urinary_tract_infection", "window_days": 30, "reason": "Urinary symptoms with a documented non-neurological cause do not count.", "decision_refs": ["ADR 0008"]}
+        {"evidence": "urinary_tract_infection", "window_days": 30, "reason": "Urinary symptoms with a documented non-neurological cause do not count.", "decision_refs": ["ADR 0008"]},
+        {"evidence": "non_neurologic_urinary_cause", "window_days": 30, "reason": "Urinary symptoms with a documented non-neurological cause (BPH, a diuretic, pregnancy) do not count.", "decision_refs": ["ADR 0008"]}
       ],
       "decision_refs": ["ADR 0008"]
     },
@@ -323,6 +328,18 @@
       "decision_refs": ["ADR 0008"],
       "review_note": "A UTI explains urinary symptoms within 30 days of the time it was active (its date to its abatement, or to the request date while still active); the 30 days is a first guess. ADR 0008 also names other non-neurological causes; only UTI is encoded so far."
     },
+    "non_neurologic_urinary_cause": {
+      "description": "A documented non-neurological cause of urinary symptoms other than an infection: BPH, a diuretic, pregnancy, overactive bladder.",
+      "found_in": ["fhir", "notes"],
+      "match": {
+        "fact_types": ["history", "red_flag", "exam_finding", "medication_trial"],
+        "fields": ["text", "drug"],
+        "terms_any": ["bph", "benign prostatic", "prostatic hyperplasia", "prostatic hypertrophy", "enlarged prostate", "prostate enlargement", "diuretic", "diuretics", "furosemide", "lasix", "hydrochlorothiazide", "pregnancy", "pregnant", "overactive bladder"],
+        "temporality": ["current", "historical", null]
+      },
+      "decision_refs": ["ADR 0008"],
+      "review_note": "ADR 0008 covers any documented non-neurological cause; the UTI is one (urinary_tract_infection), these are the others it names. Same 30-day window as the UTI, a first guess."
+    },
     "fecal_incontinence": {
       "description": "Fecal (bowel) incontinence.",
       "found_in": ["fhir", "notes"],
@@ -330,6 +347,10 @@
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["fecal", "faecal", "bowel", "stool", "feces", "faeces"],
         "terms_also_any": ["incontinence", "incontinent", "loss of bowel control", "soiling"],
+        "terms_together": true,
+        "terms_none": ["bowel habits", "bowel sounds", "bowel regimen"],
+        "denial_terms_any": ["bowel"],
+        "denial_terms_also_any": ["changes", "change", "function", "control", "habits", "normal", "intact"],
         "present": [true, false],
         "temporality": ["current", null]
       }
@@ -340,6 +361,8 @@
       "match": {
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["spasticity", "spastic"],
+        "denial_terms_any": ["tone"],
+        "denial_terms_also_any": ["normal", "intact"],
         "present": [true, false],
         "temporality": ["current", null]
       }
@@ -351,7 +374,8 @@
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["sensory loss", "numbness", "decreased sensation", "diminished sensation", "reduced sensation", "absent sensation", "loss of sensation", "hypoesthesia", "hypesthesia", "sensory deficit"],
         "terms_also_any": ["severe", "persistent", "progressive", "progressing", "worsening", "dense", "complete", "dermatome", "dermatomes", "dermatomal", "lower extremity", "lumbosacral"],
-        "terms_none": ["saddle"],
+        "terms_none": ["saddle", "mild", "intermittent", "occasional", "slight", "minimal", "transient", "perineal", "perianal"],
+        "denial_terms_any": ["sensation", "sensory", "light touch", "pinprick"],
         "present": [true, false],
         "temporality": ["current", null]
       },
@@ -361,25 +385,30 @@
       "description": "Objective muscle weakness with a strength grade (MRC 0-5).",
       "found_in": ["fhir", "notes"],
       "match": {
-        "fact_types": ["red_flag"],
-        "terms_any": ["weakness", "weak", "strength", "motor strength", "power", "paresis"],
-        "terms_none": ["upper motor neuron"],
+        "fact_types": ["red_flag", "exam_finding"],
+        "terms_any": ["weakness", "weak", "strength", "motor strength", "power", "paresis", "0/5", "1/5", "2/5", "3/5", "4/5", "3-/5", "3+/5", "4-/5", "4+/5"],
+        "terms_none": ["upper motor neuron", "urinary stream", "stream", "generalized weakness", "generalized", "fatigue", "5/5", "normal strength", "strength normal", "strength is normal", "full strength", "strength full", "strength intact", "intact strength", "normal bilateral", "normal leg strength", "normal lower extremity strength", "normal motor"],
+        "denial_terms_any": ["strength", "motor", "muscle testing"],
+        "denial_terms_also_any": ["5/5", "normal", "full", "intact"],
         "present": [true, false],
         "temporality": ["current", null]
       },
       "attributes": {
         "number": {"type": "number", "description": "The strength grade (MRC 0-5)."}
       },
-      "review_note": "'Objective muscle weakness of <= 3' read as an MRC grade of 3/5 or lower (confirmed against the PDF). Weakness with no grade gives INSUFFICIENT_EVIDENCE."
+      "review_note": "'Objective muscle weakness of <= 3' read as an MRC grade of 3/5 or lower (confirmed against the PDF). Weakness with no grade gives INSUFFICIENT_EVIDENCE. A normal exam ('strength 5/5', 'normal strength', 'manual muscle testing 5/5') is not weakness: the extractor sends normal exam results as present, so they are vetoed by their words; written as a denial they compete as one. A grade alone ('EHL 3/5') is weakness."
     },
     "asymmetric_reflexes": {
       "description": "Asymmetric hyporeflexia or hyperreflexia.",
       "found_in": ["fhir", "notes"],
       "match": {
         "fact_types": ["red_flag", "exam_finding"],
+        "fields": ["text", "conclusion", "side"],
         "terms_any": ["reflex", "reflexes", "hyporeflexia", "hyperreflexia", "areflexia"],
-        "terms_also_any": ["asymmetric", "asymmetry", "asymmetrical", "unequal", "one side", "absent", "diminished", "decreased", "reduced", "hypoactive", "hyperactive", "brisk", "hyporeflexia", "hyperreflexia", "areflexia", "1+", "3+", "4+"],
-        "terms_none": ["symmetric", "symmetrical", "bilateral", "bilaterally"],
+        "terms_also_any": ["asymmetric", "asymmetry", "asymmetrical", "unequal", "one side", "unilateral", "left", "right", "left-sided", "right-sided", "lle", "rle", "lt", "rt", "l", "r"],
+        "terms_none": ["symmetric", "symmetrical", "bilateral", "bilaterally", "throughout", "b/l", "bilat", "both", "equal", "equally"],
+        "denial_terms_any": ["reflexes", "reflex", "dtrs", "dtr", "deep tendon"],
+        "denial_terms_also_any": ["symmetric", "symmetrical", "equal", "throughout", "bilaterally", "bilateral", "b/l", "intact", "normal", "2+"],
         "present": [true, false],
         "temporality": ["current", null]
       }
@@ -400,6 +429,7 @@
       "match": {
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["babinski", "chaddock", "oppenheim", "hoffmann", "hoffman", "grasp reflex", "extensor plantar", "upgoing", "upper motor neuron"],
+        "denial_terms_any": ["downgoing", "flexor", "toes down", "plantar flexion"],
         "present": [true, false],
         "temporality": ["current", null]
       },
@@ -410,8 +440,10 @@
       "found_in": ["fhir", "notes"],
       "match": {
         "fact_types": ["red_flag", "exam_finding"],
-        "terms_any": ["ataxic", "ataxia", "spastic gait", "steppage", "foot drop", "wide-based", "wide based", "broad-based", "broad based", "unsteady gait", "gait disturbance", "abnormal gait"],
+        "terms_any": ["ataxic", "ataxia", "spastic gait", "steppage", "foot drop", "wide-based", "wide based", "broad-based", "broad based"],
         "terms_none": ["antalgic", "romberg", "stance"],
+        "denial_terms_any": ["gait"],
+        "denial_terms_also_any": ["normal", "steady", "intact", "unremarkable", "nonantalgic", "non-antalgic", "within normal limits"],
         "present": [true, false],
         "temporality": ["current", null]
       },
@@ -443,6 +475,8 @@
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["saddle", "perineal", "perineum", "perianal", "groin", "inner thighs", "buttocks"],
         "terms_also_any": ["anesthesia", "anaesthesia", "numb", "numbness", "decreased sensation", "reduced sensation", "diminished sensation", "loss of sensation", "absent sensation", "paresthesia", "paresthesias", "tingling", "hypoesthesia", "hypesthesia"],
+        "terms_together": true,
+        "denial_terms_any": ["perineal sensation", "saddle sensation", "perianal sensation", "saddle region"],
         "present": [true, false],
         "temporality": ["current", null]
       }
@@ -454,8 +488,10 @@
       "match": {
         "fact_types": ["red_flag"],
         "fields": ["text", "quote"],
-        "terms_any": ["malignancy", "malignant", "cancer", "metastasis", "metastases", "metastatic", "neoplasm", "neoplastic", "tumor", "tumour", "carcinoma", "lymphoma", "myeloma"],
-        "terms_also_any": ["concern", "concerning", "concerned", "suspect", "suspected", "suspicion", "suspicious", "rule out", "r/o", "possible", "worrisome", "worry", "worried", "evaluate for", "query"],
+        "terms_any": ["malignancy", "malignant", "cancer", "metastasis", "metastases", "metastatic", "neoplasm", "neoplastic", "tumor", "tumour", "carcinoma", "lymphoma", "myeloma", "mets"],
+        "terms_also_any": ["concern", "concerning", "concerned", "suspect", "suspected", "suspicion", "suspicious", "rule out", "r/o", "possible", "worrisome", "worry", "worried", "evaluate for", "query", "cannot exclude", "cannot rule out", "can't exclude", "can't rule out"],
+        "terms_together": true,
+        "terms_none": ["low suspicion", "low concern", "unlikely", "doubt", "doubtful", "less likely", "low probability", "not concerning"],
         "temporality": ["current", null]
       },
       "review_note": "A suspicion word is required, so a cancer history the extractor files as a red_flag cannot count as both the suspicion and its supporting history."
@@ -475,7 +511,7 @@
       "match": {
         "fact_types": ["history", "red_flag"],
         "terms_any": ["cancer", "carcinoma", "malignancy", "malignant", "lymphoma", "sarcoma", "leukemia", "myeloma", "melanoma", "neoplasm", "metastatic"],
-        "terms_none": ["benign", "concern", "concerning", "concerned", "suspect", "suspected", "suspicion", "suspicious", "rule out", "r/o", "possible", "worrisome", "worry", "worried", "evaluate for", "query"]
+        "terms_none": ["benign", "concern", "concerning", "concerned", "suspect", "suspected", "suspicion", "suspicious", "rule out", "r/o", "possible", "worrisome", "worry", "worried", "evaluate for", "query", "family history", "family hx", "fhx", "mother", "father", "sister", "brother", "aunt", "uncle", "grandmother", "grandfather"]
       }
     },
     "unexplained_weight_loss": {
@@ -500,9 +536,10 @@
         "fields": ["text", "quote"],
         "terms_any": ["weight loss", "lost weight", "losing weight", "weight down"],
         "terms_also_any": ["intentional", "diet", "dieting", "exercise", "exercising", "trying to lose", "weight watchers"],
-        "terms_none": ["not intentional", "unintentional", "unexplained", "not trying", "without trying"]
+        "terms_none": ["not intentional", "unintentional", "unexplained", "not trying", "without trying", "diet unchanged", "unchanged diet", "diet is unchanged", "diet has not changed", "diet hasn't changed", "same diet", "usual diet", "normal diet", "regular diet", "exercise unchanged", "unchanged exercise", "activity unchanged", "no change in diet", "no diet change", "no dietary change", "no change in exercise"]
       },
-      "decision_refs": ["ADR 0010"]
+      "decision_refs": ["ADR 0010"],
+      "review_note": "The cause may sit anywhere in the sentence ('weight loss, intentional, from a diet'), so the two words are not required in one clause; an unchanged or usual diet or exercise is vetoed instead ('15 lb weight loss, poor appetite, diet unchanged' is not explained)."
     },
     "body_weight": {
       "description": "A measured body weight.",
@@ -535,8 +572,8 @@
       "found_in": ["fhir", "notes"],
       "match": {
         "fact_types": ["imaging", "red_flag"],
-        "terms_any": ["bone scan", "scintigraphy", "spect"],
-        "terms_also_any": ["positive", "increased uptake", "increased tracer", "abnormal", "avid", "hot spot", "focal uptake", "lesion", "lesions", "focal"],
+        "terms_any": ["bone scan", "scintigraphy", "spect", "bone and/or joint imaging", "radionuclide bone", "nuclear medicine bone", "whole body bone"],
+        "terms_also_any": ["positive", "increased uptake", "increased tracer", "abnormal", "avid", "hot spot", "focal uptake", "lesion", "lesions", "focal", "increased radiotracer", "radiotracer uptake", "uptake"],
         "terms_none": ["no abnormal", "negative", "normal", "unremarkable"]
       }
     },
@@ -578,7 +615,7 @@
       "match": {
         "fact_types": ["history", "red_flag"],
         "terms_any": ["hiv", "aids", "human immunodeficiency virus", "transplant", "transplantation", "immunosuppressed", "immunosuppression", "immunocompromised"],
-        "terms_none": ["hearing aid", "hearing aids", "walking aid", "walking aids", "mobility aids", "hair transplant", "negative", "nonreactive", "non-reactive"]
+        "terms_none": ["hearing aid", "hearing aids", "walking aid", "walking aids", "mobility aids", "hair transplant", "negative", "nonreactive", "non-reactive", "sleep aid", "sleep aids", "first aid", "visual aids", "prep", "pre-exposure", "prophylaxis"]
       }
     },
     "current_chemotherapy": {
@@ -616,17 +653,20 @@
       "match": {
         "fact_types": ["injury"],
         "fields": ["text", "quote"],
-        "terms_none": ["lifting", "lifted", "strain", "strained", "sprain", "sprained", "twisted", "twisting", "bending", "bent", "pulled", "overuse", "yard work", "gardening"],
+        "terms_none": ["overuse", "yard work", "gardening"],
         "classify": {
           "attribute": "site",
           "classes": [
-            {"value": "lumbar", "terms_any": ["back", "low back", "lower back", "lumbar", "lumbosacral", "spine", "spinal", "vertebra", "vertebrae", "vertebral", "sacrum", "sacral", "coccyx", "tailbone", "l1", "l2", "l3", "l4", "l5", "compression fracture"],
+            {"value": "lumbar", "terms_any": ["back", "low back", "lower back", "lumbar", "lumbosacral", "spine", "spinal", "vertebra", "vertebrae", "vertebral", "sacrum", "sacral", "coccyx", "tailbone", "l1", "l2", "l3", "l4", "l5", "compression fracture", "lbp"],
              "terms_none": ["back of head", "back of the head", "back of hand", "back of the hand", "back of neck", "back of the neck"]},
             {"value": "other", "terms_any": ["wrist", "hand", "hands", "finger", "fingers", "thumb", "ankle", "foot", "feet", "toe", "toes", "knee", "knees", "shoulder", "elbow", "arm", "forearm", "head", "face", "skull", "concussion", "neck", "cervical", "thoracic", "rib", "ribs", "hip", "pelvis", "clavicle", "femur", "tibia", "fibula", "radius", "humerus"]}
           ]
         },
         "where": {"site": {"not_in": ["other"]}}
       },
+      "excluded_by": [
+        {"evidence": "lifting_strain", "window_days": 0, "reason": "A lifting, bending or twisting strain is not significant trauma, unless the same words name a fall, collision or assault.", "decision_refs": ["ADR 0011"]}
+      ],
       "attributes": {
         "event_date": {
           "type": "date",
@@ -635,19 +675,20 @@
         },
         "site": {
           "type": "string",
-          "description": "Where the injury was: a spine word wins; an injury naming only another body part does not count; no site stated still counts (the episode is back pain).",
+          "description": "Where the injury was: a spine word wins; an injury naming only another body part does not count. C5 needs lumbar: an injury that names no site (a coded burn, a laceration) does not count.",
           "enum": ["lumbar", "other"],
           "derived": true
         }
       },
-      "review_note": "'Significant' is judged by mechanism: everything except a strain counts, and a minor slip with no injury still would. An injury that names only another body part (a wrist fracture from a fall) does not count; one with no site stated does. An undated injury gives INSUFFICIENT_EVIDENCE."
+      "review_note": "'Significant' is judged by mechanism: everything except a strain counts, and a minor slip with no injury still would. An injury that names only another body part (a wrist fracture from a fall) does not count, and neither does one that names no site: the PDF asks for lumbar trauma, and the structured chart holds unrelated coded injuries (burns, lacerations, a jaw fracture) that name no spine. An undated injury gives INSUFFICIENT_EVIDENCE. A strain is excluded as a fact (excluded_by lifting_strain), not by its words, so 'lumbar strain from a motor vehicle collision' counts and 'lifting strain of the low back' does not."
     },
     "lifting_strain": {
       "description": "A strain from lifting, bending or twisting. Maps to no criterion.",
       "found_in": ["notes"],
       "match": {
         "fact_types": ["injury"],
-        "terms_any": ["lifting", "lifted", "strain", "strained", "sprain", "sprained", "twisted", "twisting", "bending", "bent", "pulled"]
+        "terms_any": ["lifting", "lifted", "strain", "strained", "sprain", "sprained", "twisted", "twisting", "bending", "bent", "pulled", "overuse", "yard work", "gardening"],
+        "terms_none": ["fall", "fell", "slipped", "mvc", "mva", "motor vehicle", "car accident", "collision", "crash", "accident", "assault", "assaulted", "struck", "hit by", "tackled", "thrown", "ejected", "sports injury"]
       }
     },
 
@@ -706,7 +747,7 @@
       "match": {
         "fact_types": ["procedure", "history"],
         "terms_any": ["laminectomy", "laminotomy", "discectomy", "diskectomy", "microdiscectomy", "fusion", "decompression", "spinal surgery", "spine surgery", "back surgery", "neck surgery", "arthrodesis", "foraminotomy", "corpectomy", "kyphoplasty", "vertebroplasty"],
-        "terms_none": ["injection"]
+        "terms_none": ["injection", "carpal", "wrist", "ankle", "knee", "hip", "shoulder", "elbow", "hand", "foot", "toe", "bowel", "colon", "abdominal", "cardiac", "sinus"]
       },
       "attributes": {
         "date": {"type": "date", "description": "Date of the surgery: value.date, else value.date_of_note minus value.number value.unit, as for symptom_onset.", "derived": true}
@@ -718,7 +759,7 @@
       "match": {
         "fact_types": ["procedure", "history"],
         "terms_any": ["laminectomy", "laminotomy", "discectomy", "diskectomy", "microdiscectomy", "fusion", "decompression", "spinal surgery", "spine surgery", "back surgery", "arthrodesis", "foraminotomy"],
-        "terms_none": ["injection", "cervical", "thoracic", "neck"]
+        "terms_none": ["injection", "cervical", "thoracic", "neck", "carpal", "wrist", "ankle", "knee", "hip", "shoulder", "elbow", "hand", "foot", "toe", "bowel", "colon", "abdominal", "cardiac", "sinus"]
       },
       "attributes": {
         "date": {"type": "date", "description": "Date of the surgery: value.date, else value.date_of_note minus value.number value.unit, as for symptom_onset.", "derived": true}
@@ -829,7 +870,7 @@
       "match": {
         "fact_types": ["imaging"],
         "terms_any": ["stenosis"],
-        "terms_none": ["no stenosis", "without stenosis", "no significant stenosis", "no central canal stenosis", "no spinal stenosis"]
+        "terms_none": ["no stenosis", "without stenosis", "no significant stenosis", "no central canal stenosis", "no spinal stenosis", "aortic", "carotid", "mitral", "tricuspid", "pulmonic", "pyloric", "valvular", "valve", "renal artery", "coronary", "subclavian", "tracheal", "airway"]
       }
     },
     "radiologic_spinal_stenosis_mentioned": {
@@ -849,7 +890,9 @@
       "match": {
         "fact_types": ["red_flag", "exam_finding"],
         "terms_any": ["standing", "extension"],
-        "terms_also_any": ["worse", "worsens", "worsened", "aggravated", "aggravates", "increased", "increases", "provoked", "exacerbated", "painful"],
+        "terms_also_any": ["worse", "worsens", "worsened", "aggravated", "aggravates", "increased", "increases", "provoked", "exacerbated", "painful", "aggravate", "aggravating"],
+        "terms_together": true,
+        "terms_none": ["relieved by standing", "better standing", "better with standing", "improves with standing", "relieved with extension", "better with extension"],
         "temporality": ["current", null]
       },
       "review_note": "DECISION NEEDED (ADR candidate): the PDF says pain worse with prolonged standing AND activities requiring lumbar extension; this matches either one, as the answer key's finding (pain_worse_standing_or_extension) does."
@@ -873,7 +916,7 @@
         "fields": ["text", "conclusion", "quote"],
         "terms_any": ["cyst", "syrinx", "syringomyelia", "tarlov", "mass"],
         "terms_also_any": ["spine", "spinal", "cord", "canal", "vertebra", "vertebral", "lumbar", "thoracic", "sacral", "lumbosacral", "intradural", "extradural", "epidural", "facet", "synovial", "perineural", "tarlov", "syrinx", "syringomyelia", "conus", "cauda equina", "paraspinal", "foraminal", "l1", "l2", "l3", "l4", "l5", "s1"],
-        "terms_none": ["renal cyst", "kidney cyst", "ovarian cyst", "hepatic cyst", "liver cyst", "baker's cyst", "bakers cyst", "popliteal cyst", "no mass", "no cyst"]
+        "terms_none": ["renal cyst", "kidney cyst", "ovarian cyst", "hepatic cyst", "liver cyst", "baker's cyst", "bakers cyst", "popliteal cyst", "no mass", "no cyst", "mass effect", "muscle mass", "kidney", "renal", "hepatic", "liver", "ovarian", "adnexal", "thyroid", "breast", "pancreatic", "splenic", "gallbladder"]
       },
       "review_note": "The cyst or mass must be placed in or beside the spine (a spine word or level), so a knee (Baker's) or kidney cyst does not count."
     },
@@ -924,6 +967,7 @@
         "id": "G2.credential",
         "description": "The ordering practitioner is an MD or DO (not a DC, NP or PA).",
         "evidence": "mri_order",
+        "where": {"cpt": {"in": ["72148", "72149", "72158"]}},
         "value": {"attribute": "orderer", "select": "most_recent", "test": {"eq": "md_or_do"}},
         "if_absent": "INSUFFICIENT_EVIDENCE"
       },
@@ -1007,6 +1051,7 @@
                       "evidence": "rehab_visit_count",
                       "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
                       "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count",
+                      "unstated_flag": "conflicting_evidence:rehab_visits_unquantified",
                       "decision_refs": ["ADR 0004", "ADR 0009"]
                     },
                     {
@@ -1028,7 +1073,8 @@
                       "description": "At least 3 PT or chiropractic visits in the last 6 months.",
                       "evidence": "rehab_visit_count",
                       "within_days": 183, "since": {"evidence": "symptom_onset", "attribute": "onset_date"},
-                      "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count"
+                      "value": {"attribute": "visits", "select": "each", "test": {"gte": 3}}, "conflict_flag": "conflicting_evidence:rehab_visit_count",
+                      "unstated_flag": "conflicting_evidence:rehab_visits_unquantified"
                     },
                     {
                       "id": "C1.a.lenient.discharge_summary",
@@ -1098,7 +1144,7 @@
                 "where": {"response": {"in": ["relief", "partial", "no_relief", "intolerant"]}},
                 "value": {"attribute": "response", "select": "each", "test": {"in": ["relief", "partial", "no_relief", "intolerant"]}},
                 "conflict_flag": "conflicting_evidence:medication_outcome",
-                "group_by": ["drug"],
+                "group_by": ["drug"], "group_unstated_apart": ["drug"],
                 "if_absent": "INSUFFICIENT_EVIDENCE",
                 "decision_refs": ["ADR 0005"]
               }
@@ -1132,7 +1178,7 @@
             "id": "C2.urinary",
             "description": "Urinary urgency, frequency, retention or overflow incontinence.",
             "evidence": "urinary_symptoms",
-            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side"],
+            "value": {"attribute": "present", "select": "each", "test": {"eq": true}}, "conflict_flag": "conflicting_evidence:finding_present", "group_by": ["side", "symptom"],
             "does_not_qualify": [
               {"evidence": "urinary_tract_infection", "reason": "Urinary symptoms explained by a UTI are not a neurological deficit.", "decision_refs": ["ADR 0008"]}
             ]
@@ -1232,6 +1278,7 @@
         "id": "C5.trauma",
         "description": "Significant lumbar trauma at most 90 days before the request date (inclusive).",
         "evidence": "lumbar_trauma",
+        "where": {"site": {"eq": "lumbar"}},
         "elapsed_days": {"attribute": "event_date", "select": "any", "test": {"lte": 90}},
         "decision_refs": ["ADR 0011"],
         "does_not_qualify": [

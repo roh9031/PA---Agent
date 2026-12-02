@@ -151,6 +151,10 @@
           "description": "evaluate_each_value: when the chart gives competing values for one fact, a leaf with select each is evaluated once per value; differing results make it INSUFFICIENT_EVIDENCE, and the conflict is always flagged.",
           "enum": ["evaluate_each_value"]
         },
+        "historical_at_note_date": {
+          "description": "Evidence types whose historical facts with no date of their own (no value.date, duration or quote_dates) are placed on their note's date, the latest they can have happened (the extractor's rule: on or before value.date_of_note), so a finished trial written up in a note inside the window counts there. Such a fact never extends a treatment span (docs/design/policy-semantics.md section 2).",
+          "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_id"}
+        },
         "drop_onset_after_first_care": {
           "description": "An onset value later than the first documented care for the episode (an evaluation, a medication start or a rehab visit) is a charting error: it is dropped before evaluation and still flagged.",
           "type": "boolean"
@@ -202,7 +206,17 @@
               {"$ref": "#/$defs/derived_match"}
             ]
           },
-          "excluded_by": {
+          "corroborated_by": {
+          "description": "A structured (resource) fact of this type counts only when a note fact of one of these evidence types names the same attribute value (a drug by its first word): the structured chart lists every prescription, the notes tie the episode's own (docs/design/policy-semantics.md section 4).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evidence", "attribute"],
+          "properties": {
+            "evidence": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_id"}},
+            "attribute": {"type": "string"}
+          }
+        },
+        "excluded_by": {
             "description": "A matching fact does not count when a fact of another evidence type, dated within window_days of it, explains it.",
             "type": "array",
             "items": {
@@ -361,7 +375,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": {"enum": ["text", "conclusion", "drug", "specialty", "test", "credential", "quote"]}
+      "items": {"enum": ["text", "conclusion", "drug", "specialty", "test", "credential", "side", "quote"]}
     },
     "temporality_list": {
       "type": "array",
@@ -406,6 +420,18 @@
         "terms_any": {"$ref": "#/$defs/terms"},
         "terms_also_any": {"$ref": "#/$defs/terms"},
         "terms_none": {"$ref": "#/$defs/terms"},
+        "terms_together": {
+          "description": "true: a terms_also_any word must be in the same clause as the terms_any word (\"urinary incontinence, bowel habits unchanged\" is not fecal incontinence).",
+          "type": "boolean"
+        },
+        "denial_terms_any": {
+          "description": "For a type that keeps denials: a denial (present false) also lands here when one of these occurs, so a naturally worded denial (\"sensation intact\", \"toes downgoing\") reaches the finding it denies (docs/design/policy-semantics.md section 3).",
+          "$ref": "#/$defs/terms"
+        },
+        "denial_terms_also_any": {
+          "description": "With denial_terms_any: one of these must be in the same clause too (\"reflexes\" with \"symmetric\").",
+          "$ref": "#/$defs/terms"
+        },
         "where": {
           "description": "Attribute filters on the fact's value, keyed by attribute name.",
           "type": "object",
@@ -467,8 +493,8 @@
       "properties": {
         "derived_from": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_id"}},
         "function": {
-          "description": "span_to_request_date: days from the earliest input date to the request date (any number of inputs). visit_count_by_source: one structured and one notes visit count (inputs in order: visits, courses, discharge summaries). percent_change: change from the earliest to the latest input number in one unit (one input).",
-          "enum": ["span_to_request_date", "visit_count_by_source", "percent_change"]
+          "description": "treatment_span: days from the earliest input date to the latest end of treatment: an input's stated end, the request date for an active prescription with no end, else its date (any number of inputs). visit_count_by_source: one structured and one notes visit count (inputs in order: visits, courses, discharge summaries). percent_change: change from the earliest to the latest input number in one unit (one input).",
+          "enum": ["treatment_span", "visit_count_by_source", "percent_change"]
         },
         "method": {"type": "string"}
       }
@@ -596,8 +622,20 @@
           "type": "string",
           "pattern": "^conflicting_evidence:[a-z][a-z0-9_]*$"
         },
+        "unstated_flag": {
+          "description": "Flag raised when a select each test sees a derived value a source has but does not state, e.g. a rehab course the notes never count (ADR 0009); reported like conflict_flag.",
+          "type": "string",
+          "pattern": "^conflicting_evidence:[a-z][a-z0-9_]*$"
+        },
         "group_by": {
           "description": "For select each: the attributes whose values name one thing, so only values about the same thing compete (default: no grouping); a text attribute groups by its first word, e.g. a drug name; for side, an unstated or bilateral value belongs to every side.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "group_unstated_apart": {
+          "description": "Some of the group_by attributes: values that do not state one form a group of their own instead of joining every group, so a response naming no drug never competes with a named drug's response (docs/design/policy-semantics.md section 6.4).",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,

@@ -1,4 +1,4 @@
-# PDF crosswalk: MRI lumbar policy v0.9.0
+# PDF crosswalk: MRI lumbar policy v0.13.0
 
 Every requirement in `MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf` (Capital Health Plan,
 Commercial, last UMWG approval 12/11/25) beside the rule that encodes it in
@@ -29,12 +29,12 @@ confirm. **Decision needed** = an open choice for the policy owner (P3), an ADR 
 |---|---|---|
 | Persistent low back and/or radicular pain beyond 6 weeks | `C1.duration`: more than 42 days from onset to the request date; competing onsets checked per value | Literal; ADR 0009 (conflicts) |
 | In the last 6 months, symptoms failed to improve | `C1.failed_to_improve`: the most recent course in the last 183 days is unchanged or worsening | Interpretation: 6 months = 183 days; the latest course decides; undocumented course = NEEDS_INFO |
-| ...despite 6 weeks of documented conservative treatment | `C1.treatment_6_weeks`: at least 42 days from the first treatment (since the onset, last 183 days) to the request date | Interpretation: confirm the span ends at the request date |
+| ...despite 6 weeks of documented conservative treatment | `C1.treatment_6_weeks`: at least 42 days from the first to the last documented treatment (since the onset, last 183 days): a visit on its date, a medication trial to its stated end | Interpretation (the answer key's reading): the course's own length, not the time since it began |
 | ...that has included ALL of (a)-(d) | `C1.all` | Literal |
 | (a) Active participation in PT (COSPT Back and Neck, TMH Outpatient Rehab) or chiropractic-directed care | `C1.a.program`: with `require_named_pt_facility` off (default), any PT program or chiropractor; on, a named program or a chiropractor | ADR 0006 (the names are examples) |
 | (a) ...at least 3 visits and/or a discharge summary; footnote: at least 3 sessions in the past 6 months that INCLUDES a discharge summary from the therapist or chiropractor | `C1.a.sessions`: with `require_discharge_summary` on (default) at least 3 visits AND a discharge summary (3+ visits without one = NEEDS_INFO); off, 3 visits OR a summary | ADR 0004 (the footnote's strict reading) |
-| (b) Evaluation by PCP, rheumatologist, orthopedist, pain management, neurologist or neurosurgeon | `C1.b` (`eligible_evaluation`, last 183 days) | Literal. Interpretation: physiatry, ED, urgent care and spine surgery are not on the list (**ADR 0012 to write**) |
-| (c) Trial use of, and documentation of the response to, analgesics and/or other appropriate medications | `C1.c`: a trial of a drug used for the pain, and a documented response (none = NEEDS_INFO); competing responses for one drug are flagged | Literal. Interpretation: "other appropriate medications" is a drug list (NSAIDs, muscle relaxants, neuropathic agents, opioids, oral steroids) |
+| (b) Evaluation by PCP, rheumatologist, orthopedist, pain management, neurologist or neurosurgeon | `C1.b` (`eligible_evaluation`, last 183 days) | Literal. Interpretation: physiatry, ED, urgent care and spine surgery are not on the list (**ADR 0012 to write**); a telephone contact (a PCP telephone follow-up) is not an evaluation |
+| (c) Trial use of, and documentation of the response to, analgesics and/or other appropriate medications | `C1.c`: a trial of a drug used for the pain, and a documented response (none = NEEDS_INFO); competing responses for one drug are flagged; a finished trial written up in a note inside the window with no trial dates counts there (P3 decision, 0.13.0), but adds nothing to the treatment span | Literal. Interpretation: "other appropriate medications" is a drug list (NSAIDs, muscle relaxants, neuropathic agents, opioids, oral steroids) |
 | (d) Interference with ADLs and/or modification of activity | `C1.d`: ADL interference OR activity modification, last 183 days | Literal |
 
 ## Criterion 2: objective neurological deficits (pages 1-2), ANY of
@@ -44,15 +44,15 @@ ADR 0009); a resolved, historical finding does not count.
 
 | PDF | Rulebook | Reading |
 |---|---|---|
-| Urinary urgency, frequency, retention, or overflow incontinence | `C2.urinary` (`urinary_symptoms`) | Literal; ADR 0008: not when a UTI explains it (within 30 days of the UTI being active, a first guess) |
+| Urinary urgency, frequency, retention, or overflow incontinence | `C2.urinary` (`urinary_symptoms`), checked per symptom | Literal; ADR 0008: not when a documented non-neurological cause explains it, a UTI or the others the ADR names (BPH, a diuretic, pregnancy; within 30 days, a first guess); stress incontinence is not on the PDF's list |
 | Fecal incontinence | `C2.fecal` | Literal |
 | Spasticity | `C2.spasticity` | Literal |
-| Sensory loss that is severe, persistent, or progressive | `C2.sensory` | Interpretation: an objective dermatomal or limb deficit counts as severe, persistent or progressive |
-| Objective muscle weakness of <= 3 | `C2.weakness`: documented weakness with an MRC grade of 3/5 or lower | Literal (confirmed against the PDF); weakness with no grade = NEEDS_INFO |
-| Asymmetric hypo or hyperreflexia | `C2.reflexes` (bilateral or symmetric changes do not count) | Literal |
+| Sensory loss that is severe, persistent, or progressive | `C2.sensory` | Interpretation: an objective dermatomal or limb deficit counts as severe, persistent or progressive; one written as mild, intermittent, occasional, slight, minimal or transient does not |
+| Objective muscle weakness of <= 3 | `C2.weakness`: documented weakness with an MRC grade of 3/5 or lower | Literal (confirmed against the PDF); weakness with no grade = NEEDS_INFO; a normal exam ("strength 5/5", "normal strength") is not weakness, and a grade alone ("EHL 3/5") is |
+| Asymmetric hypo or hyperreflexia | `C2.reflexes`: a reflex change on one side (a side or an asymmetry word); bilateral, symmetric or "throughout" changes do not count | Literal |
 | Clonus | `C2.clonus` | Literal |
 | Pathologic reflexes (e.g., Babinski, Chaddock, Oppenheim, grasp) | `C2.pathologic_reflexes` (also Hoffmann, an upper motor neuron sign) | Literal; the list is "e.g." |
-| Gait abnormality (e.g., ataxic) | `C2.gait`: neurological gaits only | ADR 0007: antalgic gait does not count. **Decision needed**: a wide-based gait counts for C2 too (a Romberg sign or wide-based stance only for C9) |
+| Gait abnormality (e.g., ataxic) | `C2.gait`: named neurological gaits only (ataxic, spastic, steppage, foot drop, wide-based); a generic "abnormal" or "unsteady" gait does not count | ADR 0007: antalgic gait does not count. **Decision needed**: a wide-based gait counts for C2 too (a Romberg sign or wide-based stance only for C9) |
 | Cauda equina syndrome | `C2.cauda_equina` | Interpretation: the syndrome, not a suspicion of it (its signs count through their own bullets) |
 | Saddle anesthesia | `C2.saddle` (the saddle region by any name, with a sensory-loss word) | Literal |
 
@@ -63,10 +63,10 @@ ADR 0009); a resolved, historical finding does not count.
 | **3.** Documented concern for / suspected malignancy | `C3.suspicion` (a suspicion word required) | Literal |
 | ...with localized lumbar pain | `C3.localized_pain` (undocumented = NEEDS_INFO) | Literal |
 | ...and ANY of: personal history or concurrent diagnosis of cancer | `C3.cancer_history` (any time; not a suspicion) | Literal |
-| ...unexplained weight loss | `C3.weight_loss_reported`; `C3.weight_loss_measured` (a drop of 5% or more in 6 months) | ADR 0010: diet or exercise explains it. Interpretation: the 5% / 6 months threshold. **Decision needed**: the measuring period (the synthetic baseline can be 1-3 years old) |
+| ...unexplained weight loss | `C3.weight_loss_reported`; `C3.weight_loss_measured` (a drop of 5% or more in 6 months) | ADR 0010: diet or exercise explains it, wherever the note says so in that sentence ("weight loss, intentional, from a diet"); an unchanged diet or exercise does not. Interpretation: the 5% / 6 months threshold. **Decision needed**: the measuring period (the synthetic baseline can be 1-3 years old) |
 | ...positive bone scan or suspicious lesion found on other imaging | `C3.bone_scan`, `C3.lesion` (in an imaging report, or a mention that names the imaging) | Literal |
 | **4.** Immunosuppression, suspected inflammatory process (e.g., ankylosing spondylitis), or demyelinating process (e.g., immunosuppression medications, RA, lupus, MS, ALS, HIV/AIDS) | `C4` ANY of: an immunosuppressant still taken, HIV/AIDS or transplant, current chemotherapy, a known or suspected inflammatory process, a known or suspected demyelinating process | Literal. Interpretation: current chemotherapy is immunosuppression; a short steroid burst for the back pain itself would count (confirm) |
-| **5.** Documentation of recent significant lumbar spine trauma within the last 3 months | `C5.trauma`: at most 90 days before the request (inclusive) | ADR 0011 (90 days). Interpretation: "significant" by mechanism (a lifting strain is not); an injury naming only another body part does not count |
+| **5.** Documentation of recent significant lumbar spine trauma within the last 3 months | `C5.trauma`: a spinal injury at most 90 days before the request (inclusive); a rounded "3 months ago" decides only if its whole range does | ADR 0011 (90 days). Interpretation: "significant" by mechanism (a lifting strain is not); "lumbar": an injury must name the back or spine, so one naming another body part or no site (a coded burn or laceration) does not count |
 | **6.** Suspected spinal infection (vertebral osteomyelitis, disc space infection, epidural abscess) | `C6.suspicion` (the infection placed in the spine) | Literal |
 | ...AND ONE of: fever | `C6.fever_c` / `C6.fever_f` / `C6.fever_reported` | Interpretation: 38.0 C / 100.4 F |
 | ...elevated ESR | `C6.esr_flag` (the lab's high flag) / `C6.esr_reported` | Interpretation: the PDF gives no threshold |

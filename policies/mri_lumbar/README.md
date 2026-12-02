@@ -48,7 +48,7 @@ Use case A: Capital Health Plan, *Precertification of Outpatient Lumbar Spine MR
 
 ## Review
 
-_Status: draft (v0.9.0), not yet reviewed against the PDF. On the 16 dev cases the word lists
+_Status: draft (v0.13.0), not yet reviewed against the PDF. On the 16 dev cases the word lists
 recognise every red-flag quote the notes were written to show (53/53); test cases are never used._ Sign-off means a second person reads every
 rule against the PDF, confirms or changes each `review_note`, and sets `review.status` to `reviewed`
 with `reviewed_by` and `reviewed_on`.
@@ -65,27 +65,84 @@ with `reviewed_by` and `reviewed_on`.
 
 - Physiatry, ED, urgent care and spine surgery are not 1(b) evaluators (the answer key agrees; no
   ADR yet).
-- "6 weeks of conservative treatment" measured from the first treatment in the last 6 months to the
-  request date.
+- "6 weeks of conservative treatment" measured from the first to the last documented treatment in
+  the last 6 months (0.10.0), from the window start for a trial already under way (0.11.0).
 - No recency window for "recent" spinal surgery, IV drug use or invasive procedure (C6), as the
   answer key does.
 - Fever >= 38.0 C / 100.4 F; elevated ESR = the lab's high flag; weight loss >= 5% in 6 months.
 - An objective dermatomal or limb sensory deficit on exam counts as "severe, persistent, or
   progressive" sensory loss (C2).
-- A current oral steroid burst for the back pain itself would count as an immunosuppressant (C4).
-- C5: an injury naming only another body part does not count; one with no site stated does.
+- C5: the injury must name the back or spine (0.10.0); a strain counts only when the same words name
+  a fall, collision or assault (0.11.0).
 - C10: a Schmorl's node is not checked to have been found on an x-ray first.
 - With `require_named_pt_facility` on, another named clinic and an undocumented facility both give
   INSUFFICIENT_EVIDENCE (ADR 0006 makes the first NOT_MET).
 - C3 measured weight loss: the period (now 183 days) must be agreed with the data and extractor
   teams; the synthetic baseline weight can be 1-3 years old.
-- ADR 0008 names other non-neurological causes of urinary symptoms; only a UTI is encoded.
 - A medication response is not yet tied to a particular trial's drug.
-- C1(a) repeats its visit and summary leaves under each parameter branch (the schema has no constant
-  node); harmless, but a constant node would shorten it.
+- A structured prescription counts only when a note names the same drug (`corroborated_by`), until
+  the extractor sends each prescription's reason (the injected ones point to the back pain).
+- A current oral steroid burst for the back pain itself still counts as an immunosuppressant (C4):
+  decision needed.
 
 ## Changes
 
+- **0.13.0** (the extractor owner's review of the engine, PR #28 follow-up; matches extractor v0.2):
+  - P3 decision for C1(c): an undated finished trial or response in a note inside the window
+    ("tried meloxicam, no relief, stopped") is placed on its note's date
+    (`evaluation.historical_at_note_date`) and counts; it never extends the treatment span.
+  - C1(c) responses that name no drug ("No relief") form their own group
+    (`group_unstated_apart`), so they no longer raise a false `medication_outcome` conflict with a
+    named drug's response; found on the real extractor fixtures mri-0001 and mri-0003.
+  - `evaluate_extraction()` takes the extraction result as it comes (facts, coverage, `as_of`,
+    reported as `evidence_as_of`).
+  - `tests/test_engine_extraction.py` runs the engine on the committed real extractor output
+    (`tests/fixtures/extraction/`, on main) against the answer key; it runs in CI once main is merged.
+- **0.12.0** (connecting to extractor v0.2 on main, tested on its real fixtures):
+  - Engine: `evaluate(..., coverage=)` reads the extraction result's coverage; a kind marked
+    `incomplete` turns a leaf that finds nothing into INSUFFICIENT_EVIDENCE (`coverage_incomplete`
+    in the result). A historical fact with no date is placed by the latest of its `quote_dates`.
+    `request_order` may be written any way (Type/id, bare id, urn:uuid, server URL); the result
+    says whether it matched.
+  - `terms_together` also pairs a word with a bare neighbouring comma item ("malignancy,
+    suspected", "decreased sensation, perineum", "worse with: sitting, standing, extension"); a
+    neighbour that says more ("numbness of L foot") still does not.
+  - `explained_weight_loss` (ADR 0010) no longer needs both words in one clause ("weight loss,
+    intentional, from a diet" fixed, a 0.11.0 regression); an unchanged diet or exercise is vetoed.
+  - `motor_weakness`: normal exams ("strength 5/5", "normal strength") are not weakness; grades
+    alone ("EHL 3/5") are; a normal exam written as a denial competes as one.
+  - `integrity.EXTRACTOR_VALUE_FIELDS` adds `diagnosis_codes`, `quote_dates`, `drug_in`.
+- **0.11.0** (holistic review: the PDF, the engine, the parser and the answer key, four independent
+  reviewers; every fix tested on hand-made charts and checked against a 190-case sweep):
+  - Negation: "No A, B, or C" negates the whole list, "or" / "nor" carry it, a negative after the term
+    counts ("Spondylolisthesis: none", "Romberg (-)", "clonus not elicited"), "neg", "(-)", "w/o".
+  - Denials worded naturally ("sensation intact", "toes downgoing", "gait normal", "DTRs symmetric")
+    reach their finding (`denial_terms_any`), so a documented-then-denied finding is a conflict; a
+    partial one ("reflexes otherwise symmetric") is not. Urinary symptoms are grouped per symptom.
+  - C2 qualifiers: mild or intermittent sensory loss, symmetric or bilateral reflex changes and a
+    generic abnormal gait no longer count; weakness on an exam finding does; urinary symptoms with a
+    BPH, diuretic or pregnancy cause do not (ADR 0008).
+  - Look-alikes: mass effect and organ cysts (C10), aortic or carotid stenosis (C9), surgery on another
+    joint (C7), "low suspicion" (C3), PrEP and sleep aids (C4), family cancer history.
+  - C1: base-record prescriptions count only when a note names the drug (`corroborated_by`); a trial
+    under way when the window opens counts; an undated course mention in a later note places no
+    treatment and no count; brand names and plurals; telephone contacts named as such; more
+    specialty spellings.
+  - C5: a strain is an excluding fact (`excluded_by lifting_strain`) unless a collision or fall is
+    named with it. G2: other credentials (DPM, RN, ...) are "other"; the MRI order must state its CPT.
+  - Engine: dates read before derived attributes (a surgery after the request is set aside), `since`
+    from the onset's earliest reading, deterministic value grouping, bilateral spellings, malformed
+    input never crashes.
+- **0.10.0** (second independent review; engine and policy fixes, tested on hand-made charts):
+  - C1 treatment: 6 weeks is the course's own length (first to last treatment), not the time from
+    its start to the request date (`treatment_span`, was `span_to_request_date`).
+  - C5: the injury must name the back or spine (`where site = lumbar`; "lbp" added): coded injuries
+    in the base record (burns, lacerations, a jaw fracture) no longer count.
+  - C1(b): a telephone contact (a PCP telephone follow-up) is not an evaluation (`contact`).
+  - A rounded duration passes or fails only if its whole range does; an exact date within its
+    range decides (engine, semantics 6.3), so "3 months ago" never outweighs a stated 91 days.
+  - A rehab course the notes never count raises `conflicting_evidence:rehab_visits_unquantified`
+    (`unstated_flag`, ADR 0009).
 - **0.9.0** (holistic review against the PDF, top to bottom; see `pdf_crosswalk.md`):
   - New gate `G3_low_back_pain`: the PDF frames every criterion as "Low Back pain complicated by any
     one of the following", so a red flag without documented back pain needs info (decision needed).

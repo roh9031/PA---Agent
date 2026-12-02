@@ -15,13 +15,20 @@ LLM: the same input, in any order, always gives the same result.
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+import itertools
+from datetime import date, datetime, timedelta
 
 from agent.criteria import derive
 from agent.criteria.derive import UNSTATED, Item
 from agent.criteria.match import compare, match_fact, normalize
 
 MET, NOT_MET, IE = "MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"
+ORDERING = ("gt", "gte", "lt", "lte")
+# The group of values that do not state a group_unstated_apart attribute (section 6.4).
+UNNAMED = "(not stated)"
+# Side values that cover every side (section 6.4).
+BILATERAL = {"bilateral", "bilaterally", "both", "both sides", "b/l", "bilat", "bil"}
+IMPRECISE = "a value is too imprecise to decide"
 ONSET, ONSET_DATE = "symptom_onset", "onset_date"  # section 9
 UNIT_DAYS = {**dict.fromkeys(("d", "day", "days"), 1),
              **dict.fromkeys(("w", "wk", "wks", "week", "weeks"), 7),
@@ -33,6 +40,8 @@ MAX_DAYS = 365 * 150
 
 
 def to_date(value) -> date | None:
+    if isinstance(value, datetime):
+        return value.date()
     if isinstance(value, date):
         return value
     if isinstance(value, str) and len(value) >= 10:
@@ -64,6 +73,23 @@ def duration_date(value: dict) -> tuple[date | None, int]:
     return anchor - timedelta(days=round(span)), UNIT_PRECISION[days]
 
 
+def latest_quote_date(value: dict) -> date | None:
+    """Section 2: the latest date the fact's quote states (the extractor's value.quote_dates)."""
+    days = [to_date(d) for d in value.get("quote_dates") or [] if isinstance(d, str)]
+    return max((d for d in days if d), default=None)
+
+
+def ref_key(value) -> str | None:
+    """Section 1: one resource named any way: "ServiceRequest/abc", "abc", "urn:uuid:abc" and a
+    server URL ".../ServiceRequest/abc/_history/2" all name abc."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    v = value.strip()
+    if v.lower().startswith("urn:uuid:"):
+        v = v[len("urn:uuid:"):]
+    return v.split("/_history/")[0].rstrip("/").rsplit("/", 1)[-1].lower() or None
+
+
 def all_of(results: list[str]) -> str:
     return NOT_MET if NOT_MET in results else IE if IE in results else MET
 
@@ -80,7 +106,9 @@ def group_value(value: dict, name: str):
     """Section 6.4: a value's group attribute, a text one by its first word ("left leg" is "left").
     None, which belongs to every group, when unstated or a bilateral side."""
     v = value.get(name)
-    if v is None or (name == "side" and normalize(v) == "bilateral"):
+    if not isinstance(v, (str, int, float, bool)):  # a list or object is read as its text
+        v = None if v is None else str(v)
+    if v is None or (name == "side" and normalize(v) in BILATERAL):
         return None
     return str(v).strip().lower().split()[0] if isinstance(v, str) and v.strip() else v
 
@@ -89,9 +117,42 @@ def _shown(value):
     return "not stated" if value is UNSTATED else value.isoformat() if isinstance(value, date) else value
 
 
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def verdict(value, precision: int, test: dict) -> bool | None:
+    """Section 6.3: whether a value passes the test. A rounded value (a duration with a precision,
+    section 2) passes or fails only if its whole range does; None when the range straddles the test
+    ("6 weeks", 42 +/- 3 days, against more than 42 days)."""
+    if not precision or not _is_number(value):
+        return compare(value, test)
+    low, high = value - precision, value + precision
+    points = {low, value, high} | {t + d for op, t in test.items() if op in ORDERING and _is_number(t)
+                                   for d in (-1, 0, 1) if low <= t + d <= high}
+    results = {compare(x, test) for x in points}
+    return results.pop() if len(results) == 1 else None
+
+
+def verdicts(values: list[tuple], test: dict) -> list[tuple]:
+    """(item, value, precision, verdict) for each value; an unknown value's verdict is None. A
+    rounded value whose range straddles the test takes the verdict of the exact values within its
+    precision when they agree: they are the same value (section 6.4), and the exact one decides."""
+    exact = [v for _, v, p in values if _known(v) and not p and _is_number(v)]
+    out = []
+    for item, v, p in values:
+        ok = verdict(v, p, test) if _known(v) else None
+        if ok is None and _known(v) and p:
+            near = {compare(w, test) for w in exact if abs(v - w) <= p}
+            ok = near.pop() if len(near) == 1 else None
+        out.append((item, v, p, ok))
+    return out
+
+
 class Evaluation:
     def __init__(self, policy: dict, facts: list[dict], request_date, chart: dict | None = None,
-                 parameters: dict | None = None, request_order: str | None = None):
+                 parameters: dict | None = None, request_order: str | None = None,
+                 coverage: list[dict] | None = None):
         self.policy = policy
         self.evidence = policy["evidence_types"]
         self.request_date = to_date(request_date)
@@ -105,6 +166,11 @@ class Evaluation:
                 raise ValueError(f"parameter {name} must be a boolean, got {value!r}")
         self.parameters = {name: p["default"] for name, p in declared.items()} | (parameters or {})
         self.request_order = request_order
+        self.order_matched = False
+        self.at_note_date = set(policy["evaluation"].get("historical_at_note_date", []))
+        # Section 6.2: fact kinds the extractor could not search fully (coverage "incomplete").
+        self.incomplete = {c.get("kind") for c in coverage or []
+                           if isinstance(c, dict) and c.get("status") == "incomplete"} - {None}
         self.flags: list[str] = []
         self.conflicts: list[dict] = []
         self.ignored: list[dict] = []
@@ -112,6 +178,7 @@ class Evaluation:
         self.nodes: dict[str, dict] = {}
         self.criteria: dict[str, str] = {}
         self.items = self._sort(facts, chart or {})
+        self._corroborate()
         self._exclude()
         self._resolve_onsets()
         self._drop_early_denials()
@@ -130,25 +197,34 @@ class Evaluation:
                 self._ignore(fact.get("fact_id", f"F{n}") if isinstance(fact, dict) else f"F{n}",
                              "not a fact: needs a type and a value")
                 continue
-            fid = fact.get("fact_id") or f"F{n}"
-            source = fact.get("source") or {}
-            if (self.request_order and fact["type"] == "order"
-                    and self.request_order not in (source.get("resource_id"), fid)):
-                continue  # another order in the chart, not the one under review
+            fid = str(fact.get("fact_id") or f"F{n}")
+            source = fact.get("source") if isinstance(fact.get("source"), dict) else {}
+            if self.request_order and fact["type"] == "order":
+                if self.request_order != fid and ref_key(self.request_order) != ref_key(
+                        source.get("resource_id")):
+                    continue  # another order in the chart, not the one under review
+                self.order_matched = True
             after = False
             for eid, et in self.evidence.items():
                 value = match_fact(fact, et, self.policy)
                 if value is None:
                     continue
                 precision = {}
+                stated = dict(value)  # the fact's own dates, before a derived attribute named date
                 for name, attr in et.get("attributes", {}).items():
                     if attr.get("derived") and attr["type"] == "date":
                         derived, precision[name] = duration_date(value)
                         value[name] = derived if derived and derived <= self.request_date else None
-                day = fact_date(value)
-                if value.get("temporality") == "historical" and not to_date(value.get("date")):
-                    # A historical fact is placed only by a date it states, never by its note's date.
-                    day = next((value[a] for a in precision if value.get(a)), None)
+                day = fact_date(stated)
+                if value.get("temporality") == "historical" and not to_date(stated.get("date")):
+                    # A historical fact is placed only by a date it states, never by its note's date:
+                    # a stated duration, else the latest date its quote states.
+                    day = (next((value[a] for a in precision if value.get(a)), None)
+                           or latest_quote_date(stated))
+                    if day is None and eid in self.at_note_date:
+                        # Undated: on or before its note; this policy places it there.
+                        day = to_date(stated.get("date_of_note"))
+                        value["placed"] = "note_date"
                 if day and day > self.request_date:
                     after = True
                     continue
@@ -166,6 +242,26 @@ class Evaluation:
                 items[eid].append(Item({"date": born, attr: age}, born, [chart_field],
                                        source="chart"))
         return items
+
+    def _corroborate(self):
+        """Section 4: a structured fact of a type with corroborated_by counts only when a note fact
+        of the named types names the same thing (a drug by its first word): the structured chart
+        lists every prescription, and only the ones the notes tie to this episode are its care."""
+        for eid, et in self.evidence.items():
+            rule = et.get("corroborated_by")
+            if not rule:
+                continue
+            attr = rule["attribute"]
+            named = {group_value(item.value, attr) for src in rule["evidence"]
+                     for item in self.items.get(src, []) if item.source == "note"} - {None}
+            keep = []
+            for item in self.items[eid]:
+                if item.source != "resource" or group_value(item.value, attr) in named:
+                    keep.append(item)
+                else:
+                    self.excluded.setdefault(eid, []).extend(
+                        {"fact": f, "by": ["no note names it"]} for f in item.fact_ids)
+            self.items[eid] = keep
 
     def _active(self, item: Item) -> tuple[date, date] | None:
         """Section 4: when an excluding fact is active. A current history fact runs from its date
@@ -270,9 +366,10 @@ class Evaluation:
             yield from walk(item["rule"])
 
     def _flag(self, leaf: dict, eid: str, group, values: list, fact_ids: list[str],
-              resolved: bool = False):
-        """Section 6.4: the flag is the leaf's conflict_flag; the details go beside it."""
-        flag = leaf.get("conflict_flag", f"conflicting_evidence:{eid}")
+              resolved: bool = False, flag: str | None = None):
+        """Section 6.4: the flag is the leaf's conflict_flag (or the one given, e.g. its
+        unstated_flag); the details go beside it."""
+        flag = flag or leaf.get("conflict_flag", f"conflicting_evidence:{eid}")
         if flag not in self.flags:
             self.flags.append(flag)
         detail = {"flag": flag, "evidence": eid, "group": group, "values": values,
@@ -322,6 +419,16 @@ class Evaluation:
             self.nodes[node["id"]] = {"result": result, **detail}
         return result, facts
 
+    def _unread(self, eid: str) -> bool:
+        """Section 6.2: the evidence reads a fact kind the extractor did not search fully."""
+        if not self.incomplete:
+            return False
+        match = self.evidence[eid]["match"]
+        kinds = set(match.get("fact_types", []))
+        for src in match.get("derived_from", []):
+            kinds |= set(self.evidence[src]["match"].get("fact_types", []))
+        return bool(kinds & self.incomplete)
+
     def leaf(self, node: dict) -> dict:
         """Section 6: qualifying facts, then the test."""
         eid = node["evidence"]
@@ -331,7 +438,10 @@ class Evaluation:
         if "derived_from" in match:  # section 5: built from inputs inside the leaf's window
             inputs = [self._window(node, self.items[src]) for src in match["derived_from"]]
             attribute = next(name for name, a in et["attributes"].items() if a.get("derived"))
-            built = derive.build(match["function"], attribute, inputs, self.request_date)
+            window_start = (self.request_date - timedelta(days=node["within_days"])
+                            if "within_days" in node else None)
+            built = derive.build(match["function"], attribute, inputs, self.request_date,
+                                 window_start)
             items = []
             for item in built:
                 by = self._excluders(item, et)
@@ -343,22 +453,36 @@ class Evaluation:
         else:
             items = self._window(node, self.items[eid])
         items = [item for item in items if self._where(node, item)]
+        if not items and self._unread(eid):
+            return {"evidence": eid, "result": IE,
+                    "reason": "not every note was read (extraction coverage incomplete)",
+                    "facts": [], "deciding_facts": [], "values": [], "excluded": excluded}
         result, reason, deciding, values = self._test(node, eid, items)
         return {"evidence": eid, "result": result, "reason": reason,
                 "facts": sorted({f for item in items for f in item.fact_ids}),
                 "deciding_facts": sorted({f for item in deciding for f in item.fact_ids}),
                 "values": [_shown(v) for v in values], "excluded": excluded}
 
+    def _last_day(self, item: Item) -> date:
+        """The last day a fact shows: its stated end (a medication taken until then), else its date."""
+        end = to_date(item.value.get("end"))
+        return min(max(end, item.date), self.request_date) if end else item.date
+
     def _window(self, node: dict, items: list[Item]) -> list[Item]:
         if "within_days" in node:
+            # Section 6.1: a fact counts if it falls in the window, or (a medication with an end)
+            # was still going on inside it.
             limit = node["within_days"]
             items = [item for item in items
-                     if item.date and 0 <= (self.request_date - item.date).days <= limit]
+                     if item.date and 0 <= (self.request_date - item.date).days
+                     and (self.request_date - self._last_day(item)).days <= limit]
         if "since" in node:
             ref = node["since"]
-            starts = [to_date(item.value.get(ref["attribute"]))
-                      for item in self.items.get(ref["evidence"], [])]
-            starts = [s for s in starts if s]
+            # Section 6.1: from the earliest reading of the onset ("3 months" is 90 +/- 15 days).
+            starts = [to_date(item.value.get(ref["attribute"])) for item in
+                      self.items.get(ref["evidence"], [])]
+            starts = [s - timedelta(days=item.precision.get(ref["attribute"], 0))
+                      for s, item in zip(starts, self.items.get(ref["evidence"], [])) if s]
             if starts:
                 first = min(starts)
                 items = [item for item in items if item.date and item.date >= first]
@@ -399,85 +523,117 @@ class Evaluation:
 
     @staticmethod
     def _select_any(node, eid, values, test):
-        known = [(i, v) for i, v, _ in values if _known(v)]
-        passed = [(i, v) for i, v in known if compare(v, test)]
+        known = [(i, v, ok) for i, v, _, ok in verdicts(values, test) if _known(v)]
+        passed = [(i, v) for i, v, ok in known if ok is True]
         if passed:
             return MET, "a value passes", [i for i, _ in passed], [v for _, v in passed]
         if len(known) < len(values):
             return IE, "a fact does not state the value", [i for i, _, _ in values], \
-                [v for _, v in known]
-        return NOT_MET, "no value passes", [i for i, _ in known], [v for _, v in known]
+                [v for _, v, _ in known]
+        if any(ok is None for _, _, ok in known):
+            return IE, IMPRECISE, [i for i, _, ok in known if ok is None], [v for _, v, _ in known]
+        return NOT_MET, "no value passes", [i for i, _, _ in known], [v for _, v, _ in known]
 
     @staticmethod
     def _select_all(node, eid, values, test):
-        known = [(i, v) for i, v, _ in values if _known(v)]
-        failing = [(i, v) for i, v in known if not compare(v, test)]
+        known = [(i, v, ok) for i, v, _, ok in verdicts(values, test) if _known(v)]
+        failing = [(i, v) for i, v, ok in known if ok is False]
         if failing:
             return NOT_MET, "a value fails", [i for i, _ in failing], [v for _, v in failing]
         if len(known) < len(values):
             return IE, "a fact does not state the value", [i for i, _, _ in values], \
-                [v for _, v in known]
-        return MET, "every value passes", [i for i, _ in known], [v for _, v in known]
+                [v for _, v, _ in known]
+        if any(ok is None for _, _, ok in known):
+            return IE, IMPRECISE, [i for i, _, ok in known if ok is None], [v for _, v, _ in known]
+        return MET, "every value passes", [i for i, _, _ in known], [v for _, v, _ in known]
 
     @staticmethod
     def _select_most_recent(node, eid, values, test):
-        known = [(i, v) for i, v, _ in values if _known(v)]
+        known = [(i, v, ok) for i, v, _, ok in verdicts(values, test) if _known(v)]
         if not known:
             return IE, "no fact states the value", [i for i, _, _ in values], []
-        latest = max(i.date or date.min for i, _ in known)
-        tied = [(i, v) for i, v in known if (i.date or date.min) == latest]  # ties: as any
-        passed = [(i, v) for i, v in tied if compare(v, test)]
+        latest = max(i.date or date.min for i, _, _ in known)
+        tied = [(i, v, ok) for i, v, ok in known if (i.date or date.min) == latest]  # ties: as any
+        passed = [(i, v) for i, v, ok in tied if ok is True]
         if passed:
             return MET, "the most recent value passes", [i for i, _ in passed], \
                 sorted({v for _, v in passed}, key=str)
-        return NOT_MET, "the most recent value fails", [i for i, _ in tied], \
-            sorted({v for _, v in tied}, key=str)
+        if any(ok is None for _, _, ok in tied):
+            return IE, IMPRECISE, [i for i, _, ok in tied if ok is None], \
+                sorted({v for _, v, _ in tied}, key=str)
+        return NOT_MET, "the most recent value fails", [i for i, _, _ in tied], \
+            sorted({v for _, v, _ in tied}, key=str)
 
     @staticmethod
-    def _groups(values, names: list[str]) -> list[list]:
+    def _groups(values, names: list[str], apart=()) -> list[list]:
         """Section 6.4: values grouped by the group_by attributes; an unstated value (or a bilateral
-        side) belongs to every group."""
-        def fits(key, group):
-            return all(a is None or a == b for a, b in zip(key, group))
-        keyed = [(tuple(group_value(i.value, n) for n in names), (i, v, p)) for i, v, p in values]
-        concrete = sorted({k for k, _ in keyed if None not in k}, key=str)
-        if not concrete:
-            return [[entry for _, entry in keyed]]
-        return [[entry for k, entry in keyed if fits(k, c)] for c in concrete]
+        side) belongs to every group, except for an attribute in `apart`, where the values that do
+        not state it form a group of their own (a response naming no drug is about no drug in
+        particular, so it competes with none)."""
+        def fits(key, group):  # agree wherever both state the attribute
+            return all(a is None or b is None or a == b for a, b in zip(key, group))
+
+        def key_of(item):
+            return tuple(UNNAMED if (n in apart and group_value(item.value, n) is None)
+                         else group_value(item.value, n) for n in names)
+        keyed = [(key_of(i), (i, v, p)) for i, v, p in values]
+        # One group per combination of stated values (left + urgency, left + retention), holding
+        # every value that agrees with it; a group inside another adds nothing.
+        per_name = [sorted({k[n] for k, _ in keyed if k[n] is not None}, key=str) or [None]
+                    for n in range(len(names))]
+        cells = sorted(itertools.product(*per_name), key=str)
+        members = [frozenset(n for n, (k, _) in enumerate(keyed) if fits(k, cell)) for cell in cells]
+        kept = [m for i, m in enumerate(members)
+                if m and not any(m < o or (m == o and j < i) for j, o in enumerate(members))]
+        return [[keyed[n][1] for n in sorted(m)] for m in kept]
 
     @staticmethod
     def _clusters(known: list[tuple]) -> list[list[tuple]]:
-        """Distinct values; numbers within either one's precision (a rounded duration) are one."""
-        out: list[list[tuple]] = []
-        for entry in sorted(known, key=lambda e: (str(type(e[1])), str(normalize(e[1])))):
+        """Section 6.4: distinct values. Each distinct exact number is one value; a rounded number
+        joins the nearest exact value within its precision, else the rounded values within each
+        other's precision form one. Other values compare as text. The same in any input order."""
+        numbers = sorted((e for e in known if _is_number(e[1])), key=lambda e: (e[1], e[2]))
+        exact = sorted({e[1] for e in numbers if not e[2]})
+        out: dict = {("exact", v): [] for v in exact}
+        loose: list[list[tuple]] = []
+        for entry in numbers:
             _, v, p = entry
-            for cluster in out:
-                _, w, q = cluster[0]
-                same = (abs(v - w) <= max(p, q)
-                        if all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (v, w))
-                        else normalize(v) == normalize(w))
-                if same:
-                    cluster.append(entry)
-                    break
+            if not p:
+                out[("exact", v)].append(entry)
+                continue
+            near = [w for w in exact if abs(v - w) <= p]
+            if near:
+                out[("exact", min(near, key=lambda w: (abs(v - w), w)))].append(entry)
+            elif loose and any(abs(v - w) <= max(p, q) for _, w, q in loose[-1]):
+                loose[-1].append(entry)
             else:
-                out.append([entry])
-        return out
+                loose.append([entry])
+        texts: dict = {}
+        for entry in known:
+            if not _is_number(entry[1]):
+                texts.setdefault(str(normalize(entry[1])), []).append(entry)
+        return [*out.values(), *loose, *(texts[k] for k in sorted(texts))]
 
     def _select_each(self, node, eid, values, test):
         """Section 6.4: distinct values per group; competing values are flagged and, if their
         results differ, INSUFFICIENT_EVIDENCE."""
         names = node.get("group_by", [])
         results, reasons = [], []
-        for group in self._groups(values, names):
+        for group in self._groups(values, names, node.get("group_unstated_apart", ())):
             known = [e for e in group if _known(e[1])]
             clusters = self._clusters(known)
+            key = {n: next((i.value.get(n) for i, _, _ in group if i.value.get(n)), None)
+                   for n in names}
             if len(clusters) > 1:
-                key = {n: next((i.value.get(n) for i, _, _ in group if i.value.get(n)), None)
-                       for n in names}
                 self._flag(node, eid, key or None,
                            sorted({str(_shown(v)) for _, v, _ in known}),
                            [f for i, _, _ in known for f in i.fact_ids])
             if any(v is UNSTATED for _, v, _ in group):
+                if "unstated_flag" in node:
+                    self._flag(node, eid, key or None,
+                               sorted({str(_shown(v)) for _, v, _ in group}, key=str),
+                               [f for i, _, _ in group for f in i.fact_ids],
+                               flag=node["unstated_flag"])
                 results.append(IE)
                 reasons.append("a source does not state the value")
                 continue
@@ -485,9 +641,11 @@ class Evaluation:
                 results.append(IE)
                 reasons.append("no fact states the value")
                 continue
+            # Verdicts over the whole group, so an exact value settles a rounded one in its cluster.
+            judged = {id(entry): ok for entry, (*_, ok) in zip(known, verdicts(known, test))}
             passed = []
             for cluster in clusters:
-                outcome = {compare(v, test) for _, v, _ in cluster}
+                outcome = {judged[id(entry)] for entry in cluster}
                 passed.append(True if outcome == {True} else False if outcome == {False} else None)
             if all(p is True for p in passed):
                 results.append(MET)
@@ -497,8 +655,7 @@ class Evaluation:
                 reasons.append("no value passes")
             else:
                 results.append(IE)
-                reasons.append("conflicting values" if len(clusters) > 1
-                               else "a value is too imprecise to decide")
+                reasons.append("conflicting values" if len(clusters) > 1 else IMPRECISE)
         result = any_of(results)
         reason = next(r for r, x in zip(reasons, results) if x == result)
         known = [(i, v) for i, v, _ in values if _known(v)]
@@ -535,11 +692,32 @@ class Evaluation:
             "decision": decision, "denial_reason": reason, "gates": gates,
             "criteria": self.criteria, "criteria_logic": overall, "nodes": self.nodes,
             "flags": sorted(self.flags), "conflicts": self.conflicts, "ignored_facts": self.ignored,
+            **({"request_order": {"value": self.request_order, "matched": self.order_matched}}
+               if self.request_order else {}),
+            **({"coverage_incomplete": sorted(self.incomplete)} if self.incomplete else {}),
         }
 
 
 def evaluate(policy: dict, facts: list[dict], request_date, chart: dict | None = None,
-             parameters: dict | None = None, request_order: str | None = None) -> dict:
+             parameters: dict | None = None, request_order: str | None = None,
+             coverage: list[dict] | None = None) -> dict:
     """Evaluate one case: the decision, every gate / criterion / node result and the flags.
-    request_order: the order under review (its resource id or fact id) when the chart has several."""
-    return Evaluation(policy, facts, request_date, chart, parameters, request_order).run()
+    request_order: the order under review (its resource id in any form, or its fact id) when the
+    chart has several; the result says whether it matched. coverage: the extraction result's
+    coverage list; a kind marked "incomplete" turns a leaf that finds nothing into
+    INSUFFICIENT_EVIDENCE instead of NOT_MET."""
+    return Evaluation(policy, facts, request_date, chart, parameters, request_order,
+                      coverage).run()
+
+
+def evaluate_extraction(policy: dict, extraction: dict, request_date, chart: dict | None = None,
+                        parameters: dict | None = None, request_order: str | None = None) -> dict:
+    """Evaluate one extraction result as the extractor returns it (schemas/extraction_result
+    .schema.json): its facts, its coverage (section 6.2) and its as_of, the day its evidence window
+    ended, reported as evidence_as_of. The chart fields (Patient.birthDate) come from the chart,
+    not the extraction result; pass the submission date to the extractor so as_of is that day."""
+    result = evaluate(policy, extraction.get("facts") or [], request_date, chart, parameters,
+                      request_order, extraction.get("coverage"))
+    as_of = to_date(extraction.get("as_of"))
+    result["evidence_as_of"] = as_of.isoformat() if as_of else None
+    return result

@@ -31,7 +31,7 @@ EXTRACTOR_VALUE_FIELDS = COMMON_ATTRIBUTES | {
     "number", "unit", "drug", "response", "count", "specialty", "side", "date_of_note", "test", "flag",
     "low", "high", "detail", "credential", "practitioner", "encounter_class", "status", "end", "sig", "therapy",
     "level", "procedure", "conclusion", "abated", "codes", "cpt", "reason_codes", "immunosuppressant",
-    "patient_reported"}
+    "patient_reported", "diagnosis_codes", "quote_dates", "drug_in"}
 ORDERING = {"gt", "gte", "lt", "lte"}
 
 
@@ -175,6 +175,11 @@ def policy_problems(policy: dict, known_refs: set[str] | None = None) -> list[st
                                 "evidence type")
             elif ex["evidence"] == eid:
                 problems.append(f"evidence_types.{eid}: excluded_by itself")
+        for ref in et.get("corroborated_by", {}).get("evidence", []):
+            used_evidence.add(ref)
+            if ref not in evidence:
+                problems.append(f"evidence_types.{eid}: corroborated_by {ref!r} is not an "
+                                "evidence type")
         outside = set(match.get("terms_apply_to", [])) - set(match.get("fact_types", []))
         if outside:
             problems.append(f"evidence_types.{eid}: terms_apply_to names fact types the match does "
@@ -209,6 +214,9 @@ def policy_problems(policy: dict, known_refs: set[str] | None = None) -> list[st
             problems += _comparison_problems(f"evidence_types.{eid}.match.where", name, test,
                                              attrs.get(name))
     problems += _derived_cycles(evidence)
+    for eid in policy.get("evaluation", {}).get("historical_at_note_date", []):
+        if eid not in evidence:
+            problems.append(f"evaluation.historical_at_note_date: {eid!r} is not an evidence type")
     for i, care in enumerate(policy.get("evaluation", {}).get("episode_care", [])):
         used_evidence.add(care["evidence"])
         if care["evidence"] not in evidence:
@@ -275,8 +283,9 @@ def policy_problems(policy: dict, known_refs: set[str] | None = None) -> list[st
             problems += _comparison_problems(f"{path}.value", name, node["value"]["test"],
                                              attrs.get(name))
         selects = [node[k]["select"] for k in ("value", "elapsed_days") if k in node]
-        if "conflict_flag" in node and selects != ["each"]:
-            problems.append(f"{path}: conflict_flag needs a select each test")
+        for flag in ("conflict_flag", "unstated_flag"):
+            if flag in node and selects != ["each"]:
+                problems.append(f"{path}: {flag} needs a select each test")
         if "group_by" in node:
             if selects != ["each"]:
                 problems.append(f"{path}: group_by needs a select each test")
@@ -284,6 +293,10 @@ def policy_problems(policy: dict, known_refs: set[str] | None = None) -> list[st
                 if name not in attrs and name not in EXTRACTOR_VALUE_FIELDS:
                     problems.append(f"{path}: group_by {name!r} is neither declared nor an "
                                     "extractor value field")
+        outside = set(node.get("group_unstated_apart", [])) - set(node.get("group_by", []))
+        if outside:
+            problems.append(f"{path}: group_unstated_apart names {sorted(outside)}, which are not "
+                            "in its group_by")
         if "derived_from" in evidence[eid]["match"] and "within_days" not in node:
             problems.append(f"{path}: derived evidence {eid!r} is built from a window; the leaf "
                             "needs within_days")
