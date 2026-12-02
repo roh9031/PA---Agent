@@ -1,0 +1,107 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4009",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4009,
+  "description": "C4 approval: 3 weeks of axial LBP in a patient whose real Synthea record has rheumatoid arthritis (allowed_confounders + history.from_base), with no immunosuppressant injected; the rheumatologist suspects inflammatory spine involvement and the PCP orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [
+      "rheumatoid_arthritis"
+    ],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 22,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "morning stiffness makes showering and dressing slow"
+    ],
+    "activity_modification": [
+      "cut back to half days at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "rheumatology",
+      "days_before_request": 11
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "suspected_inflammatory_process",
+      "days_before_request": 20,
+      "detail": "rheumatoid_arthritis",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "from_base": "rheumatoid_arthritis"
+      }
+    ],
+    "labs": [
+      {
+        "test": "crp",
+        "days_before_request": 11,
+        "value": 22
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
