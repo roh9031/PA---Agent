@@ -1,0 +1,118 @@
+{
+  "case_id": "mri-5014",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-5014:note-0",
+    "docref": "urn:uuid:7b4956d1-1d3d-52e9-98a9-99b8aebedd19",
+    "date": "2024-04-23",
+    "label": "Operative note",
+    "kind": "procedure",
+    "source": "spine_surgery_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Nikhil Ramaswamy",
+      "credential": "MD",
+      "specialty": "Spine surgery"
+    },
+    "encounter": {
+      "service": "Spine surgery",
+      "start": "07:30",
+      "end": "15:00",
+      "facility": null
+    },
+    "related": "Procedure performed: lumbar laminectomy",
+    "related_key": "procedures:0",
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 59,
+    "sex": "male",
+    "birth_date": "1965-04-08",
+    "problems": [
+      "Abnormal findings diagnostic imaging heart+coronary circulat",
+      "Anemia",
+      "Essential hypertension",
+      "Ischemic heart disease",
+      "Metabolic syndrome X",
+      "Prediabetes",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+      "Clopidogrel 75 MG Oral Tablet",
+      "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+      "Simvastatin 20 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/23/24: prior lumbar surgery",
+      "required": true
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar laminectomy at L4-L5 on 04/23/24",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "finding:0",
+      "quote": "PROCEDURE PERFORMED: lumbar laminectomy at L4-L5 on 04/23/24.",
+      "start": 16,
+      "end": 77
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "lumbar laminectomy at L4-L5 on 04/23/24",
+      "start": 37,
+      "end": 76
+    }
+  ],
+  "typos": [
+    {
+      "typo": "benifits",
+      "correct": "benefits"
+    },
+    {
+      "typo": "transfered",
+      "correct": "transferred"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "ddd900055982e7bf578e1a87ba690d45f6042ad5ebb887572fdce3b717e562ec",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:50:15+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
