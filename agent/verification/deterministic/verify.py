@@ -357,8 +357,11 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
 def _check_absences(sentences: list[Sentence], coverage: list[dict], out: Result) -> None:
     """A sentence that says something is not documented must agree with the extractor's coverage:
     "the medication response is not documented" fails if coverage found medication_response."""
-    found = {c["kind"]: c.get("fact_ids", []) for c in coverage if c.get("status") == "found"}
-    incomplete = {c["kind"] for c in coverage if c.get("status") == "incomplete"}
+    records = [c for c in (coverage if isinstance(coverage, list) else [])
+               if isinstance(c, dict) and isinstance(c.get("kind"), str)]
+    found = {c["kind"]: [str(i) for i in c.get("fact_ids") or []] for c in records
+             if c.get("status") == "found"}
+    incomplete = {c["kind"] for c in records if c.get("status") == "incomplete"}
     for s in sentences:
         for clause in _clauses(s.plain):
             if not ABSENCE.search(clause):

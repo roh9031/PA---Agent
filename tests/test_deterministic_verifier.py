@@ -514,6 +514,14 @@ def test_variant_bad_input_is_reported_not_raised(kwargs):
     verify_letter(letter, facts, docs, **args)  # must not raise
 
 
+@pytest.mark.parametrize("coverage", [["junk", {"status": "found"}], "junk",
+                                      [{"kind": "rehab_course", "status": "found",
+                                        "fact_ids": None}]])
+def test_variant_bad_coverage_is_not_raised(coverage):
+    verify_letter(LETTER + "Physical therapy is not documented.\n", FACTS, DOCS,
+                  coverage=coverage)
+
+
 def test_variant_gates():
     short = "Request: MRI lumbar spine without contrast (CPT 72148).\nPain is 7/10 [F4].\n"
     for gates, decision in (({"G2": "INSUFFICIENT_EVIDENCE"}, "NEEDS_INFO"),
