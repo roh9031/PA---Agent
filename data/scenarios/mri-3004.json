@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3004,
+  "description": "Denied: C1 otherwise met (PCP and orthopedics evaluations, meloxicam with partial relief, 4 PT visits with a discharge summary), but no ADL interference or activity modification is documented.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 75,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 70,
+        "score": 7
+      },
+      {
+        "days_before_request": 45,
+        "score": 7
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [],
+    "activity_modification": []
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 70
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 70,
+      "end_days_before_request": 35,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO QHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 10,
+      "outcome": "intolerant"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        60,
+        55,
+        50,
+        45
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated"
+    ],
+    "notes_count": 6
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3007,
+  "description": "Denied: only 2 PT visits and no discharge summary; fewer than 3 visits is NOT_MET and outranks the missing summary, though the rest of C1 is met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 65,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 58,
+        "score": 5
+      },
+      {
+        "days_before_request": 38,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "unable to carry the laundry basket"
+    ],
+    "activity_modification": [
+      "stopped going to the gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 58
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 58,
+      "end_days_before_request": 40,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 40,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        45,
+        38
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated",
+      "missing_info"
+    ],
+    "notes_count": 5
+  }
+}
