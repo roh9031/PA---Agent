@@ -29,6 +29,7 @@ from agent.verification.deterministic.verify import (
     Result,
     _absence_clause,
     _clauses,
+    _usable_facts,
     criteria_from_engine,
     verify_letter,
 )
@@ -77,6 +78,7 @@ class Draft:
     history: list[dict] = field(default_factory=list)     # per attempt: problems found
     review: Review | None = None                          # the verifier LLM's review, if run
     narrative_missing: bool = False                       # no usable LLM sentences at all
+    review_required: bool = False                         # a verifier LLM was given
 
     @property
     def ready(self) -> bool:
@@ -84,8 +86,11 @@ class Draft:
         narrative and, when the verifier LLM ran, it passed too (an objection or an unusable review
         is not a pass). The best failing draft is still returned (for the nurse to see why); the
         orchestrator must refuse to present one that is not ready as verified."""
-        return (self.verification.passed and not self.narrative_missing
-                and (self.review is None or self.review.passed is True))
+        if self.review is None:
+            reviewed = not self.review_required
+        else:
+            reviewed = self.review.passed is True
+        return self.verification.passed and not self.narrative_missing and reviewed
 
     @property
     def run(self) -> dict:
@@ -93,7 +98,7 @@ class Draft:
                 "attempts": self.attempts, "history": self.history}
 
 
-# --- what the LLM sees -----------------------------------------------------------------------------
+# --- what the LLM sees --------------------------------------------------------------------------
 
 def _marks(fact: dict) -> str:
     v = fact.get("value") or {}
@@ -143,7 +148,7 @@ def feedback_prompt(plan: Plan, sentences: list[dict], problems: list[str]) -> s
             "\n".join(f"- {p}" for p in problems))
 
 
-# --- the letter ------------------------------------------------------------------------------------
+# --- the letter ---------------------------------------------------------------------------------
 
 def _tags(facts: list[dict] | list[str]) -> str:
     ids = [f if isinstance(f, str) else f["fact_id"] for f in facts]
@@ -262,7 +267,7 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
     return sentences, problems
 
 
-# --- the loop --------------------------------------------------------------------------------------
+# --- the loop -----------------------------------------------------------------------------------
 
 def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dict, documents,
                  coverage: list[dict] | None = None, max_attempts: int = 3,
@@ -272,7 +277,9 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
     whose text_sha256 the verifier checks the texts against. `reviewer`: the verifier LLM's client
     (a different model family): a draft that passes the deterministic verifier is also reviewed,
     and its objections are sent back too."""
-    plan = make_plan(engine, policy, facts)
+    # the plan uses only facts the verifier can check; a malformed fact still goes to the
+    # verifier below, which reports it, so the draft is not ready
+    plan = make_plan(engine, policy, list(_usable_facts(facts, Result())[0].values()))
     criteria = criteria_from_engine(engine, policy)
     allowed = plan.allowed_fact_ids()
     incomplete = frozenset(c.get("kind") for c in coverage or [] if c.get("status") == "incomplete")
@@ -303,7 +310,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         first_code_line = 2 + len(sentences)  # line 1 is the request line
         fixable = [p for p in result.problems if p.line and 2 <= p.line < first_code_line]
         review = None
-        if reviewer is not None and result.passed and not shape:
+        # dropped reply items (shape problems) do not exempt the letter that was assembled
+        if reviewer is not None and result.passed:
             review = review_letter(reviewer, letter, facts)
         objections = review.problems if review else []
         history.append({"attempt": attempt, "problems": [p.as_dict() for p in result.problems],
@@ -325,6 +333,7 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         result = verify(letter, 0)
         best = Draft(letter, result, max_attempts, plan, [])
     best.narrative_missing = not best.sentences
+    best.review_required = reviewer is not None
     best.history = history
     best.attempts = len(history)
     return best

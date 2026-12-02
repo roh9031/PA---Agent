@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 
 from agent.llm.client import LLMClient, LLMError
 from agent.verification.deterministic.letter import split_sentences
+from agent.verification.deterministic.verify import Result, _usable_facts
 
 PROMPT_VERSION = "verifier-llm-1"
 
@@ -111,7 +112,7 @@ def prompt(sentences: list[tuple[int, object]], facts: dict[str, dict]) -> str:
 
 
 def review_letter(client: LLMClient, letter: str, facts: list[dict]) -> Review:
-    by_id = {f["fact_id"]: f for f in facts}
+    by_id, _ = _usable_facts(facts, Result())  # malformed facts: the code verifier reports them
     sentences = reviewable(letter)
     if not sentences:
         return Review(client.model, True, notes=["no narrative sentences to review"])

@@ -30,7 +30,8 @@ under `facts` and treated as unknown; nothing here raises on bad input.
 
 What counts as support: only text the chart really contains. A number, date or drug in a sentence
 must appear in the quote of a fact that sentence cites, and so must any finding that decides a
-criterion (values.KEY_TERMS: a discharge summary, a fracture, fever, stenosis, cancer, ...). A note fact's `value` fields come from the
+criterion (values.KEY_TERMS: a discharge summary, a fracture, fever, stenosis, cancer, ...).
+A note fact's `value` fields come from the
 model and are not trusted; the exceptions are values written by code: a note's own date
 (`value.date_of_note`) and every field of a resource fact.
 
@@ -144,7 +145,7 @@ class Result:
         return {"passed": self.passed, "checks": checks}
 
 
-# --- inputs ----------------------------------------------------------------------------------------
+# --- inputs -------------------------------------------------------------------------------------
 
 def _documents(documents) -> tuple[dict[str, str], set[str]]:
     """(note texts by doc_id, doc_ids given without text). The texts come from the EHR; the
@@ -175,7 +176,7 @@ def criteria_from_engine(engine_result: dict, policy: dict) -> dict:
     return out
 
 
-# --- the checks ------------------------------------------------------------------------------------
+# --- the checks ---------------------------------------------------------------------------------
 
 def _clauses(text: str) -> list[str]:
     return [c for c in _CLAUSE.split(text) if c.strip(" .")]
@@ -258,7 +259,8 @@ def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
     trusted_drugs: set[str] = set()
     for f in cited:
         v = f.get("value") or {}
-        keys = ("date", "end", "abated", "date_of_note") if is_resource_fact(f) else ("date_of_note",)
+        keys = (("date", "end", "abated", "date_of_note") if is_resource_fact(f)
+                else ("date_of_note",))
         for k in keys:
             if isinstance(v.get(k), str):
                 trusted_dates |= values.dates(v[k])
@@ -273,11 +275,29 @@ def _fmt(n: float) -> str:
 
 # a dose: the word before it names the drug ("hydromorphone 15 mg"), whether or not it is a known
 # drug name; that word must be in a cited quote
-_DOSE = re.compile(r"\b([A-Za-z][A-Za-z-]{3,})(?:\s*\(\s*|\s*,\s*|\s+at\s+|\s+)"
-                   r"\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|iu)\b")
-_NOT_A_DRUG = {"taking", "takes", "took", "dose", "doses", "total", "daily", "with", "from",
-               "increased", "decreased", "reduced", "raised", "started", "stopped", "about",
-               "approximately", "than", "each", "every", "plus", "only", "then", "also"}
+_DOSE = re.compile(r"\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|iu)\b")
+# words around a dose that are not the drug: verbs, fillers and formulation suffixes ("ER")
+_NOT_A_DRUG = {
+    "taking", "takes", "took", "dose", "doses", "dosed", "dosing", "total", "daily", "with", "from",
+    "increased", "decreased", "reduced", "raised", "started", "stopped", "about", "approximately",
+    "than", "each", "every", "plus", "only", "then", "also", "prescribed", "given", "received",
+    "equivalent", "titrated", "initiated", "continued", "restarted", "resumed", "switched", "was",
+    "were", "is", "are", "been", "being", "be", "she", "he", "they", "the", "patient", "pt",
+    "her", "his", "their", "and", "or", "of", "at", "to", "on", "in", "for", "by", "per", "an",
+    "a", "as", "up", "new", "now", "once", "twice", "nightly", "bid", "tid", "qid", "qhs", "prn",
+    "po", "oral", "tablet", "tablets", "tab", "tabs", "capsule", "capsules", "cap", "er", "sr",
+    "xr", "xl", "cr", "la", "ir", "dr", "ec", "hcl", "mg", "mcg", "ml"}
+
+
+def _dose_drug_words(sentence: str, m: re.Match) -> list[str]:
+    """The words that can name a dose's drug: up to four before it (skipping verbs, fillers,
+    formulation suffixes and parentheses: "Oxymorphone (Opana) ER 15 mg") and the first after it
+    ("15 mg meloxicam")."""
+    before = re.findall(r"[A-Za-z][A-Za-z-]+", sentence[:m.start()])[-4:]
+    after = re.findall(r"[A-Za-z][A-Za-z-]+", sentence[m.end():])[:2]
+    words = [w for w in reversed(before) if w.lower() not in _NOT_A_DRUG]
+    words += [w for w in after if w.lower() not in _NOT_A_DRUG][:1]
+    return [w.lower() for w in words if len(w) >= 4]
 
 
 def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed: dict[str, str],
@@ -316,10 +336,11 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
     bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
     quoted = text.lower()
     for m in _DOSE.finditer(s.plain):
-        word = m.group(1).lower()
-        if (word not in _NOT_A_DRUG and word not in quoted and word not in bad_drugs
-                and values.DRUGS.get(word) not in ok_drugs):
-            bad_drugs.append(word)
+        words = _dose_drug_words(s.plain, m)
+        if not words or any(w in quoted or values.DRUGS.get(w) in ok_drugs for w in words):
+            continue  # nothing names a drug here, or the cited quote names it
+        if words[0] not in bad_drugs:
+            bad_drugs.append(words[0])
     if bad_drugs:
         add("drugs", f"{', '.join(sorted(bad_drugs))} not in the cited facts")
     # "no fracture is documented" names a finding it denies: only the stating clauses are checked
@@ -329,6 +350,8 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
     for f in cited:
         v = f.get("value") or {}
         fid = f["fact_id"]
+        if code_lines is not None and s.line in code_lines:
+            break  # a code-written line (e.g. a conflict conclusion) cites both sides on purpose
         if v.get("present") is False and not _negated_near(s, f["quote"]):
             add("polarity", f"[{fid}] is a denied or absent finding, but the sentence states it")
         if v.get("subject") == "family" and not FAMILY.search(s.plain):
@@ -364,7 +387,8 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
                                                  "among the documents"))
         elif expected and hashlib.sha256(doc.encode("utf-8")).hexdigest() != expected:
             out.problems.append(Problem("spans", f"[{fid}]: the text of {src.get('doc_id')} is not "
-                                                 "the text the extractor read (text_sha256 differs)"))
+                                                 "the text the extractor read (text_sha256 "
+                                                 "differs)"))
         elif not verify_span(doc, f):
             out.problems.append(Problem("spans", f"[{fid}]'s quote is not the text at its span in "
                                                  f"{src.get('doc_id')}"))
@@ -490,7 +514,7 @@ def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | N
                                                 f"{', '.join(met)} is MET"))
 
 
-# --- entry point -----------------------------------------------------------------------------------
+# --- entry point --------------------------------------------------------------------------------
 
 def _usable_facts(facts, out: Result) -> tuple[dict[str, dict], dict[str, str]]:
     """Facts that can be checked, and why the others cannot ({fact_id: reason})."""
@@ -544,8 +568,8 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
         bad = [k for k, v in (criteria.items() if isinstance(criteria, dict) else [])
                if not isinstance(v, dict)]
         if not isinstance(criteria, dict) or bad:
-            out.problems.append(Problem("criteria", "malformed criteria results: "
-                                                    f"{', '.join(map(str, bad)) or type(criteria).__name__}"))
+            detail = ", ".join(map(str, bad)) or type(criteria).__name__
+            out.problems.append(Problem("criteria", f"malformed criteria results: {detail}"))
         criteria = {k: v for k, v in criteria.items() if isinstance(v, dict)} \
             if isinstance(criteria, dict) else {}
     if not isinstance(facts, list):

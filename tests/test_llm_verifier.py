@@ -110,7 +110,8 @@ def test_redteam_counts_the_verifier_llm_and_its_false_alarms():
 
     def reviewer_reply(system, p, schema):  # flags exactly the overstated / flipped sentences
         data = all_supported(system, p, schema)
-        for item, line in zip(data["sentences"], re.findall(r"^Sentence \d+: (.*)$", p, re.MULTILINE)):
+        lines = re.findall(r"^Sentence \d+: (.*)$", p, re.MULTILINE)
+        for item, line in zip(data["sentences"], lines):
             # "moderate-to-severe" is the base letter's own wording, not an overstatement
             if re.search(r"(?<!-to-)\bsevere\b|\b(significant|good relief|better|improving)\b",
                          line):
@@ -141,3 +142,36 @@ def test_ready_needs_the_reviewer_to_pass_when_it_ran():
     writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
     ok = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client(all_supported))
     assert ok.ready
+
+
+# --- third review --------------------------------------------------------------------------------
+
+def test_a_reply_with_dropped_items_is_still_reviewed():
+    # the extra item has no facts, so it is dropped (a shape problem); the assembled letter still
+    # passes code and must still get the reviewer's pass before it is ready
+    reply = json.loads(json.dumps(GOOD))
+    reply["sentences"].append({"text": "Bladder function is not documented.", "facts": []})
+    objection = {"sentences": [{"n": 1, "supported": False, "issue": "overstates"},
+                               {"n": 2, "supported": True, "issue": ""},
+                               {"n": 3, "supported": True, "issue": ""}]}
+    writer = LLMClient("drafter", FakeProvider([reply]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client([objection]),
+                     max_attempts=1)
+    assert d.verification.passed and d.review is not None and not d.ready
+
+
+def test_a_reviewer_that_never_ran_is_not_a_pass():
+    bad = json.loads(json.dumps(GOOD))
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    writer = LLMClient("drafter", FakeProvider([bad]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client(all_supported),
+                     max_attempts=1)
+    assert d.review is None and d.review_required and not d.ready
+    d.verification.problems.clear()  # passing code is not enough: the asked review is missing
+    assert not d.ready
+
+
+def test_the_reviewer_skips_malformed_facts():
+    facts = [*FACTS, {"type": "x"}, {"fact_id": "F98", "quote": None}]
+    r = review_letter(client(all_supported), LETTER, facts)
+    assert r.passed is True

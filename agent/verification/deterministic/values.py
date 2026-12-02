@@ -18,7 +18,7 @@ _US = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b")
 _NAMED = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?"
                     r"\s+(\d{4})\b", re.IGNORECASE)
 
-_TAG = re.compile(r"\[[^\]]*\]")
+_TAG = re.compile(r"\[\s*F\d+(?:\s*,\s*F\d+)*\s*\]")  # [F#] tags only, not other brackets
 _ICD = re.compile(r"\b[A-Z]\d{2}(?:\.[0-9A-Z]{1,4})?\b")
 _CPT = re.compile(r"\b\d{5}\b")
 _CRITERION = re.compile(r"\b(?:criteri(?:on|a)\s+\d+(?:\s*(?:,\s*(?:and|or)?|and|or)\s*\d+)*|"
@@ -70,7 +70,8 @@ DRUGS = {
     "vicodin": "hydrocodone", "buprenorphine": "buprenorphine", "methadone": "methadone",
     "aspirin": "aspirin", "indomethacin": "indomethacin", "ketoprofen": "ketoprofen",
     "diazepam": "diazepam", "valium": "diazepam", "lidocaine": "lidocaine",
-    "dexamethasone": "dexamethasone", "triamcinolone": "triamcinolone", "venlafaxine": "venlafaxine",
+    "dexamethasone": "dexamethasone", "triamcinolone": "triamcinolone",
+    "venlafaxine": "venlafaxine",
 }
 _DRUG = re.compile(r"\b(" + "|".join(sorted(DRUGS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
 
@@ -102,7 +103,9 @@ def dates(text: str) -> set[date]:
 _MONTH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
 
 
-_DATE_CUE = re.compile(r"\b(?:on|since|from|until|through|to|by|dated|of)\s*$", re.IGNORECASE)
+# words that put a date next; not "to", "of", "by" or "from", which also lead a score
+# ("increased to 7/10", "a score of 7/10")
+_DATE_CUE = re.compile(r"\b(?:on|since|until|through|dated)\s*$", re.IGNORECASE)
 
 
 def _is_month_day(m: re.Match) -> bool:
@@ -151,19 +154,21 @@ def drugs(text: str) -> set[str]:
 # summary was received [F93]" fails when F93 only says "Done w/ PT, 5 visits".
 KEY_TERMS = {
     "discharge summary": (r"discharge\w*\s+summar\w*|discharged\s+from", r"discharg"),
-    "fracture": (r"fractur\w*", r"fractur|compression"),
+    "fracture": (r"fractur\w*", r"fractur|compression\s+(?:fracture|deformit)"),
     "stenosis": (r"stenos[ie]s|stenotic", r"stenos|stenotic"),
     "spondylolysis/listhesis": (r"spondylol\w+|listhesis|pars\s+defect",
                                 r"spondylol|listhesis|pars"),
     "cancer": (r"cancer|malignan\w*|metasta\w*|carcinoma|tumou?r|neoplasm",
-               r"cancer|malignan|metasta|carcinoma|tumou?r|neoplasm|lesion|mass"),
-    "fever": (r"fever|febrile", r"fever|febrile|temp|\b3[89]\.\d|\b10[0-4](?:\.\d)?\b"),
+               r"cancer|malignan|metasta|carcinoma|tumou?r|neoplasm|lesion|\bmass(?:es)?\b"),
+    "fever": (r"fever|febrile",
+              r"fever|febrile|\btemp(?:erature)?\b|\b3[89]\.\d|\b10[0-4](?:\.\d)?\b"),
     "infection": (r"infect\w*|abscess|osteomyelitis|discitis",
                   r"infect|abscess|osteomyel|discitis|\bUTI\b|urinary tract"),
     "IV drug use": (r"(?:\bIV|intravenous|injection)\s+drug|heroin|\bIVDU\b",
-                    r"\bIV\b|intravenous|inject|heroin|\bIVDU\b|drug use"),
+                    (r"\bIV\b|intravenous|heroin|\bIVDU\b|inject\w*\s+(?:drug|heroin)|"
+                     r"\bdrug\s+(?:use|abuse)")),
     "incontinence/retention": (r"incontinen\w*|retention",
-                               r"incontinen|retention|bladder|bowel|void"),
+                               r"incontinen|retention|bladder|bowel|\bvoid"),
     "saddle anesthesia": (r"saddle", r"saddle|perineal|perianal"),
     "cauda equina": (r"cauda\s+equina", r"cauda equina|\bCES\b"),
     "weakness": (r"weakness|paresis", r"weak|paresis|/\s*5\b|strength"),
