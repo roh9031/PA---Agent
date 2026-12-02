@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 5014,
-  "description": "C7 approval (P5 #14): a retired machinist had an L4-L5 laminectomy about 2.5 years ago; over 5 weeks he has become unable to walk more than a few minutes, and the neurosurgeon documents concern for a post-operative complication limiting his walking. C1 fails on duration.",
+  "description": "C7 approval (P5 #14): a retired machinist had an L4-L5 laminectomy about 2.5 years ago; over 5 weeks he has become unable to walk more than a few minutes, and the neurosurgeon documents concern for post-laminectomy instability limiting his walking. C1 fails on duration.",
   "tags": [
     "pathway:C7",
     "outcome:APPROVED",

@@ -15,7 +15,7 @@
   "base_patient": {
     "age_range": {
       "min": 50,
-      "max": 65
+      "max": 59
     },
     "age_at_request": null,
     "sex": "female",

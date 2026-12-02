@@ -14,8 +14,8 @@
   "cpt": "72158",
   "base_patient": {
     "age_range": {
-      "min": 25,
-      "max": 40
+      "min": 30,
+      "max": 39
     },
     "age_at_request": null,
     "sex": "male",

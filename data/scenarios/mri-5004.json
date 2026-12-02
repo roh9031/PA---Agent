@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 5004,
-  "description": "C5 decoy (P5 #4): a graduate student strained her lower back carrying a couch up three flights while moving apartments 18 days ago; no fall, blow or collision, so there is no significant trauma and no trauma finding. C1 fails on duration.",
+  "description": "C5 decoy (P5 #4): a graduate student strained their lower back carrying a couch up three flights while moving apartments 18 days ago; no fall, blow or collision, so there is no significant trauma and no trauma finding. C1 fails on duration.",
   "tags": [
     "pathway:C5",
     "outcome:DENIED",
@@ -42,7 +42,7 @@
       }
     ],
     "adl_interference": [
-      "cannot bend over the sink to wash her hair"
+      "cannot bend over the sink to wash their hair"
     ],
     "activity_modification": [
       "studying from home instead of biking to campus"

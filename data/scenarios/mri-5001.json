@@ -15,7 +15,7 @@
   "base_patient": {
     "age_range": {
       "min": 30,
-      "max": 45
+      "max": 39
     },
     "age_at_request": null,
     "sex": "female",
@@ -42,7 +42,7 @@
       },
       {
         "days_before_request": 5,
-        "score": 6
+        "score": 7
       }
     ],
     "adl_interference": [
