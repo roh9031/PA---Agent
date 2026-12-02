@@ -183,6 +183,33 @@ def _absence_clause(clause: str) -> bool:
                 and not _CLAIM_VERB.search(clause))
 
 
+# a denied finding ("denies numbness", "no fever", "negative for clonus") up to the next clause
+# or contrast word: it names a finding without stating it
+_DENIED = re.compile(
+    r"\b(?:denies|denied|deny|no|without|negative\s+for|free\s+of|absence\s+of)\b.*?"
+    r"(?=\b(?:but|however|although|though|yet|while)\b|[;:.]|$|,\s*(?:and\s+)?(?:he|she|they|"
+    r"the\s+patient|has|had|have|is|are|was|were|shows?|showed|reports?|reported|documents?|"
+    r"with)\b)", re.IGNORECASE)
+
+
+def _stated(s: Sentence) -> str:
+    """What the sentence says the patient has: no absence clauses and no denied findings. A
+    denial carries over "and" / "or" into a clause with no verb of its own ("denies numbness,
+    fever and weight loss"), not into one that states something ("...and she reports clonus")."""
+    out, denying = [], False
+    for c in _clauses(s.plain):
+        if _absence_clause(c):
+            denying = False
+        elif _DENIED.search(c):
+            rest = _DENIED.sub(" ", c)
+            out.append(rest)
+            denying = not _CLAIM_VERB.search(rest)
+        elif not (denying and not _CLAIM_VERB.search(c)):
+            out.append(c)
+            denying = False
+    return " ; ".join(out)
+
+
 def _claim_text(s: Sentence) -> str:
     """The sentence without its absence clauses: what it states about the patient."""
     return " ".join(c for c in _clauses(s.plain) if not _absence_clause(c))
@@ -190,7 +217,8 @@ def _claim_text(s: Sentence) -> str:
 
 def _has_values(text: str) -> bool:
     """A number, date or drug: things only a cited quote can support."""
-    return bool(values.numbers(text) or values.dates(text) or values.drugs(text))
+    return bool(values.numbers(text) or values.dates(text) or values.drugs(text)
+                or values.levels(text))
 
 
 def _is_claim(s: Sentence, prefixes: bool = True) -> bool:
@@ -294,7 +322,8 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
             return  # a line the drafter wrote in code: checked as a conclusion, not a claim
         if _is_claim(s, prefixes=code_lines is None):
             add("cited", "a claim with no [F#] citation")
-        elif _has_values(_claim_text(s)) or values.unsupported_terms(_claim_text(s), ""):
+        elif (_has_values(_claim_text(s))
+              or values.unsupported_terms(_stated(s), "")):
             add("cited", "states a value or finding with no [F#] citation")
         return
     if not cited:
@@ -304,6 +333,10 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
     missing = sorted(values.numbers(s.plain) - values.numbers(text))
     if missing:
         add("numbers", f"{', '.join(_fmt(n) for n in missing)} not in the cited "
+                       f"{'quote' if len(cited) == 1 else 'quotes'}")
+    bad_levels = sorted(values.levels(s.plain) - values.levels(text))
+    if bad_levels:
+        add("numbers", f"spine level {', '.join(bad_levels)} not in the cited "
                        f"{'quote' if len(cited) == 1 else 'quotes'}")
     bad_dates = sorted(values.dates(s.plain) - ok_dates)
     if bad_dates:
@@ -318,8 +351,9 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
             bad_drugs.append(words[0])
     if bad_drugs:
         add("drugs", f"{', '.join(sorted(bad_drugs))} not in the cited facts")
-    # "no fracture is documented" names a finding it denies: only the stating clauses are checked
-    for term in values.unsupported_terms(_claim_text(s), text):
+    # "no fracture is documented" and "denies numbness" name a finding without stating it: only
+    # what the sentence states is checked
+    for term in values.unsupported_terms(_stated(s), text):
         add("terms", f"names {term}, which no cited quote mentions")
 
     for f in cited:
