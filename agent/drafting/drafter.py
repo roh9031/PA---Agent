@@ -144,7 +144,19 @@ def request_line(plan: Plan) -> str:
     return f"Request: MRI lumbar spine{', ' + name if name else ''} (CPT {cpt})."
 
 
-def conclusions(plan: Plan) -> list[str]:
+# a policy leaf's evidence type -> the extractor's coverage kind that says whether it was found
+COVERAGE_KIND = {
+    "symptom_onset": "symptom_onset", "symptom_course": "symptom_course",
+    "rehab_visit_count": "rehab_course", "rehab_discharge_summary": "rehab_discharge_summary",
+    "eligible_evaluation": "evaluation", "medication_trial": "medication_trial",
+    "medication_response": "medication_response", "adl_interference": "adl_interference",
+    "activity_modification": "activity_modification", "pain_score": "pain_score",
+}
+
+
+def conclusions(plan: Plan, incomplete: frozenset[str] = frozenset()) -> list[str]:
+    """`incomplete`: coverage kinds the extractor could not finish (unread notes): their absence
+    is not known, so they are never written as "not documented"."""
     lines = []
     for criterion, points in plan.argued.items():
         chosen = [p.facts[0] for p in points if p.facts][:4]
@@ -158,9 +170,15 @@ def conclusions(plan: Plan) -> list[str]:
             else:  # one clause, so it reads as a statement about the criterion, not a claim
                 lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed because of "
                              f"conflicting documentation of {p.phrase}.")
+        elif COVERAGE_KIND.get(p.evidence) in incomplete:
+            lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed because some notes "
+                         f"that could document {p.phrase} were not read.")
         else:
             lines.append(f"Criterion {_n(p.criterion)} cannot be confirmed: {p.phrase} is not "
                          "documented.")
+    if plan.unconfirmed_gate and not plan.failed_gate:
+        lines.append(f"The policy's requirement on {plan.unconfirmed_gate.phrase} cannot be "
+                     "confirmed: it is not documented.")
     if plan.failed_gate:
         tag = f" {_tags(plan.failed_gate.facts[:1])}" if plan.failed_gate.facts else ""
         lines.append(f"Recommendation: refer to a physician reviewer; {plan.failed_gate.phrase} "
@@ -177,8 +195,10 @@ def render(sentence: dict) -> str:
     return f"{text} {_tags(sentence['facts'])}."
 
 
-def assemble(plan: Plan, sentences: list[dict]) -> str:
-    return "\n".join([request_line(plan), *map(render, sentences), *conclusions(plan)]) + "\n"
+def assemble(plan: Plan, sentences: list[dict],
+             incomplete: frozenset[str] = frozenset()) -> str:
+    return "\n".join([request_line(plan), *map(render, sentences),
+                      *conclusions(plan, incomplete)]) + "\n"
 
 
 def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
@@ -215,10 +235,23 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
 # --- the loop --------------------------------------------------------------------------------------
 
 def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dict, documents,
-                 coverage: list[dict] | None = None, max_attempts: int = 3) -> Draft:
+                 coverage: list[dict] | None = None, max_attempts: int = 3,
+                 document_index: list[dict] | None = None) -> Draft:
+    """`documents`: the note texts (from the EHR); `document_index`: the extractor's `documents`,
+    whose text_sha256 the verifier checks the texts against."""
     plan = make_plan(engine, policy, facts)
     criteria = criteria_from_engine(engine, policy)
     allowed = plan.allowed_fact_ids()
+    incomplete = frozenset(c.get("kind") for c in coverage or [] if c.get("status") == "incomplete")
+
+    def verify(letter: str, n_sentences: int):
+        total = len(letter.splitlines())
+        code_lines = {1, *range(2 + n_sentences, total + 1)}  # request line and conclusions
+        return verify_letter(letter, facts, documents, criteria=criteria, decision=plan.decision,
+                             coverage=coverage, denial_reason=plan.denial_reason,
+                             gates=engine.get("gates"), code_lines=code_lines,
+                             document_index=document_index)
+
     best: Draft | None = None
     best_score = None
     feedback: list[str] = []
@@ -232,10 +265,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
             history.append({"attempt": attempt, "error": str(e)[:200]})
             continue
         sentences, shape = _clean(data, allowed)
-        letter = assemble(plan, sentences)
-        result = verify_letter(letter, facts, documents, criteria=criteria,
-                               decision=plan.decision, coverage=coverage,
-                               denial_reason=plan.denial_reason)
+        letter = assemble(plan, sentences, incomplete)
+        result = verify(letter, len(sentences))
         first_code_line = 2 + len(sentences)  # line 1 is the request line
         fixable = [p for p in result.problems if p.line and 2 <= p.line < first_code_line]
         history.append({"attempt": attempt, "problems": [p.as_dict() for p in result.problems],
@@ -249,10 +280,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         if not feedback:
             break  # only code-written lines fail: a redraft cannot fix them
     if best is None:  # every call failed
-        letter = assemble(plan, [])
-        result = verify_letter(letter, facts, documents, criteria=criteria,
-                               decision=plan.decision, coverage=coverage,
-                               denial_reason=plan.denial_reason)
+        letter = assemble(plan, [], incomplete)
+        result = verify(letter, 0)
         best = Draft(letter, result, max_attempts, plan, [])
     best.history = history
     best.attempts = len(history)

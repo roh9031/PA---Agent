@@ -293,6 +293,49 @@ def test_note_facts_are_offered_before_resource_facts():
     assert [f["source"]["kind"] for f in picked] == ["note", "resource"]
 
 
+# --- PR #30 / #31 review: gates with missing evidence, incomplete coverage ---------------------------
+
+def test_a_gate_with_missing_evidence_gives_a_passing_needs_info_letter():
+    eng = engine("NEEDS_INFO", c9="MET", gate="INSUFFICIENT_EVIDENCE")
+    eng["nodes"]["G2.credential"] = {"result": "INSUFFICIENT_EVIDENCE", "deciding_facts": []}
+    d, _ = run(GOOD, eng=eng)
+    assert d.letter.splitlines()[-1] == ("The policy's requirement on the ordering clinician's "
+                                         "credential cannot be confirmed: it is not documented.")
+    assert "meet criterion" not in d.letter
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+
+
+def test_incomplete_coverage_is_never_written_as_not_documented():
+    eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
+        "C1.a.strict.discharge_summary": {"result": "INSUFFICIENT_EVIDENCE",
+                                          "reason": "no qualifying fact", "deciding_facts": []}})
+    coverage = [{"kind": "rehab_discharge_summary", "status": "incomplete", "fact_ids": []}]
+    reply = {"sentences": [{"text": "Low back pain radiating to both legs began on 03/31/26.",
+                            "facts": ["F1"]}]}
+    d, _ = run(reply, eng=eng, coverage=coverage)
+    assert ("Criterion 1 cannot be confirmed because some notes that could document a PT or "
+            "chiropractic discharge summary were not read.") in d.letter
+    assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
+    # the verifier itself refuses a "not documented" claim over incomplete coverage
+    letter = d.letter.replace("because some notes that could document a PT or chiropractic "
+                              "discharge summary were not read",
+                              ": a PT or chiropractic discharge summary is not documented")
+    r = verify_letter(letter, FACTS_ALL, DOCS, coverage=coverage)
+    assert "absences" in {p.check for p in r.problems}
+
+
+def test_a_changed_note_fails_through_the_drafter():
+    import hashlib
+    index = [{"doc_id": k, "text_sha256": hashlib.sha256(v.encode()).hexdigest()}
+             for k, v in DOCS.items()]
+    good = draft_letter(client(GOOD), FACTS_ALL, engine(), POLICY, DOCS, document_index=index)
+    assert good.verification.passed
+    changed = {**DOCS, "DocumentReference/ortho": DOCS["DocumentReference/ortho"] + " x"}
+    bad = draft_letter(client(GOOD, GOOD, GOOD), FACTS_ALL, engine(), POLICY, changed,
+                       document_index=index)
+    assert "spans" in {p.check for p in bad.verification.problems}
+
+
 def test_denied_by_gate():
     reply = {"sentences": [{"text": "The order is from an MD in orthopedics.", "facts": ["F12"]}]}
     d, _ = run(reply, eng=engine("DENIED", c9="MET", gate="NOT_MET"))
