@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4015,
+  "description": "C4 decoy: 3 weeks of axial LBP in a patient whose only immunosuppressant ever was a 5-day prednisone burst 4 years ago (ended background_meds course, shows nothing); no immunosuppression finding, so a finished course does not meet C4. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 19,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "pain when getting in and out of the car"
+    ],
+    "activity_modification": [
+      "stopped playing tennis"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 19
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 19,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "chart_data": {
+    "background_meds": [
+      {
+        "name": "prednisone 20 mg PO daily",
+        "start_days_before_request": 1460,
+        "end_days_before_request": 1455
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
