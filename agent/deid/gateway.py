@@ -28,6 +28,7 @@ kind only.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from collections import Counter
@@ -78,6 +79,7 @@ class Identifiers:
     emails: set[str] = field(default_factory=set)
     address: set[str] = field(default_factory=set)
     families: set[str] = field(default_factory=set)   # family names, for "Mr./Mrs. <family>"
+    parts: set[str] = field(default_factory=set)      # every given and family name part
 
 
 def _date_forms(d: date) -> set[str]:
@@ -97,6 +99,41 @@ def _date_forms(d: date) -> set[str]:
                 f"{name} {day}{th}, {y}", f"{name} {day}{th} {y}", f"{name}. {day}{th}, {y}",
                 f"{day}{th} {name} {y}", f"{day}{th} of {name} {y}", f"{day}{th} of {name}, {y}"}
     return out
+
+
+def _phone_forms(phone: str) -> set[str]:
+    """A phone number as notes write it: as charted, digits only, (617) 555-1234, 617-555-1234,
+    617.555.1234, 617 555 1234, with or without a leading 1."""
+    digits = re.sub(r"\D", "", phone)
+    out = {phone}
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    if len(digits) == 10:
+        a, b, c = digits[:3], digits[3:6], digits[6:]
+        for f in (digits, f"({a}) {b}-{c}", f"({a}){b}-{c}", f"{a}-{b}-{c}", f"{a}.{b}.{c}",
+                  f"{a} {b} {c}"):
+            out |= {f, f"1{f}" if f[0] != "(" else f"1 {f}", f"+1 {f}", f"1-{f}"}
+    return out
+
+
+# street suffixes notes write either way ("12 Elm Street" / "12 Elm St.")
+STREET_SUFFIXES = {
+    "street": "st", "avenue": "ave", "road": "rd", "drive": "dr", "lane": "ln",
+    "boulevard": "blvd", "court": "ct", "place": "pl", "terrace": "ter", "circle": "cir",
+    "parkway": "pkwy", "highway": "hwy", "square": "sq", "trail": "trl", "way": "way",
+}
+_SUFFIX_OF = {**{k: k for k in STREET_SUFFIXES}, **{v: k for k, v in STREET_SUFFIXES.items()}}
+
+
+def _street_pattern(line: str) -> str | None:
+    """A regex for a street line with its suffix in either form and any spacing: "12 Elm Street"
+    also matches "12 Elm St.", "12 elm st" and "12  ELM STREET". None when it has no suffix."""
+    words = line.split()
+    if len(words) < 2 or words[-1].lower().rstrip(".") not in _SUFFIX_OF:
+        return None
+    full = _SUFFIX_OF[words[-1].lower().rstrip(".")]
+    suffix = rf"(?:{full}|{STREET_SUFFIXES[full]}\.?)"
+    return r"\s+".join([*(re.escape(w) for w in words[:-1]), suffix])
 
 
 def identifiers_from_chart(patient: dict, coverage: list[dict] | None = None) -> Identifiers:
@@ -120,6 +157,7 @@ def identifiers_from_chart(patient: dict, coverage: list[dict] | None = None) ->
                               f"{f}, {g[0]}"}
             if f:
                 ids.families.add(f)
+            ids.parts |= {x for x in [*g, f] if x}
     try:
         ids.birth_date = date.fromisoformat((patient.get("birthDate") or "")[:10])
     except ValueError:
@@ -130,7 +168,10 @@ def identifiers_from_chart(patient: dict, coverage: list[dict] | None = None) ->
     for t in patient.get("telecom") or []:
         v = t.get("value")
         if v:
-            (ids.emails if t.get("system") == "email" or "@" in v else ids.phones).add(v)
+            if t.get("system") == "email" or "@" in v:
+                ids.emails.add(v)
+            else:
+                ids.phones |= _phone_forms(v)
     for a in patient.get("address") or []:
         ids.address |= {x for x in [*a.get("line", []), a.get("city"), a.get("postalCode")] if x}
     for c in coverage or []:
@@ -176,6 +217,10 @@ class Deidentifier:
         # street lines and ZIP carry digits and match in any case; so does a city, unless it is
         # an ordinary word ("Reading"), which matches only capitalized, so "BP reading" survives
         literal("ADDRESS", {a for a in ids.address if re.search(r"\d", a)})
+        streets = [s for s in map(_street_pattern, ids.address) if s and re.search(r"\d", s)]
+        if streets:
+            rules.append(("ADDRESS", re.compile(rf"(?<![\w])(?:{'|'.join(streets)})(?![\w])",
+                                                re.IGNORECASE)))
         literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)
                             and a.lower() not in COMMON_WORDS})
         literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)
@@ -188,12 +233,21 @@ class Deidentifier:
         single = {n for n in ids.names if not re.search(r"\d|\s", n)
                   and n.lower() not in COMMON_WORDS}
         literal("PATIENT_NAME", single | {n.upper() for n in single}, case=True)
-        # a title makes even an ordinary-word family name a name ("Mr. Walker"); not "Dr.", which
-        # names a clinician
-        if ids.families:
-            body = "|".join(re.escape(f) for f in sorted(ids.families, key=len, reverse=True))
+        # an ordinary-word name part ("Joy", "Brown", "King") is a name after a title ("Ms. Joy",
+        # "Mr. Brown"; not "Dr.", which names a clinician) or next to another of the patient's
+        # name parts or an initial ("Joy Ann", "Joy B."), written capitalized or in capitals
+        parts = {p for p in ids.parts | {re.sub(r"(?<=[A-Za-z]{3})\d+$", "", x) for x in ids.parts}
+                 if len(p) >= 2}
+        if parts:
+            any_case = "|".join(re.escape(x) for x in sorted(parts, key=len, reverse=True))
             rules.insert(0, ("PATIENT_NAME", re.compile(
-                rf"\b(?:Mr|Mrs|Ms|Miss|Mx)\.?\s+(?:{body})(?![\w])", re.IGNORECASE)))
+                rf"\b(?:Mr|Mrs|Ms|Miss|Mx|Mister)\.?\s+(?:{any_case})(?:\s+(?:{any_case}))*"
+                rf"(?![\w])", re.IGNORECASE)))
+            shown = {f for x in parts for f in (x, x.upper(), x[:1].upper() + x[1:].lower())}
+            part = "|".join(re.escape(x) for x in sorted(shown, key=len, reverse=True))
+            rules.insert(1, ("PATIENT_NAME", re.compile(
+                rf"(?<![\w])(?:{part})(?:,?\s+(?:{part}))*(?:,?\s+(?:{part})|\s+[A-Z]\.)"
+                rf"(?![\w])")))
         rules += list(PATTERNS)
         return rules
 
@@ -253,11 +307,11 @@ class DeidProvider(Provider):
 
 
 def with_deid(client: LLMClient, deid: Deidentifier) -> LLMClient:
-    """The same client, with every call going through the gateway for this patient. Called again
-    with another patient's Deidentifier (a client reused across cases), it switches to that one:
-    the earlier patient's identifiers must never be the only ones removed."""
-    if isinstance(client.provider, DeidProvider):
-        client.provider.deid = deid
-    else:
-        client.provider = DeidProvider(client.provider, deid)
-    return client
+    """A new client whose every call goes through the gateway for this patient. The client
+    passed in is left unchanged, so a client shared across cases never cleans one patient's
+    prompts with another patient's identifiers; wrapping an already wrapped client replaces its
+    gateway instead of stacking two. The new client shares the original's call log."""
+    inner = client.provider.inner if isinstance(client.provider, DeidProvider) else client.provider
+    wrapped = copy.copy(client)
+    wrapped.provider = DeidProvider(inner, deid)
+    return wrapped
