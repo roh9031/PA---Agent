@@ -686,6 +686,8 @@ def test_a_code_line_citing_both_sides_of_a_conflict_skips_polarity():
     "The patient has spastic paraparesis [F1].",
     "The chart also documents an elevated sed rate [F1].",
     "The chart also documents current chemotherapy [F1].",
+    "The patient has an ataxic gait [F5].",          # F5 is about walking distance, not gait
+    "The chart also documents an abnormal Romberg test [F5].",
 ])
 def test_policy_findings_need_a_quote_that_names_them(added):
     assert "terms" in {p.check for p in run(LETTER + added + "\n").problems}, added
