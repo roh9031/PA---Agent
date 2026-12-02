@@ -48,15 +48,23 @@ class Chart:
     order_date: date | None
     notes: list[Note]
     resources: dict[str, dict] = field(default_factory=dict)  # "Type/id" -> sanitized resource
+    # the end of the evidence window: the PA submission date when the caller knows it, else the
+    # latest clinical date in the chart (never before the order). Evidence recorded between the
+    # order and the submission (a follow-up pain score) counts.
+    as_of: date | None = None
 
     def of_type(self, rtype: str) -> list[dict]:
         return [r for ref, r in self.resources.items() if ref.split("/", 1)[0] == rtype]
 
+    @property
+    def window_end(self) -> date | None:
+        return self.as_of or self.order_date
+
     def in_window(self, d: date | None) -> bool:
-        """Inside the LLM note window (and not after the order)."""
+        """Inside the evidence window: 365 days before the order up to window_end."""
         if d is None or self.order_date is None:
             return True
-        return self.order_date - timedelta(days=NOTE_WINDOW_DAYS) <= d <= self.order_date
+        return self.order_date - timedelta(days=NOTE_WINDOW_DAYS) <= d <= self.window_end
 
 
 def sanitize(resource: dict) -> dict:
@@ -102,7 +110,30 @@ def text_of(concept: dict | None) -> str:
     return concept.get("text") or next((c.get("display", "") for c in concept.get("coding", [])), "")
 
 
-def load_chart(bundle: dict) -> Chart:
+# resource types whose dates are clinical events (Claim / EOB / Provenance / Coverage are not)
+CLINICAL_TYPES = {"Observation", "Encounter", "Procedure", "Condition", "MedicationRequest",
+                  "DiagnosticReport", "ImagingStudy", "DocumentReference", "ServiceRequest",
+                  "Immunization", "CarePlan"}
+DATE_KEYS = ("effectiveDateTime", "performedDateTime", "authoredOn", "onsetDateTime",
+             "recordedDate", "date", "issued", "started", "occurrenceDateTime")
+
+
+def latest_clinical_date(resources: dict[str, dict]) -> date | None:
+    days = []
+    for r in resources.values():
+        if r.get("resourceType") not in CLINICAL_TYPES:
+            continue
+        for key in DATE_KEYS:
+            if isinstance(r.get(key), str):
+                days.append(day(r[key]))
+        for key in ("period", "performedPeriod", "effectivePeriod"):
+            if isinstance(r.get(key), dict) and r[key].get("start"):
+                days.append(day(r[key]["start"]))
+    return max((d for d in days if d), default=None)
+
+
+def load_chart(bundle: dict, as_of: date | None = None) -> Chart:
+    """as_of: the PA submission date if known; else the latest clinical date in the chart."""
     resources: dict[str, dict] = {}
     by_id: dict[str, dict] = {}
     for e in bundle.get("entry", []):
@@ -118,6 +149,9 @@ def load_chart(bundle: dict) -> Chart:
     chart = Chart(patient_id=f"Patient/{patient.get('id', '')}",
                   birth_date=day(patient.get("birthDate")), sex=patient.get("gender", ""),
                   order_date=day((order or {}).get("authoredOn")), notes=[], resources=resources)
+    latest = latest_clinical_date(resources)
+    chart.as_of = as_of or (max(latest, chart.order_date) if latest and chart.order_date
+                            else latest or chart.order_date)
 
     notes = []
     for ref, r in resources.items():

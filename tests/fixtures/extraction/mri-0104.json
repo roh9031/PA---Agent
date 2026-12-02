@@ -1,6 +1,7 @@
 {
   "patient_id": "Patient/8eaf3b35-a0c3-960f-32dd-600d984c41b6",
   "order_date": "2026-02-16",
+  "as_of": "2026-02-16",
   "facts": [
     {
       "fact_id": "F1",
@@ -322,6 +323,10 @@
         "date": "2026-02-16",
         "cpt": "72148",
         "reason_codes": [],
+        "diagnosis_codes": [
+          "279039007",
+          "M54.50"
+        ],
         "credential": "DO",
         "specialty": "Emergency medicine"
       },
@@ -330,7 +335,7 @@
         "resource_id": "ServiceRequest/9fd59c27-1bad-559b-bebc-8eec0b9254c2",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-16 by DO, Emergency medicine"
+      "quote": "order CPT 72148 on 2026-02-16 by DO, Emergency medicine; diagnoses 279039007, M54.50"
     },
     {
       "fact_id": "F19",
@@ -360,6 +365,9 @@
         "text": "Pain 7/10",
         "number": 7,
         "unit": "/10",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -471,6 +479,7 @@
         "temporality": "current",
         "text": "Loratadine",
         "drug": "loratadine",
+        "drug_in": "quote",
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -490,6 +499,7 @@
         "temporality": "current",
         "text": "Epi-pen",
         "drug": "epi-pen",
+        "drug_in": "quote",
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -510,6 +520,9 @@
         "text": "Nursing intake visit",
         "date": "2026-02-09",
         "specialty": "Outpatient nursing",
+        "quote_dates": [
+          "2026-02-09"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -529,6 +542,9 @@
         "temporality": "current",
         "text": "Low back pain onset",
         "date": "2026-02-06",
+        "quote_dates": [
+          "2026-02-06"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -568,6 +584,9 @@
         "number": 7,
         "unit": "0-10",
         "date": "2026-02-09",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -588,6 +607,9 @@
         "text": "Primary care visit",
         "date": "2026-02-09",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -810,6 +832,9 @@
         "temporality": "current",
         "text": "Strength 5/5 bilateral lower extremities",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -886,6 +911,7 @@
         "unit": "mg",
         "date": "2026-02-09",
         "drug": "ibuprofen",
+        "drug_in": "quote",
         "date_of_note": "2026-02-09"
       },
       "source": {
@@ -942,6 +968,9 @@
         "text": "Pain 9/10",
         "number": 9,
         "unit": "10",
+        "quote_dates": [
+          "2025-09-10"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -960,8 +989,11 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Saw PCP",
-        "date": "02/09/26",
+        "date": "2026-02-09",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -982,8 +1014,12 @@
         "text": "Ibuprofen 400 mg q6h PRN",
         "number": 400,
         "unit": "mg",
-        "date": "02/09/26-02/15/26",
         "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1004,6 +1040,7 @@
         "text": "No relief from ibuprofen",
         "drug": "ibuprofen",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1023,7 +1060,7 @@
         "temporality": "current",
         "text": "Stopped ibuprofen yesterday",
         "drug": "ibuprofen",
-        "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1153,6 +1190,9 @@
         "temporality": "current",
         "text": "Low back pain began 02/06/26",
         "date": "2026-02-06",
+        "quote_dates": [
+          "2026-02-06"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1210,6 +1250,9 @@
         "number": 9,
         "unit": "0-10",
         "date": "2026-02-16",
+        "quote_dates": [
+          "2025-09-10"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1231,6 +1274,10 @@
         "number": 7,
         "unit": "0-10",
         "date": "2026-02-09",
+        "quote_dates": [
+          "2025-07-10",
+          "2026-02-09"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1251,6 +1298,9 @@
         "text": "Seen by PCP for low back pain",
         "date": "2026-02-09",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1271,6 +1321,9 @@
         "text": "ED visit",
         "date": "2026-02-16",
         "specialty": "Emergency medicine",
+        "quote_dates": [
+          "2026-02-16"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1291,8 +1344,12 @@
         "text": "Ibuprofen 400 mg q6h PRN",
         "number": 400,
         "unit": "mg",
-        "date": "2026-02-09 to 2026-02-15",
         "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1313,6 +1370,7 @@
         "text": "No relief from ibuprofen; stopped",
         "drug": "ibuprofen",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1421,7 +1479,6 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Felt hot and sweaty at home last night",
-        "date": "2026-02-15",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1476,7 +1533,6 @@
         "subject": "patient",
         "temporality": "current",
         "text": "IV drug use since 2022",
-        "date": "2022",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1592,6 +1648,9 @@
         "number": 5,
         "unit": "5/5",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1723,6 +1782,9 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Back pain worsening each day",
+        "quote_dates": [
+          "2025-09-10"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1743,6 +1805,9 @@
         "text": "Back pain",
         "number": 9,
         "unit": "/10",
+        "quote_dates": [
+          "2025-09-10"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1763,8 +1828,12 @@
         "text": "Ibuprofen",
         "number": 400,
         "unit": "mg q6h PRN",
-        "date": "02/09/26 to 02/15/26",
         "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -1785,6 +1854,7 @@
         "text": "No relief",
         "drug": "ibuprofen",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-02-16"
       },
       "source": {
@@ -2138,8 +2208,252 @@
     }
   ],
   "rejected": [],
+  "value_dropped": [
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "kind": "medication_trial",
+      "quote": "took ibuprofen 400 mg q6h PRN 02/09/26-02/15/26",
+      "field": "date",
+      "value": "02/09/26-02/15/26",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "kind": "medication_response",
+      "quote": "stopped yesterday",
+      "field": "response",
+      "value": "no_relief",
+      "reason": "the quote has no wording for this response"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "medication_trial",
+      "quote": "started on ibuprofen 400 mg q6h PRN, which he took 02/09/26-02/15/26",
+      "field": "date",
+      "value": "2026-02-09 to 2026-02-15",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "red_flag",
+      "quote": "Felt hot and sweaty at home last night.",
+      "field": "date",
+      "value": "2026-02-15",
+      "reason": "2026-02-15 is neither in the quote nor the note's date"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "history",
+      "quote": "SOCIAL: IV drug use since 2022.",
+      "field": "date",
+      "value": "2022",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+      "kind": "medication_trial",
+      "quote": "the ibuprofen 400 mg q6h PRN he took from 02/09/26 to 02/15/26",
+      "field": "date",
+      "value": "02/09/26 to 02/15/26",
+      "reason": "not a date"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DocumentReference/3feebaef-5050-6da9-d4ad-33c333330f32",
+      "date": "1995-12-21",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for problem (procedure)",
+      "text_sha256": "0add47620318947a4fde930359cfdd4a9fc8487bbf36c89550073e309d66c4ea",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/77944d3c-e324-f164-46ae-c959375623fc",
+      "date": "1996-01-03",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for problem (procedure)",
+      "text_sha256": "e23ddc6eb6e7a743c6b484b08313b97903e40813e5af74476eab4a7db00c9b00",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/c555bb3a-ac0f-2a0c-638a-b3f354718f3c",
+      "date": "2013-01-01",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "fd323c12b05ab6e446aa9e536530ae13192940ee5f7da08aadd2ab3e6ddedd68",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/5522f776-1bbe-353c-deb7-b5eeefa117dd",
+      "date": "2013-05-21",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Urgent care clinic (environment)",
+      "text_sha256": "b8d944d7b93b9517b5bb6393f2bd620b26f473af0326b19975da3fb4f1c6bd83",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/638aece3-0fbf-2b38-0bed-5212adf423f1",
+      "date": "2017-01-10",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "bfa3d44c22af8bc4ddca2579e6831d8ea779e76b355cb11cfc4c84c9962646ca",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/3781aa48-458e-bfaf-99e6-d9e67a877857",
+      "date": "2020-01-14",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "2952129aff55997eb98bc722e36ca559fdcba7de1b20d9df0e536e8be3f0f56f",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1e1cbd3d-7a9a-4ad4-ed37-3959cecb7d6b",
+      "date": "2021-05-18",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "350386a90875bfe5bd608f0192141381d32109602477e6a069b210c49944e7cb",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/46aae42c-3f31-52c2-371c-34f109908f2c",
+      "date": "2021-06-15",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "2922c416a89e0ec02a243cc83d91dac41485f60680cfc4f1bd64a587061aef66",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/8f257839-6180-040e-0076-3d03c0bc6dff",
+      "date": "2023-01-17",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "27668470e3e99480e5094cbcef5b5c623596836b8223fb7b31e17e009ff9800d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/536f423a-7fc7-a198-def9-c860d2c184e7",
+      "date": "2023-07-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Emergency room admission (procedure)",
+      "text_sha256": "f506096df8dedf2cb30fdb38beab973a1e21c08e2d67855c94af65018fea1035",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
+      "date": "2026-01-20",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "4e6cc66ce83664d9b143a5727ad8be1c6d38608942cbc7ebe0b5acd0de72f78d",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+      "date": "2026-02-09",
+      "type": "Nurse Outpatient Note",
+      "title": "Nursing intake note",
+      "author": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing",
+      "service": "Primary care",
+      "text_sha256": "ca4cde871fc12d80b3db212a2cc61acb30a9408c3eb883697cfe15d528416dc1",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+      "date": "2026-02-09",
+      "type": "Family medicine Outpatient Progress note",
+      "title": "PCP progress note",
+      "author": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care",
+      "service": "Primary care",
+      "text_sha256": "3ffd71487eaa7ed8af90ea018553b8862a6620ec1049e27f5400d31704f7bf91",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "date": "2026-02-16",
+      "type": "Emergency medicine Emergency department Triage note",
+      "title": "ED triage note",
+      "author": "Grace Whitfield",
+      "credential": "RN",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "4115a883961df5808464cb46af66a414b1bd425ff2372c05edf5636834e5a40c",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "date": "2026-02-16",
+      "type": "Emergency department Note",
+      "title": "ED provider note",
+      "author": "Dr. Nadia Haddad",
+      "credential": "DO",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "657e0ac300294171d193e4a067c70f9799360ade06332f73a8aeda7f495d6b93",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+      "date": "2026-02-16",
+      "type": "Nurse Emergency department Note",
+      "title": "ED nursing note",
+      "author": "Grace Whitfield",
+      "credential": "RN",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "9aeb203acd12ac3f97ab33ff1b6c81d0c4b470d1ec321fc2228abc56e0b18b20",
+      "read": true
+    }
+  ],
   "run": {
-    "extractor_version": "0.1",
+    "extractor_version": "0.2",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -2154,7 +2468,7 @@
         "output_tokens": 5,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 39.74
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2165,7 +2479,7 @@
         "output_tokens": 1130,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 45.37
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2176,7 +2490,7 @@
         "output_tokens": 2303,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 57.44
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2187,7 +2501,7 @@
         "output_tokens": 1509,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 55.71
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2198,7 +2512,7 @@
         "output_tokens": 3552,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 74.57
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2209,11 +2523,12 @@
         "output_tokens": 1054,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 60.7
+        "latency_s": 0.0
       }
     ],
     "notes_read": 6,
     "notes_failed": [],
+    "notes_unread": [],
     "notes_skipped": 10
   }
 }

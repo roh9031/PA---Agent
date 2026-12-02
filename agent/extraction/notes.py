@@ -3,15 +3,18 @@
 The model returns, per fact, its kind, a normalized value and an exact quote; it never returns
 offsets. Code finds the quote in the note (first unused occurrence), computes the offsets and checks
 the span with agent.verification.deterministic.spans.verify_span. A quote that is not verbatim in its
-note is rejected and reported, never repaired: no fuzzy matching.
+note is rejected and reported, never repaired: no fuzzy matching. Every value field the model
+attaches is then checked against the quote (agent.extraction.values); unsupported fields are dropped
+and reported in `value_dropped`.
 """
 
 from __future__ import annotations
 
 import hashlib
 
+from agent.extraction import values
 from agent.extraction.chart import Note
-from agent.llm.client import LLMClient
+from agent.llm.client import LLMClient, LLMError
 from agent.verification.deterministic.spans import verify_span
 
 PROMPT_VERSION = "extractor-5"  # 2: exam_finding kind; medication lists and visit counts
@@ -152,27 +155,46 @@ VALUE_FIELDS = ("present", "subject", "temporality", "text", "number", "unit", "
                 "response", "count", "specialty", "side")
 
 
-def extract_note(client: LLMClient, note: Note) -> tuple[list[dict], list[dict]]:
-    """(facts, rejected) for one note. Facts cite the note's real id."""
+def extract_note(client: LLMClient, note: Note) -> tuple[list[dict], list[dict], list[dict]]:
+    """(facts, rejected, value_dropped) for one note. Facts cite the note's real id.
+
+    rejected: items that cannot be facts (malformed, unknown kind, quote not verbatim).
+    value_dropped: value fields removed from a kept fact because its quote does not back them."""
     result = client.generate_json(SYSTEM, prompt(note), SCHEMA)
-    facts, rejected, used = [], [], set()
-    for item in result.data.get("facts", []):
-        quote = item.get("quote") or ""
+    items = result.data.get("facts")
+    if not isinstance(items, list):
+        raise LLMError(f"reply has no facts list (got {type(items).__name__})")
+    facts, rejected, value_dropped, used = [], [], [], set()
+    for item in items:
+        problem = values.shape_problem(item)
+        kind = item.get("kind") if isinstance(item, dict) else None
+        if problem is None and kind not in KINDS:
+            problem = f"unknown kind {kind!r}"
+        if problem:
+            rejected.append({"doc_id": note.ref, "kind": str(kind or ""),
+                             "quote": item.get("quote", "") if isinstance(item, dict) else "",
+                             "reason": problem})
+            continue
+        quote = item["quote"]
         span = locate(note.text, quote, used)
         if span is None:
-            rejected.append({"doc_id": note.ref, "kind": item.get("kind", ""), "quote": quote,
+            rejected.append({"doc_id": note.ref, "kind": kind, "quote": quote,
                              "reason": "quote not found verbatim in the note"})
             continue
-        fact = {"type": item["kind"],
-                "value": {k: item.get(k) for k in VALUE_FIELDS if item.get(k) is not None},
+        typed, bad = values.clean_types({k: item.get(k) for k in VALUE_FIELDS})
+        checked, unsupported = values.check(kind, typed, quote, note, span[0])
+        for field, val, why in bad + unsupported:
+            value_dropped.append({"doc_id": note.ref, "kind": kind, "quote": quote,
+                                  "field": field, "value": val, "reason": why})
+        fact = {"type": kind, "value": checked,
                 "source": {"kind": "note", "doc_id": note.ref, "char_start": span[0],
                            "char_end": span[1]},
                 "quote": quote}
         if not verify_span(note.text, fact):  # cannot fail after locate(); kept as the hard gate
-            rejected.append({"doc_id": note.ref, "kind": item["kind"], "quote": quote,
+            rejected.append({"doc_id": note.ref, "kind": kind, "quote": quote,
                              "reason": "span check failed"})
             continue
         fact["value"].setdefault("date_of_note", note.date.isoformat() if note.date else None)
         used.add(span)
         facts.append(fact)
-    return facts, rejected
+    return facts, rejected, value_dropped

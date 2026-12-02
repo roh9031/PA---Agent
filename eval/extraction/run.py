@@ -75,10 +75,18 @@ class CachingProvider(llm.Provider):
             self.errors.append(f"{type(e).__name__}: {str(e)[:200]}")
             self._save_progress()
             raise
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(resp.__dict__), encoding="utf-8")
+        if _is_json_object(resp.text):  # a truncated or non-JSON reply is never cached, so a
+            self.cache_dir.mkdir(parents=True, exist_ok=True)  # rerun asks the model again
+            path.write_text(json.dumps(resp.__dict__), encoding="utf-8")
         self._save_progress()
         return resp
+
+
+def _is_json_object(text: str) -> bool:
+    try:
+        return isinstance(json.loads(text), dict)
+    except (json.JSONDecodeError, TypeError):
+        return False
 
 
 def oracle(gold_notes: list[dict]) -> llm.FakeProvider:

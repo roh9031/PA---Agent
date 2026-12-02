@@ -1,6 +1,7 @@
 {
   "patient_id": "Patient/42fdae00-1158-f714-5751-8f3726a0e404",
   "order_date": "2026-02-23",
+  "as_of": "2026-02-23",
   "facts": [
     {
       "fact_id": "F1",
@@ -526,6 +527,11 @@
         "date": "2026-02-23",
         "cpt": "72148",
         "reason_codes": [],
+        "diagnosis_codes": [
+          "279039007",
+          "M54.16",
+          "M54.50"
+        ],
         "credential": "MD",
         "specialty": "Orthopedics"
       },
@@ -534,7 +540,7 @@
         "resource_id": "ServiceRequest/ad1f9ec4-fca4-5fe2-ac08-08217a549416",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-23 by MD, Orthopedics"
+      "quote": "order CPT 72148 on 2026-02-23 by MD, Orthopedics; diagnoses 279039007, M54.16, M54.50"
     },
     {
       "fact_id": "F31",
@@ -545,6 +551,9 @@
         "temporality": "current",
         "text": "Low back pain onset",
         "date": "2025-11-24",
+        "quote_dates": [
+          "2025-11-24"
+        ],
         "date_of_note": "2025-11-27"
       },
       "source": {
@@ -603,6 +612,9 @@
         "number": 7,
         "unit": "0-10",
         "date": "2025-11-27",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2025-11-27"
       },
       "source": {
@@ -785,6 +797,9 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Bilateral LE strength 5/5",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2025-11-27"
       },
       "source": {
@@ -881,6 +896,7 @@
         "unit": "mg",
         "date": "2025-11-27",
         "drug": "naproxen",
+        "drug_in": "quote",
         "date_of_note": "2025-11-27"
       },
       "source": {
@@ -900,6 +916,9 @@
         "temporality": "current",
         "text": "Low back pain began 11/24/25",
         "date": "2025-11-24",
+        "quote_dates": [
+          "2025-11-24"
+        ],
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -939,6 +958,9 @@
         "text": "PCP visit",
         "date": "2025-11-27",
         "specialty": "primary care",
+        "quote_dates": [
+          "2025-11-27"
+        ],
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -959,8 +981,8 @@
         "text": "Naproxen 500 mg PO BID",
         "number": 500,
         "unit": "mg",
-        "date": "2025-11-27",
         "drug": "naproxen",
+        "drug_in": "quote",
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -981,6 +1003,7 @@
         "text": "Takes the edge off some days",
         "drug": "naproxen",
         "response": "partial",
+        "drug_in": "context",
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -1019,7 +1042,9 @@
         "text": "Pain 7/10 at PCP visit",
         "number": 7,
         "unit": "0-10",
-        "date": "2025-11-27",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -1245,6 +1270,9 @@
         "number": 5,
         "unit": "5/5",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -1303,6 +1331,9 @@
         "number": 1,
         "date": "2025-12-08",
         "specialty": "physical therapy",
+        "quote_dates": [
+          "2025-12-08"
+        ],
         "date_of_note": "2025-12-08"
       },
       "source": {
@@ -1365,6 +1396,9 @@
         "text": "L-sided lumbar radicular pain onset",
         "date": "2025-11-24",
         "side": "left",
+        "quote_dates": [
+          "2025-11-24"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1385,6 +1419,9 @@
         "text": "PT visit 6, final",
         "date": "2026-01-12",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-01-12"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1403,8 +1440,11 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Dates of care",
-        "date": "12/08/25 - 01/12/26",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2025-12-08",
+          "2026-01-12"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1447,6 +1487,9 @@
         "number": 6,
         "date": "2026-01-12",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-01-12"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1561,8 +1604,12 @@
         "text": "Naproxen stopped",
         "number": 500,
         "unit": "mg",
-        "date": "01/11/26",
+        "date": "2026-01-11",
         "drug": "naproxen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-01-11"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1583,6 +1630,7 @@
         "text": "Partial relief only",
         "drug": "naproxen",
         "response": "partial",
+        "drug_in": "context",
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1603,8 +1651,12 @@
         "text": "Cyclobenzaprine started",
         "number": 10,
         "unit": "mg",
-        "date": "01/01/26",
+        "date": "2026-01-01",
         "drug": "cyclobenzaprine",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-01-01"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1660,6 +1712,9 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Neuro screen WNL",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1679,6 +1734,9 @@
         "temporality": "current",
         "text": "Strength 5/5 bilateral",
         "number": 5,
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-01-12"
       },
       "source": {
@@ -1828,6 +1886,9 @@
         "number": 7,
         "unit": "0-10",
         "date": "2026-01-21",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1848,6 +1909,9 @@
         "text": "PCP telephone follow-up",
         "date": "2026-01-21",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-01-21"
+        ],
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1868,6 +1932,10 @@
         "text": "Naproxen stopped",
         "date": "2026-01-11",
         "drug": "Naproxen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-01-11"
+        ],
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1888,6 +1956,7 @@
         "text": "Partial relief with naproxen",
         "drug": "Naproxen",
         "response": "partial",
+        "drug_in": "context",
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1910,6 +1979,10 @@
         "unit": "mg",
         "date": "2026-01-01",
         "drug": "cyclobenzaprine",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-01-01"
+        ],
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1930,6 +2003,7 @@
         "text": "No change in pain",
         "drug": "cyclobenzaprine",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -1953,6 +2027,9 @@
         "date": "2026-01-12",
         "count": 6,
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-01-12"
+        ],
         "date_of_note": "2026-01-21"
       },
       "source": {
@@ -2080,8 +2157,11 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Orthopaedic spine consultation",
-        "date": "02/23/2026",
+        "date": "2026-02-23",
         "specialty": "Orthopedics",
+        "quote_dates": [
+          "2026-02-23"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2119,7 +2199,10 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Low back pain onset",
-        "date": "11/24/25",
+        "date": "2025-11-24",
+        "quote_dates": [
+          "2025-11-24"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2179,7 +2262,10 @@
         "text": "Pain score today",
         "number": 6,
         "unit": "0-10",
-        "date": "02/23/2026",
+        "date": "2026-02-23",
+        "quote_dates": [
+          "2025-06-10"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2200,7 +2286,9 @@
         "text": "Pain score at initial PCP visit",
         "number": 7,
         "unit": "0-10",
-        "date": "11/27/25",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2221,7 +2309,9 @@
         "text": "Pain score at January phone follow-up",
         "number": 7,
         "unit": "0-10",
-        "date": "January",
+        "quote_dates": [
+          "2025-07-10"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2316,8 +2406,12 @@
         "text": "Naproxen trial",
         "number": 500,
         "unit": "mg PO BID",
-        "date": "11/27/25 to 01/11/26",
         "drug": "Naproxen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2025-11-27",
+          "2026-01-11"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2338,6 +2432,7 @@
         "text": "Partial relief only",
         "drug": "Naproxen",
         "response": "partial",
+        "drug_in": "context",
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2358,8 +2453,12 @@
         "text": "Cyclobenzaprine trial",
         "number": 10,
         "unit": "mg PO qHS",
-        "date": "01/01/26 to 01/31/26",
         "drug": "Cyclobenzaprine",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-01-01",
+          "2026-01-31"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2380,6 +2479,7 @@
         "text": "No relief",
         "drug": "Cyclobenzaprine",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2400,9 +2500,12 @@
         "text": "Formal physical therapy",
         "number": 6,
         "unit": "visits",
-        "date": "12/08/25 to 01/12/26",
         "count": 6,
         "specialty": "physical therapy",
+        "quote_dates": [
+          "2025-12-08",
+          "2026-01-12"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2421,8 +2524,11 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "PT discharge summary reviewed",
-        "date": "01/12/26",
+        "date": "2026-01-12",
         "specialty": "physical therapy",
+        "quote_dates": [
+          "2026-01-12"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2645,6 +2751,9 @@
         "number": 5,
         "unit": "5/5",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -2719,7 +2828,7 @@
         "subject": "patient",
         "temporality": "planned",
         "text": "MRI lumbar spine without contrast ordered",
-        "date": "02/23/2026",
+        "date": "2026-02-23",
         "date_of_note": "2026-02-23"
       },
       "source": {
@@ -3087,8 +3196,376 @@
     }
   ],
   "rejected": [],
+  "value_dropped": [
+    {
+      "doc_id": "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
+      "kind": "medication_trial",
+      "quote": "started on naproxen 500 mg PO BID, continues it daily",
+      "field": "date",
+      "value": "2025-11-27",
+      "reason": "2025-11-27 is neither in the quote nor the note's date"
+    },
+    {
+      "doc_id": "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
+      "kind": "pain_score",
+      "quote": "Was 7/10 at PCP visit per pt.",
+      "field": "date",
+      "value": "2025-11-27",
+      "reason": "2025-11-27 is neither in the quote nor the note's date"
+    },
+    {
+      "doc_id": "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
+      "kind": "rehab_course",
+      "quote": "Dates of care: 12/08/25 - 01/12/26",
+      "field": "date",
+      "value": "12/08/25 - 01/12/26",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "kind": "pain_score",
+      "quote": "it was 7/10 both at the initial PCP visit and on phone f/u in January",
+      "field": "date",
+      "value": "11/27/25",
+      "reason": "2025-11-27 is neither in the quote nor the note's date"
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "kind": "pain_score",
+      "quote": "it was 7/10 both at the initial PCP visit and on phone f/u in January",
+      "field": "date",
+      "value": "January",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "kind": "medication_trial",
+      "quote": "Naproxen 500 mg PO BID, 11/27/25 to 01/11/26",
+      "field": "date",
+      "value": "11/27/25 to 01/11/26",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "kind": "medication_trial",
+      "quote": "Cyclobenzaprine 10 mg PO qHS from 01/01/26, stopped 01/31/26",
+      "field": "date",
+      "value": "01/01/26 to 01/31/26",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "kind": "rehab_course",
+      "quote": "Formal physical therapy, 6 visits between 12/08/25 and 01/12/26 with good compliance and HEP; no relief.",
+      "field": "date",
+      "value": "12/08/25 to 01/12/26",
+      "reason": "not a date"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DocumentReference/c48b9faa-c62c-f40d-d663-19af6a2cd15b",
+      "date": "1994-11-13",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Well child visit (procedure)",
+      "text_sha256": "18dc04176025a17ce3f656550bd4338f229641956c1474c76d302a7b508dadab",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/c31a46f3-4af0-318d-b1c1-4fdf07f2838d",
+      "date": "1998-12-06",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "da0cbe486d2ff7e60dad8f60758505c379336eef06d305756b2289e49cecdef4",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/e7dcbc58-a51f-1c49-8ee5-a815a7711c38",
+      "date": "2014-12-28",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "37421018f5c3fb93bb03c90ed5d71ba52a1e1d033c8b508f9ef6e577867656b4",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/f82118d4-1945-4c00-b3f1-3df4182fbc8f",
+      "date": "2017-12-31",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "94027b3a7a2de3afdcdd3363bb78dc6caf5da9e3d6ab573525f2cf930e76bdcf",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/9961fb5a-53b0-79af-406a-e7175602799e",
+      "date": "2018-06-06",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "acdb80fda56c998af2e28ebda6da9b577f75676ad34837050090a2c1483b9385",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1c4a0623-ec5e-3263-1c38-ad2cd81b34b5",
+      "date": "2020-10-18",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "d1652b9d3f14ba7335a67c3728e311b872576c0a868ae4ef9fe4ff5e7b113052",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/b5ff2359-1a6b-6cf6-35fa-cd1b555aad8b",
+      "date": "2020-11-01",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "f0cfc954c8a264d61c98213cf1aba394627fb4211f593d26338b4e12ef50b112",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/10d35fba-23b7-8e5a-04dc-a7b9de53b209",
+      "date": "2020-12-20",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "4321aa31394c6dc6b58052726d1dbb9c6f93fec5e192529bc6562d71ec922b15",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/0b621eab-87f3-17fc-f71f-20fd87e1bf04",
+      "date": "2020-12-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "bb5389a7939922439e5bb33fd63488092fe10c991a50f4b952150164629ec91f",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/700c52d6-6b04-b0f4-5f4c-e75666ae732f",
+      "date": "2021-01-03",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "ecde4196694321da8ec34c7b343c0cd9130bfa9d4f08787ad267f98150d9561e",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/de0f819c-5895-46a8-1ea4-019802578198",
+      "date": "2022-10-23",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "eee393ac3c596f3469926e25dc5624022e9cba2ed967ce21e362b6eb8273f1a2",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/98e19c2c-e364-1238-1d57-faae0c64098c",
+      "date": "2022-11-06",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "d0b5de9d9799491e0e823786f89098e27e7a7473324ad6ddd3423f30f7fe7da2",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/12abecc0-d10d-00e9-4d9b-2d555108aaab",
+      "date": "2024-10-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "20f6d85dc618f3c27d175af082c13ae03026aebd5c4723831114855073c55720",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/0c627976-1019-6cd6-f81f-7bc8100813de",
+      "date": "2024-11-10",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "75045f5430e23b5b446814f27648c226a41b978cfeb2aef47d87196379d71d9d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
+      "date": "2025-11-27",
+      "type": "Family medicine Outpatient Progress note",
+      "title": "PCP progress note",
+      "author": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care",
+      "service": "Primary care",
+      "text_sha256": "daff93a68ebda32f28473694c6fdf43feb769ac3c7e5f16dffba4e260d36abaf",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
+      "date": "2025-12-08",
+      "type": "Physical therapy Outpatient Initial evaluation note",
+      "title": "PT initial evaluation",
+      "author": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy",
+      "service": "Physical therapy",
+      "text_sha256": "7de5e2bf59247b2059f2d8283871a8b1f41eff034bd79e720edcda96eea424db",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
+      "date": "2026-01-07",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "e7941f9a038a5902900cfd7c0b8e83e1f329e40395f4f0b2f68f3f4bdc00a0ca",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
+      "date": "2026-01-12",
+      "type": "Physical therapy Outpatient Discharge summary",
+      "title": "PT discharge summary",
+      "author": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy",
+      "service": "Physical therapy",
+      "text_sha256": "e7c7868c673e987c9a07dde1da14d7648ce930cdee12cd533591a4d5a90c790a",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
+      "date": "2026-01-18",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Emergency room admission (procedure)",
+      "text_sha256": "d712f22d852619613b246a1eea9ec75299203642e4326fe18bc6ddacb42fa6d0",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
+      "date": "2026-01-21",
+      "type": "Telephone encounter Note",
+      "title": "PCP telephone follow-up note",
+      "author": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care",
+      "service": "Primary care (telephone follow-up)",
+      "text_sha256": "f7aa946a8ade9fd4ddfbd185a5ec7872db86e5e8a73198e862fd561a87b9de51",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
+      "date": "2026-01-25",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Urgent care clinic (environment)",
+      "text_sha256": "6e32ce086b0d9dd6daad2c08e1d86dbe8157778f112d15e72119e09e18a79d4c",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
+      "date": "2026-02-01",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Urgent care clinic (environment)",
+      "text_sha256": "053f9b7e48b3237efea665c443d1b12c1b14c10da30724e20d6d7a24d50d562a",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
+      "date": "2026-02-08",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "a169c2a0ffd6e27e747d8c7ac461763dbd76a9660ea4778f7fa7123db561cc8b",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
+      "date": "2026-02-15",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "dbf33487ef8af469b1b5984cde0ef5e1b5468513423a19b1eadae75cd1677870",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
+      "date": "2026-02-23",
+      "type": "Orthopaedic surgery Consult note",
+      "title": "Orthopedic consult note",
+      "author": "Dr. Ian McAllister",
+      "credential": "MD",
+      "specialty": "Orthopedics",
+      "service": "Orthopedics",
+      "text_sha256": "fb92bd705e93ada121c3ce5b66794fcd2d1cc7a63def371ccd0d092d983dde7b",
+      "read": true
+    }
+  ],
   "run": {
-    "extractor_version": "0.1",
+    "extractor_version": "0.2",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -3218,6 +3695,7 @@
     ],
     "notes_read": 11,
     "notes_failed": [],
+    "notes_unread": [],
     "notes_skipped": 14
   }
 }

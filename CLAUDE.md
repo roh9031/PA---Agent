@@ -300,10 +300,15 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 #### Evidence extractor (`agent/extraction/`, design: `docs/design/extractor.md`)
 - Reads one FHIR bundle only (stand-in for the EHR MCP), strips `urn:pa-agent:*` tags and
   identifiers, shows the model opaque note ids; **never reads `data/scenarios/` or `data/notes/`**
-  (an AST test enforces it). Structured resources become facts in code; notes inside the 365-day
-  window before the MRI order get one LLM call each; quotes are located by code and span-checked
+  (an AST test enforces it). Structured resources become facts in code; notes inside the evidence
+  window get one LLM call each; quotes are located by code and span-checked
   (`agent/verification/deterministic/spans.py`), never fuzzy-matched. Output:
-  `schemas/extraction_result.schema.json` (facts + found / not_found coverage per required kind).
+  `schemas/extraction_result.schema.json` (facts; found / not_found / incomplete coverage per
+  required kind; `documents` with `text_sha256`). **Every model value is checked by code
+  against its quote** (`agent/extraction/values.py`; unsupported fields go to `value_dropped`).
+  The window runs from 365 days before the order to `as_of` (the PA submission date, else the
+  latest clinical date). Facts cite real `Type/id`; `historical` = finished or past as of the
+  note, placed by `date`, `quote_dates` or `date_of_note` (design doc s10, v0.2).
 - Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
   only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
   `eval/runs/cache/`; `report.json` is saved after every case and `progress.json` after every

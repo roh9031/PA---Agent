@@ -3,6 +3,7 @@ import base64
 import json
 import pathlib
 import re
+from datetime import date
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -67,9 +68,17 @@ def _code_strings_and_imports(path: pathlib.Path) -> tuple[list[str], list[str]]
 
 
 def test_extractor_never_reads_the_answer_key():
+    from agent.extraction.extract import FORBIDDEN_PARTS
+    allowed = [part for pair in FORBIDDEN_PARTS for part in pair if part != "data"]
     for py in (ROOT / "agent" / "extraction").glob("*.py"):
         strings, imports = _code_strings_and_imports(py)
-        assert not [s for s in strings if re.search(r"(scenarios|notes)[/\\]|evidence\.json", s)], py
+        if py.name == "extract.py":  # the refusal list itself names the two folders once each
+            for part in allowed:
+                strings.remove(part)
+        # a path written with slashes, a bare folder name (ROOT / "data" / "scenarios"), or the
+        # note writer's evidence maps
+        assert not [s for s in strings if re.search(r"(scenarios|notes)[/\\]|evidence\.json", s)
+                    or s.strip().lower() in ("scenarios", "notes")], py
         assert not [m for m in imports if m.startswith(("eval", "data.generators.ground_truth",
                                                         "data.generators.note_facts",
                                                         "data.generators.auto_check"))], py
@@ -110,7 +119,7 @@ def test_note_facts_are_located_and_span_checked():
                        fact("rehab_course", "PT x6 visits", count=6),  # 2nd occurrence
                        fact("rehab_course", "PT x 6 visits", count=6)]}  # not verbatim
     client = LLMClient("extractor", FakeProvider([reply]), "fake")
-    facts, rejected = note_llm.extract_note(client, note)
+    facts, rejected, _ = note_llm.extract_note(client, note)
     spans = [(f["source"]["char_start"], f["source"]["char_end"]) for f in facts]
     assert [note.text[a:b] for a, b in spans] == ["denies saddle anesthesia", "PT x6 visits",
                                                   "PT x6 visits"]
@@ -163,7 +172,9 @@ def test_structured_facts_from_a_built_case():
     assert any(q.startswith("temperature 38.7") for q in quotes["vital"])
     assert any("Intravenous drug user" in q for q in quotes["history"])
     assert any("ibuprofen 400" in q for q in quotes["medication_trial"])
-    assert quotes["order"] == ["order CPT 72148 on 2026-05-30 by DO, Emergency medicine"]
+    # the order's diagnoses come from the Conditions it links (reasonReference)
+    order = "order CPT 72148 on 2026-05-30 by DO, Emergency medicine; diagnoses 279039007, M54.50"
+    assert quotes["order"] == [order]
     # a resource fact whose value was changed no longer verifies
     lab = next(f for f in facts if f["type"] == "lab")
     assert not structured.verify_resource_fact(chart, {**lab, "value": {**lab["value"], "number": 7}})
@@ -304,3 +315,149 @@ def test_dry_run_writes_the_report_per_case(tmp_path, monkeypatch):
     assert run.main(["mri-0001", "--dry-run"]) == 0
     (report,) = tmp_path.glob("*/report.json")
     assert [r["case"] for r in json.loads(report.read_text(encoding="utf-8"))] == ["mri-0001"]
+
+
+# --- review fixes (PR #28): verified values, malformed replies, coverage, window, documents ---
+
+def test_value_fields_must_be_backed_by_their_quote():
+    chart = load_chart(small_bundle())
+    note = chart.notes[2]  # "Pt denies saddle anesthesia. PT x6 visits, no relief. PT x6 visits."
+    reply = {"facts": [
+        fact("rehab_course", "PT x6 visits", count=2),            # count not in the quote
+        fact("rehab_course", "PT x6 visits", count=6),            # backed
+        fact("medication_response", "no relief", response="relief", drug="naproxen"),
+        fact("red_flag", "denies saddle anesthesia", present=False, side="left",
+             date="2025-07-04"),                                 # side and date not backed
+    ]}
+    facts, rejected, dropped = note_llm.extract_note(
+        LLMClient("extractor", FakeProvider([reply]), "fake"), note)
+    assert not rejected
+    assert "count" not in facts[0]["value"] and facts[1]["value"]["count"] == 6
+    assert "response" not in facts[2]["value"] and "drug" not in facts[2]["value"]
+    assert "side" not in facts[3]["value"] and "date" not in facts[3]["value"]
+    assert {(d["field"], d["value"]) for d in dropped} == {
+        ("count", 2), ("response", "relief"), ("drug", "naproxen"), ("side", "left"),
+        ("date", "2025-07-04")}
+
+
+def test_value_checks_accept_what_the_quote_says():
+    from agent.extraction import values
+    from agent.extraction.chart import Note
+    note = Note("N1", "DocumentReference/x", date(2026, 5, 20), "", "", "Ann Lee", "MD",
+                "Orthopedic surgery", "Orthopedics", "")
+    q = "Meloxicam 03/22/26-05/16/26, no relief, stopped. L leg weakness, six visits"
+    v, dropped = values.check("medication_trial", {
+        "drug": "meloxicam 15 mg", "response": "no_relief", "date": "03/22/26", "side": "left",
+        "count": 6, "specialty": "orthopedics"}, q, note)
+    assert not dropped, dropped
+    assert v["date"] == "2026-03-22" and v["quote_dates"] == ["2026-03-22", "2026-05-16"]
+    # a date with no year takes the note's year, or the year before when that is in the future
+    assert values.dates_in("seen 12/30 and 5/1", note.date) == [date(2025, 12, 30),
+                                                                date(2026, 5, 1)]
+    assert values.dates_in("13/45/26 is no date", note.date) == []
+
+
+@pytest.mark.parametrize("items", [["saddle anesthesia"], [{"quote": "PT x6 visits"}],
+                                   [{"kind": "telepathy", "quote": "PT x6 visits"}],
+                                   [{"kind": "rehab_course", "quote": 6}]])
+def test_malformed_items_are_rejected_not_fatal(items):
+    note = load_chart(small_bundle()).notes[2]
+    facts, rejected, _ = note_llm.extract_note(
+        LLMClient("extractor", FakeProvider([{"facts": items}]), "fake"), note)
+    assert facts == [] and len(rejected) == 1 and rejected[0]["reason"]
+
+
+def test_a_reply_without_a_facts_list_fails_only_that_note():
+    replies = [{"facts": "none"}, {"facts": [fact("rehab_course", "PT x6 visits", count=6)]}]
+    result = extract_chart(load_chart(small_bundle()),
+                           LLMClient("extractor", FakeProvider(replies), "fake"))
+    assert len(result["run"]["notes_failed"]) == 1 and result["run"]["notes_read"] == 1
+
+
+def test_unread_notes_make_absence_incomplete_and_family_is_not_coverage():
+    replies = [{"facts": [fact("red_flag", "PT x6 visits", subject="family")]}]
+    result = extract_chart(load_chart(small_bundle()),
+                           LLMClient("extractor", FakeProvider(replies), "fake"), max_notes=1)
+    cov = {c["kind"]: c for c in result["coverage"]}
+    assert cov["red_flag"]["status"] == "incomplete"  # the family fact does not count
+    assert cov["rehab_discharge_summary"]["unread"] == ["DocumentReference/aa-early"]
+    assert result["run"]["notes_unread"] == ["DocumentReference/aa-early"]
+    with pytest.raises(ValueError):
+        extract_chart(load_chart(small_bundle()), LLMClient("extractor", FakeProvider([]), "f"),
+                      max_notes=0)
+    errors = list(Draft202012Validator(SCHEMAS["extraction_result.schema.json"],
+                                       registry=REGISTRY).iter_errors(result))
+    assert not errors, errors[0].message
+
+
+def test_documents_index_names_every_note_and_hashes_its_text():
+    import hashlib
+    chart = load_chart(small_bundle())
+    docs = {d["doc_id"]: d for d in extract_chart(
+        chart, LLMClient("extractor", FakeProvider([{"facts": []}, {"facts": []}]), "fake"))[
+        "documents"]}
+    late = next(n for n in chart.notes if n.ref == "DocumentReference/zz-late")
+    assert docs[late.ref]["text_sha256"] == hashlib.sha256(late.text.encode()).hexdigest()
+    assert docs[late.ref]["read"] and not docs["DocumentReference/old"]["read"]
+
+
+def test_window_ends_at_the_submission_date_not_the_order():
+    bundle = small_bundle()
+    bundle["entry"].append({"fullUrl": "urn:uuid:ps", "resource": {
+        "resourceType": "Observation", "id": "ps", "effectiveDateTime": "2026-03-08",
+        "code": {"coding": [{"system": "http://loinc.org",
+                             "code": structured.codes.code("loinc", "pain_score")}]},
+        "valueQuantity": {"value": 7, "unit": "{score}"}}})
+    chart = load_chart(bundle)  # order 2026-03-01, a follow-up pain score a week later
+    assert chart.window_end.isoformat() == "2026-03-08"
+    assert any(f["type"] == "pain_score" for f in structured.extract(chart))
+    assert load_chart(bundle, as_of=date(2026, 3, 2)).window_end == date(2026, 3, 2)
+
+
+def test_conditions_by_code_medication_references_and_labs_without_values():
+    t = structured.codes.table()
+    bundle = small_bundle()
+    bundle["entry"] += [
+        {"resource": {"resourceType": "Condition", "id": "pg", "onsetDateTime": "2020-01-01",
+                      "code": {"coding": [{"system": "http://hl7.org/fhir/sid/icd-10-cm",
+                                           "code": t["icd10cm"]["pagets_disease"]["code"],
+                                           "display": "Osteitis deformans of vertebrae"}]}}},
+        {"resource": {"resourceType": "Medication", "id": "med",
+                      "code": {"text": "naproxen 500 MG Oral Tablet"}}},
+        {"resource": {"resourceType": "MedicationRequest", "id": "mr", "status": "active",
+                      "authoredOn": "2026-02-01",
+                      "medicationReference": {"reference": "Medication/med"}}},
+        {"resource": {"resourceType": "Observation", "id": "esr", "effectiveDateTime": "2026-02-01",
+                      "code": {"coding": [{"code": structured.codes.code("loinc", "esr")}]},
+                      "valueString": "pending"}},
+    ]
+    facts = structured.extract(load_chart(bundle))
+    assert any(f["type"] == "history" and "Osteitis deformans" in f["quote"] for f in facts)
+    assert any(f["type"] == "medication_trial" and f["value"]["drug"].startswith("naproxen")
+               for f in facts)
+    assert any(f["type"] == "lab" and "no value" in f["quote"] for f in facts)
+
+
+def test_a_bad_reply_is_not_cached(tmp_path):
+    from agent.llm.client import Response
+
+    class Truncated(FakeProvider):
+        def complete(self, model, system, prompt, schema, *, temperature, max_tokens):
+            return Response('{"facts": [', 1, 1, None, "m")
+    cp = run.CachingProvider(Truncated([]), tmp_path, max_calls=3)
+    cp.complete("m", "s", "p", {}, temperature=0, max_tokens=10)
+    assert not list(tmp_path.glob("*.json"))
+
+
+def test_a_response_may_take_its_drug_from_the_text_just_before_it():
+    from agent.extraction import values
+    from agent.extraction.chart import Note
+    text = "Naproxen 500 mg BID x3 wks: no relief. Unrelated line."
+    note = Note("N1", "DocumentReference/x", date(2026, 5, 20), "", "", "", "", "", "", text)
+    start = text.index("no relief")
+    v, dropped = values.check("medication_response", {"drug": "naproxen", "response": "no_relief"},
+                              "no relief", note, start)
+    assert not dropped and v["drug_in"] == "context"
+    v, dropped = values.check("medication_response", {"drug": "gabapentin"}, "no relief", note,
+                              start)
+    assert [d[0] for d in dropped] == ["drug"]

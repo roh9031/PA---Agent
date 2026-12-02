@@ -431,6 +431,55 @@ was lost (it predates `progress.json`).
   `imaging` is a gold / matcher question as much as a prompt one; decide before another prompt
   change. Fixtures from this run: `tests/fixtures/extraction/` (mri-0001, 0003, 0104, 0107).
 
+### v0.2: review fixes (PR #28, Sonal's review, 2026-12-02)
+
+Code only; the prompt is still `extractor-5`, so the milestone was rescored from the cache.
+
+- **Every model value is verified by code** (`agent/extraction/values.py`), not only the quote:
+  `number` and `count` must appear in the quote (digits or number words), `date` must be written
+  in the quote or be the note's own date (normalized to ISO), the drug's name must be in the
+  quote, `side` needs a side word (left / L / bilateral...), `response` needs response wording (a
+  positive response fails on a negative quote: "no relief" is not relief), `specialty` must be in
+  the quote or the note's author / service. A field that fails is dropped from the fact and listed
+  in `value_dropped`; the fact and its verified quote stay. Dates the quote states are read by code
+  into `value.quote_dates`.
+- **Malformed replies** (a non-object item, no quote string, an unknown kind) are rejected item by
+  item; a reply with no `facts` list fails only that note (`notes_failed`).
+- **Coverage `incomplete`**: when nothing was found and some in-window note was not read (model
+  failure, `--max-notes`), the status is `incomplete` with the `unread` notes, never `not_found`.
+  Consumers treat it as INSUFFICIENT_EVIDENCE. Family-member facts never count as coverage.
+- **Evidence window** ends at `as_of`: the PA submission date when the caller passes it, else the
+  latest clinical date in the chart (never before the order). A follow-up pain score between the
+  order and the submission now counts (C8 decides on the latest score).
+- **Structured path:** the order's diagnoses come from the Conditions it links (`reasonReference`,
+  e.g. M54.50) as `diagnosis_codes`, besides any `reasonCode`; history and injury Conditions are
+  matched by verified code as well as by words (Paget's is coded "Osteitis deformans of
+  vertebrae"); `medicationReference` is resolved; a lab with no value no longer crashes.
+- **`documents`**: every note with date, type, title, author, credential, specialty, service,
+  `text_sha256` (of the decoded UTF-8 text the offsets index) and whether it was read.
+- **Decisions for consumers (P3, P6, P2):**
+  - **Ids:** facts cite real `Type/id`. The EHR MCP should return real ids to trusted steps
+    (`opaque_ids` off for the extractor); the model never sees resource ids (notes are N1, N2...).
+  - **Note text for verifiers:** not copied into the result. A verifier re-fetches the text from
+    the chart / EHR by `doc_id` and checks it against `documents[].text_sha256` before re-running
+    the span check.
+  - **`temporality`:** `historical` means the note reports it as finished or past, not "before this
+    episode". A historical fact is placed by `value.date` if present, else by the latest of
+    `value.quote_dates`, else it happened on or before `value.date_of_note`. Whether a response
+    documented in a note inside the 6-month window counts for C1(c) when the trial's own dates are
+    not stated is the policy engine's call (P3), not the extractor's.
+- **Rescore of the extractor-5 milestone with v0.2** (cached replies; 3 new calls for the three
+  Synthea H&P notes now inside the window, dated after the order): scores unchanged (560/593
+  quotes, 266/268 facts, 100% quote validity, 5 made-up candidates, 1 contradiction, 13/13 FHIR,
+  112 notes read, none failed). Code dropped 88 value fields the quotes do not back: 71 dates
+  (mostly ranges such as "12/08/25 - 01/12/26" given as one date, whose two dates code keeps in
+  `quote_dates`, and dates taken from elsewhere in the note), 7 sides (e.g. "LT" = light touch read
+  as left), 5 responses ("stopped it" read as no relief), 2 numbers, 2 specialties, 1 drug. A
+  response quote rarely repeats its drug ("no relief"), so a drug named in the 250 characters
+  before the quote is accepted and marked `drug_in: "context"`. Fixtures regenerated from it.
+- Also: replies that are not a JSON object are never cached; `--max-notes` below 1 is refused; the
+  answer-key test also catches bare `"scenarios"` / `"notes"` path parts.
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access

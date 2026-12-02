@@ -1,6 +1,7 @@
 {
   "patient_id": "Patient/98dc137c-5942-9e28-5795-477d2cd5ab17",
   "order_date": "2026-07-12",
+  "as_of": "2026-07-12",
   "facts": [
     {
       "fact_id": "F1",
@@ -355,7 +356,7 @@
       "type": "medication_trial",
       "value": {
         "date": "2026-04-23",
-        "drug": "",
+        "drug": "sodium fluoride 0.0272 MG/MG Oral Gel",
         "sig": null,
         "status": "completed",
         "end": null,
@@ -367,9 +368,9 @@
       "source": {
         "kind": "resource",
         "resource_id": "MedicationRequest/98dc137c-5942-9e28-6917-342845555851",
-        "path": "medicationCodeableConcept"
+        "path": "medicationReference"
       },
-      "quote": ", completed, from 2026-04-23"
+      "quote": "sodium fluoride 0.0272 MG/MG Oral Gel, completed, from 2026-04-23"
     },
     {
       "fact_id": "F22",
@@ -420,6 +421,11 @@
         "date": "2026-07-12",
         "cpt": "72148",
         "reason_codes": [],
+        "diagnosis_codes": [
+          "279039007",
+          "M54.16",
+          "M54.50"
+        ],
         "credential": "DO",
         "specialty": "Primary care"
       },
@@ -428,7 +434,7 @@
         "resource_id": "ServiceRequest/7f58a16d-e943-5d29-aafc-9bbc67880083",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-07-12 by DO, Primary care"
+      "quote": "order CPT 72148 on 2026-07-12 by DO, Primary care; diagnoses 279039007, M54.16, M54.50"
     },
     {
       "fact_id": "F25",
@@ -439,6 +445,9 @@
         "temporality": "current",
         "text": "Low back pain onset",
         "date": "2026-03-17",
+        "quote_dates": [
+          "2026-03-17"
+        ],
         "date_of_note": "2026-03-22"
       },
       "source": {
@@ -479,6 +488,9 @@
         "number": 5,
         "unit": "/10",
         "date": "2026-03-22",
+        "quote_dates": [
+          "2025-05-10"
+        ],
         "date_of_note": "2026-03-22"
       },
       "source": {
@@ -682,6 +694,9 @@
         "number": 5,
         "unit": "/5",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-03-22"
       },
       "source": {
@@ -756,6 +771,9 @@
         "text": "Primary care office visit",
         "date": "2026-03-22",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-03-22"
+        ],
         "date_of_note": "2026-03-22"
       },
       "source": {
@@ -778,6 +796,7 @@
         "unit": "mg",
         "date": "2026-03-22",
         "drug": "meloxicam",
+        "drug_in": "quote",
         "date_of_note": "2026-03-22"
       },
       "source": {
@@ -797,6 +816,9 @@
         "temporality": "current",
         "text": "Onset 03/17/26, ~3 wks.",
         "date": "2026-03-17",
+        "quote_dates": [
+          "2026-03-17"
+        ],
         "date_of_note": "2026-04-06"
       },
       "source": {
@@ -836,6 +858,10 @@
         "text": "Meloxicam since PCP visit 03/22/26",
         "date": "2026-03-22",
         "drug": "meloxicam",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22"
+        ],
         "date_of_note": "2026-04-06"
       },
       "source": {
@@ -966,6 +992,9 @@
         "temporality": "current",
         "text": "Manual muscle testing 5/5 bilateral lower extremities",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-04-06"
       },
       "source": {
@@ -1022,6 +1051,9 @@
         "text": "PT initial evaluation",
         "date": "2026-04-06",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-04-06"
       },
       "source": {
@@ -1082,6 +1114,9 @@
         "temporality": "current",
         "text": "Onset 03/17/26, ~5 wks.",
         "date": "2026-03-17",
+        "quote_dates": [
+          "2026-03-17"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1121,6 +1156,9 @@
         "text": "PT visit 3",
         "date": "2026-04-20",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1141,6 +1179,10 @@
         "text": "Meloxicam since 03/22/26",
         "date": "2026-03-22",
         "drug": "meloxicam",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1271,6 +1313,9 @@
         "temporality": "current",
         "text": "Manual muscle testing 5/5 bilateral lower extremities",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1327,6 +1372,9 @@
         "text": "Plan of care began 04/06/26",
         "date": "2026-04-06",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1347,6 +1395,9 @@
         "text": "PT visit 3",
         "date": "2026-04-20",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-04-20"
       },
       "source": {
@@ -1365,7 +1416,10 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Onset 03/17/26, ~7 wks.",
-        "date": "03/17/26",
+        "date": "2026-03-17",
+        "quote_dates": [
+          "2026-03-17"
+        ],
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1403,8 +1457,12 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Meloxicam since PCP visit 03/22/26",
-        "date": "03/22/26",
+        "date": "2026-03-22",
         "drug": "meloxicam",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22"
+        ],
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1477,7 +1535,6 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Leg pain worsening, no relief from PT",
-        "side": "right",
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1554,6 +1611,9 @@
         "temporality": "current",
         "text": "Manual muscle testing 5/5 bilateral lower extremities",
         "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1608,9 +1668,12 @@
         "subject": "patient",
         "temporality": "current",
         "text": "PT visit 5",
-        "date": "05/04/26",
+        "date": "2026-05-04",
         "count": 5,
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1629,8 +1692,11 @@
         "subject": "patient",
         "temporality": "current",
         "text": "POC began 04/06/26",
-        "date": "04/06/26",
+        "date": "2026-04-06",
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06"
+        ],
         "date_of_note": "2026-05-04"
       },
       "source": {
@@ -1670,6 +1736,9 @@
         "number": 6,
         "unit": "/10",
         "date": "2026-05-31",
+        "quote_dates": [
+          "2025-06-10"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1727,6 +1796,10 @@
         "text": "PT course completed",
         "count": 5,
         "specialty": "physical therapy",
+        "quote_dates": [
+          "2026-04-06",
+          "2026-05-04"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1745,8 +1818,12 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Meloxicam",
-        "date": "2026-03-22 to 2026-05-16",
         "drug": "Meloxicam",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22",
+          "2026-05-16"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1767,6 +1844,11 @@
         "text": "No relief, stopped",
         "drug": "Meloxicam",
         "response": "no_relief",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22",
+          "2026-05-16"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1787,6 +1869,10 @@
         "text": "Gabapentin 300 mg PO TID",
         "date": "2026-05-16",
         "drug": "gabapentin",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-05-16"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1807,6 +1893,9 @@
         "text": "PCP telephone follow-up",
         "date": "2026-05-31",
         "specialty": "primary care",
+        "quote_dates": [
+          "2026-05-31"
+        ],
         "date_of_note": "2026-05-31"
       },
       "source": {
@@ -1826,6 +1915,9 @@
         "temporality": "current",
         "text": "Low back pain onset",
         "date": "2026-03-17",
+        "quote_dates": [
+          "2026-03-17"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -1922,6 +2014,9 @@
         "number": 8,
         "unit": "0-10",
         "date": "2026-07-12",
+        "quote_dates": [
+          "2025-08-10"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -1943,6 +2038,10 @@
         "number": 5,
         "unit": "0-10",
         "date": "2026-03-22",
+        "quote_dates": [
+          "2026-03-22",
+          "2026-05-10"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -1963,6 +2062,9 @@
         "text": "First PCP visit",
         "date": "2026-03-22",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-03-22"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -1983,6 +2085,9 @@
         "text": "PCP office visit",
         "date": "2026-07-12",
         "specialty": "Primary care",
+        "quote_dates": [
+          "2026-07-12"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2003,8 +2108,12 @@
         "text": "Meloxicam daily",
         "number": 15,
         "unit": "mg PO daily",
-        "date": "2026-03-22 to 2026-05-16",
         "drug": "meloxicam",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-03-22",
+          "2026-05-16"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2025,6 +2134,7 @@
         "text": "No relief",
         "drug": "meloxicam",
         "response": "no_relief",
+        "drug_in": "context",
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2045,8 +2155,12 @@
         "text": "Gabapentin TID",
         "number": 300,
         "unit": "mg PO TID",
-        "date": "2026-05-16 to 2026-07-10",
         "drug": "Gabapentin",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-05-16",
+          "2026-07-10"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2067,6 +2181,7 @@
         "text": "Partial relief only, stopped",
         "drug": "Gabapentin",
         "response": "partial",
+        "drug_in": "context",
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2085,9 +2200,12 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "PT course",
-        "date": "2026-04-06 to 2026-05-04",
         "count": 5,
         "specialty": "Physical therapy",
+        "quote_dates": [
+          "2026-04-06",
+          "2026-05-04"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2325,6 +2443,9 @@
         "subject": "patient",
         "temporality": "current",
         "text": "Normal bilateral lower extremity strength",
+        "quote_dates": [
+          "2026-05-05"
+        ],
         "date_of_note": "2026-07-12"
       },
       "source": {
@@ -2725,8 +2846,472 @@
     }
   ],
   "rejected": [],
+  "value_dropped": [
+    {
+      "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+      "kind": "symptom_course",
+      "quote": "States leg pain is getting worse, no relief from PT.",
+      "field": "side",
+      "value": "right",
+      "reason": "the quote names no such side"
+    },
+    {
+      "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+      "kind": "medication_trial",
+      "quote": "Meloxicam 03/22/26-05/16/26",
+      "field": "date",
+      "value": "2026-03-22 to 2026-05-16",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+      "kind": "medication_trial",
+      "quote": "meloxicam 15 mg PO daily 03/22/26-05/16/26",
+      "field": "date",
+      "value": "2026-03-22 to 2026-05-16",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+      "kind": "medication_trial",
+      "quote": "Gabapentin 300 mg PO TID 05/16/26-07/10/26",
+      "field": "date",
+      "value": "2026-05-16 to 2026-07-10",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+      "kind": "rehab_course",
+      "quote": "PT x5 visits 04/06/26-05/04/26",
+      "field": "date",
+      "value": "2026-04-06 to 2026-05-04",
+      "reason": "not a date"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DocumentReference/7df51472-ca23-30a9-a1e1-981987850810",
+      "date": "1992-12-17",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "5919fe3b0a580c6d2f0bb2001e5d1ee7080e3328dfe70d5fa0d6aa958c713089",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/2fa60c85-effd-4318-2ac6-f63548735ce1",
+      "date": "1993-05-06",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "e47a9d8e3950ff1a0ff3f87413f80f69602a5d5c3889e621b186b96b84d7f1a4",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/65c173bf-b08f-6a23-1519-e999798a8b0d",
+      "date": "1993-05-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "a7b2ee559da0bd679f7dcd8211a6b21689e2761da736f0e22b779354e1abde85",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/8f8ac981-0e38-a0ea-7c0e-703e7010080e",
+      "date": "2006-06-15",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "f044a1ede7cc3e7a95dfd277f8e7ee51bdc30f2c52300800729f6f026ad866f2",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/6a1046b4-bfb2-4434-edb7-041697196820",
+      "date": "2007-09-08",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Prenatal visit (regime/therapy)",
+      "text_sha256": "9da606307e4bfc3e0878123864dc7d8fb9e591cc8eaf3b763501d39ba36d2973",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/dddaa9a7-b909-26d6-b586-e4b49d86b74b",
+      "date": "2012-06-21",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "e0962bec36b7981f02e53616dfdbd4d3b370e553463c6852902eb20d43bdfed0",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/21e1c37e-1393-3e16-3f17-ae8cd6cc5d7a",
+      "date": "2015-04-09",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "a883b724c0ad4a245ad260a6497ee52ef5ab3e016b69806d537ff312e647634b",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1ff9db50-3d44-4ede-5a65-b16db3b68da6",
+      "date": "2017-04-13",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "b8332607a655d761980fd93590e69a244c6034242939c20c61e6d5c5f0a18653",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1bc3173f-d6bb-7001-defc-36a3f3f15b0f",
+      "date": "2019-04-18",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "26ed2cea4ed2ba6f76a798f0c22cf10423cc281d94f1c9a5e14967a74b12d489",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/2f37e7bf-33f6-2e30-8de8-d3f2c5ec7003",
+      "date": "2019-05-02",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "14c93f50567c4ff24e28a6ec8474dd3a42f63c148abc478d983e74d8d13ace3d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/898e057c-99bc-2b7e-5289-26664914a158",
+      "date": "2019-05-13",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Consultation for treatment (procedure)",
+      "text_sha256": "321a20c1e05475927b3df354a3ea023e66e1e9d80a7c2df54790e7cd6053708d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/4b6b0285-0569-1ef3-7efc-f8c6d8c7cfdf",
+      "date": "2020-03-03",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "a181f5ba5ca4914e2210995342d10184cfc9befec4af26b2c2e1b587b33248fb",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/a8e20461-e54e-8961-2672-793991899646",
+      "date": "2020-05-07",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Consultation for treatment (procedure)",
+      "text_sha256": "be9a5f475d3a3f395bdbf433034970d2cb1219e46a6811112c4c2457b53bd083",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1e76a22b-7cb3-b7c2-b96c-2989194369d0",
+      "date": "2021-01-12",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "5dc3633da837f94312ed03567dc6f50b0dbcd4d51f91ce7c16efc18bfb0021a1",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/13a8a667-00fe-fdd3-d6e1-c5cb1e34e8e1",
+      "date": "2021-04-22",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "82838df33d752f9b9c5927213b176c3d5b7da01a1f10db637b97440bcfb436d2",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/a0294cf0-302d-ea03-7646-c3626ef6246f",
+      "date": "2021-05-06",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "ee1044b44a238ea9b3491679425d5f2ba23b559cd1547e36db184fff3c311e6a",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/cbee48e2-35e0-4f93-ff80-3f24093f007f",
+      "date": "2021-06-24",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "30ac7444de2777347c8def29e7e2960bb715cfdb90b59d9947666aad9b2ab4fe",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/b6d52812-4117-ef78-044f-ebc30f5fc880",
+      "date": "2021-07-22",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "39673dae570a112255398095d3fe145bb01edd99d3fb937783211e42c614ed4d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/6fc2ef4c-a842-71ef-5bf6-8142ea15d0a0",
+      "date": "2022-01-31",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "69e71e9e018a7ecb6da50fa4639cd7cbb5332c7b25bd1aaf46114ad5e8fe7824",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/8d06473f-a97f-b220-ebb7-33733b75f3f3",
+      "date": "2022-04-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Consultation for treatment (procedure)",
+      "text_sha256": "26a44e2d8c5a9da762d41ee5807684f276fee024de683f846fc42b062a553da6",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/e863334f-07ca-2195-f6fe-28d66566b147",
+      "date": "2023-04-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "9d7f08664d313fd9e63b8c3672991294974283776956c9367794e1bb05843529",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/42ebc761-e16f-501c-f3d7-faf3d7b1237a",
+      "date": "2023-12-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "85a9f26512453a9b9c2ecaf5b30becde61a2d77808909134cb958ebbc9b2794a",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/76aff06e-cb33-e059-be88-f7bc45f79127",
+      "date": "2025-01-11",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Emergency room admission (procedure)",
+      "text_sha256": "14aec29f8eb5014580a543f8522d6698a08c0c74a742c54089c5b83a5a49a76f",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/4d8938fb-2c58-18c2-c3fb-77c366c3eedf",
+      "date": "2025-04-03",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "f6361df266fb8c94713e68a2cf9965645a8f67344eaabb257cc93ef9f4b0edf9",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/4a993cfa-c5c6-0205-20b6-b36d048e3c71",
+      "date": "2025-04-17",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "d12c81e9e90ce9ab6f01e2658ec1d0162e13c0083221a8f6549f102c230cadff",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/a781c169-93a9-230c-1d9b-8a64b492d265",
+      "date": "2025-05-01",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Patient encounter procedure (procedure)",
+      "text_sha256": "6c1abaeef3379d8c983717092723a8ab746066daa1bfb3ae10f1985a662855b7",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
+      "date": "2026-03-22",
+      "type": "Family medicine Outpatient Progress note",
+      "title": "PCP progress note",
+      "author": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care",
+      "service": "Primary care",
+      "text_sha256": "bffaafb650d99a4776f865dbc8b970773cd9e6e1a7bf542776636980e4bdace3",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
+      "date": "2026-04-06",
+      "type": "Physical therapy Outpatient Initial evaluation note",
+      "title": "PT initial evaluation",
+      "author": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy",
+      "service": "Physical therapy",
+      "text_sha256": "ba75ccc945f2ed83d64a87c02dbc62a0b0964aa361078d3909175417b1c545e6",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/6c41fc5d-2db7-a2cd-58c5-a31a8f8f09f1",
+      "date": "2026-04-09",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "7ccdf1418f0c17b540b05118b45de6d739ae715851d8d822582eb356f02a5923",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/3c8aa839-4cd6-5e68-882e-d174430b50c2",
+      "date": "2026-04-20",
+      "type": "Physical therapy Outpatient Progress note",
+      "title": "PT progress note",
+      "author": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy",
+      "service": "Physical therapy",
+      "text_sha256": "6204cc8ce4d9a69bbb905bdb53346e256db0dd1609434abf4a55f6bcfdfdc296",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/a8096f37-cdc9-934d-c76d-8c6db8d85686",
+      "date": "2026-04-23",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for check up (procedure)",
+      "text_sha256": "fc2f14953433e387c7eaf0bff30beadc8bfc3c0ae03d1260808e809dc6db3725",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/79579a51-756e-58b0-b555-25eef5327381",
+      "date": "2026-05-04",
+      "type": "Physical therapy Outpatient Progress note",
+      "title": "PT progress note",
+      "author": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy",
+      "service": "Physical therapy",
+      "text_sha256": "b4fb3e89d7972a5e0454f879e7ae888addb18c4f074904560b49115c42e0a06a",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/1d810226-0a00-5387-82ff-c251faace5fb",
+      "date": "2026-05-31",
+      "type": "Telephone encounter Note",
+      "title": "PCP telephone follow-up note",
+      "author": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care",
+      "service": "Primary care (telephone follow-up)",
+      "text_sha256": "86d419d5ff5bcaab072749862f45677baba64e4861be42d4478d27016f62ddfc",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/f48401eb-cc91-cbac-8436-1086c2192949",
+      "date": "2026-06-12",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for symptom (procedure)",
+      "text_sha256": "e23f22e45cca653d422dea9ed78283b14b71800fea666b67be6f271dfcfbe2f1",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/bd769a19-9d88-5bbb-a16a-e054528070a5",
+      "date": "2026-07-12",
+      "type": "Family medicine Outpatient Progress note",
+      "title": "PCP progress note",
+      "author": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care",
+      "service": "Primary care",
+      "text_sha256": "01840a1ef1fdc1e385c21e91264ae4c7a0efdfc2a0426fe86ceefc7212281574",
+      "read": true
+    }
+  ],
   "run": {
-    "extractor_version": "0.1",
+    "extractor_version": "0.2",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -2741,7 +3326,7 @@
         "output_tokens": 2150,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2752,7 +3337,7 @@
         "output_tokens": 1769,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2763,7 +3348,7 @@
         "output_tokens": 5,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2774,7 +3359,7 @@
         "output_tokens": 1840,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2785,7 +3370,7 @@
         "output_tokens": 5,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2796,7 +3381,7 @@
         "output_tokens": 1901,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2807,7 +3392,7 @@
         "output_tokens": 1004,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2818,7 +3403,7 @@
         "output_tokens": 5,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       },
       {
         "step": "extractor",
@@ -2829,11 +3414,12 @@
         "output_tokens": 3566,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.01
+        "latency_s": 0.0
       }
     ],
     "notes_read": 9,
     "notes_failed": [],
+    "notes_unread": [],
     "notes_skipped": 26
   }
 }

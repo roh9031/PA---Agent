@@ -60,7 +60,8 @@ def render(fact_type: str, value: dict) -> str:
     v = value
     if fact_type in ("lab", "vital", "pain_score"):
         flag = f" ({v['flag']})" if v.get("flag") else ""
-        return f"{v['test']} {v['number']:g} {v.get('unit') or ''}".rstrip() + f"{flag} on {v['date']}"
+        number = f"{v['number']:g}" if v.get("number") is not None else "no value"
+        return f"{v['test']} {number} {v.get('unit') or ''}".rstrip() + f"{flag} on {v['date']}"
     if fact_type == "red_flag":
         detail = f", {v['detail']}" if v.get("detail") else ""
         grade = f" {v['number']:g}" if v.get("number") is not None else ""
@@ -81,6 +82,8 @@ def render(fact_type: str, value: dict) -> str:
         return f"{v['text']} on {v['date']}: {v['conclusion']}"
     if fact_type == "order":
         dx = f"; reason codes {', '.join(v['reason_codes'])}" if v.get("reason_codes") else ""
+        dx += (f"; diagnoses {', '.join(v['diagnosis_codes'])}" if v.get("diagnosis_codes")
+               else "")
         who = ", ".join(x for x in (v.get("credential"), v.get("specialty")) if x)
         return f"order CPT {v['cpt']} on {v['date']} by {who or 'unknown orderer'}{dx}"
     return v.get("text") or ""
@@ -94,9 +97,9 @@ def verify_resource_fact(chart: Chart, fact: dict) -> bool:
 
 def extract(chart: Chart) -> list[dict]:
     facts: list[dict] = []
-    order_date = chart.order_date
+    order_date, end = chart.order_date, chart.window_end
     since = (order_date - timedelta(days=365)) if order_date else None
-    recent = (lambda d: since is None or (d is not None and since <= d <= order_date))
+    recent = (lambda d: since is None or (d is not None and since <= d <= end))
 
     loinc = codes.table()["loinc"]
     lab_codes = codes.codes("loinc", codes.LABS)
@@ -106,6 +109,7 @@ def extract(chart: Chart) -> list[dict]:
     rehab = {**{c: "physical therapy" for c in codes.codes("cpt", codes.PT)},
              **{c: "chiropractic" for c in codes.codes("cpt", codes.CHIRO)}}
     back_pain = codes.back_pain_codes()
+    history_codes, injury_codes = codes.history_codes(), codes.injury_codes()
 
     def add(kind, value, resource, path):
         facts.append(_fact(kind, value, resource, path, render(kind, value)))
@@ -125,7 +129,7 @@ def extract(chart: Chart) -> list[dict]:
         elif temp in obs and recent(d) and q:
             add("vital", {**base, "test": "temperature"}, r, "valueQuantity")
         elif weight in obs and q and d and order_date and \
-                order_date - timedelta(days=WEIGHT_WINDOW_DAYS) <= d <= order_date:
+                order_date - timedelta(days=WEIGHT_WINDOW_DAYS) <= d <= end:
             add("vital", {**base, "test": "body weight"}, r, "valueQuantity")
         elif pain in obs and recent(d) and q:
             add("pain_score", {**base, "test": "pain score", "unit": "/10"}, r, "valueQuantity")
@@ -180,14 +184,18 @@ def extract(chart: Chart) -> list[dict]:
                  "temporality": "current" if (status or "").lower() == "active" else "historical"}
         if cc & back_pain:
             add("symptom_onset", value, r, "onsetDateTime")
-        elif re.search(r"injury|fracture", label, re.IGNORECASE) and recent(d):
+        elif recent(d) and (cc & injury_codes
+                            or re.search(r"injury|fracture", label, re.IGNORECASE)):
             add("injury", value, r, "code")
-        elif HISTORY_WORDS.search(label):
+        elif cc & history_codes or HISTORY_WORDS.search(label):
             add("history", value, r, "code")
 
     for r in chart.of_type("MedicationRequest"):
         d = _when(r)
-        drug = text_of(r.get("medicationCodeableConcept"))
+        med = r.get("medicationCodeableConcept")
+        if med is None:  # Synthea sometimes links a Medication resource instead
+            med = (resolve(chart, r.get("medicationReference")) or {}).get("code")
+        drug = text_of(med)
         immuno = bool(IMMUNOSUPPRESSANTS.search(drug))
         if not (recent(d) or r.get("status") == "active" or immuno):
             continue
@@ -198,7 +206,8 @@ def extract(chart: Chart) -> list[dict]:
             "sig": " ".join(x.get("text", "") for x in r.get("dosageInstruction", [])) or None,
             "status": r.get("status"), "end": (period.get("end") or "")[:10] or None,
             "patient_reported": bool(r.get("reportedBoolean")), "credential": cred,
-            "specialty": spec, "immunosuppressant": immuno}, r, "medicationCodeableConcept")
+            "specialty": spec, "immunosuppressant": immuno}, r,
+            "medicationCodeableConcept" if "medicationCodeableConcept" in r else "medicationReference")
 
     for r in chart.of_type("DiagnosticReport"):
         cats = {c.get("code") for cat in r.get("category", []) for c in cat.get("coding", [])}
@@ -214,6 +223,11 @@ def extract(chart: Chart) -> list[dict]:
             continue
         _, cred, spec = practitioner(chart, r.get("requester"))
         reason = sorted(c.get("code") for rc in r.get("reasonCode", []) for c in rc.get("coding", []))
+        # the order's diagnoses: Conditions it links (reasonReference), e.g. low back pain M54.50
+        linked = [resolve(chart, ref) for ref in r.get("reasonReference", [])]
+        diagnoses = sorted({c.get("code") for cond in linked if cond for c in _coding(cond)
+                            if c.get("code")})
         add("order", {"date": (_when(r) or date.min).isoformat(), "cpt": next(iter(_codes_of(r) & mri_cpt)),
-                      "reason_codes": reason, "credential": cred, "specialty": spec}, r, "code")
+                      "reason_codes": reason, "diagnosis_codes": diagnoses, "credential": cred,
+                      "specialty": spec}, r, "code")
     return facts
