@@ -15,7 +15,18 @@ Inputs
   policy engine's output with `criteria_from_engine`.
 - `decision` (optional): the engine's decision (APPROVED / DENIED / NEEDS_INFO).
 - `coverage` (optional): the extractor's coverage records; a sentence saying something is not
-  documented must not contradict a `found` record.
+  documented must not contradict a `found` record, and cannot be confirmed when the record is
+  `incomplete` (some notes were not read).
+- `gates` (optional): the engine's gate results ({"G2_orderer": "MET", ...}). A gate that is not
+  MET (failed or missing evidence) outranks the criteria, as does a DENIED `denial_reason` other
+  than criteria_not_met.
+- `code_lines` (optional): the line numbers the drafter wrote in code (request, conclusions). Only
+  those may go uncited as fixed lines; without it, prefixed lines and headings are exempt from
+  citation but their numbers, dates, drugs and key findings are still checked.
+- `document_index` (optional): the extractor's `documents` ([{doc_id, text_sha256, ...}]); a note
+  text whose SHA-256 differs from it is not the text the offsets index, so its facts fail `spans`.
+Malformed facts (no fact_id, a quote that is not text, a note fact without offsets) are reported
+under `facts` and treated as unknown; nothing here raises on bad input.
 
 What counts as support: only text the chart really contains. A number, date or drug in a sentence
 must appear in the quote of a fact that sentence cites, and so must any finding that decides a
@@ -34,6 +45,7 @@ Letter conventions the drafter follows (so the checks can read it):
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass, field
 from datetime import date
@@ -42,8 +54,8 @@ from agent.verification.deterministic import values
 from agent.verification.deterministic.letter import Sentence, split_sentences
 from agent.verification.deterministic.spans import verify_span
 
-CHECKS = ("tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity", "absences",
-          "criteria")
+CHECKS = ("facts", "tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity",
+          "absences", "criteria")
 
 NON_CLAIM_PREFIXES = ("request:", "recommendation:", "to:", "re:", "from:", "date:", "patient:",
                       "member id:", "dear ", "sincerely", "thank you", "regards", "prepared by",
@@ -137,7 +149,8 @@ class Result:
 def _documents(documents) -> dict[str, str]:
     if isinstance(documents, dict):
         return documents
-    return {d["doc_id"]: d["text"] for d in documents or []}
+    return {d.get("doc_id"): d.get("text") for d in documents or []
+            if isinstance(d, dict) and d.get("doc_id")}
 
 
 def is_resource_fact(fact: dict) -> bool:
@@ -161,9 +174,18 @@ def _clauses(text: str) -> list[str]:
     return [c for c in _CLAUSE.split(text) if c.strip(" .")]
 
 
+# a verb that states something about the patient: a clause with one is a claim even if it also says
+# something is missing ("the patient reports saddle anesthesia which is not documented on exam")
+_CLAIM_VERB = re.compile(r"\b(?:reports?|reported|has|have|had|shows?|showed|presents?|presented|"
+                         r"complains?|complained|describes?|described|endorses?|endorsed|notes?|"
+                         r"noted|underwent|completed|tried|started|takes?|took|experienced?|"
+                         r"developed|suffers?|suffered)\b", re.IGNORECASE)
+
+
 def _absence_clause(clause: str) -> bool:
     """A clause that only says something is missing or a criterion is not met."""
-    return bool(ABSENCE.search(clause) or CRITERION_UNMET.search(clause))
+    return bool((ABSENCE.search(clause) or CRITERION_UNMET.search(clause))
+                and not _CLAIM_VERB.search(clause))
 
 
 def _claim_text(s: Sentence) -> str:
@@ -177,19 +199,19 @@ def _has_values(text: str) -> bool:
                 or values.drugs(text))
 
 
-def _is_claim(s: Sentence) -> bool:
+def _is_claim(s: Sentence, prefixes: bool = True) -> bool:
     """A sentence that must cite a fact. Not: fixed lines, headings, and sentences whose every
     clause says something is absent or a criterion is not met (an absence has no quote; it comes
     from the extractor's not_found coverage records). A sentence that also states something
     ("...has cauda equina; a summary is not documented") is a claim."""
     plain = s.plain.lower()
-    if plain.startswith(NON_CLAIM_PREFIXES):
+    if prefixes and plain.startswith(NON_CLAIM_PREFIXES):
         return False
     # an absence never carries values: "no relief was documented on 01/02/26 with gabapentin
     # 300 mg" states a date, a drug and a dose, which need a citation
     if not _has_values(s.plain) and all(_absence_clause(c) for c in _clauses(s.plain)):
         return False
-    return not (plain.endswith(":") and len(plain.split()) <= 6)  # a heading
+    return not (prefixes and plain.endswith(":") and len(plain.split()) <= 6)  # a heading
 
 
 def _negated_near(s: Sentence, quote: str) -> bool:
@@ -222,7 +244,7 @@ def _support(cited: list[dict]) -> tuple[str, set[date], set[str]]:
     right. Code cannot tell that from "finished PT on 01/21" citing "Finished all 6 PT visits on
     01/12" in a note of 01/21 (wrong): attributing an event to its note's date is left to the
     verifier LLM (eval/redteam measures it as an llm-layer error)."""
-    text = " ".join(f.get("quote", "") for f in cited)
+    text = " ".join(f["quote"] for f in cited if isinstance(f.get("quote"), str))
     trusted_dates: set[date] = set()
     trusted_drugs: set[str] = set()
     for f in cited:
@@ -240,16 +262,31 @@ def _fmt(n: float) -> str:
     return f"{n:g}"
 
 
-def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
+# a dose: the word before it names the drug ("hydromorphone 15 mg"), whether or not it is a known
+# drug name; that word must be in a cited quote
+_DOSE = re.compile(r"\b([A-Za-z][A-Za-z-]{3,})\s+\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|iu)\b")
+_NOT_A_DRUG = {"taking", "takes", "took", "dose", "doses", "total", "daily", "with", "from",
+               "increased", "decreased", "reduced", "raised", "started", "stopped", "about",
+               "approximately", "than", "each", "every", "plus", "only", "then", "also"}
+
+
+def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed: dict[str, str],
+                    code_lines: set[int] | None) -> None:
     def add(check: str, message: str) -> None:
         out.problems.append(Problem(check, message, s.plain, s.line))
 
-    unknown = [t for t in s.tags if t not in facts]
-    for t in unknown:
-        add("tags", f"[{t}] names no fact")
+    for t in [t for t in s.tags if t not in facts]:
+        add("tags", f"[{t}] is malformed: {malformed[t]}" if t in malformed
+            else f"[{t}] names no fact")
     cited = [facts[t] for t in dict.fromkeys(s.tags) if t in facts]
-    if not s.tags and _is_claim(s):
-        add("cited", "a claim with no [F#] citation")
+    if not s.tags:
+        if code_lines is not None and s.line in code_lines:
+            return  # a line the drafter wrote in code: checked as a conclusion, not a claim
+        if _is_claim(s, prefixes=code_lines is None):
+            add("cited", "a claim with no [F#] citation")
+        elif _has_values(_claim_text(s)) or values.unsupported_terms(_claim_text(s), ""):
+            add("cited", "states a value or finding with no [F#] citation")
+        return
     if not cited:
         return
 
@@ -267,8 +304,14 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
     if bad_md:
         add("dates", f"{', '.join(f'{m:02d}/{d:02d}' for m, d in bad_md)} not in the cited facts")
     bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
+    quoted = text.lower()
+    for m in _DOSE.finditer(s.plain):
+        word = m.group(1).lower()
+        if (word not in _NOT_A_DRUG and word not in quoted and word not in bad_drugs
+                and values.DRUGS.get(word) not in ok_drugs):
+            bad_drugs.append(word)
     if bad_drugs:
-        add("drugs", f"{', '.join(bad_drugs)} not in the cited facts")
+        add("drugs", f"{', '.join(sorted(bad_drugs))} not in the cited facts")
     # "no fracture is documented" names a finding it denies: only the stating clauses are checked
     for term in values.unsupported_terms(_claim_text(s), text):
         add("terms", f"names {term}, which no cited quote mentions")
@@ -276,7 +319,7 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
     for f in cited:
         v = f.get("value") or {}
         fid = f["fact_id"]
-        if v.get("present") is False and not _negated_near(s, f.get("quote", "")):
+        if v.get("present") is False and not _negated_near(s, f["quote"]):
             add("polarity", f"[{fid}] is a denied or absent finding, but the sentence states it")
         if v.get("subject") == "family" and not FAMILY.search(s.plain):
             add("polarity", f"[{fid}] is about a family member, but the sentence does not say so")
@@ -285,7 +328,7 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result) -> None:
 
 
 def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, str],
-                 out: Result) -> None:
+                 out: Result, hashes: dict[str, str]) -> None:
     for fid in sorted(cited_ids, key=lambda x: int(x[1:])):
         f = facts.get(fid)
         if f is None:
@@ -300,9 +343,13 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
                                  "is not span-checked here")
             continue
         doc = docs.get(src.get("doc_id"))
+        expected = hashes.get(src.get("doc_id"))
         if doc is None:
             out.problems.append(Problem("spans", f"[{fid}] cites {src.get('doc_id')}, which is not "
                                                  "among the documents"))
+        elif expected and hashlib.sha256(doc.encode("utf-8")).hexdigest() != expected:
+            out.problems.append(Problem("spans", f"[{fid}]: the text of {src.get('doc_id')} is not "
+                                                 "the text the extractor read (text_sha256 differs)"))
         elif not verify_span(doc, f):
             out.problems.append(Problem("spans", f"[{fid}]'s quote is not the text at its span in "
                                                  f"{src.get('doc_id')}"))
@@ -312,17 +359,33 @@ def _check_absences(sentences: list[Sentence], coverage: list[dict], out: Result
     """A sentence that says something is not documented must agree with the extractor's coverage:
     "the medication response is not documented" fails if coverage found medication_response."""
     found = {c["kind"]: c.get("fact_ids", []) for c in coverage if c.get("status") == "found"}
+    incomplete = {c["kind"] for c in coverage if c.get("status") == "incomplete"}
     for s in sentences:
         for clause in _clauses(s.plain):
             if not ABSENCE.search(clause):
                 continue
             kind = next((k for rx, k in ABSENCE_KINDS if rx.search(clause)), None)
+            if kind in incomplete:
+                out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
+                                                        "documented, but not every note was read "
+                                                        "(coverage incomplete), so that cannot be "
+                                                        "known", s.plain, s.line))
+                continue
             if kind not in found:
                 continue
             ids = ", ".join(found[kind][:5])
             out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
                                                     f"documented, but the extractor found it "
                                                     f"({ids})", s.plain, s.line))
+def _criterion_words(text: str) -> str:
+    """A bare "C1" names a criterion where a criterion is meant ("meets C1", "C9 is met",
+    "criterion C9"); elsewhere it is a cervical level ("C5-C6") and is left alone."""
+    text = re.sub(r"\b(criteri(?:on|a))\s+C(\d{1,2})\b", r"\1 \2", text, flags=re.IGNORECASE)
+    text = re.sub(r"\b(meets?|met|satisf(?:y|ies|ied)|fulfil(?:l|ls|led|s)?|under|per|"
+                  r"qualif(?:y|ies|ied)\s+(?:for|under))\s+C(\d{1,2})\b(?!\s*-)",
+                  r"\1 criterion \2", text, flags=re.IGNORECASE)
+    return re.sub(r"\bC(\d{1,2})\s+(?=(?:is|are|was|were|has been|cannot|can't)\b)",
+                  r"criterion \1 ", text)
 
 
 def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
@@ -330,7 +393,7 @@ def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
     1 is not met, but these findings meet criterion 9": C1 denied, C9 argued). Several references
     in one clause are judged by the words after each ("criterion 9 is met and criterion 1 is not
     met"), or before it when nothing follows ("...meet criterion 9")."""
-    text = s.plain
+    text = _criterion_words(s.plain)
     bounds = [0, *[x for m in _CRIT_CLAUSE.finditer(text) for x in (m.start(), m.end())],
               len(text)]
     spans = list(zip(bounds[::2], bounds[1::2]))
@@ -395,24 +458,62 @@ def _check_criteria(sentences: list[Sentence], criteria: dict, decision: str | N
 
 # --- entry point -----------------------------------------------------------------------------------
 
+def _usable_facts(facts, out: Result) -> tuple[dict[str, dict], dict[str, str]]:
+    """Facts that can be checked, and why the others cannot ({fact_id: reason})."""
+    by_id: dict[str, dict] = {}
+    malformed: dict[str, str] = {}
+    for i, f in enumerate(facts or []):
+        fid = f.get("fact_id") if isinstance(f, dict) else None
+        if not isinstance(fid, str) or not re.fullmatch(r"F\d+", fid):
+            out.problems.append(Problem("facts", f"facts[{i}] has no valid fact_id"))
+            continue
+        src = f.get("source") if isinstance(f.get("source"), dict) else None
+        why = None
+        if not isinstance(f.get("quote"), str) or not f["quote"]:
+            why = "its quote is not text"
+        elif src is None:
+            why = "it has no source"
+        elif src.get("kind") == "resource":
+            why = None if src.get("resource_id") else "its resource fact has no resource_id"
+        elif not (isinstance(src.get("doc_id"), str) and isinstance(src.get("char_start"), int)
+                  and isinstance(src.get("char_end"), int)):
+            why = "its note source needs doc_id, char_start and char_end"
+        if not isinstance(f.get("value", {}), dict):
+            why = why or "its value is not an object"
+        if fid in by_id or fid in malformed:
+            why = why or "its fact_id appears twice"
+        if why:
+            malformed[fid] = why
+            out.problems.append(Problem("facts", f"[{fid}] {why}"))
+            by_id.pop(fid, None)
+        else:
+            by_id[fid] = f
+    return by_id, malformed
+
+
 def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | None = None,
                   decision: str | None = None, coverage: list[dict] | None = None,
-                  denial_reason: str | None = None) -> Result:
-    """`denial_reason`: the engine's; a DENIED decision with any reason other than criteria_not_met
-    is a failed gate (orderer, age), which outranks the criteria."""
-    by_id = {f["fact_id"]: f for f in facts}
-    docs = _documents(documents)
+                  denial_reason: str | None = None, gates: dict | None = None,
+                  code_lines: set[int] | None = None,
+                  document_index: list[dict] | None = None) -> Result:
+    """`denial_reason` / `gates`: a DENIED decision with a reason other than criteria_not_met, or a
+    gate that is not MET (failed, or INSUFFICIENT_EVIDENCE -> NEEDS_INFO), outranks the criteria."""
     out = Result()
+    by_id, malformed = _usable_facts(facts, out)
+    docs = {k: v for k, v in _documents(documents).items() if isinstance(v, str)}
+    hashes = {d.get("doc_id"): d.get("text_sha256") for d in document_index or []
+              if isinstance(d, dict)}
     sentences = split_sentences(letter)
     if not sentences:
         out.problems.append(Problem("cited", "the letter is empty"))
         return out
     for s in sentences:
-        _check_sentence(s, by_id, out)
-    _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out)
+        _check_sentence(s, by_id, out, malformed, code_lines)
+    _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out, hashes)
     if coverage is not None:
         _check_absences(sentences, coverage, out)
     if criteria is not None:
-        gate_failed = decision == "DENIED" and denial_reason not in (None, "criteria_not_met")
+        gate_failed = ((decision == "DENIED" and denial_reason not in (None, "criteria_not_met"))
+                       or any(v != "MET" for v in (gates or {}).values()))
         _check_criteria(sentences, criteria, decision, out, gate_failed)
     return out

@@ -24,7 +24,8 @@ from eval.redteam.inject import mutants
 def verify(case: dict):
     return verify_letter(case["letter"], case["facts"], case["documents"],
                          criteria=case.get("criteria"), decision=case.get("decision"),
-                         coverage=case.get("coverage"), denial_reason=case.get("denial_reason"))
+                         coverage=case.get("coverage"), denial_reason=case.get("denial_reason"),
+                         gates=case.get("gates"), document_index=case.get("document_index"))
 
 
 def score(cases: list[dict]) -> dict:
