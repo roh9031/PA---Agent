@@ -10,17 +10,17 @@
     "outcome:APPROVED",
     "source:notes"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2025-04-21",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 35,
       "max": 50
     },
-    "age_at_request": null,
+    "age_at_request": 48,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Fredric73_Feest103_89c5c831-da80-e3fe-5802-3fc6c3c9873f.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -103,5 +103,54 @@
       "abbreviated"
     ],
     "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "INSUFFICIENT_EVIDENCE",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 48 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 80 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 72 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 4 visits in last 6 months, discharge summary no, facility not documented -> INSUFFICIENT_EVIDENCE",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> INSUFFICIENT_EVIDENCE",
+      "C2 objective neuro deficit: saddle_anesthesia -> MET",
+      "Decision: APPROVED; met C2"
+    ]
   }
 }

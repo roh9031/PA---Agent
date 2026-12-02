@@ -10,17 +10,17 @@
     "outcome:APPROVED",
     "source:both"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-03-15",
   "cpt": "72158",
   "base_patient": {
     "age_range": {
       "min": 35,
       "max": 50
     },
-    "age_at_request": null,
+    "age_at_request": 42,
     "sex": "female",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Sharell873_Lakin515_edcd9b37-5f36-7e5a-05c0-ccc8ec9d546e.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -125,5 +125,55 @@
       "clean"
     ],
     "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 42 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 21 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 8 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: neurosurgery, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C6 red-flag criterion: recent_spinal_surgery, suspected_spinal_infection -> MET",
+      "C7 red-flag criterion: prior_lumbar_surgery; surgery 38 d ago -> NOT_MET",
+      "Decision: APPROVED; met C6"
+    ]
   }
 }

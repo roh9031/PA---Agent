@@ -10,17 +10,17 @@
     "outcome:APPROVED",
     "source:both"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-04-18",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 30,
       "max": 45
     },
-    "age_at_request": null,
+    "age_at_request": 40,
     "sex": "female",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Grayce293_Streich926_1177ef44-4cf9-a161-a6aa-6f95fa8ff44f.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -95,5 +95,54 @@
       "clean"
     ],
     "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 40 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 28 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 21 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C8 red-flag criterion: radiologic_spondylolysis_or_spondylolisthesis; latest pain 6/10 (need >= 5) -> MET",
+      "Decision: APPROVED; met C8"
+    ]
   }
 }
