@@ -480,6 +480,16 @@ Code only; the prompt is still `extractor-5`, so the milestone was rescored from
 - Also: replies that are not a JSON object are never cached; `--max-notes` below 1 is refused; the
   answer-key test also catches bare `"scenarios"` / `"notes"` path parts.
 
+### How the test-split notes were written (2026-12-02)
+
+The sprint's test-split notes (P3-P6, 47 cases) were written by the P5 and P6 authors, half each by
+pack (P3 + P4 and P5 + P6), each in a sealed Claude Code session opened only for that job and never
+used for development: those sessions write notes through the same `note_writer --drafts-dir` workflow
+and auto-check as the dev notes (provider `claude-code-session`), report only case ID, slot,
+auto-check result and problem types, and never open the extractor, drafter, verifier or de-id code.
+Neither author read the notes. The extractor's prompt and code were tuned on dev cases only, so a
+later held-out run on these cases is not contaminated by the people who built the extractor.
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
