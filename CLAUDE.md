@@ -183,6 +183,13 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   follow-up encounter that day (spec dates are never moved). A FHIR-recorded exam finding needs an
   in-person visit (evaluation, rehab or ED) that day, or the build fails. A medication trial that starts
   before any evaluation is patient-reported (`reportedBoolean`, requester = patient).
+- **Exam Observations never show the spec's finding names** (the answer key's categories, e.g.
+  "pain worse standing or extension"): `chart_data.EXAM_RECORD` gives clinical wording per finding
+  and detail ("Babinski sign positive (extensor plantar response)") with a verified SNOMED code
+  where one fits, else text only. `fhir_builder.validate` fails any bundle whose display / text
+  carries a multi-word finding name (`chart_data.finding_name_leaks`; an exact SNOMED display such
+  as "Antalgic gait" is allowed). Urinary symptoms are recorded the same whether or not their cause
+  is neurological; the cause is other chart evidence (ADR 0008).
 - **chart_data** (`data/generators/chart_data.py`; guide section 5b): labs, vitals, imaging, history,
   procedures, injuries and background_meds become real FHIR evidence (lab/vital Observations,
   ImagingStudy + DiagnosticReport, problem-list Conditions, surgical/ED Encounters with Procedures or
@@ -234,8 +241,11 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ### LLM client, note writer and auto-check
 - **Every LLM step uses `agent/llm/client.py`** (`LLMClient.for_step("<step>")`): provider and model per
   step from `.env` (`NOTE_WRITER_PROVIDER` / `NOTE_WRITER_MODEL`, likewise `EXTRACTOR_`, `DRAFTER_`,
-  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local) and `anthropic`
-  (ANTHROPIC_API_KEY), plain HTTPS with the standard library. Structured JSON output only, retry with
+  `VERIFIER_`); providers `gemini` (GEMINI_API_KEY), `ollama` (OLLAMA_HOST, local), `anthropic`
+  (ANTHROPIC_API_KEY) and `nvidia` (NVIDIA_API_KEY; OpenAI-compatible integrate.api.nvidia.com,
+  structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
+  API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
+  first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
   backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
