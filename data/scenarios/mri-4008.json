@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4008,
+  "description": "C3 decoy (ADR 0010): 3 weeks of axial LBP with an 8% weight loss on the PCP's scale (FHIR body weight) that the notes attribute to an intentional low-carb diet; the PCP still documents concern for malignancy, but explained weight loss is not C3 support and there is no cancer history or suspicious lesion. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 22,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 5
+      },
+      {
+        "days_before_request": 5,
+        "score": 5
+      }
+    ],
+    "adl_interference": [
+      "struggles to carry groceries up the stairs"
+    ],
+    "activity_modification": [
+      "paused weekend hikes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 20,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "weight_loss_explained",
+      "days_before_request": 20,
+      "detail": "intentional_diet",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_weight",
+        "days_before_request": 20,
+        "change_percent": -8
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

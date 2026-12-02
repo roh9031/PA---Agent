@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4006",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 4006,
+  "description": "C3 decoy: 3 weeks of mechanical axial LBP after moving furniture in a woman with breast cancer in remission for 5 years (injected history); no clinician documents any concern for malignancy, so the cancer history alone does not meet C3. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 23,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 21,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "pain when bending to load the dishwasher"
+    ],
+    "activity_modification": [
+      "stopped lifting at the gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 21
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 21,
+      "end_days_before_request": 7,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "cancer_history",
+      "days_before_request": 21,
+      "detail": "breast",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "breast_cancer",
+        "onset_days_before_request": 2100,
+        "resolved_days_before_request": 1850
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}
