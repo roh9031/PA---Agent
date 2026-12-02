@@ -4,6 +4,9 @@ placeholders restored in replies so the extractor's span check still holds."""
 from __future__ import annotations
 
 import json
+import re
+
+import pytest
 
 from agent.deid.gateway import Deidentifier, identifiers_from_chart, with_deid
 from agent.llm.client import FakeProvider, LLMClient
@@ -171,3 +174,28 @@ def test_variant_identifier_forms_never_leak():
         assert not any(s in out for s in ("alan10", "clean20", "1940", "wakefield", "01880",
                                           "93", "94", "96")), (text, out)
         assert d.reidentify(d.deidentify(text)) == text
+
+
+# --- third review --------------------------------------------------------------------------------
+
+WALKER = {"name": [{"given": ["Mark12", "Allen5"], "family": "Walker44"}],
+          "birthDate": "1940-10-12"}
+
+
+@pytest.mark.parametrize("text", [
+    "Mark Walker reports pain", "WALKER, MARK seen", "Walker, Mark", "Mr. Walker states",
+    "MRS. WALKER", "ALLEN came in", "Mark Allen Walker", "DOB 10-12-40", "DOB 10.12.40",
+    "born October 12th, 1940", "born 12th October 1940", "92F with LBP", "92 M presents with",
+])
+def test_more_name_date_and_age_forms_are_removed(text):
+    d = Deidentifier.from_chart(WALKER)
+    out = d.deidentify(text)
+    assert not re.search(r"walker|mark|allen|1940|\b40\b|92", out, re.IGNORECASE), out
+    assert d.reidentify(out) == text
+
+
+@pytest.mark.parametrize("text", ["T 98 F, HR 80", "temp 99 F", "walker for ambulation",
+                                  "mark the level", "Dr. Walker examined", "allen wrench",
+                                  "seen 10-12-26"])
+def test_clinical_text_that_looks_like_an_identifier_is_kept(text):
+    assert Deidentifier.from_chart(WALKER).deidentify(text) == text

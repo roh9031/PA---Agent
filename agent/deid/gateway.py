@@ -49,6 +49,11 @@ PATTERNS = (
     ("AGE_90_PLUS", re.compile(r"\b(?:9\d|1[01]\d)\s*(?:-?\s*(?:yo|y/o|y\.o\.?)|[- ]?years?[- ]old|"
                                r"[- ]?yrs?[- ]old|\s*years?\s+of\s+age|\s*yrs?\s+of\s+age)(?!\w)|"
                                r"\bage[d:]?\s+(?:9\d|1[01]\d)\b", re.IGNORECASE)),
+    # "92F with ...", "92 M presents ...": the sex letter alone could be Fahrenheit ("T 98 F,"),
+    # so it counts only when a word about the patient follows
+    ("AGE_90_PLUS", re.compile(r"(?<![\d.])\b(?:9\d|1[01]\d)\s?[MF]\b(?=\s+(?:with|w/|"
+                               r"presents?|presenting|pt|patient|who|here|c/o|complains?|"
+                               r"reports?|s/p|h/o|hx)\b)", re.IGNORECASE)),
 )
 _PLACEHOLDER = re.compile(r"\[[A-Z0-9_+]+_\d+\]")
 # names that are also ordinary words, months or days: never matched without their digits
@@ -72,19 +77,25 @@ class Identifiers:
     phones: set[str] = field(default_factory=set)
     emails: set[str] = field(default_factory=set)
     address: set[str] = field(default_factory=set)
+    families: set[str] = field(default_factory=set)   # family names, for "Mr./Mrs. <family>"
 
 
 def _date_forms(d: date) -> set[str]:
-    """How a date is written in notes: 1980-10-12, 10/12/1980, 10/12/80, 10-12-1980,
-    October 12, 1980, Oct 12, 1980, 12 Oct 1980."""
+    """How a date is written in notes: 1980-10-12, 10/12/1980, 10/12/80, 10-12-1980, 10-12-80,
+    10.12.80, October 12, 1980, October 12th, 1980, Oct 12, 1980, 12 Oct 1980, 12th October 1980."""
     m, day, y = d.month, d.day, d.year
     out = {d.isoformat(), f"{m}/{day}/{y}", f"{m:02d}/{day:02d}/{y}", f"{m}/{day}/{y % 100:02d}",
            f"{m:02d}/{day:02d}/{y % 100:02d}", f"{m:02d}-{day:02d}-{y}", f"{m}-{day}-{y}",
-           f"{m:02d}.{day:02d}.{y}", f"{m}.{day}.{y}", f"{y}/{m:02d}/{day:02d}", f"{y}{m:02d}{day:02d}"}
+           f"{m:02d}.{day:02d}.{y}", f"{m}.{day}.{y}", f"{y}/{m:02d}/{day:02d}",
+           f"{y}{m:02d}{day:02d}", f"{m}-{day}-{y % 100:02d}", f"{m:02d}-{day:02d}-{y % 100:02d}",
+           f"{m}.{day}.{y % 100:02d}", f"{m:02d}.{day:02d}.{y % 100:02d}"}
+    th = "th" if 11 <= day <= 13 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
     for name in (MONTHS[m - 1], MONTHS[m - 1][:3]):
         out |= {f"{name} {day}, {y}", f"{name} {day} {y}", f"{day} {name} {y}",
                 f"{name}. {day}, {y}", f"{day}-{name}-{y}", f"{day:02d}-{name}-{y}",
-                f"{day}-{name}-{y % 100:02d}", f"{day:02d}-{name}-{y % 100:02d}"}
+                f"{day}-{name}-{y % 100:02d}", f"{day:02d}-{name}-{y % 100:02d}",
+                f"{name} {day}{th}, {y}", f"{name} {day}{th} {y}", f"{name}. {day}{th}, {y}",
+                f"{day}{th} {name} {y}", f"{day}{th} of {name} {y}", f"{day}{th} of {name}, {y}"}
     return out
 
 
@@ -99,7 +110,16 @@ def identifiers_from_chart(patient: dict, coverage: list[dict] | None = None) ->
         if len(parts) > 1:
             ids.names.add(" ".join(parts))
         # Synthea writes names with digits ("Alan10"); a note may drop them ("Alan")
-        ids.names |= {re.sub(r"\d+$", "", p) for p in parts if re.search(r"[A-Za-z]{3,}\d+$", p)}
+        bare = [re.sub(r"(?<=[A-Za-z]{3})\d+$", "", p) for p in parts]
+        ids.names |= set(bare) - set(parts)
+        given, family = n.get("given") or [], n.get("family") or ""
+        for g, f in ((given, family), ([re.sub(r"(?<=[A-Za-z]{3})\d+$", "", x) for x in given],
+                                       re.sub(r"(?<=[A-Za-z]{3})\d+$", "", family))):
+            if g and f:
+                ids.names |= {" ".join([*g, f]), f"{g[0]} {f}", f"{f}, {' '.join(g)}",
+                              f"{f}, {g[0]}"}
+            if f:
+                ids.families.add(f)
     try:
         ids.birth_date = date.fromisoformat((patient.get("birthDate") or "")[:10])
     except ValueError:
@@ -164,8 +184,16 @@ class Deidentifier:
         # matches in any case; a digitless form ("Alan") matches only as written, and never when
         # it is an ordinary word or a month, so "May 12" and "white blood cell" stay clinical text
         literal("PATIENT_NAME", {n for n in ids.names if re.search(r"\d|\s", n)})
-        literal("PATIENT_NAME", {n for n in ids.names if not re.search(r"\d|\s", n)
-                                 and n.lower() not in COMMON_WORDS}, case=True)
+        # ... as written or in capitals ("ALAN"), not in lower case ("max", "gene" are words)
+        single = {n for n in ids.names if not re.search(r"\d|\s", n)
+                  and n.lower() not in COMMON_WORDS}
+        literal("PATIENT_NAME", single | {n.upper() for n in single}, case=True)
+        # a title makes even an ordinary-word family name a name ("Mr. Walker"); not "Dr.", which
+        # names a clinician
+        if ids.families:
+            body = "|".join(re.escape(f) for f in sorted(ids.families, key=len, reverse=True))
+            rules.insert(0, ("PATIENT_NAME", re.compile(
+                rf"\b(?:Mr|Mrs|Ms|Miss|Mx)\.?\s+(?:{body})(?![\w])", re.IGNORECASE)))
         rules += list(PATTERNS)
         return rules
 
