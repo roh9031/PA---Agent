@@ -27,7 +27,8 @@ POLICY = {
                "on_fail": {"reason": "administrative_orderer_not_eligible"}}],
     "criteria": [
         {"id": "C1", "rule": {"id": "C1.all", "all": [
-            {"id": "C1.duration", "evidence": "symptom_onset", "description": "Pain beyond 6 weeks."},
+            {"id": "C1.duration", "evidence": "symptom_onset",
+             "description": "Pain beyond 6 weeks."},
             {"id": "C1.c.response", "evidence": "medication_response",
              "description": "A documented response to the trial."},
             {"id": "C1.a.strict.discharge_summary", "evidence": "rehab_discharge_summary",
@@ -86,7 +87,7 @@ def run(*replies, eng=None, coverage=None, **kw):
     return d, c
 
 
-# --- the plan ---------------------------------------------------------------------------------------
+# --- the plan -----------------------------------------------------------------------------------
 
 def test_plan_for_an_approval_argues_the_met_leaves_only():
     plan = make_plan(engine(), POLICY, FACTS_ALL)
@@ -120,7 +121,7 @@ def test_prompt_shows_quotes_marks_and_no_conclusions():
     assert "Do not name the policy's criteria" in SYSTEM
 
 
-# --- drafting ---------------------------------------------------------------------------------------
+# --- drafting -----------------------------------------------------------------------------------
 
 def test_a_good_draft_passes_first_time():
     d, c = run(GOOD)
@@ -209,7 +210,8 @@ def test_a_wrong_missing_line_from_upstream_is_flagged_not_redrafted():
 
 def test_a_conflict_is_not_written_as_not_documented():
     # mri-0008-style: the engine is INSUFFICIENT_EVIDENCE because values conflict, and coverage
-    # found the evidence: the line must say "conflicting", cite the facts, and pass the absences check
+    # found the evidence: the line must say "conflicting", cite the facts, and pass the
+    # absences check
     eng = engine("NEEDS_INFO", c1="INSUFFICIENT_EVIDENCE", c9="NOT_MET", c1_nodes={
         "C1.c.response": {"result": "INSUFFICIENT_EVIDENCE", "reason": "conflicting values",
                           "deciding_facts": ["F3"]}})
@@ -241,7 +243,7 @@ def test_denied_by_gate_letter_passes_verification():
     assert d.verification.passed, [p.as_dict() for p in d.verification.problems]
 
 
-# --- second review ---------------------------------------------------------------------------------
+# --- second review ------------------------------------------------------------------------------
 
 def test_a_part_an_alternative_already_satisfied_is_not_missing():
     # C9 is NEEDS_INFO on claudication; "worse standing" already satisfies the any(), so the
@@ -301,7 +303,7 @@ def test_note_facts_are_offered_before_resource_facts():
     assert [f["source"]["kind"] for f in picked] == ["note", "resource"]
 
 
-# --- PR #30 / #31 review: gates with missing evidence, incomplete coverage ---------------------------
+# --- PR #30 / #31 review: gates with missing evidence, incomplete coverage ----------------------
 
 def test_a_gate_with_missing_evidence_gives_a_passing_needs_info_letter():
     eng = engine("NEEDS_INFO", c9="MET", gate="INSUFFICIENT_EVIDENCE")
@@ -344,7 +346,7 @@ def test_a_changed_note_fails_through_the_drafter():
     assert "spans" in {p.check for p in bad.verification.problems}
 
 
-# --- PR #31 review ------------------------------------------------------------------------------------
+# --- PR #31 review ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("item", [
     {"text": "Bladder or bowel dysfunction is not documented.", "facts": []},
@@ -412,3 +414,22 @@ def test_assembled_letter_round_trips_through_the_verifier():
     plan = make_plan(engine(), POLICY, FACTS_ALL)
     letter = assemble(plan, GOOD["sentences"])
     assert verify_letter(letter, FACTS_ALL, DOCS).passed
+
+
+# --- third review --------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text, want", [
+    ("a score of 7/10", set()), ("pain increased to 7/10", set()), ("down by 3/5", set()),
+    ("seen on 7/10", {(7, 10)}), ("worse since 3/5", {(3, 5)}), ("note dated 7/10", {(7, 10)}),
+])
+def test_only_date_words_turn_a_score_into_a_date(text, want):
+    from agent.verification.deterministic import values
+    assert values.month_days(text) == want
+
+
+def test_a_malformed_fact_does_not_crash_the_drafter():
+    facts = [*copy.deepcopy(FACTS_ALL), {"type": "x", "quote": None}, {"fact_id": "F99"}]
+    c = LLMClient("drafter", FakeProvider([GOOD, GOOD, GOOD]), "fake")
+    d = draft_letter(c, facts, engine(), POLICY, DOCS)
+    assert d.letter and not d.ready  # the verifier reports the bad facts
+    assert "facts" in {p.check for p in d.verification.problems}

@@ -29,6 +29,7 @@ from agent.verification.deterministic.verify import (
     Result,
     _absence_clause,
     _clauses,
+    _usable_facts,
     criteria_from_engine,
     verify_letter,
 )
@@ -89,7 +90,7 @@ class Draft:
                 "attempts": self.attempts, "history": self.history}
 
 
-# --- what the LLM sees -----------------------------------------------------------------------------
+# --- what the LLM sees --------------------------------------------------------------------------
 
 def _marks(fact: dict) -> str:
     v = fact.get("value") or {}
@@ -139,7 +140,7 @@ def feedback_prompt(plan: Plan, sentences: list[dict], problems: list[str]) -> s
             "\n".join(f"- {p}" for p in problems))
 
 
-# --- the letter ------------------------------------------------------------------------------------
+# --- the letter ---------------------------------------------------------------------------------
 
 def _tags(facts: list[dict] | list[str]) -> str:
     ids = [f if isinstance(f, str) else f["fact_id"] for f in facts]
@@ -258,14 +259,16 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
     return sentences, problems
 
 
-# --- the loop --------------------------------------------------------------------------------------
+# --- the loop -----------------------------------------------------------------------------------
 
 def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dict, documents,
                  coverage: list[dict] | None = None, max_attempts: int = 3,
                  document_index: list[dict] | None = None) -> Draft:
     """`documents`: the note texts (from the EHR); `document_index`: the extractor's `documents`,
     whose text_sha256 the verifier checks the texts against."""
-    plan = make_plan(engine, policy, facts)
+    # the plan uses only facts the verifier can check; a malformed fact still goes to the
+    # verifier below, which reports it, so the draft is not ready
+    plan = make_plan(engine, policy, list(_usable_facts(facts, Result())[0].values()))
     criteria = criteria_from_engine(engine, policy)
     allowed = plan.allowed_fact_ids()
     incomplete = frozenset(c.get("kind") for c in coverage or [] if c.get("status") == "incomplete")

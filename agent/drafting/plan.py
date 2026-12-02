@@ -168,11 +168,13 @@ def make_plan(engine: dict, policy: dict, facts: list[dict]) -> Plan:
         if engine.get("gates", {}).get(gate["id"]) == NOT_MET:
             pts = _points(gate["id"], gate["rule"], engine, by_id)
             # the part that failed, not just the first one
-            plan.failed_gate = next((p for p in pts if p.result == NOT_MET), pts[0] if pts else None)
+            plan.failed_gate = next((p for p in pts if p.result == NOT_MET),
+                                    pts[0] if pts else None)
             break
         if engine.get("gates", {}).get(gate["id"]) == IE and plan.unconfirmed_gate is None:
             pts = _points(gate["id"], gate["rule"], engine, by_id)
-            plan.unconfirmed_gate = next((p for p in pts if p.result == IE), pts[0] if pts else None)
+            plan.unconfirmed_gate = next((p for p in pts if p.result == IE),
+                                         pts[0] if pts else None)
     order_node = next((g for g in policy.get("gates", []) if any(
         leaf["evidence"] == "mri_order" for leaf in leaves(g["rule"]))), None)
     if order_node:
