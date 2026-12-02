@@ -79,10 +79,12 @@ def _date_forms(d: date) -> set[str]:
     October 12, 1980, Oct 12, 1980, 12 Oct 1980."""
     m, day, y = d.month, d.day, d.year
     out = {d.isoformat(), f"{m}/{day}/{y}", f"{m:02d}/{day:02d}/{y}", f"{m}/{day}/{y % 100:02d}",
-           f"{m:02d}/{day:02d}/{y % 100:02d}", f"{m:02d}-{day:02d}-{y}", f"{m}-{day}-{y}"}
+           f"{m:02d}/{day:02d}/{y % 100:02d}", f"{m:02d}-{day:02d}-{y}", f"{m}-{day}-{y}",
+           f"{m:02d}.{day:02d}.{y}", f"{m}.{day}.{y}", f"{y}/{m:02d}/{day:02d}", f"{y}{m:02d}{day:02d}"}
     for name in (MONTHS[m - 1], MONTHS[m - 1][:3]):
         out |= {f"{name} {day}, {y}", f"{name} {day} {y}", f"{day} {name} {y}",
-                f"{name}. {day}, {y}"}
+                f"{name}. {day}, {y}", f"{day}-{name}-{y}", f"{day:02d}-{name}-{y}",
+                f"{day}-{name}-{y % 100:02d}", f"{day:02d}-{name}-{y % 100:02d}"}
     return out
 
 
@@ -151,14 +153,17 @@ class Deidentifier:
         literal("ID", ids.ids, words=False, case=True)
         literal("EMAIL", ids.emails, words=False)
         literal("PHONE", ids.phones, words=False)
-        # street lines and ZIP carry digits and match in any case; a city is matched only as
-        # written (capitalized), so "BP reading" survives a patient from Reading
+        # street lines and ZIP carry digits and match in any case; so does a city, unless it is
+        # an ordinary word ("Reading"), which matches only capitalized, so "BP reading" survives
         literal("ADDRESS", {a for a in ids.address if re.search(r"\d", a)})
-        literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)}, case=True)
-        # names match only as written (capitalized). A name with its Synthea digits ("May45",
-        # "White78") is unambiguous; the digitless form ("May", "White") is used only when it is
-        # not an ordinary word or a month, so "May 12" and "white blood cell" stay clinical text
-        literal("PATIENT_NAME", {n for n in ids.names if re.search(r"\d|\s", n)}, case=True)
+        literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)
+                            and a.lower() not in COMMON_WORDS})
+        literal("ADDRESS", {a for a in ids.address if not re.search(r"\d", a)
+                            and a.lower() in COMMON_WORDS}, case=True)
+        # a name with its Synthea digits ("ALAN10", "alan10") or a full name is unambiguous and
+        # matches in any case; a digitless form ("Alan") matches only as written, and never when
+        # it is an ordinary word or a month, so "May 12" and "white blood cell" stay clinical text
+        literal("PATIENT_NAME", {n for n in ids.names if re.search(r"\d|\s", n)})
         literal("PATIENT_NAME", {n for n in ids.names if not re.search(r"\d|\s", n)
                                  and n.lower() not in COMMON_WORDS}, case=True)
         rules += list(PATTERNS)

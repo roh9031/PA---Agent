@@ -154,3 +154,20 @@ def test_non_json_reply_is_restored_as_text():
     client = with_deid(LLMClient("x", FakeProvider("not json"), "fake"), d)
     resp = client.provider.complete("m", "s", NOTE, {}, temperature=0, max_tokens=10)
     assert resp.text == "not json"
+
+
+# --- variations, so a second pass cannot find a close relative that leaks --------------------------
+
+def test_variant_identifier_forms_never_leak():
+    d = Deidentifier.from_chart({"name": [{"given": ["Alan10"], "family": "Clean20"}],
+                                 "birthDate": "1940-10-12",
+                                 "address": [{"line": ["123 Oak St"], "city": "Wakefield",
+                                              "postalCode": "01880"}]})
+    for text in ("ALAN10 CLEAN20 seen today", "pt alan10 clean20 seen", "Clean20, Alan10 seen",
+                 "DOB 10.12.1940", "DOB 12-Oct-1940", "DOB 12-OCT-1940", "DOB 1940/10/12",
+                 "lives in WAKEFIELD", "MA 01880-1234", "a 93-year-old man", "patient aged 94",
+                 "age 96 y"):
+        out = d.deidentify(text).lower()
+        assert not any(s in out for s in ("alan10", "clean20", "1940", "wakefield", "01880",
+                                          "93", "94", "96")), (text, out)
+        assert d.reidentify(d.deidentify(text)) == text
