@@ -182,8 +182,10 @@ KEY_TERMS = {
                      (r"numb|sensory|sensation|hypoesth|hypesth|paresthes|tingl|light touch|"
                       r"pinprick")),
     "reflexes": (r"reflex\w*|areflexi\w*", r"reflex|\bDTRs?\b|achilles|patellar|\d\s*\+"),
-    "gait": (r"ataxi\w*|steppage|foot\s*drop|(?:wide|broad)[- ]based|romberg|\bgait\b",
-             r"ataxi|steppage|foot drop|wide|broad|romberg|gait|ambulat|walk"),
+    # a quote about walking distance is not a gait finding ("legs ache when she walks")
+    "gait": (r"ataxi\w*|steppage|foot\s*drop|(?:wide|broad)[- ]based|\bgait\b",
+             r"ataxi|steppage|foot ?drop|wide|broad|gait|limp|antalgic|unsteady|shuffl"),
+    "Romberg": (r"romberg", r"romberg"),
     "weight loss": (r"weight\s+loss|lost\s+(?:\S+\s+){0,3}?weight|losing\s+weight",
                     r"weight|\blbs?\b|\bkg\b|pounds"),
     "imaging lesion": (r"bone\s+scan|scintigra\w*|\blytic\b|\bblastic\b|lesion",
