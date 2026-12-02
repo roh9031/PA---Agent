@@ -23,7 +23,8 @@ PCP = ("PCP visit 04/22/26. 64M with low back pain radiating to both legs since 
        "Pain 6/10. Start meloxicam 15 mg daily. Denies bladder or bowel changes. "
        "Mother had lumbar stenosis.\n")
 ORTHO = ("Ortho consult 05/05/26, A. Patel, MD. Meloxicam x2 wks, no relief. Pain 7/10. Walks half "
-         "a block, then has to sit; relieved by leaning forward. Exam: pain worse with standing and "
+         "a block, then has to sit; relieved by leaning forward. Exam: pain worse with "
+         "standing and "
          "lumbar extension. Plan: PT referral. MRI L-spine ordered.\n")
 DOCS = {"DocumentReference/pcp": PCP, "DocumentReference/ortho": ORTHO}
 
@@ -69,15 +70,19 @@ FACTS = [
                   date="2026-04-22", number=6),
 ]
 
-LETTER = """Request: MRI lumbar spine without contrast (CPT 72148).
-Low back pain radiating to both legs began on 03/31/26 [F1].
-CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5 [F10].
-The patient walks half a block, then has to sit [F5], and pain is worse with standing and lumbar extension on exam [F6].
-Meloxicam 15 mg was started [F2] and gave no relief [F3]; pain was 6/10 on 04/22/26 [F11] and is 7/10 now [F4].
-The patient denies bladder or bowel changes [F7].
-These findings meet criterion 9 [F10][F5][F6].
-Criterion 1 is not met [F1].
-"""
+LETTER = (
+    "Request: MRI lumbar spine without contrast (CPT 72148).\n"
+    "Low back pain radiating to both legs began on 03/31/26 [F1].\n"
+    "CT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5 "
+    "[F10].\n"
+    "The patient walks half a block, then has to sit [F5], and pain is worse with "
+    "standing and lumbar extension on exam [F6].\n"
+    "Meloxicam 15 mg was started [F2] and gave no relief [F3]; pain was 6/10 on 04/22/26 "
+    "[F11] and is 7/10 now [F4].\n"
+    "The patient denies bladder or bowel changes [F7].\n"
+    "These findings meet criterion 9 [F10][F5][F6].\n"
+    "Criterion 1 is not met [F1].\n"
+)
 
 CRITERIA = {f"C{n}": {"result": "NOT_MET", "facts": []} for n in range(1, 11)}
 CRITERIA["C9"] = {"result": "MET", "facts": ["F5", "F6", "F10"]}
@@ -94,7 +99,7 @@ def only(result, check):
     return result.failed(check)
 
 
-# --- a correct letter passes ----------------------------------------------------------------------
+# --- a correct letter passes --------------------------------------------------------------------
 
 def test_a_correct_letter_passes():
     r = run()
@@ -115,7 +120,7 @@ def test_resource_facts_are_not_span_checked_but_noted():
     assert any("[F10] is a resource fact" in n for n in r.notes)
 
 
-# --- one planted error per check -------------------------------------------------------------------
+# --- one planted error per check ----------------------------------------------------------------
 
 def test_unknown_tag():
     bad = only(run(LETTER.replace("[F3]", "[F99]")), "tags")
@@ -234,7 +239,7 @@ def test_plan_said_as_a_plan_passes():
     assert run(LETTER + "Physical therapy has been referred [F9].\n").passed
 
 
-# --- criteria ---------------------------------------------------------------------------------------
+# --- criteria -----------------------------------------------------------------------------------
 
 def test_met_criterion_not_argued():
     letter = LETTER.replace("These findings meet criterion 9 [F10][F5][F6].\n", "")
@@ -301,7 +306,7 @@ def test_absence_contradicting_coverage():
     assert "(F3)" in r.problems[0].message
 
 
-# --- found in the cross-branch review ---------------------------------------------------------------
+# --- found in the cross-branch review -------------------------------------------------------------
 
 def test_a_failed_gate_outranks_met_criteria():
     # orderer gate failed: C9 is still MET in the engine's result, the decision is DENIED, and the
@@ -378,7 +383,7 @@ def test_an_absence_with_values_is_a_claim():
     assert "gabapentin" in bad[0].sentence
 
 
-# --- PR #30 review ------------------------------------------------------------------------------------
+# --- PR #30 review ------------------------------------------------------------------------------
 
 def test_a_gate_with_missing_evidence_outranks_met_criteria():
     letter = ("Request: MRI lumbar spine without contrast (CPT 72148).\n"
@@ -463,7 +468,7 @@ def test_real_extractor_fingerprints_match_the_committed_notes():
     assert checked >= 3
 
 
-# --- PR #30 review: variations of each point, so close relatives cannot slip through ----------------
+# --- PR #30 review: variations of each point, so close relatives cannot slip through ------------
 
 @pytest.mark.parametrize("sentence", [
     "The patient reports saddle anesthesia which is not documented on exam.",
@@ -561,7 +566,7 @@ def test_criteria_from_engine():
         "C9": {"result": "MET", "facts": ["F5", "F6", "F10"]}}
 
 
-# --- reading the letter -----------------------------------------------------------------------------
+# --- reading the letter -------------------------------------------------------------------------
 
 def test_sentences_and_tags():
     s = split_sentences("Dr. Patel saw the patient [F4]. Pain is 7/10 [F4].\n\n"
@@ -594,7 +599,7 @@ def test_drugs():
                                                                  "naproxen"}
 
 
-# --- PR #31 review: the extractor's document index is not the note texts --------------------------
+# --- PR #31 review: the extractor's document index is not the note texts ------------------------
 
 def test_the_extractor_index_passed_as_documents_is_named_as_such():
     index = [{"doc_id": k, "text_sha256": "0" * 64, "read": True} for k in DOCS]
@@ -607,3 +612,60 @@ def test_the_extractor_index_passed_as_documents_is_named_as_such():
             for k, v in DOCS.items()]
     packet_docs = [{"doc_id": k, "title": "", "text": v} for k, v in DOCS.items()]
     assert verify_letter(LETTER, FACTS, packet_docs, document_index=real).passed
+
+
+# --- third review --------------------------------------------------------------------------------
+
+def _with_quote(fid, quote):
+    """A note fact (in the PCP note text below) whose quote is `quote`."""
+    text = PCP + quote + "\n"
+    return {"fact_id": fid, "type": "x", "value": {"present": True, "subject": "patient",
+                                                   "date_of_note": "2026-04-22"},
+            "source": {"kind": "note", "doc_id": "DocumentReference/extra",
+                       "char_start": text.index(quote), "char_end": text.index(quote) + len(quote)},
+            "quote": quote}, {"DocumentReference/extra": text}
+
+
+@pytest.mark.parametrize("claim, quote", [
+    ("The patient has urinary incontinence", "avoids lifting at work"),
+    ("He had a fever", "attempted home exercises"),
+    ("Metastatic cancer was noted", "massage therapy helped a little"),
+    ("The patient has a history of IV drug use", "S/p epidural steroid injection"),
+])
+def test_key_findings_need_whole_words_in_the_quote(claim, quote):
+    fact, doc = _with_quote("F50", quote)
+    r = verify_letter(f"{claim} [F50].\n", [*FACTS, fact], {**DOCS, **doc})
+    assert "terms" in {p.check for p in r.problems}, claim
+
+
+@pytest.mark.parametrize("old, new", [
+    ("is 7/10 now [F4]", "is [9/10] now [F4]"),
+    ("Meloxicam 15 mg was started [F2]", "Meloxicam [30 mg] was started [F2]"),
+])
+def test_values_in_square_brackets_are_checked(old, new):
+    assert not run(LETTER.replace(old, new)).passed
+
+
+@pytest.mark.parametrize("phrase", [
+    "She was prescribed 15 mg meloxicam daily [F2]",
+    "Meloxicam was dosed at 15 mg daily [F2]",
+    "The patient was taking 15 mg of meloxicam [F2]",
+])
+def test_verbs_around_a_dose_are_not_drugs(phrase):
+    assert run(LETTER.replace("Meloxicam 15 mg was started [F2]", phrase)).passed, phrase
+
+
+@pytest.mark.parametrize("phrase", ["Oxymorphone ER 15 mg was started [F2]",
+                                    "Oxymorphone (Opana) 15 mg was started [F2]",
+                                    "Oxymorphone XR 15 mg was started [F2]"])
+def test_a_drug_behind_a_suffix_or_brand_is_checked(phrase):
+    only(run(LETTER.replace("Meloxicam 15 mg was started [F2]", phrase)), "drugs")
+
+
+def test_a_code_line_citing_both_sides_of_a_conflict_skips_polarity():
+    line = ("Criterion 2 cannot be confirmed: the chart gives conflicting values for bladder "
+            "symptoms [F7][F5].")
+    letter = LETTER + line + "\n"
+    n = len(letter.splitlines())
+    assert "polarity" in {p.check for p in verify_letter(letter, FACTS, DOCS).problems}
+    assert verify_letter(letter, FACTS, DOCS, code_lines={1, n}).passed
