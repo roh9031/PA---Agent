@@ -12,7 +12,15 @@ draft = draft_letter(LLMClient.for_step("drafter", temperature=0), extraction["f
 draft.letter                      # the letter text
 draft.verification.to_packet()    # verification.deterministic for the review packet
 draft.history                     # per attempt: the verifier's problems
+draft.ready                       # passed verification AND has a narrative: the only drafts
+                                  # an orchestrator may present as verified
 ```
+
+**The best failing draft is always returned** (so the nurse can see why it failed), with
+`ready == False`; `narrative_missing` is set when no LLM call produced usable sentences. The
+orchestrator must route a draft that is not `ready` as unverified, never as a finished letter.
+Model sentences that cite no listed fact, or only say something is missing, are left out of the
+letter (and reported back to the model): only code writes uncited lines.
 
 Inputs: the extractor's facts and coverage (`schemas/extraction_result.schema.json`), the policy
 engine's result (`agent/criteria` `evaluate()`), the policy JSON, and the note texts the facts'
