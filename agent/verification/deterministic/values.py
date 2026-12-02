@@ -31,12 +31,17 @@ WORD_NUMBERS = {w: n for n, w in enumerate(
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
      "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
      "nineteen", "twenty"])}
+WORD_NUMBERS |= {w: 10 * n for n, w in enumerate(
+    ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], 2)}
+_TENS = r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+_ONES = r"one|two|three|four|five|six|seven|eight|nine"
 # a number word counts only as a count or amount ("five visits", "two weeks"), never in ordinary
 # prose ("one of her symptoms")
-_UNIT = (r"(?:visits?|sessions?|weeks?|wks?|days?|months?|mos?|years?|yrs?|times|tablets?|"
+_UNIT = (r"(?:mg|mcg|milligrams?|visits?|sessions?|weeks?|wks?|days?|months?|mos?|years?|"
+         r"yrs?|times|tablets?|"
          r"doses?|blocks?|minutes?|mins?|hours?|hrs?|levels?|trials?|courses?|episodes?)\b")
-_WORD_NUMBER = re.compile(r"\b(" + "|".join(WORD_NUMBERS) + r")\s+(?:\w+\s+)?" + _UNIT,
-                          re.IGNORECASE)
+_WORD_NUMBER = re.compile(r"\b(?:(" + _TENS + r")[- ](" + _ONES + r")|("
+                          + "|".join(WORD_NUMBERS) + r"))\s+(?:\w+\s+)?" + _UNIT, re.IGNORECASE)
 # dosing frequency: "TID" in a note and "three times daily" in a letter are the same number;
 # "once" / "twice" only as a frequency ("twice daily"), not "once again"
 FREQUENCIES = {"qd": 1, "once": 1, "bid": 2, "twice": 2, "tid": 3, "thrice": 3, "qid": 4}
@@ -74,6 +79,14 @@ DRUGS = {
     "venlafaxine": "venlafaxine",
 }
 _DRUG = re.compile(r"\b(" + "|".join(sorted(DRUGS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
+# a drug the list lacks is still a drug when its name ends in a pharmacological naming stem
+# ("rituximab", "tofacitinib", "sirolimus", "azathioprine", "lisinopril", "omeprazole")
+_DRUG_STEM = re.compile(
+    r"\b[a-z]{2,}(?:mab|tinib|limus|sporine|phenolate|thioprine|flunomide|[ae]rcept|acept|profen|"
+    r"oxicam|codone|morphone|azepam|azolam|triptyline|oxetine|gabalin|pentin|prazole|sartan|"
+    r"[a-z]{2}pril|olol|dipine|tidine|floxacin|mycin|cillin|cycline|statin|azole|olone|isone|"
+    r"asone|adrine|edrine|caine|barbital|setron|lukast|gliptin|glitazone|formin|vudine|navir)\b",
+    re.IGNORECASE)
 
 
 def _year(y: str) -> int:
@@ -128,7 +141,7 @@ def month_days(text: str) -> set[tuple[int, int]]:
 
 
 def _without_dates_and_codes(text: str) -> str:
-    for rx in (_TAG, _ISO, _US, _NAMED, _CRITERION, _ICD, _CPT):
+    for rx in (_TAG, _ISO, _US, _NAMED, _CRITERION, _ICD, _CPT, _LEVEL):
         text = rx.sub(" ", text)
     return _MONTH_DAY.sub(lambda m: " " if _is_month_day(m) else m[0], text)
 
@@ -139,14 +152,32 @@ def numbers(text: str) -> set[float]:
     out = {float(m[1]) for m in _SCALE.finditer(text)}
     text = _SCALE.sub(" ", text)
     out |= {float(m[0]) for m in _NUMBER.finditer(text)}
-    out |= {float(WORD_NUMBERS[m[1].lower()]) for m in _WORD_NUMBER.finditer(text)}
+    for m in _WORD_NUMBER.finditer(text):
+        out.add(float(WORD_NUMBERS[m[1].lower()] + WORD_NUMBERS[m[2].lower()] if m[1]
+                      else WORD_NUMBERS[m[3].lower()]))
     out |= {float(FREQUENCIES[(m[1] or m[2]).lower()]) for m in _FREQUENCY.finditer(text)}
     return out
 
 
 def drugs(text: str) -> set[str]:
     """Generic names of the drugs named in `text`."""
-    return {DRUGS[m[1].lower()] for m in _DRUG.finditer(text)}
+    named = {DRUGS[m[1].lower()] for m in _DRUG.finditer(text)}
+    return named | {m[0].lower() for m in _DRUG_STEM.finditer(text)
+                    if m[0].lower() not in DRUGS}
+
+
+# spine levels ("L4", "L4-L5", "L4-5", "L5-S1", "T12-L1"); not MRI sequences ("T1", "T2")
+_LEVEL = re.compile(r"\b(T1[0-2]|L[1-5]|S[1-5])(?:\s*-\s*(T1[0-2]|L[1-5]|S[1-5]|[1-5])\b)?\b")
+
+
+def levels(text: str) -> set[str]:
+    """Spine levels named in `text`, one per vertebra: "L4-5" -> {"L4", "L5"}."""
+    out = set()
+    for m in _LEVEL.finditer(text):
+        out.add(m[1])
+        if m[2]:
+            out.add(m[2] if not m[2].isdigit() else m[1][0] + m[2])
+    return out
 
 
 # Findings that decide a criterion. A sentence that names one must cite a quote that names it too
@@ -162,14 +193,52 @@ KEY_TERMS = {
                r"cancer|malignan|metasta|carcinoma|tumou?r|neoplasm|lesion|\bmass(?:es)?\b"),
     "fever": (r"fever|febrile",
               r"fever|febrile|\btemp(?:erature)?\b|\b3[89]\.\d|\b10[0-4](?:\.\d)?\b"),
-    "infection": (r"infect\w*|abscess|osteomyelitis|discitis",
-                  r"infect|abscess|osteomyel|discitis|\bUTI\b|urinary tract"),
+    "infection": ((r"infect\w*|abscess|osteomyelitis|discitis|cellulitis|pneumonia|endocarditis|"
+                  r"bacteremia|sepsis|pyelonephritis"),
+                  (r"infect|abscess|osteomyel|discitis|\bUTI\b|urinary tract|cellulitis|pneumonia|"
+                  r"endocarditis|bacteremia|sepsis|pyelonephritis")),
     "IV drug use": (r"(?:\bIV|intravenous|injection)\s+drug|heroin|\bIVDU\b",
                     (r"\bIV\b|intravenous|heroin|\bIVDU\b|inject\w*\s+(?:drug|heroin)|"
                      r"\bdrug\s+(?:use|abuse)")),
     "incontinence/retention": (r"incontinen\w*|retention",
                                r"incontinen|retention|bladder|bowel|\bvoid"),
     "saddle anesthesia": (r"saddle", r"saddle|perineal|perianal"),
+    "spasticity": (r"spastic\w*", r"spastic|tone|hypertoni"),
+    "sensory loss": ((r"numb\w*|sensory\s+(?:loss|deficit)|"
+                      r"(?:decreased|diminished|reduced|absent)\s+sensation|loss\s+of\s+sensation|"
+                      r"hyp(?:o)?esthesi\w*|paresthesi\w*"),
+                     (r"numb|sensory|sensation|hypoesth|hypesth|paresthes|tingl|light touch|"
+                      r"pinprick")),
+    "reflexes": (r"reflex\w*|areflexi\w*", r"reflex|\bDTRs?\b|achilles|patellar|\d\s*\+"),
+    # a quote about walking distance is not a gait finding ("legs ache when she walks")
+    "gait": (r"ataxi\w*|steppage|foot\s*drop|(?:wide|broad)[- ]based|\bgait\b",
+             r"ataxi|steppage|foot ?drop|wide|broad|gait|limp|antalgic|unsteady|shuffl"),
+    "Romberg": (r"romberg", r"romberg"),
+    "weight loss": (r"weight\s+loss|lost\s+(?:\S+\s+){0,3}?weight|losing\s+weight",
+                    r"weight|\blbs?\b|\bkg\b|pounds"),
+    "imaging lesion": (r"bone\s+scan|scintigra\w*|\blytic\b|\bblastic\b|lesion",
+                       (r"bone scan|scintigra|uptake|lytic|blastic|lesion|metasta|suspicious|"
+                       r"\bmass(?:es)?\b")),
+    "chemotherapy": (r"chemo\w*", r"chemo"),
+    "trauma": ((r"\bfell\b|\bfall\s+(?:from|onto|on|off|down)\b|\bMV[AC]\b|motor\s+vehicle|"
+               r"collision|accident|assault\w*|trauma\w*"),
+               (r"\bfell\b|\bfall|\bMV[AC]\b|motor vehicle|collision|accident|assault|trauma|"
+               r"injur|struck")),
+    "ESR": (r"\bESR\b|sed(?:imentation)?\s+rate", r"\bESR\b|sed(?:imentation)? rate"),
+    "spinal procedure": ((r"injection|epidural|facet\s+(?:block|joint\s+injection)|nerve\s+block|"
+                         r"ablation|lumbar\s+puncture|spinal\s+tap|discogram"),
+                         (r"inject|epidural|facet|block|ablat|lumbar puncture|spinal tap|"
+                         r"discogram|\bESI\b|\bLP\b")),
+    "post-op complication": ((r"complication\w*|\bwound\b|dehiscen\w*|seroma|hematoma|"
+                             r"pseudarthros\w*|non-?union"),
+                             (r"complicat|wound|dehisc|drainage|seroma|hematoma|pseudarthros|"
+                             r"union|infect")),
+    "claudication": (r"claudicat\w*",
+                     r"claudicat|walk|block|distance|lean|shopping cart|stand"),
+    "worse with standing/extension": (
+        (r"(?:worse|aggravat\w*|exacerbat\w*|increase\w*)\s+(?:with|by|on)\s+(?:prolonged\s+)?"
+        r"(?:standing|extension)"),
+        r"stand|extension|extend"),
     "cauda equina": (r"cauda\s+equina", r"cauda equina|\bCES\b"),
     "weakness": (r"weakness|paresis", r"weak|paresis|/\s*5\b|strength"),
     "pathologic reflexes": (r"babinski|clonus|hyperreflexi\w*",

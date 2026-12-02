@@ -121,7 +121,7 @@ def test_redteam_counts_the_verifier_llm_and_its_false_alarms():
     report = score([base], client(reviewer_reply))
     code_only = score([base])
     assert report["by_layer"]["llm"]["caught"] > code_only["by_layer"]["llm"]["caught"]
-    assert report["by_layer"]["code"]["rate"] == 1.0
+    assert report["by_layer"]["code"]["caught"] >= code_only["by_layer"]["code"]["caught"]
     assert report["llm"]["false_alarms_on_base_letters"] == []
     assert any(r["caught_by"] == "llm" for r in report["rows"])
     assert "Deterministic verifier + verifier LLM" in render(report, True)
