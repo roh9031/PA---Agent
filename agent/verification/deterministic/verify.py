@@ -130,11 +130,18 @@ class Result:
 
 # --- inputs ----------------------------------------------------------------------------------------
 
-def _documents(documents) -> dict[str, str]:
+def _documents(documents) -> tuple[dict[str, str], set[str]]:
+    """(note texts by doc_id, doc_ids given without text). The texts come from the EHR; the
+    extractor's `documents` index carries only text_sha256, so passing it here gives no text (the
+    second set), which is reported as such rather than as an unknown document."""
     if isinstance(documents, dict):
-        return documents
-    return {d.get("doc_id"): d.get("text") for d in documents or []
-            if isinstance(d, dict) and d.get("doc_id")}
+        items = [{"doc_id": k, "text": v} for k, v in documents.items()]
+    elif isinstance(documents, list):
+        items = [d for d in documents if isinstance(d, dict) and d.get("doc_id")]
+    else:
+        items = []
+    texts = {d["doc_id"]: d["text"] for d in items if isinstance(d.get("text"), str)}
+    return texts, {d["doc_id"] for d in items} - set(texts)
 
 
 def is_resource_fact(fact: dict) -> bool:
@@ -305,7 +312,7 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
 
 
 def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, str],
-                 out: Result, hashes: dict[str, str]) -> None:
+                 out: Result, hashes: dict[str, str], textless: frozenset = frozenset()) -> None:
     for fid in sorted(cited_ids, key=lambda x: int(x[1:])):
         f = facts.get(fid)
         if f is None:
@@ -321,7 +328,12 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
             continue
         doc = docs.get(src.get("doc_id"))
         expected = hashes.get(src.get("doc_id"))
-        if doc is None:
+        if doc is None and src.get("doc_id") in textless:
+            out.problems.append(Problem("spans", f"[{fid}]: no text was given for "
+                                                 f"{src.get('doc_id')} (the extractor's index has "
+                                                 "only text_sha256; pass the note texts from the "
+                                                 "EHR as documents)"))
+        elif doc is None:
             out.problems.append(Problem("spans", f"[{fid}] cites {src.get('doc_id')}, which is not "
                                                  "among the documents"))
         elif expected and hashlib.sha256(doc.encode("utf-8")).hexdigest() != expected:
@@ -471,7 +483,7 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
     if not isinstance(facts, list):
         facts = []
     by_id, malformed = _usable_facts(facts, out)
-    docs = {k: v for k, v in _documents(documents).items() if isinstance(v, str)}
+    docs, textless = _documents(documents)
     hashes = {d.get("doc_id"): d.get("text_sha256") for d in
               (document_index if isinstance(document_index, list) else []) if isinstance(d, dict)}
     sentences = split_sentences(letter)
@@ -480,7 +492,7 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
         return out
     for s in sentences:
         _check_sentence(s, by_id, out, malformed, code_lines)
-    _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out, hashes)
+    _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out, hashes, textless)
     if criteria is not None:
         gate_failed = ((decision == "DENIED" and denial_reason not in (None, "criteria_not_met"))
                        or any(v != "MET" for v in (gates or {}).values()))
