@@ -463,6 +463,68 @@ def test_real_extractor_fingerprints_match_the_committed_notes():
     assert checked >= 3
 
 
+# --- PR #30 review: variations of each point, so close relatives cannot slip through ----------------
+
+@pytest.mark.parametrize("sentence", [
+    "The patient reports saddle anesthesia which is not documented on exam.",
+    "There is cauda equina syndrome, which is not documented on imaging.",
+    "Saddle anesthesia is present but not documented on exam.",
+    "Fever is positive though not documented in vitals.",
+    "Cauda equina syndrome was diagnosed; imaging is not documented.",
+])
+def test_variant_claims_worded_as_absences(sentence):
+    only(run(LETTER + sentence + "\n"), "cited")
+
+
+@pytest.mark.parametrize("sentence", [
+    "No fracture is documented.", "A PT discharge summary is not documented.",
+    "Criterion 1 cannot be confirmed: a PT discharge summary is not documented.",
+    ("The policy's requirement on the ordering clinician's credential cannot be confirmed: it is "
+     "not documented."),
+])
+def test_variant_real_absences_still_pass(sentence):
+    assert run(LETTER + sentence + "\n").passed
+
+
+@pytest.mark.parametrize("phrase", [
+    "Zebrafenac 15 mg", "Zebrafenac 15mg", "Zebrafenac (15 mg)", "Zebrafenac, 15 mg,",
+    "Zebrafenac at 15 mg", "Morphine 15 mg", "Hydromorphone"])
+def test_variant_drugs_outside_the_quote(phrase):
+    only(run(LETTER.replace("Meloxicam 15 mg was started [F2]", f"{phrase} was started [F2]")),
+         "drugs")
+
+
+@pytest.mark.parametrize("sentence", [
+    "The patient also meets C1 [F3].", "C1 is met [F3].", "C1 met [F3].", "C1: met [F3].",
+    "Criteria C1 and C2 are met [F3].", "Criterion C1 is satisfied [F3].",
+    "This satisfies C1 [F3]."])
+def test_variant_bare_criterion_codes(sentence):
+    only(run(LETTER + sentence + "\n"), "criteria")
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"letter": None}, {"facts": None}, {"facts": "junk"},
+    {"criteria": {"C9": "MET"}, "decision": "APPROVED"}, {"criteria": ["C9"]},
+    {"gates": ["G2"], "criteria": CRITERIA, "decision": "APPROVED"},
+    {"document_index": ["x", {"doc_id": 3}]}, {"document_index": "junk"},
+    {"documents": None}])
+def test_variant_bad_input_is_reported_not_raised(kwargs):
+    args = {"letter": LETTER, "facts": FACTS, "documents": DOCS, **kwargs}
+    letter, facts, docs = args.pop("letter"), args.pop("facts"), args.pop("documents")
+    verify_letter(letter, facts, docs, **args)  # must not raise
+
+
+def test_variant_gates():
+    short = "Request: MRI lumbar spine without contrast (CPT 72148).\nPain is 7/10 [F4].\n"
+    for gates, decision in (({"G2": "INSUFFICIENT_EVIDENCE"}, "NEEDS_INFO"),
+                            ({"G2": "NOT_MET"}, "DENIED"), ({"G2": None}, "NEEDS_INFO")):
+        assert verify_letter(short, FACTS, DOCS, criteria=CRITERIA, decision=decision,
+                             gates=gates).passed, gates
+    r = verify_letter(short, FACTS, DOCS, criteria=CRITERIA, decision="NEEDS_INFO",
+                      gates={"G1": "MET"})
+    assert {p.check for p in r.problems} == {"criteria"}
+
+
 def test_number_words_count_only_as_counts():
     assert values.numbers("One of her symptoms is pain once again") == set()
     assert values.numbers("five visits, two weeks, twice daily, gabapentin TID") == {5, 2, 3}
