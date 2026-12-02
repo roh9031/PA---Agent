@@ -175,3 +175,20 @@ def test_the_reviewer_skips_malformed_facts():
     facts = [*FACTS, {"type": "x"}, {"fact_id": "F98", "quote": None}]
     r = review_letter(client(all_supported), LETTER, facts)
     assert r.passed is True
+
+
+def test_the_recorded_llm_run_matches_the_current_mutants_and_the_readme():
+    # the LLM run cannot be redone in a test; its committed report must still describe exactly the
+    # mutants the current code plants, and the README must quote it
+    root = Path(__file__).resolve().parents[1]
+    recorded = json.loads((root / "eval" / "redteam" / "results" / "llm-nemotron-2026-12-02.json")
+                          .read_text(encoding="utf-8"))
+    cases = [json.loads(p.read_text(encoding="utf-8"))
+             for p in sorted((root / "eval" / "redteam" / "cases").glob("*.json"))]
+    now = score(cases)
+    assert ([(r["case"], r["error_type"], r["change"]) for r in recorded["rows"]]
+            == [(r["case"], r["error_type"], r["change"]) for r in now["rows"]])
+    o = recorded["overall"]
+    readme = (root / "eval" / "redteam" / "README.md").read_text(encoding="utf-8")
+    assert f"{o['caught']}/{o['total']} caught" in readme
+    assert recorded["llm"]["false_alarms_on_base_letters"] == []

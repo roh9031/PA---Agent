@@ -33,8 +33,9 @@ measurement ran out of room, `stopped early: length`, and counted as unusable, n
 
 Tests: `tests/test_llm_verifier.py` (FakeProvider).
 
-_Status: v0.1, prompt `verifier-llm-1`. Measured with `eval/redteam --llm` (Nemotron, 3 base
-letters, 95 injected errors): both layers together caught 94/95 (99%); the verifier LLM caught
-15/16 of the errors code cannot see (every overstatement and meaning flip) with 0 false alarms on
-the correct letters. The one miss was an unusable reply (max_tokens), on a mutant that was not
-really an error (the same CT finding cited from the doctor's review note instead of the report)._
+_Status: v0.1, prompt `verifier-llm-1`. Measured with `eval/redteam --llm` (Nemotron, the 3
+committed base letters, 221 injected errors, 2026-12-02): both layers together caught 221/221;
+the 14 errors code let through (6 meaning flips and overstatements, 6 wrong citations whose
+values match, 1 date moved onto a note date, 1 fabricated finding) were all caught by the
+verifier LLM, with 0 false alarms on the correct letters. The deterministic number is locked by
+a test; this LLM run is recorded in `eval/redteam/results/` (see `eval/redteam/README.md`)._
