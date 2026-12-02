@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4002,
+  "description": "C3 approval: 5 weeks of axial and left radicular LBP in a man treated for prostate cancer 3 years ago (injected history, in remission); his PCP documents concern for bony metastasis and orders the MRI. Tests that axial_and_radicular counts as localized pain. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 35,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 33,
+        "score": 5
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "has trouble getting up from a chair"
+    ],
+    "activity_modification": [
+      "stopped playing golf"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 33
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 33,
+      "end_days_before_request": 7,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "cancer_history",
+      "days_before_request": 33,
+      "detail": "prostate",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 6,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "prostate_cancer",
+        "onset_days_before_request": 1150,
+        "resolved_days_before_request": 950
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

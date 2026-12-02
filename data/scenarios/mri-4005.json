@@ -1,0 +1,105 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4005,
+  "description": "C3 approval: 3 weeks of axial LBP with no cancer history; a lumbar X-ray 12 days ago shows an ill-defined lytic L4 lesion suspicious for neoplasm, and the orthopedist documents concern for malignancy. The suspicious lesion is the only C3 support. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 22,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "needs help putting on socks and shoes"
+    ],
+    "activity_modification": [
+      "took a week off work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 18,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "positive_bone_scan_or_suspicious_lesion",
+      "days_before_request": 12,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 3,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 12,
+        "impression": "Ill-defined lytic lesion in the L4 vertebral body with cortical thinning, suspicious for neoplasm. No fracture. Further evaluation with MRI recommended.",
+        "shows": [
+          "positive_bone_scan_or_suspicious_lesion"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
