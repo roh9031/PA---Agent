@@ -137,8 +137,11 @@ def test_ready_needs_the_reviewer_to_pass_when_it_ran():
     assert d.verification.passed and d.review.passed is False and not d.ready
     writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
     unusable = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS,
-                            reviewer=client([LLMError("down")]), max_attempts=1)
-    assert unusable.review.passed is None and not unusable.ready
+                            reviewer=client([LLMError("down"), LLMError("down")]),
+                            max_attempts=1)
+    # no usable verdict after the retry: an objection, never `passed: null` in the packet
+    assert unusable.review.passed is False and not unusable.ready
+    assert unusable.review.to_packet()["passed"] is False
     writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
     ok = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client(all_supported))
     assert ok.ready
@@ -192,3 +195,68 @@ def test_the_recorded_llm_run_matches_the_current_mutants_and_the_readme():
     readme = (root / "eval" / "redteam" / "README.md").read_text(encoding="utf-8")
     assert f"{o['caught']}/{o['total']} caught" in readme
     assert recorded["llm"]["false_alarms_on_base_letters"] == []
+
+
+# --- PR review: the lines code wrote, unusable reviews, de-identification -------------------------
+
+def test_the_drafter_tells_the_reviewer_which_lines_code_wrote():
+    # a model sentence that mentions a criterion is still reviewed; the request line and the
+    # code-written conclusion are not, whatever their wording
+    reply = json.loads(json.dumps(GOOD))
+    reply["sentences"][2]["text"] = ("On exam, pain is worse with standing and lumbar extension, "
+                                     "as criterion 9 describes.")
+    reviewer = client(all_supported)
+    writer = LLMClient("drafter", FakeProvider([reply]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=reviewer, max_attempts=1)
+    sent = reviewer.provider.prompts[0][1]
+    assert "as criterion 9 describes" in sent
+    assert "Request:" not in sent and "These findings meet criterion" not in sent
+    assert d.ready
+
+
+def test_without_code_lines_the_reviewer_guesses_and_with_them_it_reviews_untagged_lines():
+    letter = "Request: MRI.\nPain is 7/10 [F4].\nThe patient is a runner.\n"
+    assert [s.line for _, s in reviewable(letter)] == [2]
+    got = [s.line for _, s in reviewable(letter, code_lines={1})]
+    assert got == [2, 3]
+    assert "(cites no quote)" in prompt(reviewable(letter, code_lines={1}), {})
+
+
+def test_an_unusable_review_is_asked_again():
+    r = review_letter(client([LLMError("HTTP 500"), all_supported]), LETTER, FACTS)
+    assert r.passed is True and "asked 2 times" in " ".join(r.notes)
+    partial = {"sentences": [{"n": 1, "supported": True, "issue": ""}]}
+    assert review_letter(client([partial, all_supported]), LETTER, FACTS).passed is True
+    assert review_letter(client([partial, partial]), LETTER, FACTS).passed is None
+
+
+def test_a_review_that_stays_unusable_makes_the_drafter_try_again():
+    reviewer = client([LLMError("a"), LLMError("b"), all_supported])
+    writer = LLMClient("drafter", FakeProvider([GOOD, GOOD]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=reviewer, max_attempts=2)
+    assert d.attempts == 2 and d.review.passed is True and d.ready
+    assert d.history[0]["review_problems"][0]["issue"] == "the verifier LLM gave no usable verdict"
+
+
+def test_with_deid_no_identifier_reaches_either_model():
+    from agent.deid.gateway import Deidentifier, Identifiers
+
+    # "stenosis" stands in for an identifier that appears in a cited quote
+    deid = Deidentifier(Identifiers(names={"stenosis"}))
+
+    def writer_reply(system, p, schema):  # writes back the placeholder it was shown
+        assert "stenosis" not in p.lower() and "[PATIENT_NAME_" in p
+        reply = json.loads(json.dumps(GOOD))
+        reply["sentences"][0]["text"] = reply["sentences"][0]["text"].replace(
+            "stenosis", p[p.index("[PATIENT_NAME_"):p.index("]", p.index("[PATIENT_NAME_")) + 1])
+        return reply
+
+    def reviewer_reply(system, p, schema):
+        assert "stenosis" not in p.lower()
+        return all_supported(system, p, schema)
+
+    writer = LLMClient("drafter", FakeProvider([writer_reply]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client([reviewer_reply]),
+                     max_attempts=1, deid=deid)
+    assert "central canal stenosis" in d.letter and "[PATIENT_NAME_" not in d.letter
+    assert d.ready

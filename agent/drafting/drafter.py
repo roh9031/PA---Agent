@@ -22,6 +22,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
+from agent.deid.gateway import Deidentifier, with_deid
 from agent.drafting.plan import CPT_NAMES, Plan, Point, make_plan, trusted_date
 from agent.llm.client import LLMClient, LLMError
 from agent.verification.deterministic.letter import split_sentences
@@ -272,11 +273,18 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
 def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dict, documents,
                  coverage: list[dict] | None = None, max_attempts: int = 3,
                  reviewer: LLMClient | None = None,
-                 document_index: list[dict] | None = None) -> Draft:
+                 document_index: list[dict] | None = None,
+                 deid: Deidentifier | None = None) -> Draft:
     """`documents`: the note texts (from the EHR); `document_index`: the extractor's `documents`,
     whose text_sha256 the verifier checks the texts against. `reviewer`: the verifier LLM's client
     (a different model family): a draft that passes the deterministic verifier is also reviewed,
-    and its objections are sent back too."""
+    and its objections are sent back too; a review with no usable verdict (after its retry) is
+    an objection: the letter is not ready and another draft is tried. `deid`: the patient's
+    de-identification gateway; when given, every call of both clients goes through it (prompts
+    carry chart quotes)."""
+    if deid is not None:
+        client = with_deid(client, deid)
+        reviewer = with_deid(reviewer, deid) if reviewer is not None else None
     # the plan uses only facts the verifier can check; a malformed fact still goes to the
     # verifier below, which reports it, so the draft is not ready
     plan = make_plan(engine, policy, list(_usable_facts(facts, Result())[0].values()))
@@ -284,12 +292,15 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
     allowed = plan.allowed_fact_ids()
     incomplete = frozenset(c.get("kind") for c in coverage or [] if c.get("status") == "incomplete")
 
+    def code_lines(letter: str, n_sentences: int) -> set[int]:
+        """The request line and the conclusions: every line but the model's sentences."""
+        return {1, *range(2 + n_sentences, len(letter.splitlines()) + 1)}
+
     def verify(letter: str, n_sentences: int):
-        total = len(letter.splitlines())
-        code_lines = {1, *range(2 + n_sentences, total + 1)}  # request line and conclusions
         return verify_letter(letter, facts, documents, criteria=criteria, decision=plan.decision,
                              coverage=coverage, denial_reason=plan.denial_reason,
-                             gates=engine.get("gates"), code_lines=code_lines,
+                             gates=engine.get("gates"),
+                             code_lines=code_lines(letter, n_sentences),
                              document_index=document_index)
 
     best: Draft | None = None
@@ -312,8 +323,14 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         review = None
         # dropped reply items (shape problems) do not exempt the letter that was assembled
         if reviewer is not None and result.passed:
-            review = review_letter(reviewer, letter, facts)
+            review = review_letter(reviewer, letter, facts,
+                                   code_lines=code_lines(letter, len(sentences)))
+            if review.passed is None:  # no usable verdict even after a retry: an objection
+                review.passed = False
+                review.problems.append({"line": None, "sentence": "",
+                                        "issue": "the verifier LLM gave no usable verdict"})
         objections = review.problems if review else []
+        unusable = any(o["line"] is None for o in objections)
         history.append({"attempt": attempt, "problems": [p.as_dict() for p in result.problems],
                         "reply_problems": shape, "review_problems": objections})
         # rank: passing the deterministic verifier first, then the reviewer's objections (only
@@ -325,8 +342,8 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
             break
         feedback = shape + [f"sentence {p.line - 1}: {p.message}" for p in fixable]
         feedback += [f"sentence {o['line'] - 1}: a second reviewer says: {o['issue']}"
-                     for o in objections if 2 <= o["line"] < first_code_line]
-        if not feedback:
+                     for o in objections if o["line"] and 2 <= o["line"] < first_code_line]
+        if not feedback and not unusable:
             break  # only code-written lines fail: a redraft cannot fix them
     if best is None:  # every call failed
         letter = assemble(plan, [], incomplete)

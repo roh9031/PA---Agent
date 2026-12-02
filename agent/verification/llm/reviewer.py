@@ -1,8 +1,9 @@
 """Verifier LLM: a second model, from a different family than the drafter, reads each narrative
 sentence next to the exact quotes it cites and flags what code cannot see: a change of meaning.
 
-    review = review_letter(LLMClient.for_step("verifier", temperature=0), letter, facts)
-    review.passed       # True / False, or None if the reply was unusable
+    review = review_letter(LLMClient.for_step("verifier", temperature=0), letter, facts,
+                           code_lines={1, 6, 7})   # the lines the drafter wrote in code
+    review.passed       # True / False, or None if no usable reply came back (after a retry)
     review.problems     # [{"line", "sentence", "issue"}]: feedback for a redraft
     review.to_packet()  # review_packet.schema.json `verification.llm`
 
@@ -57,7 +58,9 @@ SCHEMA = {
 }
 PROMPT_SHA256 = hashlib.sha256((SYSTEM + str(SCHEMA)).encode()).hexdigest()
 
-# lines the drafter writes in code: not reviewed here (the deterministic verifier checks them)
+# Only for a caller that cannot say which lines code wrote (eval/redteam's frozen letters): a
+# guess from the wording. The drafter always passes `code_lines`, so a model sentence that happens
+# to mention a criterion, or has no tag, is still reviewed.
 _CODE_LINE = re.compile(r"^(?:request:|recommendation:)|\bcriterion\s+\d", re.IGNORECASE)
 
 
@@ -70,7 +73,8 @@ class Review:
 
     def to_packet(self) -> dict:
         """review_packet.schema.json `verification.llm`."""
-        notes = [f"line {p['line']}: {p['issue']}" for p in self.problems] + self.notes
+        notes = [f"line {p['line']}: {p['issue']}" if p.get("line") else p["issue"]
+                 for p in self.problems] + self.notes
         return {"passed": self.passed, "model": self.model, "notes": notes}
 
 
@@ -89,11 +93,15 @@ def _date(fact: dict) -> str:
     return f"in a note written {v['date_of_note']}" if v.get("date_of_note") else "undated note"
 
 
-def reviewable(letter: str) -> list[tuple[int, object]]:
-    """(n, sentence) for the narrative sentences: tagged, not a code-written line."""
+def reviewable(letter: str, code_lines: set[int] | None = None) -> list[tuple[int, object]]:
+    """(n, sentence) for the sentences a model wrote: every sentence not on a line in
+    `code_lines` (tagged or not). Without `code_lines`, a guess: tagged sentences that do not look
+    code-written."""
     out = []
     for s in split_sentences(letter):
-        if s.tags and not _CODE_LINE.search(s.plain):
+        model_written = (s.line not in code_lines if code_lines is not None
+                         else s.tags and not _CODE_LINE.search(s.plain))
+        if model_written:
             out.append((len(out) + 1, s))
     return out
 
@@ -102,6 +110,8 @@ def prompt(sentences: list[tuple[int, object]], facts: dict[str, dict]) -> str:
     parts = []
     for n, s in sentences:
         lines = [f"Sentence {n}: {s.plain}"]
+        if not s.tags:
+            lines.append("  (cites no quote)")
         for fid in dict.fromkeys(s.tags):
             f = facts.get(fid)
             if f:
@@ -111,11 +121,26 @@ def prompt(sentences: list[tuple[int, object]], facts: dict[str, dict]) -> str:
             '"issue": ""}, ...]}, one entry per sentence.')
 
 
-def review_letter(client: LLMClient, letter: str, facts: list[dict]) -> Review:
+def review_letter(client: LLMClient, letter: str, facts: list[dict],
+                  code_lines: set[int] | None = None, tries: int = 2) -> Review:
+    """`code_lines`: the letter's lines the drafter wrote in code (not reviewed). An unusable
+    reply (an error, or a sentence with no verdict) is asked again, up to `tries` calls; only then
+    is `passed` None."""
     by_id, _ = _usable_facts(facts, Result())  # malformed facts: the code verifier reports them
-    sentences = reviewable(letter)
+    sentences = reviewable(letter, code_lines)
     if not sentences:
         return Review(client.model, True, notes=["no narrative sentences to review"])
+    review = Review(client.model, None)
+    for attempt in range(1, tries + 1):
+        review = _review_once(client, sentences, by_id)
+        if review.passed is not None:
+            break
+    if attempt > 1:
+        review.notes.append(f"verifier LLM asked {attempt} times")
+    return review
+
+
+def _review_once(client: LLMClient, sentences, by_id: dict[str, dict]) -> Review:
     try:
         data = client.generate_json(SYSTEM, prompt(sentences, by_id), SCHEMA).data
     except LLMError as e:

@@ -7,9 +7,9 @@ meaning. Output is `verification.llm` in `schemas/review_packet.schema.json`.
 ```python
 from agent.verification.llm.reviewer import review_letter
 
-review = review_letter(LLMClient.for_step("verifier", temperature=0, max_tokens=8000),
-                       letter_text, facts)
-review.passed        # True / False; None if the reply was unusable (never counted as a pass)
+review = review_letter(LLMClient.for_step("verifier", temperature=0, max_tokens=16000),
+                       letter_text, facts, code_lines={1, 6, 7})
+review.passed        # True / False; None if no usable reply came back after a retry
 review.problems      # [{"line", "sentence", "issue"}]
 review.to_packet()   # {"passed", "model", "notes"}
 ```
@@ -17,11 +17,23 @@ review.to_packet()   # {"passed", "model", "notes"}
 It flags a sentence that is stronger or weaker than its quotes, reverses their meaning, moves an
 event to another time (a note's date is when it was written, not when everything in it happened),
 moves a condition to another person, states a plan as done, or adds something no quote contains.
-It does not judge style or medical correctness. Code-written lines (request, criterion and
-recommendation lines) are left to the deterministic verifier.
+It does not judge style or medical correctness.
+
+**Which lines it reads.** `code_lines` names the lines code wrote (the request line and the
+conclusions); every other line is reviewed, tagged or not (an untagged one is shown as citing no
+quote). The drafter always passes them. Without them (eval/redteam's frozen letters) it guesses
+from the wording: tagged lines that do not start with "Request:" / "Recommendation:" or name a
+criterion.
+
+**An unusable reply** (an error, or a sentence left without a verdict) is asked again once; only
+then is `passed` None. In the drafter that counts as an objection: the draft is not ready, another
+draft is tried, and the packet shows `passed: false` with "the verifier LLM gave no usable
+verdict", never `null`.
 
 In the drafter: `draft_letter(..., reviewer=LLMClient.for_step("verifier"))` reviews every draft
 that passes the deterministic verifier and sends objections back like the verifier's problems.
+With `deid=Deidentifier.from_chart(patient, coverage)` (agent/deid), every call of both models goes
+through the de-identification gateway, since both prompts carry chart quotes.
 In the injected-error report: `python -m eval.redteam.run CASES --llm` asks it about every mutant
 code missed and about each unchanged base letter (an objection there is a false alarm).
 
