@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3015,
+  "description": "Approved: C1 met with 6 PT visits and a discharge summary at a non-named PT clinic, accepted under the default facility configuration.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 105,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 98,
+        "score": 6
+      },
+      {
+        "days_before_request": 56,
+        "score": 6
+      },
+      {
+        "days_before_request": 13,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "can't stand long enough to cook a meal"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 98
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 13
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 98,
+      "end_days_before_request": 70,
+      "outcome": "partial"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 70,
+      "end_days_before_request": 14,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        90,
+        84,
+        77,
+        70,
+        63,
+        56
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief",
+      "facility": "other_pt_clinic"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  }
+}
