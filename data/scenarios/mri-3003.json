@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3003,
+  "description": "Needs info: C1 otherwise met (PCP and neurology evaluations, 6 PT visits with a discharge summary), but the response to both ibuprofen and gabapentin is never documented.",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 170,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 165,
+        "score": 4
+      },
+      {
+        "days_before_request": 119,
+        "score": 6
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "can't walk the dog around the block"
+    ],
+    "activity_modification": [
+      "stopped volunteering at the food pantry"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 165
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO TID",
+      "start_days_before_request": 165,
+      "end_days_before_request": 140,
+      "outcome": "undocumented"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 140,
+      "end_days_before_request": 30,
+      "outcome": "undocumented"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        150,
+        145,
+        140,
+        133,
+        126,
+        119
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward",
+      "missing_info"
+    ],
+    "notes_count": 6
+  }
+}

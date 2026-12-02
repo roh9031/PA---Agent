@@ -1,0 +1,101 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3006,
+  "description": "Needs info: two documentation gaps at once, no discharge summary for 4 PT visits and no documented response to naproxen or gabapentin; the rest of C1 is met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 150,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 140,
+        "score": 6
+      },
+      {
+        "days_before_request": 107,
+        "score": 6
+      },
+      {
+        "days_before_request": 11,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty climbing the stairs at home"
+    ],
+    "activity_modification": [
+      "stopped golfing",
+      "sleeps in a recliner"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 140
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 11
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 140,
+      "end_days_before_request": 110,
+      "outcome": "undocumented"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 110,
+      "end_days_before_request": 20,
+      "outcome": "undocumented"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        125,
+        121,
+        114,
+        107
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward",
+      "missing_info"
+    ],
+    "notes_count": 6
+  }
+}

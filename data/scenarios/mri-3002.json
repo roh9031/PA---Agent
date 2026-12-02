@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3002,
+  "description": "Needs info: C1 otherwise met (PCP and pain management evaluations, ibuprofen then meloxicam), but the 5-visit chiropractic course has no discharge summary.",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pain_management"
+  },
+  "episode": {
+    "onset_days_before_request": 140,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 130,
+        "score": 5
+      },
+      {
+        "days_before_request": 90,
+        "score": 6
+      },
+      {
+        "days_before_request": 12,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "unable to sit for more than 30 minutes"
+    ],
+    "activity_modification": [
+      "stopped playing pickup basketball",
+      "uses a standing desk at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 130
+    },
+    {
+      "specialty": "pain_management",
+      "days_before_request": 12
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 130,
+      "end_days_before_request": 100,
+      "outcome": "partial"
+    },
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 100,
+      "end_days_before_request": 15,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        118,
+        111,
+        104,
+        97,
+        90
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "missing_info"
+    ],
+    "notes_count": 6
+  }
+}
