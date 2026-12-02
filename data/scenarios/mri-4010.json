@@ -1,0 +1,145 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4010,
+  "description": "C4 approval: 2.5 weeks of axial LBP in a patient whose real Synthea record has HIV (allowed_confounders + history.from_base); the PCP documents HIV as an immunocompromised state and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-10-29",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 70
+    },
+    "age_at_request": 46,
+    "sex": "any",
+    "allowed_confounders": [
+      "hiv"
+    ],
+    "patient_file": "Kirby843_Nilsa143_Gorczany269_1b765806-4d02-5efa-7955-4382654e3996.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 17,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 15,
+        "score": 5
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "has trouble sleeping because of the pain"
+    ],
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 15
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 15,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "immunosuppression",
+      "days_before_request": 15,
+      "detail": "hiv_aids",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "from_base": "hiv"
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 17 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 10 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C4 red-flag criterion: immunosuppression -> MET",
+      "Decision: APPROVED; met C4"
+    ]
+  }
+}

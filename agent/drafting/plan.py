@@ -70,6 +70,7 @@ class Plan:
     missing: list[Point] = field(default_factory=list)          # IE leaves of IE criteria
     unmet: list[Point] = field(default_factory=list)            # NOT_MET leaves (criteria not met)
     failed_gate: Point | None = None
+    unconfirmed_gate: Point | None = None   # a gate the engine could not confirm (-> NEEDS_INFO)
 
     def points(self) -> list[Point]:
         """Every point whose facts the narrative may cite."""
@@ -169,6 +170,9 @@ def make_plan(engine: dict, policy: dict, facts: list[dict]) -> Plan:
             # the part that failed, not just the first one
             plan.failed_gate = next((p for p in pts if p.result == NOT_MET), pts[0] if pts else None)
             break
+        if engine.get("gates", {}).get(gate["id"]) == IE and plan.unconfirmed_gate is None:
+            pts = _points(gate["id"], gate["rule"], engine, by_id)
+            plan.unconfirmed_gate = next((p for p in pts if p.result == IE), pts[0] if pts else None)
     order_node = next((g for g in policy.get("gates", []) if any(
         leaf["evidence"] == "mri_order" for leaf in leaves(g["rule"]))), None)
     if order_node:
@@ -184,6 +188,9 @@ def make_plan(engine: dict, policy: dict, facts: list[dict]) -> Plan:
         pts = _points(c["id"], c["rule"], engine, by_id)
         if plan.decision == "APPROVED" and result == MET:
             plan.argued[c["id"]] = [p for p in pts if p.result == MET and p.facts]
+        elif plan.decision == "NEEDS_INFO" and plan.unconfirmed_gate and result == MET:
+            # the gate decides; the met criterion is still the clinical story to summarize
+            plan.documented[c["id"]] = [p for p in pts if p.result == MET and p.facts]
         elif plan.decision == "NEEDS_INFO" and result == IE:
             plan.documented[c["id"]] = [p for p in pts if p.result == MET and p.facts]
             plan.missing += [p for p in pts if p.result == IE]
