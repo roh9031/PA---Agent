@@ -1,0 +1,145 @@
+{
+  "case_id": "mri-4011",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-4011:note-1",
+    "docref": "urn:uuid:f780a050-b121-506f-bc8f-99895827e1c4",
+    "date": "2026-06-21",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 58,
+    "sex": "female",
+    "birth_date": "1967-10-05",
+    "problems": [
+      "Anemia",
+      "Awaiting transplantation of kidney",
+      "Disorder of kidney due to diabetes mellitus",
+      "Essential hypertension",
+      "History of renal transplant",
+      "Limited social contact",
+      "Loss of teeth",
+      "Metabolic syndrome X",
+      "Microalbuminuria due to type 2 diabetes mellitus",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Proteinuria due to type 2 diabetes mellitus"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Only received primary school education",
+      "Social isolation",
+      "Transport problem"
+    ],
+    "medications": [
+      "24 HR tacrolimus 1 MG Extended Release Oral Tablet [Envarsus]",
+      "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]",
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/19/26, 2 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs to stop and rest halfway through vacuuming",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped swimming laps",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-21",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/21/26: immunosuppression, immunosuppressive medication",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-06-21",
+      "quote": "Pain 6/10",
+      "start": 67,
+      "end": 76
+    },
+    {
+      "fact": "finding:0",
+      "quote": "tacrolimus ER 1 mg (immunosuppressant, transplant)",
+      "start": 94,
+      "end": 144
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "39d3dab51cb3ea66c14bb4b07d9a6f007b3e632b9dfc87791a9513e5a319cabb",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:41:13+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

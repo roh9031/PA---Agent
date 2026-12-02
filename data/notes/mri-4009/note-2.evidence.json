@@ -1,0 +1,187 @@
+{
+  "case_id": "mri-4009",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4009:note-2",
+    "docref": "urn:uuid:369addb3-3f5f-5980-822b-d3c348855d8c",
+    "date": "2026-10-14",
+    "label": "Rheumatology consult note",
+    "kind": "provider",
+    "source": "rheumatology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Martin Ekwueme",
+      "credential": "MD",
+      "specialty": "Rheumatology"
+    },
+    "encounter": {
+      "service": "Rheumatology",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 48,
+    "sex": "female",
+    "birth_date": "1977-12-07",
+    "problems": [
+      "Prediabetes",
+      "Rheumatoid arthritis",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/03/26, 11 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness makes showering and dressing slow",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back to half days at work",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-10-05",
+      "text": "pain 6/10 on 10/05/26",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-10-05:pcp",
+      "text": "seen by PCP 10/05/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: started 10/05/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/05/26: suspected inflammatory process, rheumatoid arthritis",
+      "required": false
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 10/14/26: crp 22 mg/L (HIGH; ref 0-10)",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/03/26, 11 days ago",
+      "start": 154,
+      "end": 185
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, does not radiate to the legs",
+      "start": 187,
+      "end": 236
+    },
+    {
+      "fact": "adl:0",
+      "quote": "AM stiffness, showering and dressing take her much longer",
+      "start": 246,
+      "end": 303
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "cut back to half days at work",
+      "start": 309,
+      "end": 338
+    },
+    {
+      "fact": "evaluation:2026-10-05:pcp",
+      "quote": "Seen by PCP 10/05/26",
+      "start": 340,
+      "end": 360
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg BID, ongoing",
+      "start": 370,
+      "end": 398
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspected inflammatory process given her RA",
+      "start": 425,
+      "end": 468
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "CRP 22 mg/L today (HIGH, ref 0-10)",
+      "start": 817,
+      "end": 851
+    }
+  ],
+  "typos": [
+    {
+      "typo": "soonr",
+      "correct": "sooner"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "437af84e1e33cf07b8e5a17239ec34f143cdf55fc9ce0b4b34f61774ab0308a0",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:38:51+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

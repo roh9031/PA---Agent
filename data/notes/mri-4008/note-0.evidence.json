@@ -1,0 +1,184 @@
+{
+  "case_id": "mri-4008",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4008:note-0",
+    "docref": "urn:uuid:bf52c342-ca5d-5d47-a3b5-84f0b43ee0de",
+    "date": "2026-07-26",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "male",
+    "birth_date": "1965-05-16",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/24/26, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: struggles to carry groceries up the stairs",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: paused weekend hikes",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-07-26",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/26/26: weight loss, intentional, from a diet the pt chose (state the cause; not unexplained)",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Weight 07/26/26: -8% change from prior baseline weight",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x2 days, onset 07/24/26",
+      "start": 68,
+      "end": 95
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, no radiation into legs",
+      "start": 97,
+      "end": 140
+    },
+    {
+      "fact": "pain_score:2026-07-26",
+      "quote": "Pain 5/10 today",
+      "start": 142,
+      "end": 157
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Struggles to carry groceries up the stairs",
+      "start": 159,
+      "end": 201
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "paused his weekend hikes",
+      "start": 207,
+      "end": 231
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 400 mg PO q6h PRN",
+      "start": 836,
+      "end": 863
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Intentional diet-related wt loss",
+      "start": 799,
+      "end": 831
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Weight down 8% from his prior baseline",
+      "start": 248,
+      "end": 286
+    }
+  ],
+  "typos": [
+    {
+      "typo": "progres",
+      "correct": "progress"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b63de65f3b62cd6a5dc3f6afa34463191aa5caaa3b2e53e47278b6c5f23c61f7",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:37:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
