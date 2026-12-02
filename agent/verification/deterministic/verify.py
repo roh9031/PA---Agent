@@ -163,7 +163,9 @@ def _clauses(text: str) -> list[str]:
 _CLAIM_VERB = re.compile(r"\b(?:reports?|reported|has|have|had|shows?|showed|presents?|presented|"
                          r"complains?|complained|describes?|described|endorses?|endorsed|notes?|"
                          r"noted|underwent|completed|tried|started|takes?|took|experienced?|"
-                         r"developed|suffers?|suffered)\b", re.IGNORECASE)
+                         r"developed|suffers?|suffered|present|positive|diagnosed|"
+                         r"demonstrat\w*|reveal\w*|identified|there\s+(?:is|are|was|were))\b",
+                         re.IGNORECASE)
 
 
 def _absence_clause(clause: str) -> bool:
@@ -243,7 +245,8 @@ def _fmt(n: float) -> str:
 
 # a dose: the word before it names the drug ("hydromorphone 15 mg"), whether or not it is a known
 # drug name; that word must be in a cited quote
-_DOSE = re.compile(r"\b([A-Za-z][A-Za-z-]{3,})\s+\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|iu)\b")
+_DOSE = re.compile(r"\b([A-Za-z][A-Za-z-]{3,})(?:\s*\(\s*|\s*,\s*|\s+at\s+|\s+)"
+                   r"\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|units?|iu)\b")
 _NOT_A_DRUG = {"taking", "takes", "took", "dose", "doses", "total", "daily", "with", "from",
                "increased", "decreased", "reduced", "raised", "started", "stopped", "about",
                "approximately", "than", "each", "every", "plus", "only", "then", "also"}
@@ -336,8 +339,8 @@ def _criterion_words(text: str) -> str:
     text = re.sub(r"\b(meets?|met|satisf(?:y|ies|ied)|fulfil(?:l|ls|led|s)?|under|per|"
                   r"qualif(?:y|ies|ied)\s+(?:for|under))\s+C(\d{1,2})\b(?!\s*-)",
                   r"\1 criterion \2", text, flags=re.IGNORECASE)
-    return re.sub(r"\bC(\d{1,2})\s+(?=(?:is|are|was|were|has been|cannot|can't)\b)",
-                  r"criterion \1 ", text)
+    return re.sub(r"\bC(\d{1,2})\s*:?\s+(?=(?:is|are|was|were|has been|cannot|can't|met|"
+                  r"satisfied|not met|unmet)\b)", r"criterion \1 ", text)
 
 
 def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
@@ -450,10 +453,27 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
     """`denial_reason` / `gates`: a DENIED decision with a reason other than criteria_not_met, or a
     gate that is not MET (failed, or INSUFFICIENT_EVIDENCE -> NEEDS_INFO), outranks the criteria."""
     out = Result()
+    if not isinstance(letter, str):
+        out.problems.append(Problem("cited", "the letter is not text"))
+        return out
+    if gates is not None and not isinstance(gates, dict):
+        out.problems.append(Problem("criteria", "the gate results are not a mapping, so the gates "
+                                                "cannot be checked"))
+        gates = {}
+    if criteria is not None:
+        bad = [k for k, v in (criteria.items() if isinstance(criteria, dict) else [])
+               if not isinstance(v, dict)]
+        if not isinstance(criteria, dict) or bad:
+            out.problems.append(Problem("criteria", "malformed criteria results: "
+                                                    f"{', '.join(map(str, bad)) or type(criteria).__name__}"))
+        criteria = {k: v for k, v in criteria.items() if isinstance(v, dict)} \
+            if isinstance(criteria, dict) else {}
+    if not isinstance(facts, list):
+        facts = []
     by_id, malformed = _usable_facts(facts, out)
     docs = {k: v for k, v in _documents(documents).items() if isinstance(v, str)}
-    hashes = {d.get("doc_id"): d.get("text_sha256") for d in document_index or []
-              if isinstance(d, dict)}
+    hashes = {d.get("doc_id"): d.get("text_sha256") for d in
+              (document_index if isinstance(document_index, list) else []) if isinstance(d, dict)}
     sentences = split_sentences(letter)
     if not sentences:
         out.problems.append(Problem("cited", "the letter is empty"))
