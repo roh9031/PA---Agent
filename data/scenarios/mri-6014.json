@@ -1,0 +1,124 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6014,
+  "description": "Multi-pathway (P6 #14): CT shows L4-L5 degenerative spondylolisthesis with severe central stenosis; latest pain 7/10 meets C8, and claudication plus pain worse on extension meets C9. C1 fails on duration.",
+  "tags": [
+    "pathway:C8",
+    "pathway:C9",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 38,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 16,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "has to sit after walking one block"
+    ],
+    "activity_modification": [
+      "gave up the daily walk"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 16
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 16,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spondylolysis_or_spondylolisthesis",
+      "days_before_request": 12,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "detail": "spondylolisthesis"
+    },
+    {
+      "finding": "radiologic_spinal_stenosis",
+      "days_before_request": 12,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "neurogenic_claudication",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "pain_worse_standing_or_extension",
+      "days_before_request": 5,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 12,
+        "impression": "Grade 1 degenerative anterolisthesis of L4 on L5 with severe central canal stenosis at L4-L5.",
+        "shows": [
+          "radiologic_spondylolysis_or_spondylolisthesis",
+          "radiologic_spinal_stenosis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

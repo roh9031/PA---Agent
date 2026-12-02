@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6013",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 6013,
+  "description": "Multi-pathway (P6 #13): 12 weeks of right radicular back pain with failed naproxen, cyclobenzaprine and 6 PT visits with a discharge summary (Pathway 1 met), plus new 3/5 right great-toe extension weakness on the orthopedic exam (Pathway 2 met).",
+  "tags": [
+    "pathway:C1",
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 84,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 80,
+        "score": 6
+      },
+      {
+        "days_before_request": 40,
+        "score": 7
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot stand long enough to cook dinner"
+    ],
+    "activity_modification": [
+      "reduced to part-time hours"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 80
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 80,
+      "end_days_before_request": 40,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 60,
+      "end_days_before_request": 20,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "muscle_weakness",
+      "days_before_request": 6,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "value": 3,
+      "detail": "great_toe_extension"
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  }
+}

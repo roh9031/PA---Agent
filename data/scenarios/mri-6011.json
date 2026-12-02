@@ -1,0 +1,111 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6011",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6011,
+  "description": "C10 (P6 #11): 26 days of low back pain in a man in his sixties with known Paget's disease; a bone scan shows increased uptake in L4 and alkaline phosphatase is raised. C1 fails on duration.",
+  "tags": [
+    "pathway:C10",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 26,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 10,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty rising from a low chair"
+    ],
+    "activity_modification": [
+      "stopped woodworking"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 10
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 10,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "pagets_disease",
+      "days_before_request": 6,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "pagets_disease",
+        "onset_days_before_request": 1100
+      }
+    ],
+    "imaging": [
+      {
+        "study": "bone_scan",
+        "days_before_request": 6,
+        "impression": "Increased uptake in the L4 vertebral body consistent with Paget's disease.",
+        "shows": [
+          "pagets_disease"
+        ]
+      }
+    ],
+    "labs": [
+      {
+        "test": "alkaline_phosphatase",
+        "days_before_request": 10,
+        "value": 380
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

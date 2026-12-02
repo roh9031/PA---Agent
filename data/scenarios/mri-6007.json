@@ -1,0 +1,98 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6007,
+  "description": "C9 decoy (P6 #7): CT shows moderate L4-L5 stenosis but there is no claudication and no positional pain, so C9 is not met. C1 fails on duration.",
+  "tags": [
+    "pathway:C9",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 16,
+        "score": 4
+      },
+      {
+        "days_before_request": 4,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "stiffness after sitting more than an hour"
+    ],
+    "activity_modification": [
+      "takes short walking breaks at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 16
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 16,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spinal_stenosis",
+      "days_before_request": 12,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 12,
+        "impression": "Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
+        "shows": [
+          "radiologic_spinal_stenosis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

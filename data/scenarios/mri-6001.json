@@ -1,0 +1,99 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6001",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6001,
+  "description": "C8 (P6 #1): a woman aged 30-45 with 4 weeks of left-sided back and leg pain; X-ray shows grade 1 L5-S1 spondylolisthesis with pars defects and the latest pain score is 6/10. C1 fails on duration.",
+  "tags": [
+    "pathway:C8",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 28,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 24,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot lift her toddler without pain"
+    ],
+    "activity_modification": [
+      "stopped gardening"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 24,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spondylolysis_or_spondylolisthesis",
+      "days_before_request": 21,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "detail": "spondylolisthesis"
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 21,
+        "impression": "Grade 1 anterolisthesis of L5 on S1 with bilateral L5 pars interarticularis defects.",
+        "shows": [
+          "radiologic_spondylolysis_or_spondylolisthesis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

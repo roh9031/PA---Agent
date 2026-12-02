@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6006,
+  "description": "C9 (P6 #6): a woman in her sixties with 5 weeks of back pain and unsteadiness; CT shows severe L2-L3 stenosis, claudication is in the notes and the PCP documents a wide-based gait. C1 fails on duration.",
+  "tags": [
+    "pathway:C9",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 36,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 22,
+        "score": 5
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "holds the rail on stairs"
+    ],
+    "activity_modification": [
+      "no longer walks the dog alone"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spinal_stenosis",
+      "days_before_request": 18,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "neurogenic_claudication",
+      "days_before_request": 6,
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "wide_based_gait_or_abnormal_romberg",
+      "days_before_request": 6,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 18,
+        "impression": "Severe central canal stenosis at L2-L3 with moderate stenosis at L3-L4.",
+        "shows": [
+          "radiologic_spinal_stenosis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}

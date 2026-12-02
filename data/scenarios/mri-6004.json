@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6004,
+  "description": "C8 (P6 #4): CT shows bilateral L5 spondylolysis and neurogenic claudication is documented in the notes; latest pain kept at 4/10 so the claudication alone decides. C1 fails on duration.",
+  "tags": [
+    "pathway:C8",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 38,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 3
+      },
+      {
+        "days_before_request": 5,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "must stop and rest after walking two blocks, legs feel heavy"
+    ],
+    "activity_modification": [
+      "leans on a shopping cart at the store"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "radiologic_spondylolysis_or_spondylolisthesis",
+      "days_before_request": 16,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "detail": "spondylolysis"
+    },
+    {
+      "finding": "neurogenic_claudication",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "ct_lumbar",
+        "days_before_request": 16,
+        "impression": "Bilateral L5 pars interarticularis defects consistent with spondylolysis, without significant listhesis.",
+        "shows": [
+          "radiologic_spondylolysis_or_spondylolisthesis"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
