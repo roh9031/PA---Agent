@@ -1,0 +1,147 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3007,
+  "description": "Denied: only 2 PT visits and no discharge summary; fewer than 3 visits is NOT_MET and outranks the missing summary, though the rest of C1 is met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-09-21",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": 31,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Vincenzo126_Mueller846_925a8d11-6331-3b33-d3ad-2662d44921c6.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 65,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 58,
+        "score": 5
+      },
+      {
+        "days_before_request": 38,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "unable to carry the laundry basket"
+    ],
+    "activity_modification": [
+      "stopped going to the gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 58
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 58,
+      "end_days_before_request": 40,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 40,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        45,
+        38
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated",
+      "missing_info"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 31 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 65 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 53 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 2 visits in last 6 months, discharge summary no, facility not documented -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief, meloxicam 15 mg PO daily: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

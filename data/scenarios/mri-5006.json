@@ -1,0 +1,164 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5006,
+  "description": "C6 approval (P5 #6): a retired electrician in his sixties has 5 weeks of progressive axial back pain that wakes him at night; he is afebrile, but his ESR is 64 mm/h and the orthopedist suspects vertebral osteomyelitis. The high ESR is the only support. C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-06-13",
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 60,
+      "max": 69
+    },
+    "age_at_request": 64,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": "Manual570_Hermiston71_3abb3ab7-c52c-6306-d0a3-24f6b6f3dd8b.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 35,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 28,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs his wife's help to get out of bed in the morning"
+    ],
+    "activity_modification": [
+      "stopped volunteering at the food bank"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 28
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 28,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "elevated_esr",
+      "days_before_request": 4,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 4,
+      "detail": "vertebral_osteomyelitis",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "vitals": [
+      {
+        "vital": "body_temperature",
+        "days_before_request": 4,
+        "value": 36.9
+      }
+    ],
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 4,
+        "value": 64
+      },
+      {
+        "test": "crp",
+        "days_before_request": 4,
+        "value": 38
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 64 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 35 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 23 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C6 red-flag criterion: elevated_esr, suspected_spinal_infection -> MET",
+      "Decision: APPROVED; met C6"
+    ]
+  }
+}
