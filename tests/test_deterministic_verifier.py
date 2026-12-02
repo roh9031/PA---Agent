@@ -669,3 +669,50 @@ def test_a_code_line_citing_both_sides_of_a_conflict_skips_polarity():
     n = len(letter.splitlines())
     assert "polarity" in {p.check for p in verify_letter(letter, FACTS, DOCS).problems}
     assert verify_letter(letter, FACTS, DOCS, code_lines={1, n}).passed
+
+
+# --- PR #33 review: errors the verifier's own word lists did not cover ----------------------------
+
+@pytest.mark.parametrize("added", [
+    "The chart also documents hyperreflexia at the knees [F1].",
+    "The chart also documents an unsteady broad-based gait [F1].",
+    "The patient lost a lot of weight recently [F1].",
+    "The chart also documents a vertebral fracture after a car accident [F1].",
+    "The patient had a facet joint injection last month [F1].",
+    "The chart also documents pseudoclaudication [F1].",
+    "The chart also documents decreased sensation to pinprick in the left foot [F1].",
+    "The chart also documents a dehiscence of the incision [F1].",
+    "The patient was treated for pneumonia [F1].",
+    "The patient has spastic paraparesis [F1].",
+    "The chart also documents an elevated sed rate [F1].",
+    "The chart also documents current chemotherapy [F1].",
+])
+def test_policy_findings_need_a_quote_that_names_them(added):
+    assert "terms" in {p.check for p in run(LETTER + added + "\n").problems}, added
+
+
+@pytest.mark.parametrize("drug", ["ustekinumab", "baricitinib", "abatacept", "lisinopril",
+                                  "omeprazole", "rituximab", "sirolimus", "azathioprine"])
+def test_a_drug_outside_the_list_is_caught_by_its_name_stem(drug):
+    only(run(LETTER + f"The patient also takes {drug} [F2].\n"), "drugs")
+
+
+@pytest.mark.parametrize("line", ["CT shows stenosis at L2-L3 [F10].",
+                                  "CT shows stenosis at L5-S1 [F10]."])
+def test_a_spine_level_must_be_in_the_quote(line):
+    only(run(LETTER + line + "\n"), "numbers")
+
+
+def test_spine_level_forms_and_spelled_out_doses():
+    assert values.levels("L4-5 and L5-S1, T12-L1; T2 signal") == {"L4", "L5", "S1", "T12", "L1"}
+    assert values.numbers("stenosis at L4-5") == set()
+    assert values.numbers("thirty mg, twenty-five mg") == {30.0, 25.0}
+    assert run(LETTER.replace("L3-L4 and L4-L5", "L3-4 and L4-5")).passed
+    assert run(LETTER.replace("Meloxicam 15 mg", "Meloxicam fifteen mg")).passed
+    only(run(LETTER.replace("Meloxicam 15 mg", "Meloxicam thirty mg")), "numbers")
+
+
+def test_a_denied_list_of_findings_is_not_a_claim():
+    assert run(LETTER + "The patient denies numbness, fever and weight loss [F7].\n").passed
+    r = run(LETTER + "The patient has no fever, and she reports clonus [F7].\n")
+    assert "terms" in {p.check for p in r.problems}
