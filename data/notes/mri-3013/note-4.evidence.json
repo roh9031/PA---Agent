@@ -1,0 +1,173 @@
+{
+  "case_id": "mri-3013",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-3013:note-4",
+    "docref": "urn:uuid:24b1e365-4ed9-5eb3-aa31-3f57a90f74cb",
+    "date": "2025-03-06",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "male",
+    "birth_date": "1977-03-19",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Osteoarthritis of knee",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Reports of violence in the environment",
+      "Social isolation"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/31/25, ~5 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty getting dressed",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped coaching youth soccer",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-03-06",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: started 02/05/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-03-06",
+      "text": "PT visit #4 at this visit; course began 02/15/25",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2025-03-06",
+      "quote": "visit #4 (since 02/15/25)",
+      "start": 28,
+      "end": 53
+    },
+    {
+      "fact": "pain_score:2025-03-06",
+      "quote": "7/10 today",
+      "start": 91,
+      "end": 101
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "Says PT has done nothing for it, no relief",
+      "start": 103,
+      "end": 145
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx worsening",
+      "start": 308,
+      "end": 320
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen TID cont",
+      "start": 174,
+      "end": 192
+    }
+  ],
+  "typos": [
+    {
+      "typo": "dresed",
+      "correct": "dressed"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "52c1ca97cbcedf64ca1c3564fe43d9cc7fdcce5e31aeaafb07e64f990a426527",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:29:49+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

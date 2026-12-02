@@ -1,0 +1,260 @@
+{
+  "case_id": "mri-3001",
+  "slot": {
+    "index": 5,
+    "slot_id": "mri-3001:note-5",
+    "docref": "urn:uuid:ad824db3-4d70-522f-9059-55ddf291f91e",
+    "date": "2026-01-19",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Ian McAllister",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "male",
+    "birth_date": "1975-11-30",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Social isolation",
+      "Transport problem"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/25/25, ~12 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble getting in and out of the car",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to light duty at work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-01",
+      "text": "pain 6/10 on 11/01/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-12-06",
+      "text": "pain 6/10 on 12/06/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-19",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-11-01:pcp",
+      "text": "seen by PCP 11/01/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 11/01/25-12/09/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO QHS: 12/09/25-01/08/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "cyclobenzaprine -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x5 visits 11/09/25-12/06/25, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/25/25 (~12 wks)",
+      "start": 144,
+      "end": 172
+    },
+    {
+      "fact": "pain_character",
+      "quote": "radicular pain down the L leg",
+      "start": 177,
+      "end": 206
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Getting worse despite tx",
+      "start": 208,
+      "end": 232
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Has trouble getting in and out of his car",
+      "start": 234,
+      "end": 275
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "On light duty at work since onset",
+      "start": 277,
+      "end": 310
+    },
+    {
+      "fact": "pain_score:2026-01-19",
+      "quote": "Pain 7/10 today",
+      "start": 312,
+      "end": 327
+    },
+    {
+      "fact": "evaluation:2025-11-01:pcp",
+      "quote": "Seen by PCP 11/01/25 for the back pain",
+      "start": 329,
+      "end": 367
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 11/01/25-12/09/25",
+      "start": 383,
+      "end": 423
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 11/01/25-12/09/25, no relief",
+      "start": 383,
+      "end": 434
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO QHS 12/09/25-01/08/26",
+      "start": 446,
+      "end": 492
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "cyclobenzaprine 10 mg PO QHS 12/09/25-01/08/26, partial relief only",
+      "start": 446,
+      "end": 513
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x5 visits 11/09/25-12/06/25, completed",
+      "start": 525,
+      "end": 566
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "completed, no relief",
+      "start": 557,
+      "end": 577
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 1029,
+      "end": 1075
+    }
+  ],
+  "typos": [
+    {
+      "typo": "reveiw",
+      "correct": "review"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "850ead2259000de1d25081fd7ab6543e42e2d0a0ea116af70c3970a8f9bef022",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:25:05+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
