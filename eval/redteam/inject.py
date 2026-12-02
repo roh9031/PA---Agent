@@ -32,10 +32,11 @@ class Mutant:
     case: dict          # the base case with the error in it
 
 
-# --- helpers ---------------------------------------------------------------------------------------
+# --- helpers ------------------------------------------------------------------------------------
 
 def _claim_lines(letter: str) -> list[tuple[int, str]]:
-    """(index, line) of narrative lines: tagged, not the request line or a code-written conclusion."""
+    """(index, line) of narrative lines: tagged, not the request line or a code-written
+    conclusion."""
     out = []
     for i, line in enumerate(letter.splitlines()):
         low = line.lower()
@@ -117,7 +118,7 @@ def _cited(line: str, facts: dict) -> list[dict]:
     return [facts[t] for t in re.findall(r"F\d+", "".join(TAG.findall(line))) if t in facts]
 
 
-# --- injectors: one error each -----------------------------------------------------------------------
+# --- injectors: one error each ------------------------------------------------------------------
 
 def number_change(case):
     for i, line in _claim_lines(case["letter"]):
