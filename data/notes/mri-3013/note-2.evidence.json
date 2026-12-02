@@ -1,0 +1,153 @@
+{
+  "case_id": "mri-3013",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-3013:note-2",
+    "docref": "urn:uuid:59488eed-9a9e-5dfa-aec9-de4f1b7577fa",
+    "date": "2025-02-20",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "male",
+    "birth_date": "1977-03-19",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Osteoarthritis of knee",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Reports of violence in the environment",
+      "Social isolation"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/31/25, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty getting dressed",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped coaching youth soccer",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: started 02/05/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-02-20",
+      "text": "PT visit #2 at this visit; course began 02/15/25",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2025-02-20",
+      "quote": "visit #2 (POC began 02/15/25)",
+      "start": 33,
+      "end": 62
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ pain into both legs",
+      "start": 67,
+      "end": 93
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still slow getting dressed",
+      "start": 95,
+      "end": 121
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen TID ongoing",
+      "start": 123,
+      "end": 144
+    }
+  ],
+  "typos": [
+    {
+      "typo": "reveiwed",
+      "correct": "reviewed"
+    },
+    {
+      "typo": "sesion",
+      "correct": "session"
+    },
+    {
+      "typo": "progres",
+      "correct": "progress"
+    },
+    {
+      "typo": "vist",
+      "correct": "visit"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "5746b1ddf269d7ad453ee18d35ed0212290dc4cd565d4ae7d75382b2ee838548",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:29:49+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
