@@ -1,0 +1,275 @@
+{
+  "case_id": "mri-3014",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-3014:note-3",
+    "docref": "urn:uuid:b035ddaf-ded7-5f39-b329-0e81513df168",
+    "date": "2025-02-19",
+    "label": "Chiropractic progress note",
+    "kind": "rehab_progress",
+    "source": "chiro_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Hannah Kowalczyk",
+      "credential": "DC",
+      "specialty": "Chiropractic"
+    },
+    "encounter": {
+      "service": "Chiropractic",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 44,
+    "sex": "male",
+    "birth_date": "1981-01-29",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory"
+    ],
+    "medications": [
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Mold (organism)",
+      "Peanut (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/30/25, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to stand long enough to cook dinner",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: reduced to part-time hours",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped gardening",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-02-01",
+      "text": "pain 5/10 on 02/01/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-02-19",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-02-01:pcp",
+      "text": "seen by PCP 02/01/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 02/01/25-02/17/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> no relief",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: 02/01/25-02/19/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "gabapentin -> stopped because of side effects (not tolerated)",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visit:2025-02-19",
+      "text": "chiro visit #3 at this visit; course began 02/05/25",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "chiro -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 02/19/25: cauda equina syndrome",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 01/30/25, ~3 wks ago",
+      "start": 101,
+      "end": 131
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain radiating down the R leg",
+      "start": 136,
+      "end": 165
+    },
+    {
+      "fact": "evaluation:2025-02-01:pcp",
+      "quote": "Seen by PCP 02/01/25",
+      "start": 167,
+      "end": 187
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Meloxicam 15 mg daily 02/01/25-02/17/25",
+      "start": 189,
+      "end": 228
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Meloxicam 15 mg daily 02/01/25-02/17/25, no relief",
+      "start": 189,
+      "end": 239
+    },
+    {
+      "fact": "medication:1",
+      "quote": "Gabapentin 300 mg TID 02/01/25-02/19/25",
+      "start": 250,
+      "end": 289
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "Gabapentin 300 mg TID 02/01/25-02/19/25, stopped today d/t side effects, not tolerated",
+      "start": 250,
+      "end": 336
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "Chiro care so far has given no relief",
+      "start": 338,
+      "end": 375
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx are getting worse",
+      "start": 387,
+      "end": 407
+    },
+    {
+      "fact": "pain_score:2025-02-19",
+      "quote": "Pain 8/10 today",
+      "start": 409,
+      "end": 424
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Unable to stand long enough to cook dinner",
+      "start": 426,
+      "end": 468
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Reduced to part-time hours",
+      "start": 470,
+      "end": 496
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped gardening",
+      "start": 498,
+      "end": 515
+    },
+    {
+      "fact": "rehab:0:visit:2025-02-19",
+      "quote": "Visit #3 (care began 02/05/25)",
+      "start": 56,
+      "end": 86
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Findings today concerning for cauda equina syndrome",
+      "start": 714,
+      "end": 765
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 897,
+      "end": 943
+    }
+  ],
+  "typos": [
+    {
+      "typo": "manipulaton",
+      "correct": "manipulation"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "756dc26edae5418c2e7a8a6d9b6efa4cc8383b5e8917ca6bf407adce21bd65ab",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:26:21+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

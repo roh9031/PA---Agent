@@ -1,0 +1,161 @@
+{
+  "case_id": "mri-3005",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-3005:note-0",
+    "docref": "urn:uuid:72596495-1294-591c-8393-0b56d51b5871",
+    "date": "2026-06-30",
+    "label": "ED provider note",
+    "kind": "ed",
+    "source": "ed_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Megan Thornquist",
+      "credential": "MD",
+      "specialty": "Emergency medicine"
+    },
+    "encounter": {
+      "service": "Emergency medicine",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 39,
+    "sex": "female",
+    "birth_date": "1987-05-13",
+    "problems": [
+      "Normal pregnancy",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/28/26, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs help getting out of bed in the morning",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: took two weeks off work",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-06-30",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x2 days, started 06/28/26",
+      "start": 110,
+      "end": 139
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial across the lower back, no radiation into legs",
+      "start": 141,
+      "end": 200
+    },
+    {
+      "fact": "pain_score:2026-06-30",
+      "quote": "Pain 5/10 currently",
+      "start": 202,
+      "end": 221
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Needs help getting out of bed in the morning",
+      "start": 223,
+      "end": 267
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped running",
+      "start": 273,
+      "end": 288
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "taking two weeks off work",
+      "start": 296,
+      "end": 321
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 400 mg PO TID",
+      "start": 1053,
+      "end": 1076
+    }
+  ],
+  "typos": [
+    {
+      "typo": "movment",
+      "correct": "movement"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c40cedce5a0ae8b904d367ad385aff6edf56dec501199d3779f475c2353e0662",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:03:07+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

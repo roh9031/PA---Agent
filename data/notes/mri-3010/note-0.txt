@@ -1,0 +1,24 @@
+Primary Care Progress Note
+07/30/25 - Tessa Holloway, PA-C
+
+S:
+CC: back pain
+HPI: 47 yo F w/ LBP x5 days, onset 07/25/25. Axial low back pain, no radiation into legs. 5/10 today. Having difficulty vacuuming and doing housework. Has stopped commuting by bike to work for now. Denies trauma.
+PMH: hx tubal ligation
+Meds: none
+Allergies: NKDA
+Social: college educated, works in an office, some stress
+ROS: denies fever, wt loss, bowel/bladder changes, numbness/tingling, weakness
+
+O:
+Gen: NAD
+Back: bilat lumbar paraspinal tenderness, mild spasm, flexion limited by pain
+SLR neg bilat
+Neuro: strength 5/5 BLE, DTR 2+ symmetric, sensation intact, gait normal
+
+A: acute mechanical LBP
+
+P:
+- meloxicam 15 mg PO daily w/ food
+- heat, gentle streching, stay active
+- RTC 2-3 wks if not improving

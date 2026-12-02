@@ -1,0 +1,223 @@
+{
+  "case_id": "mri-3010",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-3010:note-4",
+    "docref": "urn:uuid:c9f52f64-e9a8-55b0-919b-58ca14a88279",
+    "date": "2025-10-13",
+    "label": "Pain management consult note",
+    "kind": "provider",
+    "source": "pain_management_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Simone Arceneaux",
+      "credential": "MD",
+      "specialty": "Pain management"
+    },
+    "encounter": {
+      "service": "Pain management",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1977-10-19",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/25/25, ~11 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty vacuuming and doing housework",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped commuting by bike",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-07-30",
+      "text": "pain 5/10 on 07/30/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-08-28",
+      "text": "pain 5/10 on 08/28/25",
+      "required": false
+    },
+    {
+      "id": "evaluation:2025-07-30:pcp",
+      "text": "seen by PCP 07/30/25 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 07/30/25-09/03/25, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "naproxen 500 mg PO BID: started 09/03/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x3 visits 08/14/25-08/28/25, completed",
+      "required": false
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 07/25/25 (~11 wks)",
+      "start": 122,
+      "end": 150
+    },
+    {
+      "fact": "pain_character",
+      "quote": "axial low back pain without leg radiation",
+      "start": 152,
+      "end": 193
+    },
+    {
+      "fact": "evaluation:2025-07-30:pcp",
+      "quote": "Seen by PCP 07/30/25",
+      "start": 195,
+      "end": 215
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Meloxicam 15 mg daily 07/30/25-09/03/25",
+      "start": 217,
+      "end": 256
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Meloxicam 15 mg daily 07/30/25-09/03/25 gave no relief",
+      "start": 217,
+      "end": 271
+    },
+    {
+      "fact": "medication:1",
+      "quote": "naproxen 500 mg BID 09/03/25, currently taking",
+      "start": 285,
+      "end": 331
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x3 visits 08/14/25-08/28/25",
+      "start": 337,
+      "end": 367
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x3 visits 08/14/25-08/28/25, no relief",
+      "start": 337,
+      "end": 378
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Pain unchanged, not improving",
+      "start": 380,
+      "end": 409
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Difficulty vacuuming and doing housework",
+      "start": 411,
+      "end": 451
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped commuting by bike",
+      "start": 453,
+      "end": 478
+    }
+  ],
+  "typos": [
+    {
+      "typo": "coordnate",
+      "correct": "coordinate"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a67209e6b67b65729d3b3b9b31a89ed425bcd178e4d6f04d77d2774b25541f17",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:09:28+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

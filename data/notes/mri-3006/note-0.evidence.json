@@ -1,0 +1,168 @@
+{
+  "case_id": "mri-3006",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-3006:note-0",
+    "docref": "urn:uuid:61f5e418-b0b2-5254-b1d7-7c38a5cb0810",
+    "date": "2026-04-29",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 59,
+    "sex": "male",
+    "birth_date": "1966-06-16",
+    "problems": [
+      "Abnormal findings diagnostic imaging heart+coronary circulat",
+      "Anemia",
+      "Hyperlipidemia",
+      "Ischemic heart disease",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+      "Clopidogrel 75 MG Oral Tablet",
+      "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+      "Simvastatin 20 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/19/26, 10 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty climbing the stairs at home",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped golfing",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: sleeps in a recliner",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-29",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x10 days, onset 04/19/26",
+      "start": 69,
+      "end": 97
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Low back pain w/ pain radiating down the R leg",
+      "start": 99,
+      "end": 145
+    },
+    {
+      "fact": "pain_score:2026-04-29",
+      "quote": "Pain 6/10 today",
+      "start": 159,
+      "end": 174
+    },
+    {
+      "fact": "adl:0",
+      "quote": "difficulty climbing the stairs at home",
+      "start": 183,
+      "end": 221
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Has stopped golfing",
+      "start": 223,
+      "end": 242
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "sleeping in his recliner",
+      "start": 244,
+      "end": 268
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID",
+      "start": 755,
+      "end": 777
+    }
+  ],
+  "typos": [
+    {
+      "typo": "uncomfortible",
+      "correct": "uncomfortable"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "52a2707b23ea6011796ea79b7ef053116b7a589cdccae5ce7feb61cb0e9db4bf",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:04:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

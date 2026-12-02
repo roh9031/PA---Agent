@@ -1,0 +1,179 @@
+{
+  "case_id": "mri-3007",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-3007:note-3",
+    "docref": "urn:uuid:4f504ab4-af8e-5b8f-b23d-cf80b6e6de5c",
+    "date": "2026-08-14",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 31,
+    "sex": "male",
+    "birth_date": "1994-11-26",
+    "problems": [],
+    "social_history": [
+      "Received higher education",
+      "Reports of violence in the environment",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/18/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to carry the laundry basket",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped going to the gym",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-08-14",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 07/25/26-08/12/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "meloxicam 15 mg PO daily: started 08/12/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-08-14",
+      "text": "PT visit #2 at this visit; course began 08/07/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-08-14",
+      "quote": "visit #2 (IE 08/07/26)",
+      "start": 32,
+      "end": 54
+    },
+    {
+      "fact": "pain_score:2026-08-14",
+      "quote": "pain 6/10",
+      "start": 59,
+      "end": 68
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "back getting worse",
+      "start": 75,
+      "end": 93
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen stopped 08/12/26",
+      "start": 95,
+      "end": 121
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen stopped 08/12/26 - no relief",
+      "start": 95,
+      "end": 133
+    },
+    {
+      "fact": "medication:1",
+      "quote": "meloxicam 15 mg qd",
+      "start": 145,
+      "end": 163
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT no relief so far",
+      "start": 165,
+      "end": 184
+    }
+  ],
+  "typos": [
+    {
+      "typo": "tolerence",
+      "correct": "tolerance"
+    },
+    {
+      "typo": "progresion",
+      "correct": "progression"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "14601062e111e619138c9c6927bcd337f30ea3cf434bc7c3b6401ae394dc450d",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:06:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
