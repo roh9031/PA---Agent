@@ -21,6 +21,9 @@ from typing import Protocol
 ROOT = Path(__file__).resolve().parents[2]
 PAIRS_DIR = ROOT / "data" / "reference" / "code_pairs"
 
+ICD10_SYSTEM = "http://hl7.org/fhir/sid/icd-10-cm"
+CPT_SYSTEM = "http://www.ama-assn.org/go/cpt"  # the Policy MCP's CPT_SYSTEM; a test keeps them equal
+
 WORD = re.compile(r"[a-z0-9]+")
 
 
@@ -41,6 +44,11 @@ def dotted(code: str) -> str:
 # --- ICD-10-CM -------------------------------------------------------------------------------------
 # A row: code (no dot), code_dotted, billable, short_desc, long_desc (the icd10cm_codes columns).
 
+class Icd10Unavailable(RuntimeError):
+    """The ICD-10-CM table is missing or holds no billable codes. The server refuses to start:
+    an empty table would report every valid code as unknown."""
+
+
 class Icd10Lookup(Protocol):
     release: str  # e.g. "fy2026"
 
@@ -59,6 +67,8 @@ class MemoryIcd10:
     """Rows from scripts.load_icd10cm.parse_order_file (tests: tests/fixtures/icd10cm/order_sample.txt)."""
 
     def __init__(self, rows: list[dict], release: str):
+        if not any(r["billable"] for r in rows):
+            raise Icd10Unavailable("no billable ICD-10-CM rows given")
         self.rows = {r["code"]: r for r in rows}
         self.release = release
 
@@ -93,9 +103,17 @@ class PostgresIcd10:
     def __init__(self, connect: Callable):
         self.connect = connect
         self._conn = None
-        row = self._query("SELECT obj_description('icd10cm_codes'::regclass) AS c", ())
+        table = self._query("SELECT to_regclass('icd10cm_codes') IS NOT NULL AS present", ())
+        if not table[0]["present"]:
+            raise Icd10Unavailable("table icd10cm_codes does not exist: run python scripts/migrate.py, "
+                                   "then python scripts/load_icd10cm.py")
+        row = self._query("SELECT obj_description('icd10cm_codes'::regclass) AS c, "
+                          "EXISTS (SELECT 1 FROM icd10cm_codes WHERE billable) AS loaded", ())[0]
+        if not row["loaded"]:
+            raise Icd10Unavailable("icd10cm_codes holds no billable codes: run "
+                                   "python scripts/load_icd10cm.py")
         # the loader writes "CMS ICD-10-CM order file, fy2026, ZIP sha256 ..." as the table comment
-        parts = [p.strip() for p in ((row[0]["c"] if row else None) or "").split(",")]
+        parts = [p.strip() for p in (row["c"] or "").split(",")]
         self.release = parts[1] if len(parts) > 1 else "unknown release"
 
     def _query(self, sql: str, params: tuple) -> list[dict]:
@@ -146,8 +164,9 @@ class CptSubset:
 
 
 def load_cpt_services(policies: list[dict] | None = None) -> CptSubset:
-    """Every service named in a policy's applies_to.services. Defaults to every policy file under
-    policies/, read (and checked) with mcp_servers.payer_policy.integrity.load_policy."""
+    """Every CPT service named in a policy's applies_to.services (other code systems are skipped,
+    as the Policy MCP does). Defaults to every policy file under policies/, read (and checked) with
+    mcp_servers.payer_policy.integrity.load_policy."""
     if policies is None:
         from mcp_servers.payer_policy.integrity import load_policy, policy_files
 
@@ -155,6 +174,8 @@ def load_cpt_services(policies: list[dict] | None = None) -> CptSubset:
     services: dict[str, dict] = {}
     for p in policies:
         for s in p["applies_to"]["services"]:
+            if s["system"] != CPT_SYSTEM:
+                continue
             entry = services.setdefault(s["code"], {"code": s["code"], "system": s["system"],
                                                     "display": s["display"], "policies": []})
             entry["policies"].append(p["policy_id"])

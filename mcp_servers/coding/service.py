@@ -15,30 +15,66 @@ from __future__ import annotations
 
 import re
 
-from mcp_servers.coding.lookups import CptSubset, Icd10Lookup, PairLists, dotted, undotted, words
+from mcp_servers.coding.lookups import (
+    CPT_SYSTEM,
+    ICD10_SYSTEM,
+    CptSubset,
+    Icd10Lookup,
+    PairLists,
+    dotted,
+    undotted,
+    words,
+)
 
-ICD10_SYSTEM = "http://hl7.org/fhir/sid/icd-10-cm"
-CPT_SYSTEM = "http://www.ama-assn.org/go/cpt"
 ICD10_SHAPE = re.compile(r"^[A-Z][0-9][0-9A-Z]([0-9A-Z]{1,4})?$")  # undotted
 CPT_SHAPE = re.compile(r"^[0-9]{4}[0-9A-Z]$")
+CPT_MODIFIED = re.compile(r"^([0-9]{4}[0-9A-Z])-([0-9A-Z]{2})$")  # e.g. 72148-26
 DEFAULT_LIMIT, MAX_LIMIT = 10, 50
 
-# contrast phrasing, checked in this order (both before without: "with and without" contains both)
+# Contrast phrasing. "with and without" is read first; a request that states with and without
+# separately (an MRI with contrast and a prior non-contrast study) is ambiguous, not either one.
+WITH, WITHOUT = r"(?:with|w/|w)", r"(?:without|w/o|wo)"
+AGENT = r"(?:iv\s+)?(?:contrast|gad\w*)"  # contrast, IV contrast, gad, gadolinium
+JOIN = r"\s*(?:and|&|/|\+|then|followed by)\s*"
+NOT_ALLERGY = r"(?!\s*(?:allerg|reaction|sensitiv))"  # "no contrast allergy" says nothing of the study
 CONTRAST = [
     ("with and without contrast", re.compile(
-        r"with\s*(and|&|/|or)\s*without|without\s*(and|&|/|then|followed by|or)\s*with|\bw\s*/\s*wo\b"
-        r"|\bw/o\s*(and|&|/|then)\s*w\b|followed by contrast|pre\s*(and|&|/)\s*post")),
-    ("without contrast", re.compile(r"without contrast|\bw/o contrast|\bwo contrast|non-?contrast"
-                                    r"|no contrast|plain")),
-    ("with contrast", re.compile(r"with contrast|\bw/ ?contrast|contrast[- ]enhanced|gadolinium"
-                                 r"|post-?contrast")),
+        rf"\b(?:{WITH}{JOIN}{WITHOUT}|{WITHOUT}{JOIN}{WITH})\b|\b{WITH}\s*or\s*{WITHOUT}\s+{AGENT}"
+        r"|followed by (?:iv\s+)?contrast|\bpre\s*(?:and|&|/)\s*post\b")),
+    ("without contrast", re.compile(
+        rf"\b{WITHOUT}\s*{AGENT}|\bnon-?contrast|\bno\s+{AGENT}\b{NOT_ALLERGY}"
+        r"|\bplain\s+(?:mri|mr|scan|study)\b")),
+    ("with contrast", re.compile(
+        rf"\b(?:with|w/)\s*{AGENT}\b{NOT_ALLERGY}|\b(?:contrast|gad\w*)[- ]enhanced|\bpost-?contrast")),
 ]
+BOTH = CONTRAST[0][0]
 MRI_WORDS = {"mri", "magnetic", "resonance", "imaging"}
+
+# A service is proposed only for a request that names its region and modality (a knee MRI never
+# gets a lumbar code). Keyed by a word in the service's display; matched after - / . become spaces.
+REQUIRED_WORDING = {  # display word -> (what the request must name, the terms that name it)
+    "lumbar": ("the lumbar spine", ("lumbar", "lumbosacral", "l spine", "lspine", "ls spine",
+                                    "l s spine")),
+    "magnetic resonance": ("an MRI", ("mri", "magnetic resonance")),
+}
+
+
+def contrast_kinds(text: str) -> list[str]:
+    t = text.lower()
+    return [kind for kind, rx in CONTRAST if rx.search(t)]
 
 
 def contrast_kind(text: str) -> str | None:
-    t = text.lower()
-    return next((kind for kind, rx in CONTRAST if rx.search(t)), None)
+    """The contrast a text states, or None when it states none or states it two ways."""
+    kinds = contrast_kinds(text)
+    if BOTH in kinds:
+        return BOTH
+    return kinds[0] if len(kinds) == 1 else None
+
+
+def _states(text: str, key: str) -> bool:
+    t = " ".join(re.sub(r"[-/.]", " ", text.lower()).split())
+    return any(re.search(rf"\b{re.escape(term)}\b", t) for term in REQUIRED_WORDING[key][1])
 
 
 def _limit(value, default: int = DEFAULT_LIMIT) -> int:
@@ -70,8 +106,13 @@ class CodingService:
             return {"found": False, "input": raw, "system": ICD10_SYSTEM,
                     "message": "the code must be a string", **self._icd10_source()}
         code = undotted(raw)
+        if not ICD10_SHAPE.match(code):  # never dot a CPT or SNOMED code into a fake ICD-10 shape
+            text = raw.strip().upper()
+            return {"found": False, "input": raw, "system": ICD10_SYSTEM, "code": text,
+                    "message": f"{text} is not an ICD-10-CM code (a letter, a digit and a character, "
+                               "then up to four more, e.g. M54.50)", **self._icd10_source()}
         base = {"input": raw, "system": ICD10_SYSTEM, "code": dotted(code), **self._icd10_source()}
-        row = self.icd10.get(code) if ICD10_SHAPE.match(code) else None
+        row = self.icd10.get(code)
         if row is None:
             return {"found": False, **base,
                     "message": f"{dotted(code)} is not in icd10cm_codes ({self.icd10.release})"}
@@ -88,7 +129,13 @@ class CodingService:
                     "message": "the code must be a string", **self._cpt_source()}
         code = raw.strip().upper()
         base = {"input": raw, "system": CPT_SYSTEM, "code": code, **self._cpt_source()}
-        entry = self.cpt.services.get(code) if CPT_SHAPE.match(code) else None
+        if not CPT_SHAPE.match(code):
+            modified = CPT_MODIFIED.match(code)
+            message = (f"{code} carries the modifier -{modified[2]}; look up the code alone "
+                       f"({modified[1]})" if modified else
+                       f"{code} is not a CPT code (five characters, e.g. 72148)")
+            return {"found": False, **base, "message": message}
+        entry = self.cpt.services.get(code)
         if entry is None:
             return {"found": False, **base,
                     "message": f"{code} is not a service of any policy (only codes a policy names "
@@ -99,8 +146,10 @@ class CodingService:
     # --- tools ----------------------------------------------------------------------------------
 
     def get_code_details(self, code) -> dict:
-        """ICD-10-CM or CPT by shape: five characters starting with a digit is CPT."""
-        if isinstance(code, str) and CPT_SHAPE.match(code.strip().upper()):
+        """ICD-10-CM or CPT by shape: five characters starting with four digits is CPT (with or
+        without a modifier, which is reported, not looked up)."""
+        text = code.strip().upper() if isinstance(code, str) else ""
+        if CPT_SHAPE.match(text) or CPT_MODIFIED.match(text):
             return self.cpt_details(code)
         return self.icd10_details(code)
 
@@ -128,20 +177,33 @@ class CodingService:
                 "last_updated": f"{dx['last_updated']}; {px['last_updated']}"}
 
     def suggest_cpt_hcpcs(self, text, limit: int = DEFAULT_LIMIT) -> dict:
-        """Rank the policy CPT subset for a procedure description: the stated contrast first, then
-        how many of the service's words the text uses. HCPCS has no table yet."""
+        """Rank the policy CPT subset for a procedure description: only services whose region and
+        modality the text names, the stated contrast first, then how many of the service's words
+        the text uses. HCPCS has no table yet."""
         notes = ["candidates come from the policies' CPT services only; HCPCS is not covered yet"]
         if not isinstance(text, str) or not text.strip():
             return {"query": text, "candidates": [], "notes": notes,
                     "problems": ["text must be a non-empty phrase"], **self._cpt_source()}
+        fitting, unstated = {}, set()
+        for code, s in self.cpt.services.items():
+            missing = {k for k in REQUIRED_WORDING if k in s["display"].lower() and not _states(text, k)}
+            unstated |= missing
+            if not missing:
+                fitting[code] = s
+        if not fitting:
+            named = " or ".join(sorted(REQUIRED_WORDING[k][0] for k in unstated))
+            problem = f"no policy service fits: the request does not name {named}"
+            return {"query": text, "candidates": [], "notes": notes, "problems": [problem],
+                    **self._cpt_source()}
         query = set(words(text))
         if "mri" in query:
             query |= MRI_WORDS
         wanted = contrast_kind(text)
         if wanted is None:
-            notes.append("no contrast stated: ranked by wording only")
+            notes.append("contrast stated more than one way: ranked by wording only"
+                         if contrast_kinds(text) else "no contrast stated: ranked by wording only")
         scored = []
-        for code, s in self.cpt.services.items():
+        for code, s in fitting.items():
             kind = contrast_kind(s["display"])
             overlap = len(query & set(words(s["display"]))) / max(len(query), 1)
             match = wanted is not None and kind == wanted

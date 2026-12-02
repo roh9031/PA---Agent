@@ -19,7 +19,12 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
-from mcp_servers.coding.lookups import PostgresIcd10, load_cpt_services, load_pairs
+from mcp_servers.coding.lookups import (
+    Icd10Unavailable,
+    PostgresIcd10,
+    load_cpt_services,
+    load_pairs,
+)
 from mcp_servers.coding.service import CodingService
 
 INSTRUCTIONS = (
@@ -70,7 +75,11 @@ def build_server(service: CodingService | None = None) -> MCPServer:
 
 
 def main() -> None:
-    build_server().run("stdio")
+    try:
+        server = build_server()
+    except Icd10Unavailable as exc:  # refuse to start rather than call every valid code unknown
+        raise SystemExit(f"coding MCP: {exc}") from exc
+    server.run("stdio")
 
 
 if __name__ == "__main__":

@@ -1,18 +1,26 @@
 """Coding MCP (contract: mcp_servers/coding/README.md). No database: the ICD-10-CM lookup is built
 from tests/fixtures/icd10cm/order_sample.txt; CPT comes from the real policy files."""
 
+import ast
 import asyncio
 import json
+import sys
+import tomllib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from mcp_servers.coding.lookups import (
+    COLUMNS,
     PAIRS_DIR,
+    Icd10Unavailable,
     MemoryIcd10,
     PairLists,
+    PostgresIcd10,
     load_cpt_services,
     load_pairs,
+    words,
 )
 from mcp_servers.coding.service import CPT_SYSTEM, ICD10_SYSTEM, CodingService, contrast_kind
 from scripts.load_icd10cm import parse_order_file
@@ -30,6 +38,11 @@ def icd10():
 @pytest.fixture(scope="module")
 def svc(icd10):
     return CodingService(icd10, load_cpt_services(), load_pairs())
+
+
+@pytest.fixture(scope="module")
+def sample_rows():
+    return parse_order_file(SAMPLE.read_text(encoding="ascii"))
 
 
 # --- the contract's cases --------------------------------------------------------------------------
@@ -171,13 +184,12 @@ def test_no_pair_lists_means_every_pair_is_unsupported(icd10):
 
 def test_postgres_lookup_when_a_database_is_available():
     psycopg = pytest.importorskip("psycopg")
-    from mcp_servers.coding.lookups import PostgresIcd10
     from scripts.db import connect
 
     try:
         table = PostgresIcd10(connect)
         row = table.get("M54.50")
-    except (psycopg.Error, SystemExit) as exc:  # no .env, no server, or table not loaded
+    except (psycopg.Error, SystemExit, Icd10Unavailable) as exc:  # no .env, server or table
         pytest.skip(f"no icd10cm_codes database: {exc}")
     if row is None:
         pytest.skip("icd10cm_codes is empty (run make icd10cm)")
@@ -206,3 +218,240 @@ def test_mcp_tools_wrap_the_service(svc):
     assert call("suggest_cpt_hcpcs", {"text": "lumbar MRI with and without contrast"}
                 )["candidates"][0]["code"] == "72158"
     assert "M54.50" in [c["code"] for c in call("suggest_icd10", {"text": "low back pain"})["candidates"]]
+
+
+# --- review fixes ----------------------------------------------------------------------------------
+
+B, WO, W = "with and without contrast", "without contrast", "with contrast"
+
+
+@pytest.mark.parametrize("text, kind", [
+    ("MRI lumbar spine with contrast for unexplained weight loss", W),  # "unexplained" is not "plain"
+    ("MRI lumbar spine with contrast; plain films negative", W),  # an X-ray, not the study
+    ("MRI lumbar with contrast; no contrast allergy", W),
+    ("MRI lumbar w/contrast", W), ("MRI lumbar spine with IV contrast", W), ("MRI lumbar with gad", W),
+    ("contrast-enhanced MRI lumbar", W), ("MRI lumbar gadolinium-enhanced", W),
+    ("MRI lumbar post-contrast", W),
+    ("MRI lumbar without gadolinium", WO), ("MRI lumbar w/o IV contrast", WO),
+    ("non-contrast MRI L-spine", WO), ("MRI lumbar spine, no contrast", WO), ("plain MRI lumbar", WO),
+    ("MRI L-spine w/ and w/o contrast", B), ("MRI lumbar w/wo", B), ("MRI lumbar w/w/o", B),
+    ("MRI lumbar wo/w contrast", B), ("lumbar MRI w/o and w contrast", B),
+    ("MRI lumbar with and without", B), ("MRI lumbar with/without contrast", B),
+    ("MRI lumbar with or without contrast", B), ("MRI lumbar spine pre and post contrast", B),
+    ("MRI lumbar spine without then with gadolinium", B),
+    ("MRI lumbar, patient with contrast allergy", None), ("MRI lumbar, gadolinium allergy", None),
+    ("back pain with or without radiculopathy, MRI lumbar", None),
+    ("MRI lumbar spine, explain findings", None),
+    ("MRI lumbar with contrast; prior non-contrast MRI 2024", None),  # stated two ways: ambiguous
+])
+def test_contrast_wording(text, kind):
+    assert contrast_kind(text) == kind
+
+
+def test_policy_displays_read_as_their_own_contrast(svc):
+    assert {code: contrast_kind(s["display"]) for code, s in svc.cpt.services.items()} == \
+        {"72148": WO, "72149": W, "72158": B}
+
+
+def test_ambiguous_contrast_ranks_by_wording_and_says_so(svc):
+    out = svc.suggest_cpt_hcpcs("MRI lumbar with contrast; prior non-contrast MRI 2024")
+    assert "contrast stated more than one way: ranked by wording only" in out["notes"]
+    assert all("matches the request" not in c["why"] for c in out["candidates"])
+
+
+@pytest.mark.parametrize("text, named", [
+    ("MRI knee with contrast", "the lumbar spine"),
+    ("MRI cervical spine without contrast", "the lumbar spine"),
+    ("thoracolumbar MRI", "the lumbar spine"),
+    ("lumbar spine x-ray", "an MRI"),
+    ("CT abdomen", "an MRI or the lumbar spine"),
+])
+def test_cpt_suggestions_need_a_lumbar_mri(svc, text, named):
+    out = svc.suggest_cpt_hcpcs(text)
+    assert out["candidates"] == []
+    assert out["problems"] == [f"no policy service fits: the request does not name {named}"]
+    assert SOURCE <= set(out)
+
+
+@pytest.mark.parametrize("text, first", [
+    ("MRI L/S spine with contrast", "72149"), ("LS-spine MRI without contrast", "72148"),
+    ("Magnetic resonance imaging of lumbosacral spine w/ and w/o contrast", "72158"),
+    ("L-spine MRI", None),
+])
+def test_cpt_suggestions_accept_lumbar_mri_wording(svc, text, first):
+    cands = svc.suggest_cpt_hcpcs(text)["candidates"]
+    assert {c["code"] for c in cands} == {"72148", "72149", "72158"}
+    if first:
+        assert cands[0]["code"] == first
+
+
+def test_non_icd10_inputs_keep_their_shape(svc):
+    snomed = svc.get_code_details("279039007")  # SNOMED Low back pain, which an order may carry
+    assert (snomed["found"], snomed["code"]) == (False, "279039007")
+    assert "not an ICD-10-CM code" in snomed["message"]
+    pair = svc.validate_code_pair("279039007", "72148")
+    assert [(p["code"], p["kind"]) for p in pair["problems"]] == [("279039007", "unknown_code")]
+    assert svc.get_code_details(" m5450 ")["code"] == "M54.50"  # a real ICD-10 shape is still dotted
+
+
+def test_a_cpt_modifier_is_reported_not_looked_up(svc):
+    r = svc.get_code_details("72148-26")
+    assert (r["found"], r["system"], r["code"]) == (False, CPT_SYSTEM, "72148-26")
+    assert r["message"] == "72148-26 carries the modifier -26; look up the code alone (72148)"
+    pair = svc.validate_code_pair("M54.50", "72148-26")
+    assert [p["kind"] for p in pair["problems"]] == ["unknown_code"]
+    assert svc.get_code_details("7214")["code"] == "7214"  # too short: not dotted into an ICD shape
+
+
+def test_cpt_subset_skips_other_code_systems():
+    policy = {"policy_id": "p", "version": "1", "review": {"status": "draft"}, "applies_to": {
+        "services": [{"system": CPT_SYSTEM, "code": "72148", "display": "MRI lumbar"},
+                     {"system": "https://www.cms.gov/hcpcs", "code": "C8931", "display": "MRA"}]}}
+    assert set(load_cpt_services([policy]).services) == {"72148"}
+
+
+def test_both_mcps_use_the_same_cpt_system():
+    policy_mcp = pytest.importorskip("mcp_servers.payer_policy.service",
+                                     reason="the Policy MCP is on the policy/engine branch")
+    assert policy_mcp.CPT_SYSTEM == CPT_SYSTEM
+
+
+def test_an_icd10_lookup_with_no_billable_codes_is_refused(sample_rows):
+    with pytest.raises(Icd10Unavailable):
+        MemoryIcd10([], release="fy2026")
+    with pytest.raises(Icd10Unavailable):
+        MemoryIcd10([r for r in sample_rows if not r["billable"]], release="fy2026")
+
+
+def test_the_server_refuses_to_start_without_codes(monkeypatch):
+    pytest.importorskip("mcp", reason="needs the MCP SDK (pip install -e '.[services]')")
+    from mcp_servers.coding import server
+
+    def empty():
+        raise Icd10Unavailable("icd10cm_codes holds no billable codes")
+
+    monkeypatch.setattr(server, "build_service", empty)
+    with pytest.raises(SystemExit, match="coding MCP: icd10cm_codes holds no billable codes"):
+        server.main()
+
+
+def test_services_extra_installs_what_the_mcp_servers_import():
+    """pip install -e '.[services]' must be enough to start every MCP server."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    installed = {d.split("[")[0].split(">")[0].split("=")[0].split("<")[0].strip().lower()
+                 for d in project["dependencies"] + project["optional-dependencies"]["services"]}
+    local = {p.name for p in ROOT.iterdir() if p.is_dir()} | {p.stem for p in ROOT.glob("*.py")}
+    dist = {"yaml": "pyyaml"}
+    for path in (ROOT / "mcp_servers").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+                [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level \
+                else []
+            for name in names:
+                top = name.split(".")[0]
+                if top in sys.stdlib_module_names or top in local:
+                    continue
+                assert dist.get(top, top) in installed, f"{path.name} imports {top}"
+
+
+# --- PostgresIcd10 without a database -----------------------------------------------------------
+# FakeConnection answers each statement PostgresIcd10 sends from order-file rows. It checks the
+# Python around the SQL (row shapes, the release, refusals, reconnecting, text passed only as a
+# parameter), not the SQL itself; test_postgres_lookup_when_a_database_is_available does that.
+
+COMMENT = "CMS ICD-10-CM order file, fy2026, ZIP sha256 abc123"
+NAMES = [c.strip() for c in COLUMNS.split(",")]
+
+
+class FakeConnection:
+    def __init__(self, rows, *, table=True, comment=COMMENT, fail_on=None):
+        self.rows = {r["code"]: r for r in rows}
+        self.table, self.comment, self.fail_on = table, comment, fail_on
+        self.closed, self.autocommit, self.sent = False, False, []
+
+    def execute(self, sql, params):
+        self.sent.append((sql, params))
+        if self.fail_on and self.fail_on in sql:
+            self.closed = True
+            raise OSError("server closed the connection unexpectedly")
+        if "to_regclass" in sql:
+            return self._cursor(["present"], [(self.table,)])
+        if "obj_description" in sql:
+            return self._cursor(["c", "loaded"],
+                                [(self.comment, any(r["billable"] for r in self.rows.values()))])
+        if "WHERE code = %s" in sql:
+            return self._rows([self.rows[params[0]]] if params[0] in self.rows else [])
+        if "LIKE %s" in sql:
+            prefix, base, limit = params[0].rstrip("%"), params[1], params[2]
+            return self._rows([r for c, r in sorted(self.rows.items())
+                               if c.startswith(prefix) and c != base and r["billable"]][:limit])
+        if "ts_rank" in sql:
+            query = set(words(params[0]))
+            hits = [(len(query & set(words(r["long_desc"]))) / 10, r) for r in self.rows.values()
+                    if r["billable"] and query & set(words(r["long_desc"]))]
+            hits.sort(key=lambda h: (-h[0], h[1]["code"]))
+            return self._cursor(NAMES + ["score"], [tuple(r[n] for n in NAMES) + (score,)
+                                                    for score, r in hits[:params[1]]])
+        raise AssertionError(f"unexpected SQL: {sql}")
+
+    def _rows(self, rows):
+        return self._cursor(NAMES, [tuple(r[n] for n in NAMES) for r in rows])
+
+    @staticmethod
+    def _cursor(names, rows):
+        return SimpleNamespace(description=[SimpleNamespace(name=n) for n in names],
+                               fetchall=lambda: rows)
+
+
+def test_postgres_lookup_reads_rows_and_the_release(sample_rows):
+    conn = FakeConnection(sample_rows)
+    table = PostgresIcd10(lambda: conn)
+    assert table.release == "fy2026" and conn.autocommit is True
+    assert table.get("M54.50") == {n: next(r for r in sample_rows if r["code"] == "M5450")[n]
+                                   for n in NAMES}
+    assert table.get("Z99.999") is None
+    svc = CodingService(table, load_cpt_services(), load_pairs())
+    header = svc.get_code_details("M54.5")
+    assert (header["status"], [s["code"] for s in header["suggestions"]]) == ("header", ["M54.50"])
+    assert header["source_system"] == "icd10cm_codes fy2026"
+    cands = svc.suggest_icd10("low back pain")["candidates"]
+    assert "M54.50" in [c["code"] for c in cands]
+    assert all(isinstance(c["score"], float) and "score" not in c["display"] for c in cands)
+    assert svc.validate_code_pair("M54.5", "72148")["problems"][0]["kind"] == "not_billable"
+
+
+def test_postgres_lookup_without_a_release_comment(sample_rows):
+    assert PostgresIcd10(lambda: FakeConnection(sample_rows, comment=None)).release == \
+        "unknown release"
+
+
+def test_postgres_lookup_refuses_a_missing_or_empty_table(sample_rows):
+    with pytest.raises(Icd10Unavailable, match="does not exist"):
+        PostgresIcd10(lambda: FakeConnection(sample_rows, table=False))
+    with pytest.raises(Icd10Unavailable, match="no billable codes"):
+        PostgresIcd10(lambda: FakeConnection([]))
+    with pytest.raises(Icd10Unavailable, match="no billable codes"):
+        PostgresIcd10(lambda: FakeConnection([r for r in sample_rows if not r["billable"]]))
+
+
+def test_postgres_lookup_reconnects_once(sample_rows):
+    first = FakeConnection(sample_rows, fail_on="WHERE code = %s")
+    second = FakeConnection(sample_rows)
+    conns = iter([first, second])
+    table = PostgresIcd10(lambda: next(conns))
+    assert table.get("M54.50")["code"] == "M5450"  # first dropped mid-query; second answered
+    assert table.get("M54.16")["code"] == "M5416" and len(second.sent) == 2  # second kept
+
+    always = PostgresIcd10(lambda: FakeConnection(sample_rows))
+    always.connect = lambda: FakeConnection(sample_rows, fail_on="WHERE code = %s")
+    always._conn.closed = True
+    with pytest.raises(OSError):
+        always.get("M54.50")
+
+
+def test_postgres_lookup_sends_text_only_as_a_parameter(sample_rows):
+    conn = FakeConnection(sample_rows)
+    svc = CodingService(PostgresIcd10(lambda: conn), load_cpt_services(), load_pairs())
+    svc.suggest_icd10("back pain'); DROP TABLE icd10cm_codes; --")
+    svc.get_code_details("M54.5")
+    assert conn.sent and all("DROP" not in sql and "M545" not in sql for sql, _ in conn.sent)
