@@ -592,3 +592,18 @@ def test_dates():
 def test_drugs():
     assert values.drugs("Mobic and Flexeril, then naproxen") == {"meloxicam", "cyclobenzaprine",
                                                                  "naproxen"}
+
+
+# --- PR #31 review: the extractor's document index is not the note texts --------------------------
+
+def test_the_extractor_index_passed_as_documents_is_named_as_such():
+    index = [{"doc_id": k, "text_sha256": "0" * 64, "read": True} for k in DOCS]
+    r = verify_letter(LETTER, FACTS, index)
+    assert {p.check for p in r.problems} == {"spans"}
+    assert all("only text_sha256" in p.message for p in r.problems)
+    # texts plus the index: passes
+    import hashlib
+    real = [{"doc_id": k, "text_sha256": hashlib.sha256(v.encode()).hexdigest()}
+            for k, v in DOCS.items()]
+    packet_docs = [{"doc_id": k, "title": "", "text": v} for k, v in DOCS.items()]
+    assert verify_letter(LETTER, FACTS, packet_docs, document_index=real).passed

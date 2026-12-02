@@ -25,7 +25,13 @@ from dataclasses import dataclass, field
 from agent.drafting.plan import CPT_NAMES, Plan, Point, make_plan, trusted_date
 from agent.llm.client import LLMClient, LLMError
 from agent.verification.deterministic.letter import split_sentences
-from agent.verification.deterministic.verify import Result, criteria_from_engine, verify_letter
+from agent.verification.deterministic.verify import (
+    Result,
+    _absence_clause,
+    _clauses,
+    criteria_from_engine,
+    verify_letter,
+)
 from agent.verification.llm.reviewer import Review, review_letter
 
 PROMPT_VERSION = "drafter-1"
@@ -70,6 +76,16 @@ class Draft:
     sentences: list[dict] = field(default_factory=list)   # the LLM's accepted sentences
     history: list[dict] = field(default_factory=list)     # per attempt: problems found
     review: Review | None = None                          # the verifier LLM's review, if run
+    narrative_missing: bool = False                       # no usable LLM sentences at all
+
+    @property
+    def ready(self) -> bool:
+        """True only for a letter that can go to a nurse as drafted: it passed verification, has a
+        narrative and, when the verifier LLM ran, it passed too (an objection or an unusable review
+        is not a pass). The best failing draft is still returned (for the nurse to see why); the
+        orchestrator must refuse to present one that is not ready as verified."""
+        return (self.verification.passed and not self.narrative_missing
+                and (self.review is None or self.review.passed is True))
 
     @property
     def run(self) -> dict:
@@ -194,7 +210,8 @@ def conclusions(plan: Plan, incomplete: frozenset[str] = frozenset()) -> list[st
 
 def render(sentence: dict) -> str:
     text = sentence["text"].strip().rstrip(".").rstrip()
-    return f"{text} {_tags(sentence['facts'])}."
+    tags = _tags(sentence["facts"])
+    return f"{text} {tags}." if tags else f"{text}."
 
 
 def assemble(plan: Plan, sentences: list[dict],
@@ -218,6 +235,17 @@ def _clean(data: dict, allowed: set[str]) -> tuple[list[dict], list[str]]:
         # one line per sentence, numbered as it will appear (feedback refers to these numbers)
         text = re.sub(r"\s+", " ", re.sub(r"\s*\[F\d+[^\]]*\]", "", s["text"])).strip()
         parts = [p.plain for p in split_sentences(text)] or [text]
+        if not any(f in allowed for f in facts):
+            # every model sentence must rest on a listed fact: an uncited one never reaches the
+            # letter (only code writes lines without citations)
+            cited = f" (it cites {', '.join(facts)}, which are not in the list)" if facts else ""
+            problems.append(f"item {item_no} cites no fact from the list{cited} and was left "
+                            "out; every sentence needs at least one listed fact id")
+            continue
+        if all(_absence_clause(c) for c in _clauses(text)):
+            problems.append(f"item {item_no} says something is missing and was left out; what is "
+                            "missing is stated separately")
+            continue
         for part in parts:
             n = len(sentences) + 1
             outside = [f for f in facts if f not in allowed]
@@ -296,6 +324,7 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         letter = assemble(plan, [], incomplete)
         result = verify(letter, 0)
         best = Draft(letter, result, max_attempts, plan, [])
+    best.narrative_missing = not best.sentences
     best.history = history
     best.attempts = len(history)
     return best

@@ -124,3 +124,20 @@ def test_redteam_counts_the_verifier_llm_and_its_false_alarms():
     assert report["llm"]["false_alarms_on_base_letters"] == []
     assert any(r["caught_by"] == "llm" for r in report["rows"])
     assert "Deterministic verifier + verifier LLM" in render(report, True)
+
+
+def test_ready_needs_the_reviewer_to_pass_when_it_ran():
+    objection = {"sentences": [{"n": 1, "supported": False, "issue": "overstates"},
+                               {"n": 2, "supported": True, "issue": ""},
+                               {"n": 3, "supported": True, "issue": ""}]}
+    writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client([objection]),
+                     max_attempts=1)
+    assert d.verification.passed and d.review.passed is False and not d.ready
+    writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
+    unusable = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS,
+                            reviewer=client([LLMError("down")]), max_attempts=1)
+    assert unusable.review.passed is None and not unusable.ready
+    writer = LLMClient("drafter", FakeProvider([GOOD]), "fake-drafter")
+    ok = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, reviewer=client(all_supported))
+    assert ok.ready

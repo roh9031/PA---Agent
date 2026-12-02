@@ -5,6 +5,9 @@ with an engine result and policy in the shapes agent/criteria produces and reads
 from __future__ import annotations
 
 import copy
+import json
+
+import pytest
 
 from agent.drafting.drafter import SYSTEM, assemble, draft_letter, prompt
 from agent.drafting.plan import make_plan
@@ -67,6 +70,10 @@ GOOD = {"sentences": [
     {"text": "The patient walks half a block, then has to sit.", "facts": ["F5"]},
     {"text": "On exam, pain is worse with standing and lumbar extension.", "facts": ["F6"]},
 ]}
+
+
+# a letter the drafter would write from GOOD on the C9 approval (passes verification)
+LETTER_C9 = assemble(make_plan(engine(), POLICY, FACTS_ALL), GOOD["sentences"])
 
 
 def client(*replies):
@@ -141,7 +148,8 @@ def test_citing_outside_the_list_is_a_problem():
     bad["sentences"][1]["facts"] = ["F2"]  # a real fact, but not one the plan offered
     d, c = run(bad, GOOD)
     assert d.attempts == 2 and d.verification.passed
-    assert "cites F2, which are not in the list" in c.provider.prompts[1][1]
+    assert "it cites F2, which are not in the list" in c.provider.prompts[1][1]
+    assert "left out" in c.provider.prompts[1][1]
 
 
 def test_tags_in_the_text_are_removed_and_reported():
@@ -334,6 +342,62 @@ def test_a_changed_note_fails_through_the_drafter():
     bad = draft_letter(client(GOOD, GOOD, GOOD), FACTS_ALL, engine(), POLICY, changed,
                        document_index=index)
     assert "spans" in {p.check for p in bad.verification.problems}
+
+
+# --- PR #31 review ------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("item", [
+    {"text": "Bladder or bowel dysfunction is not documented.", "facts": []},
+    {"text": "Bladder or bowel dysfunction is not documented.", "facts": ["F99"]},
+    {"text": "The patient has severe stenosis.", "facts": []},
+    {"text": "No fracture is documented.", "facts": ["F10"]},
+    {"text": "A PT discharge summary was not found in the chart.", "facts": ["F5"]},
+])
+def test_model_sentences_without_a_listed_fact_or_only_an_absence_are_left_out(item):
+    reply = json.loads(json.dumps(GOOD))
+    reply["sentences"].append(item)
+    d, _ = run(reply, GOOD)
+    assert item["text"].rstrip(".") not in d.letter
+    assert d.verification.passed and d.ready
+
+
+@pytest.mark.parametrize("coverage, ok", [
+    ([{"kind": "rehab_course", "status": "not_found", "fact_ids": []}], True),
+    ([{"kind": "rehab_course", "status": "found", "fact_ids": ["F9"]}], False),
+    ([{"kind": "rehab_course", "status": "incomplete", "fact_ids": []}], False),
+    ([], False),
+])
+def test_an_absence_passes_only_on_not_found(coverage, ok):
+    letter = LETTER_C9 + "Physical therapy is not documented.\n"
+    r = verify_letter(letter, FACTS_ALL, DOCS, coverage=coverage)
+    assert r.passed is ok, [p.as_dict() for p in r.problems]
+
+
+def test_an_unmappable_absence_passes_only_on_a_code_line():
+    letter = LETTER_C9 + "The widget count is not documented.\n"
+    n = len(letter.splitlines())
+    assert verify_letter(letter, FACTS_ALL, DOCS, coverage=[], code_lines={1, n}).passed
+    assert not verify_letter(letter, FACTS_ALL, DOCS, coverage=[], code_lines={1}).passed
+
+
+def test_a_line_without_tags_has_no_space_before_its_period():
+    from agent.drafting.drafter import render
+    assert render({"text": "Plain sentence.", "facts": []}) == "Plain sentence."
+    assert render({"text": "Tagged.", "facts": ["F1"]}) == "Tagged [F1]."
+
+
+def test_every_call_failing_is_not_ready():
+    d, _ = run(LLMError("a"), LLMError("b"), LLMError("c"))
+    assert d.narrative_missing and not d.ready
+    good, _ = run(GOOD)
+    assert good.ready and not good.narrative_missing
+
+
+def test_a_failing_best_draft_is_not_ready():
+    bad = json.loads(json.dumps(GOOD))
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    d, _ = run(bad, bad, bad)
+    assert not d.verification.passed and not d.ready
 
 
 def test_denied_by_gate():
