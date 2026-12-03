@@ -24,7 +24,8 @@ def repo(tmp_path) -> pathlib.Path:
     (synthea / "pool" / PATIENT).write_bytes((FIXTURES / PATIENT).read_bytes())
     (synthea / "index" / "curated.txt").write_text(
         "# test\ncategory\tfile\tage_at_reference\tgender\tsize_bytes\tmax_clinical_date\tflags\n"
-        f"clean\t{PATIENT}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8")
+        f"clean\t{PATIENT}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8",
+        newline="\n")  # LF on every platform: Windows would write CRLF
     (synthea / "index" / "patients.jsonl").write_text('{"file": "x"}\n', encoding="utf-8")
     (synthea / "index" / "payers.jsonl").write_text('{"file": "x", "claims": []}\n',
                                                     encoding="utf-8")
@@ -133,6 +134,40 @@ def test_local_differences_need_force(repo, tmp_path):
     ur.unpack(zip_path, target, force=True)
     assert pr.sha256(local) == _files(repo)["data/synthea/index/curated.txt"]
     ur.unpack(zip_path, target)  # identical files are fine without --force
+
+
+def test_line_ending_only_differences_are_kept_not_clashes(repo, tmp_path, capsys):
+    # the committed index files are tracked text: a Windows checkout has them with CRLF, macOS with LF
+    zip_path = pr.package(repo, "data-v1", tmp_path / "out")
+    target = tmp_path / "clone"
+    local = target / "data" / "synthea" / "index" / "curated.txt"
+    local.parent.mkdir(parents=True)
+    released = (repo / "data" / "synthea" / "index" / "curated.txt").read_bytes()
+    assert b"\r\n" not in released
+    crlf = released.replace(b"\n", b"\r\n")
+    local.write_bytes(crlf)
+    man = ur.unpack(zip_path, target)  # no --force needed
+    assert man["kept_local"] == ["data/synthea/index/curated.txt"]
+    assert local.read_bytes() == crlf  # left exactly as it was
+    assert (target / "data" / "synthea" / "pool" / PATIENT).exists()  # everything else arrived
+    assert ur.unpack(zip_path, target, force=True)["kept_local"] == [
+        "data/synthea/index/curated.txt"]
+    assert local.read_bytes() == crlf  # --force replaces real differences, not line endings
+    assert ur.main([str(zip_path), "--root", str(target)]) == 0
+    assert "kept 1 local files that differ from the release only in line endings" in (
+        capsys.readouterr().out)
+    local.write_bytes(crlf.replace(b"clean", b"cancer"))  # a real difference is still a clash
+    with pytest.raises(pr.ReleaseError, match="1 local files differ"):
+        ur.unpack(zip_path, target)
+
+
+def test_line_endings_only(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    for x, y, same in [(b"p\tq\nr\n", b"p\tq\r\nr\r\n", True), (b"p\n", b"p\n", False),
+                       (b"p\n", b"q\r\n", False), (b"p\n", b"p\n\n", False)]:
+        a.write_bytes(x)
+        b.write_bytes(y)
+        assert ur._line_endings_only(a, b) is same and ur._line_endings_only(b, a) is same
 
 
 def test_cli(repo, tmp_path, capsys):
