@@ -14,9 +14,11 @@ import re
 from datetime import date, timedelta
 
 from agent.extraction import codes
-from agent.extraction.chart import Chart, day, practitioner, resolve, text_of
+from agent.extraction.chart import Chart, _ref_id, day, practitioner, resolve, text_of
 
 WEIGHT_WINDOW_DAYS = 730  # a weight trend needs a baseline from before the episode
+ICD10CM = "http://hl7.org/fhir/sid/icd-10-cm"
+SNOMED = "http://snomed.info/sct"
 # Conditions worth reporting from the base record, by name (Synthea's own codes are not in the
 # verified table): cancers, immune and inflammatory disease, demyelinating disease, infection
 # sources, drug use, bone disease, injuries, transplant.
@@ -221,13 +223,18 @@ def extract(chart: Chart) -> list[dict]:
     for r in chart.of_type("ServiceRequest"):
         if not _codes_of(r) & mri_cpt:
             continue
-        _, cred, spec = practitioner(chart, r.get("requester"))
+        name, cred, spec = practitioner(chart, r.get("requester"))
         reason = sorted(c.get("code") for rc in r.get("reasonCode", []) for c in rc.get("coding", []))
-        # the order's diagnoses: Conditions it links (reasonReference), e.g. low back pain M54.50
+        # the order's diagnoses: Conditions it links (reasonReference), e.g. low back pain M54.50.
+        # diagnosis_codes holds ICD-10-CM only (what a PA request carries); SNOMED goes apart.
         linked = [resolve(chart, ref) for ref in r.get("reasonReference", [])]
-        diagnoses = sorted({c.get("code") for cond in linked if cond for c in _coding(cond)
-                            if c.get("code")})
+        codings = [c for cond in linked if cond for c in _coding(cond) if c.get("code")]
+        icd = sorted({c["code"] for c in codings if c.get("system") == ICD10CM})
+        snomed = sorted({c["code"] for c in codings if c.get("system") == SNOMED})
+        requester = _ref_id((r.get("requester") or {}).get("reference", ""))
         add("order", {"date": (_when(r) or date.min).isoformat(), "cpt": next(iter(_codes_of(r) & mri_cpt)),
-                      "reason_codes": reason, "diagnosis_codes": diagnoses, "credential": cred,
-                      "specialty": spec}, r, "code")
+                      "reason_codes": reason, "diagnosis_codes": icd, "diagnosis_snomed": snomed,
+                      "credential": cred, "specialty": spec, "practitioner": name or None,
+                      "practitioner_id": f"Practitioner/{requester}" if requester else None},
+            r, "code")
     return facts

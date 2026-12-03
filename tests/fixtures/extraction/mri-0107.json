@@ -381,19 +381,23 @@
         "cpt": "72148",
         "reason_codes": [],
         "diagnosis_codes": [
-          "279039007",
           "M54.16",
           "M54.50"
         ],
+        "diagnosis_snomed": [
+          "279039007"
+        ],
         "credential": "DO",
-        "specialty": "Orthopedics"
+        "specialty": "Orthopedics",
+        "practitioner": "Dr. Renee Kaminski",
+        "practitioner_id": "Practitioner/1dcd2960-ca43-55e8-a59a-dde75e19a4c2"
       },
       "source": {
         "kind": "resource",
         "resource_id": "ServiceRequest/4bf533ed-24f3-5862-b43d-407533e14e96",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-04-01 by DO, Orthopedics; diagnoses 279039007, M54.16, M54.50"
+      "quote": "order CPT 72148 on 2026-04-01 by DO, Orthopedics; diagnoses M54.16, M54.50"
     },
     {
       "fact_id": "F22",
