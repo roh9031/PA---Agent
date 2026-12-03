@@ -544,7 +544,7 @@
         "resource_id": "ServiceRequest/ad1f9ec4-fca4-5fe2-ac08-08217a549416",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-23 by MD, Orthopedics; diagnoses M54.16, M54.50"
+      "quote": "order CPT 72148 on 2026-02-23 by Dr. Ian McAllister (MD, Orthopedics) [Practitioner/924606d4-fcf8-52f3-b957-1252623a70a0]; diagnoses M54.16, M54.50; SNOMED 279039007"
     },
     {
       "fact_id": "F31",

@@ -173,8 +173,9 @@ def test_structured_facts_from_a_built_case():
     assert any("Intravenous drug user" in q for q in quotes["history"])
     assert any("ibuprofen 400" in q for q in quotes["medication_trial"])
     # the order's diagnoses come from the Conditions it links (reasonReference)
-    order = "order CPT 72148 on 2026-05-30 by DO, Emergency medicine; diagnoses M54.50"
-    assert quotes["order"] == [order]
+    (order,) = quotes["order"]
+    assert re.fullmatch(r"order CPT 72148 on 2026-05-30 by Dr\. \S+ \S+ \(DO, Emergency medicine\) "
+                        r"\[Practitioner/[0-9a-f-]+\]; diagnoses M54\.50; SNOMED 279039007", order), order
     # a resource fact whose value was changed no longer verifies
     lab = next(f for f in facts if f["type"] == "lab")
     assert not structured.verify_resource_fact(chart, {**lab, "value": {**lab["value"], "number": 7}})
@@ -506,3 +507,24 @@ def test_order_diagnoses_are_icd10_with_snomed_apart_and_the_orderer_is_named():
     assert v["diagnosis_codes"] == ["M54.50"] and v["diagnosis_snomed"] == ["279039007"]
     assert v["practitioner"] and v["practitioner_id"].startswith("Practitioner/")
     assert v["practitioner_id"] in chart.resources
+
+
+def test_every_order_field_is_verified_and_the_orderer_id_must_resolve():
+    spec = json.loads((ROOT / "data" / "scenarios" / "mri-0104.json").read_text(encoding="utf-8"))
+    spec["base_patient"] |= {"patient_file": "Alan10_Clean20_aaaa.json", "age_at_request": 30}
+    spec["mri_request_date"] = "2026-06-01"
+    bundle = fb.build_case(spec, FIXTURES, fb.load_codes())
+    chart = load_chart(bundle)
+    (order,) = [f for f in structured.extract(chart) if f["type"] == "order"]
+    assert structured.verify_resource_fact(chart, order)
+    for field, wrong in (("practitioner", "Dr. Somebody Else"), ("practitioner_id", "Practitioner/x"),
+                         ("diagnosis_snomed", ["1234"]), ("diagnosis_codes", ["M54.16"])):
+        assert not structured.verify_resource_fact(
+            chart, {**order, "value": {**order["value"], field: wrong}}), field
+    # a requester that is not a Practitioner in this chart gets no practitioner_id
+    sr = next(e["resource"] for e in bundle["entry"] if e["resource"]["resourceType"] == "ServiceRequest")
+    for ref in ("Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|999", "PractitionerRole/x",
+                "Practitioner/not-in-chart"):
+        sr["requester"] = {"reference": ref}
+        (o,) = [f for f in structured.extract(load_chart(bundle)) if f["type"] == "order"]
+        assert o["value"]["practitioner_id"] is None, ref

@@ -86,8 +86,14 @@ def render(fact_type: str, value: dict) -> str:
         dx = f"; reason codes {', '.join(v['reason_codes'])}" if v.get("reason_codes") else ""
         dx += (f"; diagnoses {', '.join(v['diagnosis_codes'])}" if v.get("diagnosis_codes")
                else "")
+        dx += (f"; SNOMED {', '.join(v['diagnosis_snomed'])}" if v.get("diagnosis_snomed")
+               else "")
         who = ", ".join(x for x in (v.get("credential"), v.get("specialty")) if x)
-        return f"order CPT {v['cpt']} on {v['date']} by {who or 'unknown orderer'}{dx}"
+        # every value field is in the canonical quote, so verify_resource_fact checks it
+        name = v.get("practitioner") or ""
+        ref = f" [{v['practitioner_id']}]" if v.get("practitioner_id") else ""
+        by = (f"{name} ({who})" if name and who else name or who) or "unknown orderer"
+        return f"order CPT {v['cpt']} on {v['date']} by {by}{ref}{dx}"
     return v.get("text") or ""
 
 
@@ -231,7 +237,12 @@ def extract(chart: Chart) -> list[dict]:
         codings = [c for cond in linked if cond for c in _coding(cond) if c.get("code")]
         icd = sorted({c["code"] for c in codings if c.get("system") == ICD10CM})
         snomed = sorted({c["code"] for c in codings if c.get("system") == SNOMED})
-        requester = _ref_id((r.get("requester") or {}).get("reference", ""))
+        # only a reference that resolves to a Practitioner in this chart (not a conditional
+        # Practitioner?identifier=... or a PractitionerRole requester)
+        ref = (r.get("requester") or {}).get("reference", "")
+        requester = _ref_id(ref) if ref.startswith(("Practitioner/", "urn:uuid:")) else ""
+        if requester and f"Practitioner/{requester}" not in chart.resources:
+            requester = ""
         add("order", {"date": (_when(r) or date.min).isoformat(), "cpt": next(iter(_codes_of(r) & mri_cpt)),
                       "reason_codes": reason, "diagnosis_codes": icd, "diagnosis_snomed": snomed,
                       "credential": cred, "specialty": spec, "practitioner": name or None,

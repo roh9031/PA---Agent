@@ -339,7 +339,7 @@
         "resource_id": "ServiceRequest/9fd59c27-1bad-559b-bebc-8eec0b9254c2",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-16 by DO, Emergency medicine; diagnoses M54.50"
+      "quote": "order CPT 72148 on 2026-02-16 by Dr. Nadia Haddad (DO, Emergency medicine) [Practitioner/e9247034-d129-5d89-ad37-27f22048bd6f]; diagnoses M54.50; SNOMED 279039007"
     },
     {
       "fact_id": "F19",

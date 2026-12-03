@@ -438,7 +438,7 @@
         "resource_id": "ServiceRequest/7f58a16d-e943-5d29-aafc-9bbc67880083",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-07-12 by DO, Primary care; diagnoses M54.16, M54.50"
+      "quote": "order CPT 72148 on 2026-07-12 by Dr. Gregory Lindahl (DO, Primary care) [Practitioner/b23d6bcd-8f9f-5e19-8d35-7e8a28f80fd1]; diagnoses M54.16, M54.50; SNOMED 279039007"
     },
     {
       "fact_id": "F25",
