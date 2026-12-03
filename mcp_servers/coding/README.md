@@ -24,8 +24,9 @@ Rules every tool follows (as `mcp_servers/submission` does):
 
 - **A refusal is a normal result**, not an exception (`found: false`, `valid: false` with
   `problems`), so the calling agent has to read it rather than retry.
-- **Every result says where it came from**: `source_system` (`icd10cm_codes fy2026`, or the policy
-  id and version for CPT) and `last_updated`.
+- **Every result says where it came from**: `source_system` (`icd10cm_codes fy2026`, or for CPT
+  the policy id, version and review status) and `last_updated` (the ICD-10-CM release, or the
+  policy's effective date), the same as the Policy MCP reports for that policy.
 - **Codes are accepted with or without the dot** and returned dotted, with their system URI:
   ICD-10-CM `http://hl7.org/fhir/sid/icd-10-cm`, CPT `http://www.ama-assn.org/go/cpt` (CLAUDE.md
   conventions).

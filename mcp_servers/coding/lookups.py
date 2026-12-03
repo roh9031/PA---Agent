@@ -159,8 +159,8 @@ class PostgresIcd10:
 @dataclass
 class CptSubset:
     services: dict[str, dict] = field(default_factory=dict)  # code -> {code, system, display, policies}
-    source_system: str = ""  # policy id(s) and version(s)
-    last_updated: str = ""
+    source_system: str = ""  # "policy_id version (review status)", as the Policy MCP reports it
+    last_updated: str = ""  # the policy's effective date, as the Policy MCP reports it
 
 
 def load_cpt_services(policies: list[dict] | None = None) -> CptSubset:
@@ -180,8 +180,9 @@ def load_cpt_services(policies: list[dict] | None = None) -> CptSubset:
                                                     "display": s["display"], "policies": []})
             entry["policies"].append(p["policy_id"])
     return CptSubset(services,
-                     ", ".join(f"{p['policy_id']} {p['version']}" for p in policies),
-                     ", ".join(f"{p['version']} ({p['review']['status']})" for p in policies))
+                     ", ".join(f"{p['policy_id']} {p['version']} ({p['review']['status']})"
+                               for p in policies),
+                     ", ".join(p["source"]["effective_date"] for p in policies))
 
 
 # --- reviewed diagnosis-procedure pairs ------------------------------------------------------------

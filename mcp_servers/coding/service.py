@@ -51,11 +51,14 @@ BOTH = CONTRAST[0][0]
 MRI_WORDS = {"mri", "magnetic", "resonance", "imaging"}
 
 # A service is proposed only for a request that names its region and modality (a knee MRI never
-# gets a lumbar code). Keyed by a word in the service's display; matched after - / . become spaces.
+# gets a lumbar code). Keyed by a word in the service's display; each term is a regular expression
+# matched as whole words, after - and / become spaces. "Low back" counts only right after the
+# modality ("MRI low back", "MRI for low back pain"), never as history elsewhere in the text.
 REQUIRED_WORDING = {  # display word -> (what the request must name, the terms that name it)
-    "lumbar": ("the lumbar spine", ("lumbar", "lumbosacral", "l spine", "lspine", "ls spine",
-                                    "l s spine")),
-    "magnetic resonance": ("an MRI", ("mri", "magnetic resonance")),
+    "lumbar": ("the lumbar spine", (
+        r"lumbar", r"lumbosacral", r"l ?s? ?spine", r"l ?s",
+        r"(?:mri|mr) (?:(?:of|for) )?(?:the )?low(?:er)? back")),
+    "magnetic resonance": ("an MRI", (r"mri", r"magnetic resonance", r"mr(?!\.)")),  # not "Mr."
 }
 
 
@@ -73,8 +76,8 @@ def contrast_kind(text: str) -> str | None:
 
 
 def _states(text: str, key: str) -> bool:
-    t = " ".join(re.sub(r"[-/.]", " ", text.lower()).split())
-    return any(re.search(rf"\b{re.escape(term)}\b", t) for term in REQUIRED_WORDING[key][1])
+    t = " ".join(re.sub(r"[-/]", " ", text.lower()).split())
+    return any(re.search(rf"\b(?:{term})\b", t) for term in REQUIRED_WORDING[key][1])
 
 
 def _limit(value, default: int = DEFAULT_LIMIT) -> int:

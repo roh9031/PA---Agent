@@ -137,8 +137,10 @@ def test_every_result_names_its_source(svc):
     assert svc.get_code_details("M54.50")["source_system"] == "icd10cm_codes fy2026"
     policy = json.loads((ROOT / "policies" / "mri_lumbar" / "chp_mri_lumbar_outpatient_com.json")
                         .read_text(encoding="utf-8"))
-    assert svc.get_code_details("72148")["source_system"] == \
-        f"chp_mri_lumbar_outpatient_com {policy['version']}"
+    cpt = svc.get_code_details("72148")
+    assert cpt["source_system"] == \
+        f"chp_mri_lumbar_outpatient_com {policy['version']} ({policy['review']['status']})"
+    assert cpt["last_updated"] == policy["source"]["effective_date"]
 
 
 def test_suggest_cpt_reads_the_stated_contrast(svc):
@@ -265,6 +267,9 @@ def test_ambiguous_contrast_ranks_by_wording_and_says_so(svc):
     ("thoracolumbar MRI", "the lumbar spine"),
     ("lumbar spine x-ray", "an MRI"),
     ("CT abdomen", "an MRI or the lumbar spine"),
+    ("MRI knee; history of low back pain", "the lumbar spine"),  # low back only right after MRI
+    ("Mr. Jones: lumbar spine x-ray", "an MRI"),  # the title, not MR
+    ("MRI L5-S1", "the lumbar spine"),  # a level alone is not read as L/S
 ])
 def test_cpt_suggestions_need_a_lumbar_mri(svc, text, named):
     out = svc.suggest_cpt_hcpcs(text)
@@ -276,7 +281,9 @@ def test_cpt_suggestions_need_a_lumbar_mri(svc, text, named):
 @pytest.mark.parametrize("text, first", [
     ("MRI L/S spine with contrast", "72149"), ("LS-spine MRI without contrast", "72148"),
     ("Magnetic resonance imaging of lumbosacral spine w/ and w/o contrast", "72158"),
-    ("L-spine MRI", None),
+    ("L-spine MRI", None), ("MRI L/S", None), ("MRI LS w/o contrast", "72148"),
+    ("MR lumbar spine with contrast", "72149"), ("MRI low back", None),
+    ("MRI of the lower back without contrast", "72148"), ("MRI for low back pain", None),
 ])
 def test_cpt_suggestions_accept_lumbar_mri_wording(svc, text, first):
     cands = svc.suggest_cpt_hcpcs(text)["candidates"]
@@ -304,7 +311,8 @@ def test_a_cpt_modifier_is_reported_not_looked_up(svc):
 
 
 def test_cpt_subset_skips_other_code_systems():
-    policy = {"policy_id": "p", "version": "1", "review": {"status": "draft"}, "applies_to": {
+    policy = {"policy_id": "p", "version": "1", "review": {"status": "draft"},
+              "source": {"effective_date": "2025-12-11"}, "applies_to": {
         "services": [{"system": CPT_SYSTEM, "code": "72148", "display": "MRI lumbar"},
                      {"system": "https://www.cms.gov/hcpcs", "code": "C8931", "display": "MRA"}]}}
     assert set(load_cpt_services([policy]).services) == {"72148"}
@@ -314,6 +322,18 @@ def test_both_mcps_use_the_same_cpt_system():
     policy_mcp = pytest.importorskip("mcp_servers.payer_policy.service",
                                      reason="the Policy MCP is on the policy/engine branch")
     assert policy_mcp.CPT_SYSTEM == CPT_SYSTEM
+
+
+def test_both_mcps_name_a_policy_source_the_same_way(svc):
+    policy_mcp = pytest.importorskip("mcp_servers.payer_policy.service",
+                                     reason="the Policy MCP is on the policy/engine branch")
+    from mcp_servers.payer_policy.integrity import load_policy, policy_files
+
+    rules = policy_mcp.PolicyService([load_policy(p) for p in policy_files()])
+    criteria = rules.get_policy_criteria(cpt="72148")
+    code = svc.get_code_details("72148")
+    assert (code["source_system"], code["last_updated"]) == \
+        (criteria["source_system"], criteria["last_updated"])
 
 
 def test_an_icd10_lookup_with_no_billable_codes_is_refused(sample_rows):
