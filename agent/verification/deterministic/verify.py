@@ -403,15 +403,38 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
                                                  f"{src.get('doc_id')}"))
 
 
+# a cervical (or thoracic) level, never a criterion: "C5-C6", "C5/6", "T12-L1", "at C6",
+# "C6 radiculopathy"
+_SPINE_C = re.compile(
+    r"\b(?:(?:at|levels?)\s+)?[CTL]\d{1,2}\s*[-\u2013/]\s*[CTLS]?\d{1,2}\b|"
+    r"\b(?:at|levels?)\s+C\d{1,2}\b|"
+    r"\bC\d{1,2}(?=\s+(?:levels?|vertebra\w*|root|nerve|dis[ck]s?|radiculopathy|segment|"
+    r"body|dermatome|spinous|facet)\b)", re.IGNORECASE)
+# words that make a bare "C1" a criterion: "meets C1", "under policy item C1", "requirement C1"
+_CRIT_LEAD = (r"(?:meets?|met|satisf(?:y|ies|ied)|fulfil(?:l|ls|led|s)?|under|per|"
+              r"qualif(?:y|ies|ied)\s+(?:for|under)|(?:policy\s+)?(?:item|requirement|rule|"
+              r"section|number|no\.|#))")
+_CRIT_LIST = re.compile(r"(\bcriteri(?:on|a)\s+\d{1,2}(?:\s*(?:,\s*(?:and|or)?|and|or|&)\s*"
+                        r"\d{1,2})*\s*(?:,\s*(?:and|or)?|and|or|&)\s*)C(\d{1,2})\b",
+                        re.IGNORECASE)
+
+
 def _criterion_words(text: str) -> str:
     """A bare "C1" names a criterion where a criterion is meant ("meets C1", "C9 is met",
-    "criterion C9"); elsewhere it is a cervical level ("C5-C6") and is left alone."""
+    "criterion C9", "meet C9 and C1", "C1 (conservative care) is met", "under policy item C1");
+    a spine level ("C5-C6", "at C6", "C6 radiculopathy") is taken out first and never read as
+    one."""
+    text = _SPINE_C.sub(" spinal level ", text)
     text = re.sub(r"\b(criteri(?:on|a))\s+C(\d{1,2})\b", r"\1 \2", text, flags=re.IGNORECASE)
-    text = re.sub(r"\b(meets?|met|satisf(?:y|ies|ied)|fulfil(?:l|ls|led|s)?|under|per|"
-                  r"qualif(?:y|ies|ied)\s+(?:for|under))\s+C(\d{1,2})\b(?!\s*-)",
-                  r"\1 criterion \2", text, flags=re.IGNORECASE)
-    return re.sub(r"\bC(\d{1,2})\s*:?\s+(?=(?:is|are|was|were|has been|cannot|can't|met|"
-                  r"satisfied|not met|unmet)\b)", r"criterion \1 ", text)
+    text = re.sub(rf"\b({_CRIT_LEAD})\s+(?:(?:policy\s+)?(?:item|requirement|criterion)\s+)?"
+                  r"C(\d{1,2})\b", r"\1 criterion \2", text, flags=re.IGNORECASE)
+    while True:  # a list after a criterion: "meet criterion 9 and C1" -> "criterion 9 and 1"
+        new = _CRIT_LIST.sub(r"\1\2", text)
+        if new == text:
+            break
+        text = new
+    return re.sub(r"\bC(\d{1,2})\s*(?:\([^)]*\)\s*)?:?\s+(?=(?:is|are|was|were|has been|"
+                  r"cannot|can't|met|satisfied|not met|unmet)\b)", r"criterion \1 ", text)
 
 
 def _criteria_mentioned(s: Sentence) -> dict[str, bool]:
