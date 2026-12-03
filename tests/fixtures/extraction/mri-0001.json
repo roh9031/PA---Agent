@@ -528,19 +528,23 @@
         "cpt": "72148",
         "reason_codes": [],
         "diagnosis_codes": [
-          "279039007",
           "M54.16",
           "M54.50"
         ],
+        "diagnosis_snomed": [
+          "279039007"
+        ],
         "credential": "MD",
-        "specialty": "Orthopedics"
+        "specialty": "Orthopedics",
+        "practitioner": "Dr. Ian McAllister",
+        "practitioner_id": "Practitioner/924606d4-fcf8-52f3-b957-1252623a70a0"
       },
       "source": {
         "kind": "resource",
         "resource_id": "ServiceRequest/ad1f9ec4-fca4-5fe2-ac08-08217a549416",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-23 by MD, Orthopedics; diagnoses 279039007, M54.16, M54.50"
+      "quote": "order CPT 72148 on 2026-02-23 by Dr. Ian McAllister (MD, Orthopedics) [Practitioner/924606d4-fcf8-52f3-b957-1252623a70a0]; diagnoses M54.16, M54.50; SNOMED 279039007"
     },
     {
       "fact_id": "F31",
@@ -2857,14 +2861,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -2882,14 +2880,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -2909,14 +2901,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -2940,14 +2926,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -2975,14 +2955,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3006,14 +2980,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3033,14 +3001,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3065,14 +3027,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3087,14 +3043,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3116,14 +3066,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3141,14 +3085,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3160,14 +3098,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3182,14 +3114,8 @@
       "searched": [
         "DocumentReference/e402b61d-3bbb-5463-a7c7-6a82ed92b7e1",
         "DocumentReference/89d8a24a-fcba-5d72-b644-62f9b690fd38",
-        "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
         "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
-        "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
         "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
-        "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
-        "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
-        "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
-        "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
         "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
         "structured resources"
       ]
@@ -3465,7 +3391,7 @@
       "specialty": "",
       "service": "Encounter for symptom (procedure)",
       "text_sha256": "e7941f9a038a5902900cfd7c0b8e83e1f329e40395f4f0b2f68f3f4bdc00a0ca",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/d9193465-3d33-5fe1-9fd0-d8dc04654247",
@@ -3489,7 +3415,7 @@
       "specialty": "",
       "service": "Emergency room admission (procedure)",
       "text_sha256": "d712f22d852619613b246a1eea9ec75299203642e4326fe18bc6ddacb42fa6d0",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/28336bb1-6aa3-5a45-aa9e-4ae02a27349c",
@@ -3513,7 +3439,7 @@
       "specialty": "",
       "service": "Urgent care clinic (environment)",
       "text_sha256": "6e32ce086b0d9dd6daad2c08e1d86dbe8157778f112d15e72119e09e18a79d4c",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
@@ -3525,7 +3451,7 @@
       "specialty": "",
       "service": "Urgent care clinic (environment)",
       "text_sha256": "053f9b7e48b3237efea665c443d1b12c1b14c10da30724e20d6d7a24d50d562a",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
@@ -3537,7 +3463,7 @@
       "specialty": "",
       "service": "Encounter for check up (procedure)",
       "text_sha256": "a169c2a0ffd6e27e747d8c7ac461763dbd76a9660ea4778f7fa7123db561cc8b",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7",
@@ -3549,7 +3475,7 @@
       "specialty": "",
       "service": "Encounter for symptom (procedure)",
       "text_sha256": "dbf33487ef8af469b1b5984cde0ef5e1b5468513423a19b1eadae75cd1677870",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/3fcb4cec-9ae6-5299-a6b3-4120e7a8f240",
@@ -3565,7 +3491,7 @@
     }
   ],
   "run": {
-    "extractor_version": "0.2",
+    "extractor_version": "0.3",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -3625,77 +3551,20 @@
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1650,
-        "output_tokens": 2030,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1608,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1670,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1694,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1605,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 2067,
-        "output_tokens": 4106,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
       }
     ],
-    "notes_read": 11,
+    "notes_read": 5,
     "notes_failed": [],
     "notes_unread": [],
-    "notes_skipped": 14
+    "notes_filtered": [
+      "DocumentReference/32dc3e8d-cda3-9c54-352e-3e7c74ac8811",
+      "DocumentReference/a806c2ff-2d47-2b1c-4851-02fd02284894",
+      "DocumentReference/5f6aa5b0-45be-badf-d4a2-ed162dd14ade",
+      "DocumentReference/585de3b8-4d07-dcd3-cd96-2b1e351a6cd2",
+      "DocumentReference/83c33242-d849-9757-27c3-0f90ea21115c",
+      "DocumentReference/790e5493-9aab-7a13-f909-fe55d59abaa7"
+    ],
+    "notes_skipped": 14,
+    "deid": true
   }
 }
