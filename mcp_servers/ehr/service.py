@@ -181,7 +181,9 @@ class EHRService:
         """The full text of one document, decoded exactly as stored (no whitespace or newline
         changes): citation offsets index this string, and the span check compares slices of it.
 
-        `document_id` must be one get_documents returned; any other id is refused."""
+        `document_id` is a resource_id from get_documents (`DocumentReference/<id>` or `<id>`).
+        With real ids (the default) any existing document can be read; an id that isn't in HAPI
+        gives found=false. In opaque mode only ids this server handed out are accepted."""
         rid = self._real_id("DocumentReference", document_id)
         if rid is None:
             return {"found": False, "error": "unknown document id; use a resource_id from "

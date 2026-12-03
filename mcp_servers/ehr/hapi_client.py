@@ -59,20 +59,46 @@ class HapiClient:
         which inside Docker can be the container's hostname, so each link is rebuilt on this
         client's own base."""
         query = urllib.parse.urlencode({**params, "_count": PAGE_SIZE})
-        url: str | None = f"{self.base}/{rtype}?{query}"
+        return self._all_pages(f"/{rtype}", query)
+
+    def _all_pages(self, rel: str, query: str) -> list[dict]:
+        """Every page of the search at `<base><rel>?<query>`."""
+        url: str | None = f"{self.base}{rel}?{query}"
+        hapi_base: str | None = None
         out: list[dict] = []
         while url:
             bundle = self._get(url)
+            if hapi_base is None:
+                hapi_base = _hapi_base_path(bundle, rel)
             out += [e["resource"] for e in bundle.get("entry", [])
                     if "resource" in e
                     and (e.get("search") or {}).get("mode", "match") in ("match", "include")]
             nxt = next((link["url"] for link in bundle.get("link", [])
                         if link.get("relation") == "next"), None)
-            url = self._on_own_base(nxt) if nxt else None
+            url = self._on_own_base(nxt, hapi_base) if nxt else None
         return out
 
-    def _on_own_base(self, url: str) -> str:
-        own = urllib.parse.urlsplit(self.base)
+    def _on_own_base(self, url: str, hapi_base: str | None) -> str:
+        """HAPI's link rebuilt on this client's base URL, path prefix included.
+
+        HAPI writes links on the base it believes it has (`http://hapi-fhir:8080/fhir?_getpages=..`
+        inside Docker). Behind a proxy that base's path differs from ours (`/ehr/fhir`), so the
+        part of HAPI's path after its own base (learned from the first page's `self` link) is
+        appended to our base, never HAPI's whole path. If HAPI's base is unknown, the link is
+        taken to sit at the base, which is where HAPI's paging links are."""
         theirs = urllib.parse.urlsplit(url)
-        return urllib.parse.urlunsplit(
-            (own.scheme, own.netloc, theirs.path or own.path, theirs.query, ""))
+        suffix = ""
+        if hapi_base is not None and theirs.path.startswith(hapi_base):
+            suffix = theirs.path[len(hapi_base):]
+        return f"{self.base}{suffix}" + (f"?{theirs.query}" if theirs.query else "")
+
+
+def _hapi_base_path(bundle: dict, rel: str) -> str | None:
+    """HAPI's own base path, from the `self` link of the first page (`<its base><rel>?...`)."""
+    own_link = next((link.get("url", "") for link in bundle.get("link", [])
+                     if link.get("relation") == "self"), "")
+    path = urllib.parse.urlsplit(own_link).path
+    for candidate in (path, urllib.parse.unquote(path)):
+        if candidate.endswith(rel):
+            return candidate[:-len(rel)] if rel else candidate
+    return None
