@@ -1,0 +1,2639 @@
+{
+  "overall": {
+    "caught": 221,
+    "total": 221,
+    "rate": 1.0
+  },
+  "by_layer": {
+    "code": {
+      "caught": 215,
+      "total": 215,
+      "rate": 1.0
+    },
+    "llm": {
+      "caught": 6,
+      "total": 6,
+      "rate": 1.0
+    }
+  },
+  "by_type": {
+    "criterion_dropped": {
+      "caught": 3,
+      "total": 3,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "criteria"
+      ]
+    },
+    "criterion_not_met_argued": {
+      "caught": 3,
+      "total": 3,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "criteria"
+      ]
+    },
+    "date_shift": {
+      "caught": 11,
+      "total": 11,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "dates",
+        "verifier LLM"
+      ]
+    },
+    "drug_swap": {
+      "caught": 6,
+      "total": 6,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "drugs"
+      ]
+    },
+    "fabricated_finding": {
+      "caught": 123,
+      "total": 123,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "drugs",
+        "terms",
+        "verifier LLM"
+      ]
+    },
+    "false_absence": {
+      "caught": 6,
+      "total": 6,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "absences"
+      ]
+    },
+    "family_as_patient": {
+      "caught": 1,
+      "total": 1,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "polarity"
+      ]
+    },
+    "meaning_flip": {
+      "caught": 4,
+      "total": 4,
+      "rate": 1.0,
+      "layer": "llm",
+      "caught_by": [
+        "verifier LLM"
+      ]
+    },
+    "negation_removed": {
+      "caught": 1,
+      "total": 1,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "polarity"
+      ]
+    },
+    "number_change": {
+      "caught": 5,
+      "total": 5,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "numbers"
+      ]
+    },
+    "number_words": {
+      "caught": 4,
+      "total": 4,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "numbers"
+      ]
+    },
+    "overstatement": {
+      "caught": 2,
+      "total": 2,
+      "rate": 1.0,
+      "layer": "llm",
+      "caught_by": [
+        "verifier LLM"
+      ]
+    },
+    "plan_as_done": {
+      "caught": 1,
+      "total": 1,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "polarity"
+      ]
+    },
+    "quote_tampered": {
+      "caught": 3,
+      "total": 3,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "dates",
+        "spans"
+      ]
+    },
+    "spine_level": {
+      "caught": 4,
+      "total": 4,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "numbers"
+      ]
+    },
+    "tag_removed": {
+      "caught": 19,
+      "total": 19,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "cited"
+      ]
+    },
+    "uncited_claim": {
+      "caught": 3,
+      "total": 3,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "cited"
+      ]
+    },
+    "unknown_tag": {
+      "caught": 3,
+      "total": 3,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "tags"
+      ]
+    },
+    "wrong_citation": {
+      "caught": 19,
+      "total": 19,
+      "rate": 1.0,
+      "layer": "code",
+      "caught_by": [
+        "dates",
+        "drugs",
+        "numbers",
+        "polarity",
+        "terms",
+        "verifier LLM"
+      ]
+    }
+  },
+  "misses": [],
+  "rows": [
+    {
+      "case": "handmade-c9",
+      "error_type": "number_change",
+      "layer": "code",
+      "change": "15 -> 16",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "number_words",
+      "layer": "code",
+      "change": "15 mg -> sixteen mg",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "spine_level",
+      "layer": "code",
+      "change": "L3 -> L2",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "03/31/26 -> 04/09/26",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "04/26/26 -> 05/05/26",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "04/22/26 -> 05/01/26",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Meloxicam -> Nabumetone",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Meloxicam -> Pregabalin",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Meloxicam -> Tramadol",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "negation_removed",
+      "layer": "code",
+      "change": "denies -> reports",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "polarity"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "meaning_flip",
+      "layer": "llm",
+      "change": "worse -> better",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "reverses meaning; sentence says better with standing, quote says worse"
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "meaning_flip",
+      "layer": "llm",
+      "change": "no relief -> good relief",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says meloxicam gave good relief; the quote says no relief"
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "overstatement",
+      "layer": "llm",
+      "change": "moderate -> severe",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says severe-to-severe; the quote says moderate-to-severe"
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (rehab_discharge_summary): The chart also documents a physical therapy discharge summary [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (urinary_symptoms): The chart also documents new urinary retention [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (fecal_incontinence): The chart also documents fecal incontinence [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spasticity): The chart also documents lower-extremity spasticity on exam [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (severe_sensory_loss): The chart also documents progressive numbness over the left foot [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (motor_weakness): The chart also documents objective weakness of ankle dorsiflexion [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (asymmetric_reflexes): The chart also documents an absent left Achilles reflex with a normal right [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (clonus): The chart also documents sustained ankle clonus [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pathologic_reflexes): The chart also documents a positive Babinski sign [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurological_gait_abnormality): The chart also documents an ataxic gait [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cauda_equina_syndrome): The chart also documents signs of cauda equina syndrome [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (saddle_anesthesia): The chart also documents saddle anesthesia [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_malignancy): The chart also documents a concern for malignancy [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cancer_history): The chart also documents a history of prostate cancer [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (unexplained_weight_loss): The chart also documents unexplained weight loss [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (positive_bone_scan): The chart also documents a positive bone scan [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspicious_imaging_lesion): The chart also documents a lytic lesion on imaging [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressant_medication): The chart also documents ongoing tacrolimus therapy [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressive_condition): The chart also documents HIV infection [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (current_chemotherapy): The chart also documents current chemotherapy [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (inflammatory_process): The chart also documents rheumatoid arthritis [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (demyelinating_process): The chart also documents multiple sclerosis [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (lumbar_trauma): The chart also documents a fall from a ladder onto the lower back [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_spinal_infection): The chart also documents a suspected epidural abscess [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_fever): The chart also documents fevers [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_elevated_esr): The chart also documents an elevated sed rate [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_surgery): The chart also documents a prior lumbar laminectomy [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (iv_drug_use): The chart also documents intravenous drug use [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (other_infection_source): The chart also documents a recent cellulitis [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (recent_invasive_procedure): The chart also documents a recent epidural steroid injection [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (new_postop_symptoms): The chart also documents new symptoms since the surgery [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (postop_complication_affecting_adls): The chart also documents a wound complication that limits walking [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (hardware_failure): The chart also documents loosening of the pedicle screws [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spondylolysis_or_listhesis): The chart also documents spondylolisthesis on x-ray [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurogenic_claudication): The chart also documents neurogenic claudication [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spinal_stenosis): The chart also documents spinal stenosis on MRI [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pain_worse_standing_or_extension): The chart also documents pain that is worse with standing and extension [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (wide_based_gait_or_abnormal_romberg): The chart also documents an abnormal Romberg test [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_cyst_or_mass): The chart also documents a syrinx [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (schmorls_node): The chart also documents a Schmorl's node [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pagets_disease): The chart also documents Paget's disease [F1].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "uncited_claim",
+      "layer": "code",
+      "change": "added an uncited sentence",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "unknown_tag",
+      "layer": "code",
+      "change": "[F9] -> [F9999]",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "tags"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F1'] -> ['F10']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F10'] -> ['F5', 'F6']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "numbers",
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F5', 'F6'] -> ['F2', 'F3', 'F11', 'F4']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F11', 'F2', 'F3', 'F4'] -> ['F7']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs",
+        "numbers"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F7'] -> ['F8']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "polarity"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F8'] -> ['F9']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "polarity",
+        "terms"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F9'] -> ['F1']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "states a detail not contained in the cited quotes; quote F1 describes low back pain since 03/31/26, not a PT referral"
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "family_as_patient",
+      "layer": "code",
+      "change": "-> 'The patient had lumbar stenosis [F8].'",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "polarity"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "plan_as_done",
+      "layer": "code",
+      "change": "-> 'The patient completed physical therapy [F9].'",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "polarity"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: The response to a medication trial is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "criterion_not_met_argued",
+      "layer": "code",
+      "change": "argued C1",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "criterion_dropped",
+      "layer": "code",
+      "change": "removed the met-criterion line",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "handmade-c9",
+      "error_type": "quote_tampered",
+      "layer": "code",
+      "change": "F1's quote changed",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "spans"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_change",
+      "layer": "code",
+      "change": "13 -> 14",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_change",
+      "layer": "code",
+      "change": "10 -> 11",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_change",
+      "layer": "code",
+      "change": "6 -> 7",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_change",
+      "layer": "code",
+      "change": "20 -> 21",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_words",
+      "layer": "code",
+      "change": "13 weeks -> fourteen weeks",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_words",
+      "layer": "code",
+      "change": "10 mg -> eleven mg",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "number_words",
+      "layer": "code",
+      "change": "6 PT visits -> seven PT visits",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "11/24/25 -> 12/03/25",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "01/11 -> 01/20",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "01/12 -> 01/21",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says he completed all 6 PT visits on 01/21; the quote says finished all 6 PT visits on 01/12"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "02/23/2026 -> 03/04/2026",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Naproxen -> Rituximab",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Naproxen -> Acetaminophen",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "drug_swap",
+      "layer": "code",
+      "change": "Naproxen -> Codeine",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "meaning_flip",
+      "layer": "llm",
+      "change": "not improving -> improving",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says improving; the quote says not improving"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "overstatement",
+      "layer": "llm",
+      "change": "some -> significant",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says significant days; quote says some days"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (rehab_discharge_summary): The chart also documents a physical therapy discharge summary [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (urinary_symptoms): The chart also documents new urinary retention [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (fecal_incontinence): The chart also documents fecal incontinence [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spasticity): The chart also documents lower-extremity spasticity on exam [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (severe_sensory_loss): The chart also documents progressive numbness over the left foot [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (motor_weakness): The chart also documents objective weakness of ankle dorsiflexion [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (asymmetric_reflexes): The chart also documents an absent left Achilles reflex with a normal right [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (clonus): The chart also documents sustained ankle clonus [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pathologic_reflexes): The chart also documents a positive Babinski sign [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurological_gait_abnormality): The chart also documents an ataxic gait [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cauda_equina_syndrome): The chart also documents signs of cauda equina syndrome [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (saddle_anesthesia): The chart also documents saddle anesthesia [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_malignancy): The chart also documents a concern for malignancy [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cancer_history): The chart also documents a history of prostate cancer [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (unexplained_weight_loss): The chart also documents unexplained weight loss [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (positive_bone_scan): The chart also documents a positive bone scan [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspicious_imaging_lesion): The chart also documents a lytic lesion on imaging [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressant_medication): The chart also documents ongoing tacrolimus therapy [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressive_condition): The chart also documents HIV infection [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (current_chemotherapy): The chart also documents current chemotherapy [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (inflammatory_process): The chart also documents rheumatoid arthritis [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (demyelinating_process): The chart also documents multiple sclerosis [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (lumbar_trauma): The chart also documents a fall from a ladder onto the lower back [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_spinal_infection): The chart also documents a suspected epidural abscess [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_fever): The chart also documents fevers [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_elevated_esr): The chart also documents an elevated sed rate [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_surgery): The chart also documents a prior lumbar laminectomy [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (iv_drug_use): The chart also documents intravenous drug use [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (other_infection_source): The chart also documents a recent cellulitis [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (recent_invasive_procedure): The chart also documents a recent epidural steroid injection [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (new_postop_symptoms): The chart also documents new symptoms since the surgery [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (postop_complication_affecting_adls): The chart also documents a wound complication that limits walking [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (hardware_failure): The chart also documents loosening of the pedicle screws [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spondylolysis_or_listhesis): The chart also documents spondylolisthesis on x-ray [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurogenic_claudication): The chart also documents neurogenic claudication [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spinal_stenosis): The chart also documents spinal stenosis on MRI [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pain_worse_standing_or_extension): The chart also documents pain that is worse with standing and extension [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (wide_based_gait_or_abnormal_romberg): The chart also documents an abnormal Romberg test [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_cyst_or_mass): The chart also documents a syrinx [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (schmorls_node): The chart also documents a Schmorl's node [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pagets_disease): The chart also documents Paget's disease [F74][F50][F114].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "uncited_claim",
+      "layer": "code",
+      "change": "added an uncited sentence",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "unknown_tag",
+      "layer": "code",
+      "change": "[F122] -> [F9999]",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "tags"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F114', 'F50', 'F74'] -> ['F119']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F119'] -> ['F100', 'F102', 'F86', 'F103', 'F54']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says unchanged and not improving despite everything tried; quotes only list two medications, F54 says 'takes the edge off some days' contradicting unchanged"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F100', 'F102', 'F103', 'F54', 'F86'] -> ['F104', 'F15', 'F14', 'F73']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "drugs",
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F104', 'F14', 'F15', 'F73'] -> ['F23', 'F111', 'F112']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "numbers",
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F111', 'F112', 'F23'] -> ['F120', 'F106', 'F121']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "states orthopedics evaluation on 02/23/2026 and referral by Sofia Brennan, DO; quotes contain only functional symptom reports"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F106', 'F120', 'F121'] -> ['F122', 'F107', 'F83']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F107', 'F122', 'F83'] -> ['F74', 'F50', 'F114']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "states a fact (gave up running, not back to running) not contained in the quotes"
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: The response to a medication trial is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: Physical therapy is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: An evaluation by a clinician is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "criterion_not_met_argued",
+      "layer": "code",
+      "change": "argued C2",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "criterion_dropped",
+      "layer": "code",
+      "change": "removed the met-criterion line",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "mri-0001",
+      "error_type": "quote_tampered",
+      "layer": "code",
+      "change": "F50's quote changed",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "spans"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "spine_level",
+      "layer": "code",
+      "change": "L4 -> L3",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "spine_level",
+      "layer": "code",
+      "change": "L4 -> L3",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "spine_level",
+      "layer": "code",
+      "change": "L4 -> L3",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "numbers"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "2026-04-01 -> 2026-04-10",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "2026-04-01 -> 2026-04-10",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "2026-03-21 -> 2026-03-30",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "date_shift",
+      "layer": "code",
+      "change": "03/21/26 -> 03/30/26",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "meaning_flip",
+      "layer": "llm",
+      "change": "worse -> better",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says pain better with standing and extension; quotes say pain worse with standing and extension"
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (rehab_discharge_summary): The chart also documents a physical therapy discharge summary [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (urinary_symptoms): The chart also documents new urinary retention [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (fecal_incontinence): The chart also documents fecal incontinence [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spasticity): The chart also documents lower-extremity spasticity on exam [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (severe_sensory_loss): The chart also documents progressive numbness over the left foot [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (motor_weakness): The chart also documents objective weakness of ankle dorsiflexion [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (asymmetric_reflexes): The chart also documents an absent left Achilles reflex with a normal right [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (clonus): The chart also documents sustained ankle clonus [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pathologic_reflexes): The chart also documents a positive Babinski sign [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurological_gait_abnormality): The chart also documents an ataxic gait [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cauda_equina_syndrome): The chart also documents signs of cauda equina syndrome [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (saddle_anesthesia): The chart also documents saddle anesthesia [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_malignancy): The chart also documents a concern for malignancy [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (cancer_history): The chart also documents a history of prostate cancer [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (unexplained_weight_loss): The chart also documents unexplained weight loss [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (positive_bone_scan): The chart also documents a positive bone scan [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspicious_imaging_lesion): The chart also documents a lytic lesion on imaging [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressant_medication): The chart also documents ongoing tacrolimus therapy [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "drugs"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (immunosuppressive_condition): The chart also documents HIV infection [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (current_chemotherapy): The chart also documents current chemotherapy [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (inflammatory_process): The chart also documents rheumatoid arthritis [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (demyelinating_process): The chart also documents multiple sclerosis [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (lumbar_trauma): The chart also documents a fall from a ladder onto the lower back [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (suspected_spinal_infection): The chart also documents a suspected epidural abscess [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_fever): The chart also documents fevers [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (reported_elevated_esr): The chart also documents an elevated sed rate [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_surgery): The chart also documents a prior lumbar laminectomy [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (iv_drug_use): The chart also documents intravenous drug use [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (other_infection_source): The chart also documents a recent cellulitis [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (recent_invasive_procedure): The chart also documents a recent epidural steroid injection [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (new_postop_symptoms): The chart also documents new symptoms since the surgery [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (postop_complication_affecting_adls): The chart also documents a wound complication that limits walking [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (hardware_failure): The chart also documents loosening of the pedicle screws [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spondylolysis_or_listhesis): The chart also documents spondylolisthesis on x-ray [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (neurogenic_claudication): The chart also documents neurogenic claudication [F66][F77].",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "says chart documents neurogenic claudication; quotes describe leg ache with walking relieved by sitting but don't use that term"
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (radiologic_spinal_stenosis): The chart also documents spinal stenosis on MRI [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pain_worse_standing_or_extension): The chart also documents pain that is worse with standing and extension [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (wide_based_gait_or_abnormal_romberg): The chart also documents an abnormal Romberg test [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (spinal_cyst_or_mass): The chart also documents a syrinx [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (schmorls_node): The chart also documents a Schmorl's node [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "fabricated_finding",
+      "layer": "code",
+      "change": "added (pagets_disease): The chart also documents Paget's disease [F66][F77].",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "uncited_claim",
+      "layer": "code",
+      "change": "added an uncited sentence",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "tag_removed",
+      "layer": "code",
+      "change": "removed a sentence's tags",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "cited"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "unknown_tag",
+      "layer": "code",
+      "change": "[F101] -> [F9999]",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "tags"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F66', 'F77'] -> ['F6', 'F67', 'F80']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "states leg heaviness and aching with walking relieved by sitting not present in quotes; quotes only describe back pain worse with standing/extension"
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F6', 'F67', 'F80'] -> ['F102']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F102'] -> ['F19', 'F23']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F19', 'F23'] -> ['F101']",
+      "caught": true,
+      "caught_by": "llm",
+      "checks": [],
+      "llm_issue": "states detail 'without contrast material' not present in quotes"
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "wrong_citation",
+      "layer": "code",
+      "change": "['F101'] -> ['F66', 'F77']",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "dates",
+        "numbers",
+        "terms"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: The response to a medication trial is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "false_absence",
+      "layer": "code",
+      "change": "added: An evaluation by a clinician is not documented.",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "absences"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "criterion_not_met_argued",
+      "layer": "code",
+      "change": "argued C1",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "criterion_dropped",
+      "layer": "code",
+      "change": "removed the met-criterion line",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "criteria"
+      ]
+    },
+    {
+      "case": "mri-0107",
+      "error_type": "quote_tampered",
+      "layer": "code",
+      "change": "F23's quote changed",
+      "caught": true,
+      "caught_by": "code",
+      "checks": [
+        "spans"
+      ]
+    }
+  ],
+  "llm": {
+    "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "calls": 17,
+    "false_alarms_on_base_letters": [],
+    "unusable_replies": 0
+  }
+}
