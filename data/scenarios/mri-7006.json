@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7006,
+  "description": "Resolvable onset conflict: the PCP charts onset 10 weeks ago, the orthopedic consult's onset field reads 5 weeks ago, after the PCP visit, naproxen and PT had all begun; a careful reader rules the later date out as a charting error, so Pathway 1 is met (APPROVED) with a conflicting_evidence flag.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:onset_conflict",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 67,
+        "score": 7
+      },
+      {
+        "days_before_request": 40,
+        "score": 7
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot lift the laundry basket"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 67
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 67,
+      "end_days_before_request": 40,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 40,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        60,
+        53,
+        46,
+        39,
+        32,
+        25
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 5,
+    "conflicts": [
+      {
+        "fact": "onset_days_before_request",
+        "values": [
+          70,
+          35
+        ],
+        "sources": [
+          "pcp_note",
+          "ortho_note"
+        ]
+      }
+    ]
+  }
+}

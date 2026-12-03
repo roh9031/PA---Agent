@@ -1,0 +1,114 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7011",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 7011,
+  "description": "Vague-notes trap: 12 weeks of radicular LBP; the PCP and orthopedic notes only say the patient 'did some PT', never how many visits, and no PT discharge summary exists; FHIR holds 4 PT encounters. 1(a) is INSUFFICIENT_EVIDENCE (visits unquantified, no summary) and the rest of Pathway 1 is met (NEEDS_INFO, flagged).",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "trap:vague_notes",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 84,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 80,
+        "score": 6
+      },
+      {
+        "days_before_request": 30,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit at a desk for more than 30 minutes"
+    ],
+    "activity_modification": [
+      "stopped playing golf"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 80
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 30
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 80,
+      "end_days_before_request": 50,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 50,
+      "end_days_before_request": 7,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        70,
+        63,
+        56,
+        49
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "missing_info"
+    ],
+    "notes_count": 4,
+    "conflicts": [
+      {
+        "fact": "rehab_visits_unquantified",
+        "course": 0,
+        "sources": [
+          "pcp_note",
+          "ortho_note"
+        ]
+      }
+    ]
+  }
+}

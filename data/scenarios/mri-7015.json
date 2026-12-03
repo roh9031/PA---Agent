@@ -1,0 +1,115 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7015,
+  "description": "Conflicting-response trap: the PCP charts no relief from meloxicam while the chiropractic discharge summary records the patient saying it helped; a response is documented either way, so 1(c) stays MET and Pathway 1 is met (APPROVED) with a conflicting_evidence flag.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:conflicting_response",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 7
+      },
+      {
+        "days_before_request": 35,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a one-hour meeting"
+    ],
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 66,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        58,
+        51,
+        44,
+        37,
+        30
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 5,
+    "conflicts": [
+      {
+        "fact": "medication_outcome",
+        "trial": 0,
+        "values": [
+          "no_relief",
+          "relief"
+        ],
+        "sources": [
+          "pcp_note",
+          "chiro_note"
+        ]
+      }
+    ]
+  }
+}
