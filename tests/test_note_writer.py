@@ -614,3 +614,16 @@ def test_mention_topics_in_the_schema_match_the_lexicon():
     topics = schema["properties"]["documentation"]["properties"]["mentions"]["items"][
         "properties"]["topic"]["enum"]
     assert sorted(topics) == sorted(nf.TOPICS)
+
+
+def test_a_note_may_repeat_its_spec_impression_even_when_it_negates_a_topic():
+    spec = spec_of("mri-0001")
+    spec["findings"] = [{"finding": "lumbar_trauma", "days_before_request": 30,
+                         "documented_in": ["note"]}]
+    imp = "No acute fracture or malalignment of the lumbar spine."
+    spec["chart_data"] = {"imaging": [{"study": "xray_lumbar", "days_before_request": 30,
+                                       "shows": [], "impression": imp}]}
+    s = slot(spec, 30, kind="radiology")
+    assert "negates_spec_finding" not in problems(spec, s, f"Dr. A.\nImpression: {imp}")
+    # outside the verbatim impression a negated trauma word is still a contradiction
+    assert "negates_spec_finding" in problems(spec, s, "Dr. A.\nNo injury, no fall reported.")

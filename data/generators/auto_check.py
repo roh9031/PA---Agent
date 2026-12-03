@@ -501,14 +501,24 @@ def check_content(spec: dict, slot: dict, text: str, when: date,
     for c in spec["documentation"].get("conflicts", []):
         if c["fact"] == "finding_present":
             denied_ok |= nf.finding_topics(c["finding"])
+    # the spec's own imaging impressions, where the note repeats them word for word: "No acute
+    # fracture" in an X-ray after a fall negates the fracture, not the spec's trauma finding
+    impression_spans = []
+    for item in (spec.get("chart_data") or {}).get("imaging", []):
+        imp = item.get("impression", "").strip()
+        i = text.find(imp) if imp else -1
+        while i != -1:
+            impression_spans.append((i, i + len(imp)))
+            i = text.find(imp, i + 1)
     for topic, start, end, neg in nf.topic_hits(text):
         term = text[start:end]
         ctx = _clean(text[max(0, start - 40):end + 25])
+        in_impression = any(a <= start and end <= b for a, b in impression_spans)
         if topic in hidden:
             out.append(problem("fhir_only_in_note", f"{term!r} ({topic}): that finding is "
                                f"documented only in FHIR and must not be in any note: ...{ctx}...",
                                name))
-        elif neg and topic in present and topic not in denied_ok:
+        elif neg and topic in present and topic not in denied_ok and not in_impression:
             out.append(problem("negates_spec_finding", f"negated {term!r} ({topic}) but the spec "
                                f"has that finding: ...{ctx}...", name))
         elif not neg and topic not in permitted and not nf.mention_ok(spec, topic, text, start,
