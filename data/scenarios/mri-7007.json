@@ -11,17 +11,17 @@
     "trap:source_conflict",
     "source:both"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-10-29",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 30,
       "max": 55
     },
-    "age_at_request": null,
+    "age_at_request": 45,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Denver542_Waelchi213_3ae5cfcd-29ff-ee6e-45a0-cd9e45c4b3b1.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -106,6 +106,59 @@
           "notes"
         ]
       }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "INSUFFICIENT_EVIDENCE",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "NEEDS_INFO",
+    "denial_reason": null,
+    "flags": [
+      "conflicting_evidence:rehab_visit_count:0"
+    ],
+    "explanation": [
+      "Gate age: 45 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 77 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 66 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 5 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Conflicting documentation on rehab_visit_count (5 -> MET, 2 -> NOT_MET): C1 1a_rehab -> INSUFFICIENT_EVIDENCE (ADR 0009)",
+      "C1 overall after documentation conflicts -> INSUFFICIENT_EVIDENCE",
+      "Decision: NEEDS_INFO; C1 missing required documentation"
     ]
   }
 }
