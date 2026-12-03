@@ -1,0 +1,164 @@
+{
+  "case_id": "mri-3001",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-3001:note-0",
+    "docref": "urn:uuid:4f0e91f2-00a6-5818-b769-77f1508b93bf",
+    "date": "2025-11-01",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 49,
+    "sex": "male",
+    "birth_date": "1975-11-30",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Social isolation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/25/25, 7 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble getting in and out of the car",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to light duty at work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-01",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/25/25, ~1 wk",
+      "start": 79,
+      "end": 104
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain radiates down L leg",
+      "start": 106,
+      "end": 130
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Hard time getting in and out of the car",
+      "start": 156,
+      "end": 195
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Went to light duty at work since onset",
+      "start": 197,
+      "end": 235
+    },
+    {
+      "fact": "pain_score:2025-11-01",
+      "quote": "Pain 6/10 today",
+      "start": 278,
+      "end": 293
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID w/ food, rx sent",
+      "start": 839,
+      "end": 878
+    }
+  ],
+  "typos": [
+    {
+      "typo": "acess",
+      "correct": "access"
+    },
+    {
+      "typo": "indepently",
+      "correct": "independently"
+    },
+    {
+      "typo": "walkng",
+      "correct": "walking"
+    },
+    {
+      "typo": "specfic",
+      "correct": "specific"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "57c93f9181c271ce57bd7a911339ac91573bb0dc4e6c944b36be21a906c8c17e",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:25:05+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

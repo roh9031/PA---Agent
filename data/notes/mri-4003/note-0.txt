@@ -1,0 +1,24 @@
+Primary Care Progress Note
+06/29/26 0900 - Sofia Brennan, DO
+
+S:
+CC: back pain
+HPI: 64 y/o F w/ LBP x3 days, onset 06/26/26. Axial low back pain, no radiation into legs. Pain 6/10 today. Cannot sit through a full meal because of the pain. Has stopped driving long distances. No trauma.
+PMH: lung cancer dx 06/2025; OA of hands; hx miscarriage
+Meds: OTC naproxen sodium 220 mg prn
+Allergies: NKDA
+Social: high school educated, lives alone, limited social contact
+ROS: denies fever, chills, wt loss, B/B changes, numbness/tingling, weakness
+
+O:
+Gen: NAD
+Back: paraspinal tenderness bilat lower lumbar, flexion painful
+SLR neg bilat
+Neuro: strength 5/5 BLE, DTR 2+ symmetric, sensation intact, gait normal
+
+A: acute axial LBP
+
+P:
+- ibuprofen 600 mg PO TID w/ food; hold OTC naproxen while taking
+- heat, short walks
+- RTC 2 wks, soonner if worse

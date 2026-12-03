@@ -1,0 +1,136 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6012",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 6012,
+  "description": "C10 decoy (P6 #12): X-ray shows only mild degenerative disc-space narrowing at L4-L5 and L5-S1 with no spondylolysis, stenosis, Schmorl's node or mass, so no red-flag pathway is met. C1 fails on duration.",
+  "tags": [
+    "pathway:C10",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-09-06",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 60
+    },
+    "age_at_request": 46,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Deloise241_Wanita14_Botsford977_976fa156-791c-a7b0-05c5-ec80b0e8a4ba.json"
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 24,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 11,
+        "score": 4
+      },
+      {
+        "days_before_request": 3,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "aches after a full day at a desk"
+    ],
+    "activity_modification": [
+      "takes standing breaks"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 11
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 11,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 8,
+        "impression": "Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
+        "shows": []
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: DO (MD/DO) -> MET",
+      "C1 duration: symptoms 24 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 8 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO q6h PRN: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

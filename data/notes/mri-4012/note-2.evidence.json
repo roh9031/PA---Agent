@@ -1,0 +1,225 @@
+{
+  "case_id": "mri-4012",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4012:note-2",
+    "docref": "urn:uuid:093f442a-b7cf-58ae-88af-a0b56ab7d22d",
+    "date": "2025-11-02",
+    "label": "Rheumatology consult note",
+    "kind": "provider",
+    "source": "rheumatology_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Helen Yoshida",
+      "credential": "MD",
+      "specialty": "Rheumatology"
+    },
+    "encounter": {
+      "service": "Rheumatology",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-08-28",
+    "problems": [
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/14/25, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs help lifting her toddler",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped her yoga classes",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-10-16",
+      "text": "pain 5/10 on 10/16/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-11-02",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-10-16:pcp",
+      "text": "seen by PCP 10/16/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 10/16/25-11/01/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/16/25: suspected inflammatory process, lupus",
+      "required": false
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: lupus since 11/01/19",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/14/25 (~3 wks)",
+      "start": 161,
+      "end": 188
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, no radiation into the legs",
+      "start": 190,
+      "end": 237
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Worsening despite treatment",
+      "start": 239,
+      "end": 266
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Needs help lifting her toddler",
+      "start": 268,
+      "end": 298
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped her yoga classes",
+      "start": 300,
+      "end": 324
+    },
+    {
+      "fact": "pain_score:2025-11-02",
+      "quote": "Pain 7/10 today",
+      "start": 326,
+      "end": 341
+    },
+    {
+      "fact": "evaluation:2025-10-16:pcp",
+      "quote": "Seen by PCP 10/16/25 for the LBP",
+      "start": 343,
+      "end": 375
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 10/16/25-11/01/25",
+      "start": 385,
+      "end": 425
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 10/16/25-11/01/25, no relief",
+      "start": 385,
+      "end": 436
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspect lupus-related inflammatory involvement of the lumbar spine",
+      "start": 872,
+      "end": 938
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 946,
+      "end": 992
+    }
+  ],
+  "typos": [
+    {
+      "typo": "imagng",
+      "correct": "imaging"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "52e00a0d52229d4c8c9aaf65b4802c1a64c594ca4e17fd2c09f364084030ec61",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:40:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

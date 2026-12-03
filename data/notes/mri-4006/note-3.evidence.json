@@ -1,0 +1,184 @@
+{
+  "case_id": "mri-4006",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4006:note-3",
+    "docref": "urn:uuid:53870ce0-3460-5550-b8ad-e2c15590b34d",
+    "date": "2026-05-05",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 52,
+    "sex": "female",
+    "birth_date": "1974-04-27",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/17/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: pain when bending to load the dishwasher",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped lifting at the gym",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-19",
+      "text": "pain 6/10 on 04/19/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-05-05",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-04-19:pcp",
+      "text": "seen by PCP 04/19/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "cyclobenzaprine 10 mg PO qHS: 04/19/26-05/03/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "cyclobenzaprine -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/19/26: cancer history, breast",
+      "required": false
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: breast cancer since 08/09/20, resolved / in remission since 04/16/21",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged, not improving",
+      "start": 145,
+      "end": 169
+    },
+    {
+      "fact": "pain_score:2026-05-05",
+      "quote": "Pain 6/10 today",
+      "start": 114,
+      "end": 129
+    },
+    {
+      "fact": "evaluation:2026-04-19:pcp",
+      "quote": "Seen by PCP 04/19/26 for the LBP",
+      "start": 80,
+      "end": 112
+    },
+    {
+      "fact": "medication:0",
+      "quote": "cyclobenzaprine 10 mg PO qHS 04/19/26-05/03/26",
+      "start": 180,
+      "end": 226
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "cyclobenzaprine 10 mg PO qHS 04/19/26-05/03/26, partial relief only",
+      "start": 180,
+      "end": 247
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 313,
+      "end": 359
+    }
+  ],
+  "typos": [
+    {
+      "typo": "understandng",
+      "correct": "understanding"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "cc4c548a08dca36a58e2feef7aee9666c9835de1511d8e13ee9d6a8b6093d205",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:39:44+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

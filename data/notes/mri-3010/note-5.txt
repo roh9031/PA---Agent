@@ -1,0 +1,23 @@
+Primary Care Progress Note
+11/30/25 - Tessa Holloway, PA-C
+
+S:
+CC: back pain f/u
+HPI: 48 yo F w/ LBP since 07/25/25, ~18 wks now. Axial low back pain, no radiation into legs. 5/10 today. Seen here by PCP 07/30/25 and by pain mgmt 10/13/25. Meloxicam 15 mg daily 07/30/25-09/03/25 w/ no relief. Naproxen 500 mg BID 09/03/25-11/02/25 w/ partial relief only, stopped. Completed PT x3 visits 08/14/25-08/28/25 w/ no relief; PT d/c summary 08/28/25 reviewed. Pain unchanged and not improving despite this. Still having difficulty vacuuming and doing housework. Has stopped commuting by bike.
+PMH: hx tubal ligation, unhealthy EtOH use
+Meds: none
+Allergies: NKDA
+Social: college educated, limited social contacts
+ROS: denies fever, wt loss, bowel/bladder changes, numbness/tingling, weakness
+
+O:
+Gen: NAD
+Back: bilat lumbar paraspinal tenderness, mild spasm, flexion limited by pain
+SLR neg bilat
+Neuro: strength 5/5 BLE, DTR 2+ symmetric, sensation intact, gait normal
+
+A: persistant axial LBP ~4 months, failed 2 NSAIDs and PT
+
+P:
+- MRI L-spine w/o contrast, prior auth requested
+- f/u after MRI

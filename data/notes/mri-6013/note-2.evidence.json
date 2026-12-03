@@ -1,0 +1,158 @@
+{
+  "case_id": "mri-6013",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-6013:note-2",
+    "docref": "urn:uuid:c3859f65-6c54-53fc-acf5-6d02a3349e3e",
+    "date": "2026-08-24",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Andre Baptiste",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "female",
+    "birth_date": "1975-10-05",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [
+      "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)"
+    ],
+    "omitted": [
+      "Recurrent urinary tract infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/27/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand long enough to cook dinner",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: reduced to part-time hours",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: started 07/31/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: started 08/20/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-08-24",
+      "text": "PT visit #3 at this visit; course began 08/10/26",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-08-24",
+      "quote": "visit #3 (POC began 08/10/26)",
+      "start": 42,
+      "end": 71
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Sx worsening despite PT and meds so far",
+      "start": 405,
+      "end": 444
+    },
+    {
+      "fact": "medication:1",
+      "quote": "PCP added cyclobenzaprine qHS on 08/20",
+      "start": 119,
+      "end": 157
+    },
+    {
+      "fact": "medication:0",
+      "quote": "still on naproxen BID",
+      "start": 159,
+      "end": 180
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Still working part-time only",
+      "start": 186,
+      "end": 214
+    }
+  ],
+  "typos": [
+    {
+      "typo": "afterwrds",
+      "correct": "afterwards"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4dc4e136fb55484b7868a81671c81b1136df5a45b610b71992f4e1c515379a1f",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:47:43+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "case_id": "mri-5015",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5015:note-2",
+    "docref": "urn:uuid:e1343884-aa62-5fe0-adef-99540c879b6a",
+    "date": "2026-04-16",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-07-23",
+    "problems": [
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/14/26, 2 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: struggles to lift heavier patients onto the exam table at work",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: took a break from her climbing gym",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-16",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/04/21: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar discectomy at L5-S1 on 04/04/21",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-04-16",
+      "quote": "Rates the pain 5/10 today",
+      "start": 48,
+      "end": 73
+    },
+    {
+      "fact": "pain_character",
+      "quote": "the pain sits in her low back and does not run into her legs",
+      "start": 89,
+      "end": 149
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Lifting heavier patients onto the exam table at work is a struggle for her",
+      "start": 151,
+      "end": 225
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "she has paused her climbing gym sessions",
+      "start": 231,
+      "end": 271
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Surgical hx: lumbar discectomy at L5-S1 on 04/04/21",
+      "start": 274,
+      "end": 325
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "lumbar discectomy at L5-S1 on 04/04/21",
+      "start": 287,
+      "end": 325
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a822ef677acf1cb7e1731ce1627af83c71c5cbd0344b7abc6ea4e4beafa9c9fc",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:51:06+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

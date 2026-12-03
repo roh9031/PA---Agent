@@ -22,3 +22,6 @@ data/notes/.rejected/
 # CMS reference downloads (checksums are committed in data/reference/*/checksums.json)
 data/reference/icd10cm/raw/
 data/releases/
+
+# extraction eval reports and the LLM response cache
+eval/runs/

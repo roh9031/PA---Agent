@@ -1,0 +1,194 @@
+{
+  "case_id": "mri-4003",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4003:note-3",
+    "docref": "urn:uuid:2b01e618-a74b-5bbd-b59f-39847c2d2888",
+    "date": "2026-07-11",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 64,
+    "sex": "female",
+    "birth_date": "1962-03-18",
+    "problems": [
+      "Limited social contact",
+      "Localized, primary osteoarthritis of the hand",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Educated to high school level"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/26/26, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through a full meal because of the pain",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped driving long distances",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-29",
+      "text": "pain 6/10 on 06/29/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-11",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-06-29:pcp",
+      "text": "seen by PCP 06/29/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 06/29/26-07/10/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/29/26: cancer history, lung",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 07/11/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: lung cancer since 06/29/25",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "worse since last visit per pt",
+      "start": 64,
+      "end": 93
+    },
+    {
+      "fact": "pain_score:2026-07-11",
+      "quote": "Pain 7/10",
+      "start": 94,
+      "end": 103
+    },
+    {
+      "fact": "evaluation:2026-06-29:pcp",
+      "quote": "Seen by PCP 06/29/26",
+      "start": 104,
+      "end": 124
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg TID 06/29/26-07/10/26",
+      "start": 131,
+      "end": 169
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg TID 06/29/26-07/10/26, no relief",
+      "start": 131,
+      "end": 180
+    },
+    {
+      "fact": "finding:1",
+      "quote": "suspected malignancy",
+      "start": 208,
+      "end": 228
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast, prior auth requested",
+      "start": 244,
+      "end": 297
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stoped",
+      "correct": "stopped"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "627662c1c9456596b320c06fb2819354339aa535588012a21d6917658c399d66",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:32:15+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "case_id": "mri-4004",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4004:note-2",
+    "docref": "urn:uuid:898067fd-e110-5a64-acec-ea7649e18b6a",
+    "date": "2026-07-20",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Victor Anand",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1979-03-10",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/27/26, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: woken by back pain most nights",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped going to the gym",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-07-04",
+      "text": "pain 6/10 on 07/04/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-20",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-07-04:pcp",
+      "text": "seen by PCP 07/04/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 07/04/26-07/19/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/04/26: unexplained weight loss",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 07/20/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Weight 07/04/26: -8% change from prior baseline weight",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 06/27/26 (~3 wks)",
+      "start": 137,
+      "end": 164
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial back pain, no radiation to the legs",
+      "start": 166,
+      "end": 207
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Getting worse despite treatment",
+      "start": 209,
+      "end": 240
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Woken by the back pain most nights",
+      "start": 242,
+      "end": 276
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Stopped going to the gym",
+      "start": 278,
+      "end": 302
+    },
+    {
+      "fact": "pain_score:2026-07-20",
+      "quote": "Pain 7/10 today",
+      "start": 304,
+      "end": 319
+    },
+    {
+      "fact": "evaluation:2026-07-04:pcp",
+      "quote": "Seen by PCP 07/04/26 for the LBP",
+      "start": 321,
+      "end": 353
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 07/04/26-07/19/26",
+      "start": 428,
+      "end": 468
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 07/04/26-07/19/26, no relief",
+      "start": 428,
+      "end": 479
+    },
+    {
+      "fact": "finding:0",
+      "quote": "unexplained weight loss (down 8% from baseline)",
+      "start": 375,
+      "end": 422
+    },
+    {
+      "fact": "finding:1",
+      "quote": "suspected malignancy",
+      "start": 946,
+      "end": 966
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 992,
+      "end": 1038
+    }
+  ],
+  "typos": [
+    {
+      "typo": "reveiw",
+      "correct": "review"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4ab247af4d24a9102a4922acb10b80376a109b89a7a1b7b70b58ee5efb97d423",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:38:34+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

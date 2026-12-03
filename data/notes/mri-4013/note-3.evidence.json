@@ -1,0 +1,195 @@
+{
+  "case_id": "mri-4013",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4013:note-3",
+    "docref": "urn:uuid:2333e4c4-e45d-564e-a9d9-859548492122",
+    "date": "2026-06-27",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Neurology",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "female",
+    "birth_date": "1975-10-23",
+    "problems": [
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education"
+    ],
+    "medications": [
+      "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Cow's milk (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Latex (substance)",
+      "Mold (organism)",
+      "Tree nut (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/13/26, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through a full workday",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-15",
+      "text": "pain 5/10 on 06/15/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-27",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-06-15:pcp",
+      "text": "seen by PCP 06/15/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: 06/15/26-06/26/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "gabapentin -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/15/26: suspected demyelinating process, multiple sclerosis",
+      "required": false
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: multiple sclerosis since 07/10/19",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged per pt, not improving",
+      "start": 70,
+      "end": 101
+    },
+    {
+      "fact": "pain_score:2026-06-27",
+      "quote": "Pain 6/10",
+      "start": 103,
+      "end": 112
+    },
+    {
+      "fact": "evaluation:2026-06-15:pcp",
+      "quote": "Seen by PCP 06/15/26",
+      "start": 113,
+      "end": 133
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Gabapentin 300 mg TID 06/15/26-06/26/26",
+      "start": 135,
+      "end": 174
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Gabapentin 300 mg TID 06/15/26-06/26/26, partial relief only",
+      "start": 135,
+      "end": 195
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered, prior auth requested",
+      "start": 223,
+      "end": 277
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stoped",
+      "correct": "stopped"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "0061f824d900428cb803b8440f56cd5ab85db4b3b67e0d29125a20313b601b2a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:42:32+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

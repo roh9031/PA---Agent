@@ -1,0 +1,182 @@
+{
+  "case_id": "mri-3005",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-3005:note-1",
+    "docref": "urn:uuid:ab666f1a-7490-550c-a485-87819ef439e8",
+    "date": "2026-07-13",
+    "label": "Physical medicine and rehabilitation consult note",
+    "kind": "provider",
+    "source": "physical_medicine_and_rehabilitation_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Julia Fenwick",
+      "credential": "MD",
+      "specialty": "Physical medicine and rehabilitation"
+    },
+    "encounter": {
+      "service": "Physical medicine and rehabilitation",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 39,
+    "sex": "female",
+    "birth_date": "1987-05-13",
+    "problems": [
+      "Normal pregnancy",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/28/26, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs help getting out of bed in the morning",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: took two weeks off work",
+      "required": false
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-30",
+      "text": "pain 5/10 on 06/30/26",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-06-30:emergency_medicine",
+      "text": "seen by ED 06/30/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: 06/30/26-07/13/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "began 06/28/26, about 2 wks ago",
+      "start": 136,
+      "end": 167
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain stays in the low back, does not go into the legs",
+      "start": 169,
+      "end": 222
+    },
+    {
+      "fact": "evaluation:2026-06-30:emergency_medicine",
+      "quote": "seen in the ED 06/30/26",
+      "start": 228,
+      "end": 251
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg TID, which she says gave no relief",
+      "start": 267,
+      "end": 318
+    },
+    {
+      "fact": "adl:0",
+      "quote": "needs her partner's help to get out of bed",
+      "start": 375,
+      "end": 417
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Off work for two weeks",
+      "start": 419,
+      "end": 441
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped running",
+      "start": 450,
+      "end": 465
+    },
+    {
+      "fact": "medication:1:start",
+      "quote": "start naproxen 500 mg PO BID",
+      "start": 969,
+      "end": 997
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stretchs",
+      "correct": "stretches"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c598f26ce4f47cd069987804c5e2097cd9b6fa96d1464b71271f7c4cc8a9fdcf",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:03:07+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "case_id": "mri-4002",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4002:note-2",
+    "docref": "urn:uuid:a815df1e-4ff2-5bd8-b88b-6355113490c0",
+    "date": "2026-01-07",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-09-23",
+    "problems": [
+      "Hyperlipidemia",
+      "Impacted molars",
+      "Localized, primary osteoarthritis of the hand",
+      "Loss of teeth"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Only received primary school education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "Simvastatin 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 12/09/25, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has trouble getting up from a chair",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing golf",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-12-11",
+      "text": "pain 5/10 on 12/11/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-07",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-12-11:pcp",
+      "text": "seen by PCP 12/11/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 12/11/25-01/06/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 12/11/25: cancer history, prostate",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 01/07/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: prostate cancer since 11/20/22, resolved / in remission since 06/08/23",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "onset 12/09/25 (~4 wks)",
+      "start": 75,
+      "end": 98
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP, onset 12/09/25 (~4 wks), w/ pain radiating down the L leg",
+      "start": 70,
+      "end": 132
+    },
+    {
+      "fact": "evaluation:2025-12-11:pcp",
+      "quote": "Seen here 12/11/25 by me (PCP)",
+      "start": 134,
+      "end": 164
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Meloxicam 15 mg daily 12/11/25-01/06/26",
+      "start": 166,
+      "end": 205
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Meloxicam 15 mg daily 12/11/25-01/06/26 gave partial relief only",
+      "start": 166,
+      "end": 230
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Symptoms are worsening despite this",
+      "start": 241,
+      "end": 276
+    },
+    {
+      "fact": "pain_score:2026-01-07",
+      "quote": "Pain 7/10 today",
+      "start": 278,
+      "end": 293
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble getting up from a chair",
+      "start": 305,
+      "end": 336
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "since he stopped playing",
+      "start": 363,
+      "end": 387
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Prostate cancer diagnosed 11/2022",
+      "start": 420,
+      "end": 453
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "Prostate cancer diagnosed 11/2022, considered in remission as of 06/2023",
+      "start": 420,
+      "end": 492
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Suspected malignancy, concern for recurrance",
+      "start": 887,
+      "end": 931
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 958,
+      "end": 1004
+    }
+  ],
+  "typos": [
+    {
+      "typo": "recurrance",
+      "correct": "recurrence"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "784a476b8b71fc44eb851b73fb35990c4e65393bbc07c8b3420e13de07916a8c",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:31:09+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

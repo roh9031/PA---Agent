@@ -1,0 +1,122 @@
+{
+  "case_id": "mri-3007",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-3007:note-1",
+    "docref": "urn:uuid:d64d717d-3175-559b-a1c9-ff6ed8489843",
+    "date": "2026-07-25",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 31,
+    "sex": "male",
+    "birth_date": "1994-11-26",
+    "problems": [],
+    "social_history": [
+      "Received higher education",
+      "Reports of violence in the environment",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/18/26, 7 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to carry the laundry basket",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped going to the gym",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-25",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-07-25",
+      "quote": "Pain 5/10",
+      "start": 69,
+      "end": 78
+    }
+  ],
+  "typos": [
+    {
+      "typo": "radiaton",
+      "correct": "radiation"
+    },
+    {
+      "typo": "verifyed",
+      "correct": "verified"
+    },
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "705804127feac5a5053a25afeda21b6a064a80faef214f2e7adf600391f586d8",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:06:19+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
