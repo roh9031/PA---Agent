@@ -1,0 +1,93 @@
+{
+  "case_id": "mri-6002",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-6002:note-2",
+    "docref": "urn:uuid:5d3c392a-f615-52ec-a272-9fc410ac054e",
+    "date": "2026-02-12",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Celeste Moreau",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (XR lumbar spine, 2-3 views)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
+    "related_key": "imaging:0",
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "male",
+    "birth_date": "1980-02-03",
+    "problems": [
+      "Impacted molars",
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 02/12/26. Impression: Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Grade 1 anterolisthesis of L4 on L5 with degenerative facet changes.",
+      "start": 347,
+      "end": 415
+    }
+  ],
+  "typos": [
+    {
+      "typo": "maintaned",
+      "correct": "maintained"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c634409646b0607a2327bed0113bb7c8e22a55c9c5a30d1788983babd70bc7ce",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:54:47+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

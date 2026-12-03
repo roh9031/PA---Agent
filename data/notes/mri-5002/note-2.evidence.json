@@ -1,0 +1,143 @@
+{
+  "case_id": "mri-5002",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5002:note-2",
+    "docref": "urn:uuid:521d8b50-ced2-5bc4-8945-44531253993d",
+    "date": "2025-01-07",
+    "label": "ED triage note",
+    "kind": "nursing",
+    "source": "ed_note",
+    "order_visit": false,
+    "author": {
+      "name": "Tomas Herrera",
+      "credential": "RN",
+      "specialty": "Emergency medicine"
+    },
+    "encounter": {
+      "service": "Emergency medicine",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 45,
+    "sex": "male",
+    "birth_date": "1979-02-26",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Transport problem"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/07/25, at this visit",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through his delivery route without stopping to stretch",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: moved to a shorter local route",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-01-07",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 01/07/25: lumbar trauma",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 01/07/25. Impression: No acute fracture or malalignment of the lumbar spine.",
+      "required": false
+    },
+    {
+      "id": "chart:injuries:0",
+      "text": "Motor vehicle collision on 01/07/25 causing lower back injury",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2025-01-07",
+      "quote": "pain 8/10 across the low back",
+      "start": 191,
+      "end": 220
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a motor vehicle collision earlier today w/ injury to the lower back",
+      "start": 78,
+      "end": 145
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "d7415f0bece45abc15262c10b729243d0a44ee2b5d0ed248db10d1516de1c11b",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:30:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

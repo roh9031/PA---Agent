@@ -1,0 +1,186 @@
+{
+  "case_id": "mri-5009",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5009:note-2",
+    "docref": "urn:uuid:a4c7f1fb-6306-5c0a-bfa3-96463ae8da2e",
+    "date": "2026-03-31",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "female",
+    "birth_date": "1964-01-20",
+    "problems": [
+      "Osteoporosis",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Refugee (person)",
+      "Social isolation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "Alendronic acid 10 MG Oral Tablet",
+      "doxycycline hyclate 100 MG"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Penicillin V",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/29/26, 2 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs to hold the counter to stand up from a chair",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up her weekly line-dancing class",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-31",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-20:pcp",
+      "text": "seen by PCP 03/20/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/20/26: iv drug use or other infection source, other infection source",
+      "required": false
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: urinary tract infection since 03/20/26, resolved / in remission since 03/27/26",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-03-31",
+      "quote": "6/10 today",
+      "start": 126,
+      "end": 136
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start ibuprofen 400 mg PO q6h PRN",
+      "start": 852,
+      "end": 885
+    },
+    {
+      "fact": "onset",
+      "quote": "Came on 03/29/26, x2 days",
+      "start": 33,
+      "end": 58
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain sits across the low back and does not radiate into the legs",
+      "start": 60,
+      "end": 124
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She needs to hold the counter to stand up from a chair",
+      "start": 138,
+      "end": 192
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has given up her weekly line-dancing class",
+      "start": 198,
+      "end": 240
+    },
+    {
+      "fact": "evaluation:2026-03-20:pcp",
+      "quote": "She was seen by me in primary care on 03/20/26",
+      "start": 242,
+      "end": 288
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a urinary tract infection, which has since been treated",
+      "start": 293,
+      "end": 348
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "bacb09a03e35d0a682a87c7ed28bb5db8495bfa9b1e01202a4b09af24cad42e6",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:44:46+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

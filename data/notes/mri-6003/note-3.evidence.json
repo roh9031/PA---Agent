@@ -1,0 +1,232 @@
+{
+  "case_id": "mri-6003",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-6003:note-3",
+    "docref": "urn:uuid:d6932d46-03f1-55c8-8427-39e32f31b966",
+    "date": "2026-04-11",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Renee Kaminski",
+      "credential": "DO",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 48,
+    "sex": "male",
+    "birth_date": "1978-02-15",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/13/26, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand to cook dinner",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up golf",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-01",
+      "text": "pain 4/10 on 04/01/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-11",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-04-01:pcp",
+      "text": "seen by PCP 04/01/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 04/01/26-04/11/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/05/26: radiologic spondylolysis or spondylolisthesis, spondylolysis",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "Whole-body bone scan on 04/05/26. Impression: Mild increased uptake at the left L5 pars interarticularis, consistent with spondylolysis.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP started 03/13/26, ~4 wks ago",
+      "start": 117,
+      "end": 149
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back and does not radiate into the legs",
+      "start": 151,
+      "end": 223
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is unchanged and not improving despite treatment",
+      "start": 296,
+      "end": 355
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He cannot stand to cook dinner",
+      "start": 439,
+      "end": 469
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "gave up golf",
+      "start": 475,
+      "end": 487
+    },
+    {
+      "fact": "pain_score:2026-04-01",
+      "quote": "documented 4/10",
+      "start": 257,
+      "end": 272
+    },
+    {
+      "fact": "pain_score:2026-04-11",
+      "quote": "today he is 5/10",
+      "start": 274,
+      "end": 290
+    },
+    {
+      "fact": "evaluation:2026-04-01:pcp",
+      "quote": "His PCP saw him on 04/01/26",
+      "start": 225,
+      "end": 252
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg PO BID 04/01/26-04/11/26",
+      "start": 357,
+      "end": 397
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg PO BID 04/01/26-04/11/26 gave partial relief only",
+      "start": 357,
+      "end": 422
+    },
+    {
+      "fact": "finding:0",
+      "quote": "mild increased uptake at the left L5 pars interarticularis, consistent w/ spondylolysis",
+      "start": 532,
+      "end": 619
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "A whole-body bone scan on 04/05/26 showed mild increased uptake at the left L5 pars interarticularis, consistent w/ spondylolysis",
+      "start": 490,
+      "end": 619
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered; prior auth requested",
+      "start": 1136,
+      "end": 1190
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "641eaedf3469d0a42fcd3f0498a0e4dac849ad34556a05a28ce2d877c6279480",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:55:06+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

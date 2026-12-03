@@ -1,0 +1,213 @@
+{
+  "case_id": "mri-5010",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-5010:note-3",
+    "docref": "urn:uuid:96d298ed-f8c4-5c15-9da7-4d307894339e",
+    "date": "2026-07-11",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 43,
+    "sex": "female",
+    "birth_date": "1983-01-22",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [
+      "168 HR Ethinyl Estradiol 0.00146 MG/HR / norelgestromin 0.00625 MG/HR Transdermal System",
+      "Astemizole 10 MG Oral Tablet",
+      "doxycycline hyclate 100 MG"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Lisinopril",
+      "Penicillin V",
+      "Tree nut (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis",
+      "Recurrent urinary tract infection",
+      "Viral sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/21/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand through a full day at the salon",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut her bookings to half days",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-11",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: started 06/28/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/11/26: fever",
+      "required": true
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 07/11/26: elevated esr",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 07/11/26: esr 31 mm/h (HIGH; ref 0-20)",
+      "required": false
+    },
+    {
+      "id": "chart:labs:1",
+      "text": "Lab 07/11/26: wbc 7.2 10*3/uL (normal; ref 4.5-11.0)",
+      "required": false
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 07/11/26: 38.4 C (101.1 F)",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-07-11",
+      "quote": "Pt rates pain 6/10 today",
+      "start": 48,
+      "end": 72
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Pt febrile at intake, temp 38.4 C (101.1 F)",
+      "start": 75,
+      "end": 118
+    },
+    {
+      "fact": "finding:1",
+      "quote": "ESR 31 mm/h, flagged high",
+      "start": 264,
+      "end": 289
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "ESR 31 mm/h, flagged high",
+      "start": 264,
+      "end": 289
+    },
+    {
+      "fact": "chart:labs:1",
+      "quote": "WBC 7.2 10*3/uL, within range",
+      "start": 291,
+      "end": 320
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "temp 38.4 C (101.1 F)",
+      "start": 97,
+      "end": 118
+    },
+    {
+      "fact": "medication:0",
+      "quote": "gabapentin 300 mg PO TID, ongoing since 06/28/26",
+      "start": 335,
+      "end": 383
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain down her right leg",
+      "start": 449,
+      "end": 472
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "she is only managing half days at the salon",
+      "start": 482,
+      "end": 525
+    }
+  ],
+  "typos": [
+    {
+      "typo": "understandng",
+      "correct": "understanding"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6c85a2656294c2c2aadeb2b7d38b068c4263928a5e4413c960fa5bde5b8555d4",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:46:45+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "case_id": "mri-6007",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-6007:note-2",
+    "docref": "urn:uuid:b60636ad-fb98-5b51-8b2c-a497b5ba8f76",
+    "date": "2026-04-11",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Samuel Achterberg",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (CT lumbar spine without contrast)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
+    "related_key": "imaging:0",
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-10-19",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Has a criminal record",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 04/11/26. Impression: Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
+      "start": 418,
+      "end": 499
+    }
+  ],
+  "typos": [
+    {
+      "typo": "maintaned",
+      "correct": "maintained"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b254be8db7f19e12453f9ac49486a7c7219ec8527299cda4276c3a124e0af6d8",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:59:04+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

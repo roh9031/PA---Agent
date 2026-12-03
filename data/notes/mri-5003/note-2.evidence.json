@@ -1,0 +1,145 @@
+{
+  "case_id": "mri-5003",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5003:note-2",
+    "docref": "urn:uuid:52462ef2-2c51-5e4d-9f06-9253a3c760da",
+    "date": "2026-03-29",
+    "label": "ED triage note",
+    "kind": "nursing",
+    "source": "ed_note",
+    "order_visit": false,
+    "author": {
+      "name": "Tomas Herrera",
+      "credential": "RN",
+      "specialty": "Emergency medicine"
+    },
+    "encounter": {
+      "service": "Emergency medicine",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "male",
+    "birth_date": "1975-06-01",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Reports of violence in the environment",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "Loratadine 10 MG Oral Tablet",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/29/26, at this visit",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through his delivery route without stopping to stretch",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: moved to a shorter local route",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-29",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/29/26: lumbar trauma",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 03/29/26. Impression: No acute fracture or malalignment of the lumbar spine.",
+      "required": false
+    },
+    {
+      "id": "chart:injuries:0",
+      "text": "Motor vehicle collision on 03/29/26 causing lower back injury",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-03-29",
+      "quote": "Rates pain 8/10 in the lower back",
+      "start": 163,
+      "end": 196
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a motor vehicle collision w/ injury to the lower back",
+      "start": 108,
+      "end": 161
+    }
+  ],
+  "typos": [
+    {
+      "typo": "offerred",
+      "correct": "offered"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "74f820b93edc65a8f76f524f722f8eea41b2b8b1eab9e20ab775d40e32d88d18",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:34:38+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

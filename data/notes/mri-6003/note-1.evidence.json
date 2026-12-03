@@ -1,0 +1,126 @@
+{
+  "case_id": "mri-6003",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-6003:note-1",
+    "docref": "urn:uuid:05146fb7-af53-574a-95ce-2f0d08de1106",
+    "date": "2026-04-01",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 48,
+    "sex": "male",
+    "birth_date": "1978-02-15",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/13/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand to cook dinner",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up golf",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-01",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-04-01",
+      "quote": "Rates the pain 4/10 today",
+      "start": 53,
+      "end": 78
+    },
+    {
+      "fact": "adl:0",
+      "quote": "he cannot stand to cook dinner",
+      "start": 90,
+      "end": 120
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "he has given up golf",
+      "start": 130,
+      "end": 150
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a07189115b7911308599600bc8cdb486229f21e5dfabcdc188e66f460c816420",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:55:06+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
