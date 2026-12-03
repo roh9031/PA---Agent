@@ -23,15 +23,32 @@ export type Summary = {
   pre_auth_ref: string | null;
 };
 
+/** A quote from a note: documents[doc_id].text.slice(char_start, char_end). */
+export type NoteSource = { kind?: "note"; doc_id: string; char_start: number; char_end: number };
+/** Structured FHIR evidence (a lab, a vital, an order): no note, the quote is rendered by code. */
+export type ResourceSource = { kind: "resource"; resource_id: string; path: string };
+
 export type Fact = {
   fact_id: string;
   type: string;
   value: Record<string, unknown>;
-  source: { doc_id: string; char_start: number; char_end: number };
+  source: NoteSource | ResourceSource;
   quote: string;
 };
+export type NoteFact = Fact & { source: NoteSource };
+export type ResourceFact = Fact & { source: ResourceSource };
 
-export type SourceDoc = { doc_id: string; title: string; date?: string; author?: string; text: string };
+export const isResourceFact = (f: Fact): f is ResourceFact => f.source.kind === "resource";
+export const isNoteFact = (f: Fact): f is NoteFact => f.source.kind !== "resource";
+
+export type SourceDoc = {
+  doc_id: string; title: string; date?: string; author?: string; text: string; text_sha256: string;
+};
+
+export type EvidenceCoverage = {
+  kind: string; status: "found" | "not_found" | "incomplete";
+  fact_ids: string[]; searched: string[]; unread?: string[];
+};
 
 export type Packet = {
   case_id: string;
@@ -51,23 +68,25 @@ export type Packet = {
   letter: { text: string };
   facts: Fact[];
   documents: SourceDoc[];
+  evidence_coverage: EvidenceCoverage[];
   verification?: {
-    deterministic?: { passed: boolean; checks?: { name: string; passed: boolean; detail?: string }[] };
-    llm?: { passed: boolean | null; model?: string; notes?: string[] };
-  };
+    deterministic?: { passed: boolean; checks?: { name: string; passed: boolean; detail?: string }[] } | null;
+    llm?: { passed?: boolean | null; model?: string; notes?: string[] } | null;
+  } | null;
 };
 
 export type Integrity = {
   ok: boolean;
   facts: Record<string, string>;
   cited: string[];
+  malformed: string[];
   blocking: string[];
   warnings: string[];
   letter_sha256: string;
 };
 
 export type ReviewRecord = {
-  action: string; reviewer: string; comment: string; at: string;
+  action: string; reviewer: string; comment: string; at: string; revision: number;
   letter_text: string; letter_sha256: string; letter_edited: boolean; agent_decision: string;
 };
 
@@ -128,7 +147,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   cases: () => call<Summary[]>("/cases"),
   getCase: (id: string) => call<Case>(`/cases/${encodeURIComponent(id)}`),
-  review: (id: string, body: { action: ReviewAction; reviewer: string; comment: string; letter_text?: string }) =>
+  /** `revision` is the packet revision on screen: the API refuses a decision on a replaced packet. */
+  review: (
+    id: string,
+    body: { action: ReviewAction; reviewer: string; comment: string; revision: number; letter_text?: string },
+  ) =>
     call<Case>(`/cases/${encodeURIComponent(id)}/review`, { method: "POST", body: JSON.stringify(body) }),
   submit: (id: string) => call<Case>(`/cases/${encodeURIComponent(id)}/submit`, { method: "POST" }),
   refresh: (id: string) =>

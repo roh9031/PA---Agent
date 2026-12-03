@@ -427,6 +427,10 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   (`ui/lib/marks.ts`), so offsets must index the same string everywhere (no whitespace
   normalisation). Pure logic lives in `ui/lib/` with `node --test` tests (`npm test`; Node 24 runs
   TypeScript directly, so there is no test framework). CI runs typecheck, tests and build.
+- The review screen sends the packet `revision` with every decision; on `stale_revision` it reloads
+  the case, clears the checked count and says so in the decision bar. A resource fact has no note:
+  its citation opens a "structured record" block instead. A malformed tag (`[F2, F3]`) is shown as
+  typed, never as a chip (`ui/lib/letter.ts`, tested against `tests/fixtures/citation_tags.json`).
 - Check UI changes in a real browser at 1440, 768 and 375 px before calling them done.
 
 ## Conventions

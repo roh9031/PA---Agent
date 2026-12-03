@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 
-import { brokenCitations, parseLetter } from "@/lib/letter";
+import { brokenCitations, malformedCitations, parseLetter } from "@/lib/letter";
 
 export function LetterPane({
   text,
@@ -23,12 +23,14 @@ export function LetterPane({
 }) {
   const parts = useMemo(() => parseLetter(text), [text]);
   const broken = useMemo(() => brokenCitations(text, factStates), [text, factStates]);
+  const malformed = useMemo(() => malformedCitations(text), [text]);
 
   if (editing) {
     return (
       <div className="letter letter--editing">
         <label className="field__label" htmlFor="letter-edit">
-          Edit the letter. Keep each claim&apos;s [F#] tag: the approval covers exactly this text.
+          Edit the letter. Keep each claim&apos;s [F#] tag, one fact per tag: the approval covers
+          exactly this text.
         </label>
         <textarea
           id="letter-edit"
@@ -43,6 +45,12 @@ export function LetterPane({
             letter cannot be approved until every tag does.
           </p>
         ) : null}
+        {malformed.length > 0 ? (
+          <p className="field__error" role="alert">
+            {malformed.join(", ")} {malformed.length === 1 ? "is" : "are"} not written as a
+            citation. Use one fact per tag, like [F1][F2].
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -51,6 +59,14 @@ export function LetterPane({
     <div className="letter">
       {parts.map((part, i) => {
         if (part.kind === "text") return <span key={i}>{part.text}</span>;
+        if (part.kind === "malformed") {
+          return (
+            <span key={i} className="cite-raw" title="Not a citation: use one fact per tag, like [F1][F2]">
+              <span className="visually-hidden">Malformed citation: </span>
+              {part.text}
+            </span>
+          );
+        }
         const state = factStates[part.factId];
         const isBroken = state !== "verified";
         const cls = [

@@ -11,9 +11,9 @@ import { LetterPane } from "@/components/LetterPane";
 import { Notice } from "@/components/Notice";
 import { SourcePane } from "@/components/SourcePane";
 import { Status } from "@/components/Status";
-import { api, ApiError, API_BASE, type AuditEvent, type Case, type ReviewAction } from "@/lib/api";
+import { api, ApiError, API_BASE, isNoteFact, type AuditEvent, type Case, type ReviewAction } from "@/lib/api";
 import { day, member } from "@/lib/format";
-import { brokenCitations, citedIds } from "@/lib/letter";
+import { brokenCitations, citedIds, malformedCitations } from "@/lib/letter";
 import { useReviewer } from "@/lib/reviewer";
 import { CASE_STATUS, DECISION, DENIAL_REASON, describeFlag } from "@/lib/status";
 
@@ -68,13 +68,14 @@ export default function ReviewPage() {
   const factStates = useMemo(() => data?.integrity?.facts ?? {}, [data]);
   const cited = useMemo(() => citedIds(letter), [letter]);
   const broken = useMemo(() => brokenCitations(letter, factStates), [letter, factStates]);
+  const malformed = useMemo(() => malformedCitations(letter), [letter]);
 
   const select = useCallback(
     (factId: string) => {
       setSelected(factId);
       setViewed((prev) => (prev.has(factId) ? prev : new Set(prev).add(factId)));
       const fact = packet?.facts.find((f) => f.fact_id === factId);
-      if (fact) setDocId(fact.source.doc_id);
+      if (fact && isNoteFact(fact)) setDocId(fact.source.doc_id); // a structured record has no note
       setPane("source");
     },
     [packet],
@@ -100,6 +101,29 @@ export default function ReviewPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [cited, selected, select]);
 
+  // The agent delivered a new packet while this one was on screen, so the decision was refused.
+  // Show the new letter and start the check over: nothing she looked at is the letter any more.
+  const reloadAfterStale = async (refusal: ApiError) => {
+    const seen = data?.revision;
+    const hadEdits = draft !== null && draft !== original;
+    try {
+      const fresh = await api.getCase(caseId);
+      setData(fresh);
+      setDraft(null);
+      setEditing(false);
+      setSelected(null);
+      setViewed(new Set());
+      setDocId(null);
+      setProblems([
+        `The agent delivered a new letter (revision ${fresh.revision}) while you were reviewing revision ${seen}. ` +
+          "Nothing was recorded. The new letter is shown now: check it before deciding." +
+          (hadEdits ? " Your edits to the earlier letter were not kept." : ""),
+      ]);
+    } catch {
+      setProblems(refusal.problems);
+    }
+  };
+
   const run = async (work: () => Promise<Case>): Promise<boolean> => {
     setBusy(true);
     setProblems([]);
@@ -107,7 +131,8 @@ export default function ReviewPage() {
       setData(await work());
       return true;
     } catch (e) {
-      setProblems(e instanceof ApiError ? e.problems : ["Something went wrong. Try again."]);
+      if (e instanceof ApiError && e.code === "stale_revision") await reloadAfterStale(e);
+      else setProblems(e instanceof ApiError ? e.problems : ["Something went wrong. Try again."]);
       return false;
     } finally {
       setBusy(false);
@@ -115,9 +140,16 @@ export default function ReviewPage() {
   };
 
   const onReview = async (action: ReviewAction, comment: string) => {
+    if (!data) return false;
     const edited = action === "approve" && draft !== null && draft !== original;
     const ok = await run(() =>
-      api.review(caseId, { action, reviewer: reviewer.trim(), comment, ...(edited ? { letter_text: draft } : {}) }),
+      api.review(caseId, {
+        action,
+        reviewer: reviewer.trim(),
+        comment,
+        revision: data.revision, // the packet on screen: a decision on a replaced one is refused
+        ...(edited ? { letter_text: draft } : {}),
+      }),
     );
     if (ok) {
       setDraft(null);
@@ -175,6 +207,7 @@ export default function ReviewPage() {
     .filter(([, v]) => v === "MET")
     .map(([k]) => k);
   const pipeline = packet.verification;
+  const structuredCited = packet.facts.filter((f) => !isNoteFact(f) && cited.includes(f.fact_id)).length;
 
   return (
     <main className="review">
@@ -257,7 +290,10 @@ export default function ReviewPage() {
           </Notice>
         ) : null}
         {data.integrity && !data.integrity.ok ? (
-          <Notice tone="no" title="This letter cites text that does not match its source." items={data.integrity.blocking} role="alert" />
+          <Notice tone="no" title="This letter cannot be approved as written." items={data.integrity.blocking} role="alert" />
+        ) : null}
+        {data.integrity && data.integrity.warnings.length > 0 ? (
+          <Notice tone="wait" title="Not everything could be checked." items={data.integrity.warnings} />
         ) : null}
         {packet.produced_by?.kind === "demo_fixture" ? (
           <Notice>
@@ -278,7 +314,7 @@ export default function ReviewPage() {
               Pipeline checks: deterministic{" "}
               {pipeline?.deterministic ? (pipeline.deterministic.passed ? "passed" : "failed") : "not reported"}
               ; verifier model{" "}
-              {pipeline?.llm ? (pipeline.llm.passed === null ? "not run" : pipeline.llm.passed ? "passed" : "failed") : "not reported"}
+              {pipeline?.llm ? (pipeline.llm.passed == null ? "not run" : pipeline.llm.passed ? "passed" : "failed") : "not reported"}
               . This screen re-checked every quote itself: {Object.values(factStates).filter((s) => s === "verified").length} of{" "}
               {Object.keys(factStates).length} match their source.
             </p>
@@ -305,7 +341,7 @@ export default function ReviewPage() {
           <div className="pane__head">
             <h2 className="label">Letter</h2>
             <span className="meta num">
-              {cited.length} citations{data.review?.letter_edited || (draft !== null && draft !== original) ? ", edited" : ""}
+              {cited.length} {cited.length === 1 ? "citation" : "citations"}{data.review?.letter_edited || (draft !== null && draft !== original) ? ", edited" : ""}
             </span>
             <span className="pane__spacer" />
             {reviewable ? (
@@ -355,7 +391,10 @@ export default function ReviewPage() {
         <section className="pane pane--source" aria-label="Source notes">
           <div className="pane__head">
             <h2 className="label">Source notes</h2>
-            <span className="meta num">{packet.documents.length} documents</span>
+            <span className="meta num">
+              {packet.documents.length} documents
+              {structuredCited > 0 ? `, ${structuredCited} structured ${structuredCited === 1 ? "record" : "records"} cited` : ""}
+            </span>
           </div>
           <div className="pane__body pane__body--flush">
             <SourcePane
@@ -373,12 +412,13 @@ export default function ReviewPage() {
       </div>
 
       <DecisionBar
+        key={data.revision /* a new packet closes any half-written decision */}
         data={data}
         reviewer={reviewer}
         viewed={cited.filter((id) => viewed.has(id)).length}
         cited={cited.length}
         letterEdited={draft !== null && draft !== original}
-        letterBroken={broken.length > 0 || cited.length === 0}
+        letterBroken={broken.length > 0 || malformed.length > 0 || cited.length === 0}
         busy={busy}
         problems={problems}
         onReview={onReview}

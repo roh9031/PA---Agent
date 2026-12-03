@@ -93,9 +93,9 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 | `Field` | label above (12 px, 500), input 32 px with `--rule-strong` border, error text below in `--no`. |
 | `Tabs` | text tabs with a 2 px accent underline for the current one; counts in `--ink-3`. |
 | `Notice` | a left 3 px rule in the status colour, weak tint behind, plain sentence. For blocked cases, errors and demo marking. Not dismissible unless it is a transient error. |
-| `Citation` | the `[F#]` tag as an 18 px chip with the number, mono. States: default (sunken), viewed (rule outline, ink-3), selected (accent fill, white), broken (no-weak, strikes nothing, says why on focus). |
+| `Citation` | the `[F#]` tag as an 18 px chip with the number, mono. States: default (sunken), viewed (rule outline, ink-3), selected (accent fill, white), broken (no-weak, strikes nothing, says why on focus). Tags are one fact per tag (`[F2][F3]`); a bracket that names a fact any other way (`[F2, F3]`) is not a chip: it is shown as typed in mono on `--no-weak` (`.cite-raw`) and the letter cannot be approved until it is rewritten. The rule lives in `lib/letter.ts` and is tested against `tests/fixtures/citation_tags.json`, the same cases as the API. |
 | `CriteriaStrip` | gates and C1 to C10 as one row of equal cells, each a label and a one-word result with its colour square. The decided row is not bigger; the reason list sits underneath, collapsed by default. |
-| `SourcePane` | document list (date, title, author, cited count) then the note in mono with marks. |
+| `SourcePane` | document list (date, title, author, cited count) then the note in mono with marks. A citation to structured chart data (a lab, a vital: no note behind it) opens a **structured record** block above the note: the rendered text in mono with the highlighter, the record id and element, and one plain sentence saying what was and was not checked. |
 | `DecisionBar` | sticky bottom bar: left, what has been checked; right, the four actions. Choosing an action other than a plain approval opens the reason field in place. |
 
 ## 7. Screens
@@ -106,7 +106,10 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
   criteria strip), letter pane, source pane, decision bar. After approval the bar becomes the
   submission state (send, payer status, poll). Reasoning and history open from two quiet buttons
   beside the case status and push the panes down; they are closed by default so the panes keep
-  their height. N and P step through the citations.
+  their height. N and P step through the citations. A decision is sent with the packet revision
+  on screen; if the agent delivered a newer packet meanwhile, nothing is recorded, the new letter
+  replaces the old one, the checked count starts over and the decision bar says what happened.
+  What the agent could not check (integrity warnings) is a `wait` notice in the header.
 - **Checked at** 1440, 768 and 375 px wide. Below 1024 the criteria strip wraps to two rows, the
   decision bar stacks, and the keyboard hint is hidden; below 640 the case header stacks and the
   strip is four across.

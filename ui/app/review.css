@@ -307,6 +307,16 @@
   border-color: var(--no);
 }
 
+/* a bracket that names a fact but is not written as a citation ([F1, F2]): shown as typed */
+.cite-raw {
+  padding: 0 var(--s-1);
+  font: 500 12px/1 var(--mono);
+  color: var(--no);
+  background: var(--no-weak);
+  border-bottom: 1px solid var(--no);
+  border-radius: var(--r);
+}
+
 /* --- source -------------------------------------------------------------------------------- */
 
 .source {
@@ -394,6 +404,35 @@
 .source__bad {
   color: var(--no);
   font-weight: 500;
+}
+
+/* the cited fact is a structured chart record (a lab, a vital): no note passage to mark */
+.record {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.record__quote {
+  font: 400 13px/20px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.record__quote .mark {
+  cursor: default;
+}
+
+.record__where {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.record .meta {
+  max-width: 62ch;
 }
 
 .note {
@@ -695,6 +734,7 @@
   }
 
   .note,
+  .record,
   .source__fact {
     padding-left: var(--s-3);
     padding-right: var(--s-3);

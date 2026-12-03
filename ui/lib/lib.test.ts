@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ageOn, day } from "./format.ts";
-import { brokenCitations, citedIds, parseLetter } from "./letter.ts";
+import { brokenCitations, citedIds, malformedCitations, parseLetter } from "./letter.ts";
 import { segment } from "./marks.ts";
 
 test("parseLetter keeps text and tags in order", () => {
@@ -19,6 +20,37 @@ test("parseLetter keeps text and tags in order", () => {
 
 test("citedIds lists each fact once, in first-mention order", () => {
   assert.deepEqual(citedIds("a [F2] b [F1] c [F2]"), ["F2", "F1"]);
+});
+
+// The same cases the API's parser is tested against (tests/test_nurse_api.py), so the screen and
+// the API read every letter the same way.
+const TAG_CASES: { text: string; cited: string[]; malformed: string[] }[] = JSON.parse(
+  readFileSync(new URL("../../tests/fixtures/citation_tags.json", import.meta.url), "utf-8"),
+).cases;
+
+test("citation tags are read as the API reads them: one fact per tag", () => {
+  assert.ok(TAG_CASES.length >= 20);
+  for (const c of TAG_CASES) {
+    assert.deepEqual(citedIds(c.text), c.cited, c.text);
+    assert.deepEqual(malformedCitations(c.text), c.malformed, c.text);
+    // nothing is lost or reordered when the letter is cut into parts
+    const rebuilt = parseLetter(c.text)
+      .map((p) => (p.kind === "cite" ? `[${p.factId}]` : p.text))
+      .join("");
+    assert.equal(rebuilt, c.text, c.text);
+  }
+});
+
+test("a grouped tag is shown as written, not as a citation", () => {
+  assert.deepEqual(parseLetter("Pain [F1, F999]. PT [F3] and [F6 more"), [
+    { kind: "text", text: "Pain " },
+    { kind: "malformed", text: "[F1, F999]" },
+    { kind: "text", text: ". PT " },
+    { kind: "cite", factId: "F3" },
+    { kind: "text", text: " and " },
+    { kind: "malformed", text: "[F6" },
+    { kind: "text", text: " more" },
+  ]);
 });
 
 test("brokenCitations names unknown and unverified facts", () => {
