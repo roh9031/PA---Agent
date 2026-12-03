@@ -27,17 +27,20 @@ make test
 
 ## Getting the data
 You do not need Synthea, the patient index or the builder: the repo owner publishes each data release as
-a zip on the team shared drive and a git tag on `main`. The current release is **`data-v1`**: 16 cases
-with clinical notes (mri-0001..0008 and mri-0101..0108, all dev split), the 558 curated Synthea
-base patients the selector picks from, the Synthea hospital and practitioner bundles, and the index files.
+a zip on the team shared drive and a git tag on `main`. The current release is **`data-v2`**: 79 assigned
+cases (the 16 starting cases, the P3-P6 sprint packs and five P7 specs), 73 of them with clinical notes,
+the 558 curated Synthea base patients the selector picks from, the Synthea hospital and practitioner
+bundles, and the index files. Six bundles (mri-5001, 7004, 7006, 7007, 7011, 7015) still have empty note
+slots, which the HAPI loader refuses: load the others by case ID, e.g. `python scripts/load_hapi.py
+mri-0001 mri-0003 ...`, or leave those six out. `data-v1` (the 16 starting cases) is still valid.
 
-1. **Download** `data-v1.zip` and `data-v1.zip.sha256` from the shared drive (`data-v1.manifest.json`
+1. **Download** `data-v2.zip` and `data-v2.zip.sha256` from the shared drive (`data-v2.manifest.json`
    is there too, for reference). Ask the repo owner for the folder link if you don't have it.
 2. **Check out the matching code** and unpack (it verifies the zip's checksum and every file, and puts
    them in the gitignored `data/synthea/{index,pool,built}/`):
    ```bash
-   git fetch --tags && git checkout data-v1
-   python scripts/unpack_release.py /path/to/data-v1.zip
+   git fetch --tags && git checkout data-v2
+   python scripts/unpack_release.py /path/to/data-v2.zip
    ```
    Then `git checkout main` to keep working; the data stays in place.
 3. **Start HAPI and load it** (Docker Desktop running; about a minute):

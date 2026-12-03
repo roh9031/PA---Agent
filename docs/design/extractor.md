@@ -490,6 +490,27 @@ auto-check result and problem types, and never open the extractor, drafter, veri
 Neither author read the notes. The extractor's prompt and code were tuned on dev cases only, so a
 later held-out run on these cases is not contaminated by the people who built the extractor.
 
+### Unseen dev cases and the policy engine end to end (2026-12-02)
+
+**Extractor on the 11 new dev cases** (P3-P7 sprint specs; prompt `extractor-5`, extractor 0.2;
+none of these notes existed when the prompt was tuned): 397/406 gold quotes (97.8%), 195/200
+gold facts, 100% quote validity, 0 contradictions, 6/6 FHIR evidence, 80 notes read, none failed
+(80 real calls, no retries). Better than on the 16 cases the prompt was tuned on (94.4%), so the
+general-rules approach held.
+- **The only missed fact (5 cases), one pattern:** the first visit of a PT / chiropractic course,
+  charted as an initial evaluation ("PT INITIAL EVALUATION", "CHIROPRACTIC INITIAL EXAMINATION"),
+  is typed `evaluation`, not `rehab_visit`, despite prompt 5's rule. The structured path still
+  finds every visit from FHIR, so no C1(a) result changes. A targeted prompt fix is next.
+- **Made-up candidates (6):** all true PMH lines from the patient's own record ("PMH: prediabetes",
+  "PMH: hip OA, s/p appendectomy") extracted as `history`; no note was briefed with them.
+
+**Policy engine (#23) on the extractor's real output, all 27 dev cases** (cached replies, no new
+calls): **27/27 decisions agree with the answer key**, with the same denial reason and every gate
+and criterion result equal (0 differences). That covers APPROVED on C1-C10 and C1+C2, DENIED
+criteria-not-met (including the C3, C6 and C10 decoys), DENIED at the orderer gate (two
+chiropractor orderers) and NEEDS_INFO (missing discharge summary, conflicting visit count, vague
+notes). Run from a local merge of #23 into main, not pushed.
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
