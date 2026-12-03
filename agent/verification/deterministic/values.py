@@ -112,10 +112,38 @@ def dates(text: str) -> set[date]:
     return out
 
 
+# a date with no year ("01/05", "1/12"): not a score on a 10- or 5-point scale ("7/10", "3/5")
+_MONTH_DAY = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+
+
+# words that put a date next; not "to", "of", "by" or "from", which also lead a score
+# ("increased to 7/10", "a score of 7/10")
+_DATE_CUE = re.compile(r"\b(?:on|since|until|through|dated)\s*$", re.IGNORECASE)
+
+
+def _is_month_day(m: re.Match) -> bool:
+    """A date without a year. "7/10" and "3/5" are scores (the score is at most the scale) unless a
+    date word comes first ("on 7/10"); "12/10" can only be a date."""
+    month, day = int(m[1]), int(m[2])
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return False
+    looks_like_score = m[2] in ("10", "5") and not m[1].startswith("0") and month <= int(m[2])
+    if not looks_like_score:
+        return True
+    return bool(_DATE_CUE.search(m.string[max(0, m.start() - 12):m.start()]))
+
+
+def month_days(text: str) -> set[tuple[int, int]]:
+    """(month, day) of dates written without a year, after full dates are removed."""
+    for rx in (_TAG, _ISO, _US, _NAMED):
+        text = rx.sub(" ", text)
+    return {(int(m[1]), int(m[2])) for m in _MONTH_DAY.finditer(text) if _is_month_day(m)}
+
+
 def _without_dates_and_codes(text: str) -> str:
     for rx in (_TAG, _ISO, _US, _NAMED, _CRITERION, _ICD, _CPT, _LEVEL):
         text = rx.sub(" ", text)
-    return text
+    return _MONTH_DAY.sub(lambda m: " " if _is_month_day(m) else m[0], text)
 
 
 def numbers(text: str) -> set[float]:

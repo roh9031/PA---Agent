@@ -14,6 +14,9 @@ Inputs
 - `criteria` (optional): {"C9": {"result": "MET", "facts": ["F3", ...]}, ...}; build it from the
   policy engine's output with `criteria_from_engine`.
 - `decision` (optional): the engine's decision (APPROVED / DENIED / NEEDS_INFO).
+- `coverage` (optional): the extractor's coverage records; a sentence saying something is not
+  documented must not contradict a `found` record, and cannot be confirmed when the record is
+  `incomplete` (some notes were not read).
 - `gates` (optional): the engine's gate results ({"G2_orderer": "MET", ...}). A gate that is not
   MET (failed or missing evidence) outranks the criteria, as does a DENIED `denial_reason` other
   than criteria_not_met.
@@ -53,10 +56,10 @@ from agent.verification.deterministic.letter import Sentence, split_sentences
 from agent.verification.deterministic.spans import verify_span
 
 CHECKS = ("facts", "tags", "cited", "spans", "numbers", "dates", "drugs", "terms", "polarity",
-          "criteria")
+          "absences", "criteria")
 
-NON_CLAIM_PREFIXES = ("request:", "to:", "re:", "from:", "date:", "patient:", "member id:",
-                      "dear ", "sincerely", "thank you", "regards", "prepared by",
+NON_CLAIM_PREFIXES = ("request:", "recommendation:", "to:", "re:", "from:", "date:", "patient:",
+                      "member id:", "dear ", "sincerely", "thank you", "regards", "prepared by",
                       "this letter was drafted")
 NEGATION = re.compile(r"\b(?:not|no|cannot|can't|unable|without|insufficient|missing|"
                       r"undocumented|lacks?|absent|denies|denied|neither|nor|negative)\b",
@@ -69,6 +72,18 @@ PLANNED = re.compile(r"\b(?:plan(?:ned|s)?|refer(?:red|ral)?|recommend(?:ed|s)?|
 ABSENCE = re.compile(r"\b(?:(?:is|are|was|were)\s+not\s+(?:documented|recorded|found)|"
                      r"no\s+(?:\w+\s+){0,4}(?:is|are|was|were)\s+documented|"
                      r"not\s+(?:yet\s+)?documented|undocumented)\b", re.IGNORECASE)
+# what an absence sentence says is missing -> the extractor's coverage kind (first match wins)
+ABSENCE_KINDS = tuple((re.compile(rx, re.IGNORECASE), kind) for rx, kind in (
+    (r"discharge\w*\s+summar", "rehab_discharge_summary"),
+    (r"\bresponse\b|\brelief\b", "medication_response"),
+    (r"medication|analgesic|\bdrug\b", "medication_trial"),
+    (r"physical therapy|\bPT\b|chiropract|rehab", "rehab_course"),
+    (r"evaluat|\bseen by\b", "evaluation"),
+    (r"daily activit|\bADLs?\b", "adl_interference"),
+    (r"activity modification|modif\w+ (?:his|her|their)? ?activit", "activity_modification"),
+    (r"\bonset\b|\bduration\b|began", "symptom_onset"),
+    (r"pain score", "pain_score"),
+))
 _CRITERION_REF = re.compile(r"\bcriteri(?:on|a)\s+(\d+(?:\s*(?:,\s*(?:and|or)?|and|or)\s*\d+)*)",
                             re.IGNORECASE)
 # clause boundaries inside a sentence: "...stenosis; a summary is not documented", "...changes and
@@ -217,8 +232,8 @@ def _claim_text(s: Sentence) -> str:
 
 def _has_values(text: str) -> bool:
     """A number, date or drug: things only a cited quote can support."""
-    return bool(values.numbers(text) or values.dates(text) or values.drugs(text)
-                or values.levels(text))
+    return bool(values.numbers(text) or values.dates(text) or values.month_days(text)
+                or values.drugs(text) or values.levels(text))
 
 
 def _is_claim(s: Sentence, prefixes: bool = True) -> bool:
@@ -341,6 +356,11 @@ def _check_sentence(s: Sentence, facts: dict[str, dict], out: Result, malformed:
     bad_dates = sorted(values.dates(s.plain) - ok_dates)
     if bad_dates:
         add("dates", f"{', '.join(d.isoformat() for d in bad_dates)} not in the cited facts")
+    # a date written without a year ("01/05") must match a cited date's month and day
+    ok_month_days = {(d.month, d.day) for d in ok_dates} | values.month_days(text)
+    bad_md = sorted(values.month_days(s.plain) - ok_month_days)
+    if bad_md:
+        add("dates", f"{', '.join(f'{m:02d}/{d:02d}' for m, d in bad_md)} not in the cited facts")
     bad_drugs = sorted(values.drugs(s.plain) - ok_drugs)
     quoted = text.lower()
     for m in _DOSE.finditer(s.plain):
@@ -401,6 +421,49 @@ def _check_spans(cited_ids: set[str], facts: dict[str, dict], docs: dict[str, st
         elif not verify_span(doc, f):
             out.problems.append(Problem("spans", f"[{fid}]'s quote is not the text at its span in "
                                                  f"{src.get('doc_id')}"))
+
+
+def _check_absences(sentences: list[Sentence], coverage: list[dict], out: Result,
+                    code_lines: set[int] | None = None) -> None:
+    """A sentence that says something is not documented must agree with the extractor's coverage:
+    it passes only when coverage says not_found for that kind (every note was read and nothing
+    backs it). found contradicts it; incomplete (unread notes) or no record cannot confirm it."""
+    records = [c for c in (coverage if isinstance(coverage, list) else [])
+               if isinstance(c, dict) and isinstance(c.get("kind"), str)]
+    found = {c["kind"]: [str(i) for i in c.get("fact_ids") or []] for c in records
+             if c.get("status") == "found"}
+    incomplete = {c["kind"] for c in records if c.get("status") == "incomplete"}
+    not_found = {c["kind"] for c in records if c.get("status") == "not_found"}
+    for s in sentences:
+        for clause in _clauses(s.plain):
+            if not ABSENCE.search(clause):
+                continue
+            kind = next((k for rx, k in ABSENCE_KINDS if rx.search(clause)), None)
+            if kind in incomplete:
+                out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
+                                                        "documented, but not every note was read "
+                                                        "(coverage incomplete), so that cannot be "
+                                                        "known", s.plain, s.line))
+                continue
+            if kind is None:
+                # nothing to compare with: only a line the drafter wrote from the engine's result
+                # may say so; anything else saying something is missing is unverifiable
+                if code_lines is not None and s.line not in code_lines:
+                    out.problems.append(Problem("absences", "says something is not documented "
+                                                            "that no coverage record can confirm",
+                                                s.plain, s.line))
+                continue
+            if kind in not_found:
+                continue  # the extractor read every note and found nothing: the absence holds
+            if kind not in found:
+                out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
+                                                        "documented, but the extractor has no "
+                                                        "not_found record for it", s.plain, s.line))
+                continue
+            ids = ", ".join(found[kind][:5])
+            out.problems.append(Problem("absences", f"says {kind.replace('_', ' ')} is not "
+                                                    f"documented, but the extractor found it "
+                                                    f"({ids})", s.plain, s.line))
 
 
 # a cervical (or thoracic) level, never a criterion: "C5-C6", "C5/6", "T12-L1", "at C6",
@@ -541,8 +604,9 @@ def _usable_facts(facts, out: Result) -> tuple[dict[str, dict], dict[str, str]]:
 
 
 def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | None = None,
-                  decision: str | None = None, denial_reason: str | None = None,
-                  gates: dict | None = None, code_lines: set[int] | None = None,
+                  decision: str | None = None, coverage: list[dict] | None = None,
+                  denial_reason: str | None = None, gates: dict | None = None,
+                  code_lines: set[int] | None = None,
                   document_index: list[dict] | None = None) -> Result:
     """`denial_reason` / `gates`: a DENIED decision with a reason other than criteria_not_met, or a
     gate that is not MET (failed, or INSUFFICIENT_EVIDENCE -> NEEDS_INFO), outranks the criteria."""
@@ -575,6 +639,8 @@ def verify_letter(letter: str, facts: list[dict], documents, criteria: dict | No
     for s in sentences:
         _check_sentence(s, by_id, out, malformed, code_lines)
     _check_spans({t for s in sentences for t in s.tags}, by_id, docs, out, hashes, textless)
+    if coverage is not None:
+        _check_absences(sentences, coverage, out, code_lines)
     if criteria is not None:
         gate_failed = ((decision == "DENIED" and denial_reason not in (None, "criteria_not_met"))
                        or any(v != "MET" for v in (gates or {}).values()))

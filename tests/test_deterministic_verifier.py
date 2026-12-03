@@ -163,6 +163,24 @@ def test_date_not_in_the_cited_fact():
     assert "2026-03-21" in bad[0].message
 
 
+def test_date_without_a_year_matches_a_cited_date():
+    # mri-0001's real draft: "visits documented on 01/05" citing a record dated 2026-01-05
+    assert run(LETTER.replace("CT on 04/26/26 shows", "CT on 04/26 shows")).passed
+    bad = only(run(LETTER.replace("CT on 04/26/26 shows", "CT on 04/20 shows")), "dates")
+    assert "04/20" in bad[0].message
+
+
+def test_a_date_that_looks_like_a_score_is_still_a_date():
+    assert values.month_days("MRI ordered 12/10") == {(12, 10)}   # 12/10 cannot be a score
+    assert values.month_days("pain 7/10") == set()                 # a score
+    assert values.month_days("seen on 7/10") == {(7, 10)}           # a date word first
+
+
+def test_scores_are_not_dates():
+    assert values.month_days("pain 7/10, weakness 3/5, seen 01/05 and 1/12") == {(1, 5), (1, 12)}
+    assert values.numbers("seen 01/05, pain 7/10") == {7.0}
+
+
 def test_resource_fact_date_counts_as_support():
     letter = LETTER.replace("CT on 04/26/26 shows", "On April 26, 2026, CT shows")
     assert run(letter).passed
@@ -273,7 +291,22 @@ def test_a_referral_cited_for_a_missing_summary_is_caught():
     only(run(letter, criteria=criteria, decision="NEEDS_INFO"), "polarity")
 
 
-# --- found in the cross-branch review -----------------------------------------------------------
+def test_absence_contradicting_coverage():
+    criteria = {"C1": {"result": "INSUFFICIENT_EVIDENCE", "facts": []}}
+    coverage = [{"kind": "medication_response", "status": "found", "fact_ids": ["F3"]},
+                {"kind": "rehab_discharge_summary", "status": "not_found", "fact_ids": []}]
+    ok = "Criterion 1 cannot be confirmed: a PT discharge summary is not documented.\n"
+    assert run(ok, criteria=criteria, decision="NEEDS_INFO").passed
+    assert verify_letter(ok, FACTS, DOCS, criteria=criteria, decision="NEEDS_INFO",
+                         coverage=coverage).passed
+    bad = "Criterion 1 cannot be confirmed: the response to a medication trial is not documented.\n"
+    r = verify_letter(bad, FACTS, DOCS, criteria=criteria, decision="NEEDS_INFO",
+                      coverage=coverage)
+    assert [p.check for p in r.problems] == ["absences"]
+    assert "(F3)" in r.problems[0].message
+
+
+# --- found in the cross-branch review -------------------------------------------------------------
 
 def test_a_failed_gate_outranks_met_criteria():
     # orderer gate failed: C9 is still MET in the engine's result, the decision is DENIED, and the
@@ -500,6 +533,14 @@ def test_variant_bad_input_is_reported_not_raised(kwargs):
     args = {"letter": LETTER, "facts": FACTS, "documents": DOCS, **kwargs}
     letter, facts, docs = args.pop("letter"), args.pop("facts"), args.pop("documents")
     verify_letter(letter, facts, docs, **args)  # must not raise
+
+
+@pytest.mark.parametrize("coverage", [["junk", {"status": "found"}], "junk",
+                                      [{"kind": "rehab_course", "status": "found",
+                                        "fact_ids": None}]])
+def test_variant_bad_coverage_is_not_raised(coverage):
+    verify_letter(LETTER + "Physical therapy is not documented.\n", FACTS, DOCS,
+                  coverage=coverage)
 
 
 def test_variant_gates():
