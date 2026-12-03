@@ -627,9 +627,13 @@ def permitted_topics(spec: dict, when: date) -> dict[str, str]:
 MENTION_CUE = {
     "family_history": r"\b(?:mother|father|mom|dad|sister|brother|sibling|aunt|uncle|grand\w*|"
                       r"cousin|daughter|son|family|fhx?|fh|fam hx)\b",
-    "resolved_history": r"\b(?:resolved|remote|remission|history of|hx of|h/o|s/p|treated|"
-                        r"years? ago|prior|(?:19|20)\d{2})\b",
+    # a past cue that says the problem is over, not merely old ("prior", "treated" and a bare year
+    # are too common to excuse a forbidden topic)
+    "resolved_history": r"\b(?:resolved|remote hx|in remission|history of|hx of|h/o|s/p|"
+                        r"years? ago|in (?:19|20)\d{2})\b",
 }
+# the cue must be in the same clause as the topic: up to a period, semicolon or line break
+MENTION_CLAUSE = re.compile(r"[.;\n]")
 MENTION_TEXT = {
     "family_history": ("Family history only (NOT the patient's own): {detail}. Chart it under family "
                        "history, naming the relative; the patient has no such history."),
@@ -644,11 +648,11 @@ def mentions(spec: dict) -> list[tuple[int, dict]]:
 
 def mention_ok(spec: dict, topic: str, text: str, start: int, end: int) -> bool:
     """A hit on `topic` at text[start:end] is one of the spec's mentions: the topic is a mention's
-    and that mention's cue is on the same line."""
-    line_start = text.rfind("\n", 0, start) + 1
-    line_end = text.find("\n", end)
-    line = text[line_start:line_end if line_end != -1 else len(text)]
-    return any(m["topic"] == topic and re.search(MENTION_CUE[m["mention"]], line, re.IGNORECASE)
+    and that mention's cue is in the same clause (MENTION_CLAUSE)."""
+    begin = max((m.end() for m in MENTION_CLAUSE.finditer(text, 0, start)), default=0)
+    stop = MENTION_CLAUSE.search(text, end)
+    clause = text[begin:stop.start() if stop else len(text)]
+    return any(m["topic"] == topic and re.search(MENTION_CUE[m["mention"]], clause, re.IGNORECASE)
                for _, m in mentions(spec))
 
 

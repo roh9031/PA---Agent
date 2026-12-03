@@ -632,3 +632,36 @@ def test_a_note_may_repeat_its_spec_impression_even_when_it_negates_a_topic():
 def test_the_prompt_forbids_charting_finding_category_names():
     assert "Never write the category name itself" in nw.SYSTEM
     assert "suspected malignancy" in nw.SYSTEM and "concern for metastatic disease" in nw.SYSTEM
+
+
+@pytest.mark.parametrize("finding,phrase", [
+    ("suspected_malignancy", "concern for metastatic disease"),
+    ("suspected_spinal_infection", "r/o discitis"),
+    ("suspected_inflammatory_process", "concern for inflammatory back pain"),
+    ("suspected_demyelinating_process", "query demyelinating disease"),
+    ("pain_worse_standing_or_extension", "back pain worse w/ prolonged standing and on extension"),
+    ("neurogenic_claudication", "neurogenic claudication"),  # ordinary charting, not banned
+])
+def test_every_suggested_phrasing_satisfies_its_findings_check(finding, phrase):
+    """Prompt 6 bans the category names: each phrasing it suggests instead must still pass the
+    finding's evidence check, or the finding could never be charted."""
+    assert phrase in nw.SYSTEM
+    fact = {"id": "finding:0", "text": "", "required": True,
+            "check": {"topics": sorted(nf.finding_topics(finding))}}
+    assert ac._states(fact, phrase) is None, phrase
+    banned = finding.replace("_", " ")
+    if finding != "neurogenic_claudication":
+        assert banned in nw.SYSTEM and f'"{banned}"' in nw.SYSTEM.split("Clinical terms")[0]
+
+
+def test_a_mention_cue_only_excuses_its_own_clause_and_must_say_the_problem_is_over():
+    spec = spec_of("mri-0001")
+    spec["documentation"]["mentions"] = [{"mention": "resolved_history", "topic": "cauda_equina",
+                                          "detail": "cauda equina syndrome 2015, resolved"}]
+    s = slot(spec, 7)
+    assert "forbidden_content" not in problems(spec, s, "Dr. A.\nPMH: CES in 2015, resolved.")
+    # same line, other clause: the cue does not reach across the semicolon
+    assert "forbidden_content" in problems(spec, s, "Dr. A.\nPMH: htn, resolved; now cauda equina.")
+    # "prior", "treated" and a bare year are not enough
+    for line in ("prior cauda equina.", "cauda equina 2015, treated."):
+        assert "forbidden_content" in problems(spec, s, f"Dr. A.\nPMH: {line}"), line

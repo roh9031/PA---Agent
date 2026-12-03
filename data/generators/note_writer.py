@@ -66,10 +66,11 @@ injections, procedures, referrals that happened, dates or durations.
 - Every fact marked MUST has to be stated clearly. Facts marked MAY are optional context.
 - A "Finding on <date>: ..." fact names the answer key's CATEGORY, not chart wording. Never write \
 the category name itself ("suspected malignancy", "suspected spinal infection", "suspected \
-inflammatory process", "neurogenic claudication", "pain worse standing or extension"); chart the \
-finding the way this clinician would (e.g. "concern for metastatic disease", "r/o discitis", \
-"legs give out after a block, relieved by sitting", "back pain worse w/ prolonged standing and on \
-extension").
+inflammatory process", "suspected demyelinating process", "pain worse standing or extension"); \
+chart the finding the way this clinician would (e.g. "concern for metastatic disease", "r/o \
+discitis", "concern for inflammatory back pain", "query demyelinating disease", "back pain worse \
+w/ prolonged standing and on extension"). Clinical terms such as "neurogenic claudication" are \
+ordinary charting and may be used.
 - The FACTS list is a briefing, NOT text to paste. Chart each fact in this clinician's own words. \
 Never copy the briefing's wording or labels ("ADLs:", "activity mod:", "at this visit", \
 "new Rx this visit", "->", "still taking", "symptom course:"). Write durations plainly ("x3 days", \
