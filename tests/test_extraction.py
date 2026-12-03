@@ -494,3 +494,24 @@ def test_hapi_reference_forms_and_identifier_only_roles():
     chart = load_chart(bundle)
     assert practitioner(chart, {"reference": "Practitioner/dr"}) == ("Lee", "MD", "Orthopedics")
     assert practitioner(chart, {"identifier": {"value": "1"}}) == ("", "", "")
+
+
+def test_mention_gold_scores_family_and_resolved_history():
+    gold = [{"doc_id": "DocumentReference/n", "kind": "family_history:0", "quote": "FHx: mother w/ ca",
+             "start": 0, "end": 17},
+            {"doc_id": "DocumentReference/n", "kind": "resolved_history:1", "quote": "CES 2015",
+             "start": 20, "end": 28}]
+    facts = [{"fact_id": "F1", "type": "history", "quote": "FHx: mother w/ ca",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 0,
+                         "char_end": 17}},
+             {"fact_id": "F2", "type": "history", "quote": "CES 2015",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 20,
+                         "char_end": 28}}]
+    s = score([{"doc_id": "DocumentReference/n", "gold": gold, "briefed": []}],
+              {"facts": facts, "rejected": []}, [])
+    assert s["matched"] == 2
+    assert sorted(c["why"] for c in s["contradictions"]) == [
+        "a family member's condition extracted as the patient's",
+        "a resolved past problem extracted as current"]

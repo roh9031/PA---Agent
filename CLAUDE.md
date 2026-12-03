@@ -122,6 +122,16 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   EOB `billablePeriod.end` runs a year past the encounter and `Provenance.recorded` is the generation date.
 - Findings take an optional `detail` from a per-finding vocabulary in the schema (e.g. `pathologic_reflexes`:
   babinski, chaddock, ...). It is clinical texture for the note writer only; `ground_truth.py` ignores it.
+- **`documentation.mentions`** (family_history / resolved_history, with a `topic` from the
+  note lexicon and free-text `detail`): conditions the notes name that are not the patient's
+  current problem (a mother's breast cancer, cauda equina 2015 resolved). The note writer charts
+  them with the history; auto_check allows the topic only on a line with the cue (a relative;
+  resolved / a year / hx of); `ground_truth.py` ignores them. Doc style `misspelled_findings`
+  has finding words misspelled and declared as typos; auto_check reads a quote through its
+  declared typos and fails a finding quoted without one. An imaging `impression` permits what
+  it states (not negates) from the report date on. A non-billable `order.diagnosis_codes`
+  entry (the retired M54.5) adds the flag `nonbillable_order_code:<code>` (ground truth 1.6;
+  the decision is unchanged).
 - If a spec allows a Synthea confounder (e.g. cancer history), it must also list the matching finding so the
   ground truth sees it.
 - **Lupus, MS, spinal surgery and IV drug use do not exist usably in the pool**, so the builder injects them

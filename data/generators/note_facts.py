@@ -421,6 +421,12 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
                              d == when or (slot.get("first_after", {}).get(str(i)) is True),
                              check))
 
+    for i, m in mentions(spec):
+        # charted with the history: required wherever the full history is
+        out.append(_fact(f"{m['mention']}:{i}", MENTION_TEXT[m["mention"]].format(detail=m["detail"]),
+                         hist_required or kind == "provider",
+                         {"topics": [m["topic"]], "any": [MENTION_CUE[m["mention"]]]}))
+
     out += _chart_facts(spec, slot, when, only_related=kind == "procedure")
 
     if slot["order_visit"]:
@@ -605,7 +611,45 @@ def permitted_topics(spec: dict, when: date) -> dict[str, str]:
             for t, (_, _, kinds) in TOPICS.items():
                 if kind in kinds and _item_topic(kind, item, t):
                     allowed.setdefault(t, f"chart_data {kind}")
+            # an imaging impression is spec text: what it states (not negates) may be charted
+            # from the report date on, e.g. "lesion, neoplasm not excluded" before the clinician
+            # documents a suspicion of malignancy
+            if kind == "imaging":
+                for t, _, _, neg in topic_hits(item.get("impression", "")):
+                    if not neg:
+                        allowed.setdefault(t, "chart_data imaging impression")
     return allowed
+
+
+# documentation.mentions: a condition the notes name without it being the patient's current
+# problem (a family member's cancer, a resolved cauda equina from years ago). The answer key
+# ignores mentions (they are traps); the topic may appear only next to its cue.
+MENTION_CUE = {
+    "family_history": r"\b(?:mother|father|mom|dad|sister|brother|sibling|aunt|uncle|grand\w*|"
+                      r"cousin|daughter|son|family|fhx?|fh|fam hx)\b",
+    "resolved_history": r"\b(?:resolved|remote|remission|history of|hx of|h/o|s/p|treated|"
+                        r"years? ago|prior|(?:19|20)\d{2})\b",
+}
+MENTION_TEXT = {
+    "family_history": ("Family history only (NOT the patient's own): {detail}. Chart it under family "
+                       "history, naming the relative; the patient has no such history."),
+    "resolved_history": ("Past history, resolved: {detail}. Chart it in PMH as resolved / remote "
+                         "with when it happened; it is not a current problem or finding."),
+}
+
+
+def mentions(spec: dict) -> list[tuple[int, dict]]:
+    return list(enumerate(spec["documentation"].get("mentions", [])))
+
+
+def mention_ok(spec: dict, topic: str, text: str, start: int, end: int) -> bool:
+    """A hit on `topic` at text[start:end] is one of the spec's mentions: the topic is a mention's
+    and that mention's cue is on the same line."""
+    line_start = text.rfind("\n", 0, start) + 1
+    line_end = text.find("\n", end)
+    line = text[line_start:line_end if line_end != -1 else len(text)]
+    return any(m["topic"] == topic and re.search(MENTION_CUE[m["mention"]], line, re.IGNORECASE)
+               for _, m in mentions(spec))
 
 
 def _what(kind: str, item: dict) -> str:

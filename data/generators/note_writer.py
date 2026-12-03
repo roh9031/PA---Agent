@@ -154,6 +154,11 @@ DOC_STYLE = {
     "negation": ("Use templated negatives generously (ROS, red-flag screen), only from ALLOWED "
                  "NEGATIVES."),
     "missing_info": "Thin documentation: short note, but every MUST fact still stated.",
+    "misspelled_findings": ("Misspell the words that state each exam or red-flag finding the way "
+                            "a hurried clinician does (a letter or two off, e.g. 'weekness', "
+                            "'reflx'), keeping grades, numbers and sides exact; this overrides the "
+                            "no-typos-in-fact-words rule for finding words only. List every such "
+                            "misspelling in typos."),
 }
 TOPIC_TEXT = {
     "weight_loss": "weight loss", "fever": "fever, chills, night sweats",
@@ -341,7 +346,10 @@ def build_prompt(spec: dict, slot: dict, ctx: dict, facts: list[dict],
     permitted = nf.permitted_topics(spec, when)
     present = {t for _, f in nf.note_findings(spec) for t in nf.finding_topics(f["finding"])}
     hidden = {t for f in nf.fhir_only_findings(spec) for t in nf.finding_topics(f["finding"])}
-    never = [TOPIC_TEXT[t] for t in nf.TOPICS if t not in permitted or (t in hidden - present)]
+    mentioned = {m["topic"] for _, m in nf.mentions(spec)}
+    never = [TOPIC_TEXT[t] + (" (except the family / past history fact given)" if t in mentioned
+                              else "")
+             for t in nf.TOPICS if t not in permitted or (t in hidden - present)]
     negatives = [TOPIC_TEXT[t] for t in NEGATABLE if t not in present and t not in hidden]
     a, e = slot["author"], slot["encounter"]
     lines = [

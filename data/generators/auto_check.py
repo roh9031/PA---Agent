@@ -181,6 +181,13 @@ def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]+", text.lower()) if w not in stop and len(w) > 2}
 
 
+def _corrected(quote: str, typos: list[tuple[str, str]]) -> str:
+    """The quote with each declared typo replaced by its intended word."""
+    for typo, correct in typos:
+        quote = re.sub(rf"(?<!\w){re.escape(typo)}(?!\w)", lambda _m, c=correct: c, quote)
+    return quote
+
+
 def _states(fact: dict, quote: str) -> str | None:
     """None if `quote` states the fact per its check, else why not."""
     c = fact.get("check") or {}
@@ -294,9 +301,17 @@ def check_note(spec: dict, note: dict, permitted: dict | None = None) -> list[di
             out.append(problem("evidence_fact", f"evidence names unknown fact {ev['fact']}", name))
             continue
         quoted.setdefault(ev["fact"], []).append(q)
+    typos = [(x.get("typo", ""), x.get("correct", "")) for x in meta.get("typos", [])
+             if x.get("typo")]
+    misspelled = "misspelled_findings" in spec["documentation"]["doc_style"]
     for fid, f in facts.items():
         if fid in quoted:
-            reasons = [_states(f, q) for q in quoted[fid]]
+            # a declared typo stands for its correction ("asymetric achiles reflex")
+            reasons = [_states(f, _corrected(q, typos)) for q in quoted[fid]]
+            if misspelled and fid.startswith("finding:") and not any(
+                    _corrected(q, typos) != q for q in quoted[fid]):
+                out.append(problem("misspelling", f"{fid}: doc style misspelled_findings, but no "
+                                   "quote of this finding has a declared misspelling", name))
             if all(reasons):
                 out.append(problem("evidence_states_fact", f"{fid}: {reasons[0]} "
                                    f"({quoted[fid][0]!r}; fact: {f['text']})", name))
@@ -496,7 +511,8 @@ def check_content(spec: dict, slot: dict, text: str, when: date,
         elif neg and topic in present and topic not in denied_ok:
             out.append(problem("negates_spec_finding", f"negated {term!r} ({topic}) but the spec "
                                f"has that finding: ...{ctx}...", name))
-        elif not neg and topic not in permitted:
+        elif not neg and topic not in permitted and not nf.mention_ok(spec, topic, text, start,
+                                                                       end):
             out.append(problem("forbidden_content", f"{term!r} ({topic}) is not in the spec: "
                                f"...{ctx}...", name))
 

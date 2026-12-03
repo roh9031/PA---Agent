@@ -30,7 +30,14 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-GROUND_TRUTH_VERSION = "1.5"
+GROUND_TRUTH_VERSION = "1.6"  # 1.6: a non-billable order diagnosis code adds a flag
+
+# ICD-10-CM codes that are not billable (e.g. the retired M54.5), from the verified code table: the
+# codes only, never anything about a case. An MRI order carrying one gets a flag (the decision is
+# unchanged: the payer criteria are about the chart, the code is an order-quality problem).
+VERIFIED_CODES = Path(__file__).resolve().parent / "config" / "verified_codes.json"
+NONBILLABLE = frozenset(v["code"] for v in json.loads(VERIFIED_CODES.read_text(encoding="utf-8"))
+                        ["icd10cm"].values() if v.get("billable") is False)
 
 MET, NOT_MET, INSUFFICIENT = "MET", "NOT_MET", "INSUFFICIENT_EVIDENCE"
 
@@ -421,6 +428,10 @@ def compute_expected(spec: dict, config: GroundTruthConfig | None = None) -> dic
     c1, c1_components = _criterion_1(spec, cfg, why)
     criteria = {"C1": c1, **_criteria_2_to_10(spec, why)}
     flags = _resolve_conflicts(spec, cfg, c1_components, criteria, why)
+    for code in (spec.get("order") or {}).get("diagnosis_codes", []):
+        if code in NONBILLABLE:
+            flags.append(f"nonbillable_order_code:{code}")
+            why.append(f"Order diagnosis code {code} is not billable (retired / header): flagged")
     if combine(list(c1_components.values())) != c1:
         criteria["C1"] = combine(list(c1_components.values()))
         why.append(f"C1 overall after documentation conflicts -> {criteria['C1']}")
