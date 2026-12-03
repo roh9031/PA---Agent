@@ -1,0 +1,228 @@
+{
+  "case_id": "mri-5011",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-5011:note-3",
+    "docref": "urn:uuid:b04cac72-888d-5e7e-94d2-c252950ad26e",
+    "date": "2026-03-14",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 53,
+    "sex": "male",
+    "birth_date": "1973-02-08",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Social isolation",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis",
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/24/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through a full shift behind the wheel",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stepped down from coaching his son's soccer team",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-02-28",
+      "text": "pain 6/10 on 02/28/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-14",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-02-28:pcp",
+      "text": "seen by PCP 02/28/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 02/28/26-03/07/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: 03/07/26-03/14/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "cyclobenzaprine -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/14/26: suspected spinal infection, disc space infection",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 03/14/26: esr 9 mm/h (normal; ref 0-15)",
+      "required": false
+    },
+    {
+      "id": "chart:labs:1",
+      "text": "Lab 03/14/26: crp 7 mg/L (normal; ref 0-10)",
+      "required": false
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 03/14/26: 36.9 C (98.4 F)",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "evaluation:2026-02-28:pcp",
+      "quote": "Seen by PCP 02/28/26 for the LBP",
+      "start": 72,
+      "end": 104
+    },
+    {
+      "fact": "pain_score:2026-03-14",
+      "quote": "Pain 6/10",
+      "start": 106,
+      "end": 115
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged, not improving",
+      "start": 125,
+      "end": 149
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 02/28/26-03/07/26",
+      "start": 160,
+      "end": 201
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 02/28/26-03/07/26, partial relief only",
+      "start": 160,
+      "end": 222
+    },
+    {
+      "fact": "medication:1",
+      "quote": "cyclobenzaprine 10 mg PO qHS 03/07/26-03/14/26",
+      "start": 233,
+      "end": 279
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "cyclobenzaprine 10 mg PO qHS 03/07/26-03/14/26 w/ no relief",
+      "start": 233,
+      "end": 292
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspected spinal infection",
+      "start": 394,
+      "end": 420
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Temp 36.9 C on arrival",
+      "start": 307,
+      "end": 329
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered, prior auth requested",
+      "start": 422,
+      "end": 483
+    }
+  ],
+  "typos": [
+    {
+      "typo": "simptoms",
+      "correct": "symptoms"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6e621d086f0bd6257b3d08f4bbbf985e889d416fd17b9e9e552bc30f75635fd6",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:43:42+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
