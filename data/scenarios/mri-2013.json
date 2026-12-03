@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2013,
+  "description": "C1 ineligible-evaluator denial: the only physician evaluations are two ED visits, which criterion 1(b) does not list; 8 weeks of radicular LBP with PT and medication otherwise meeting Pathway 1.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 20,
+      "max": 35
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "emergency_medicine"
+  },
+  "episode": {
+    "onset_days_before_request": 58,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 55,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "cannot sleep through the night"
+    ],
+    "activity_modification": [
+      "stopped commuting by bike"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 55
+    },
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 55,
+      "end_days_before_request": 30,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        45,
+        38,
+        31,
+        24,
+        17
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
