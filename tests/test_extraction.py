@@ -591,3 +591,19 @@ def test_every_order_field_is_verified_and_the_orderer_id_must_resolve():
         sr["requester"] = {"reference": ref}
         (o,) = [f for f in structured.extract(load_chart(bundle)) if f["type"] == "order"]
         assert o["value"]["practitioner_id"] is None, ref
+
+
+def test_the_heldout_run_keeps_numbers_only_and_reads_test_cases_only():
+    from eval.extraction import heldout
+    with pytest.raises(ValueError):
+        heldout.gold_notes("mri-0001")  # a dev case
+    s = {"fact_recall": "3/4", "fhir_recall": "1/1", "gold_quotes": 9, "matched": 8,
+         "quote_validity": 1.0, "rejected_quotes": 0,
+         "made_up": [{"quote": "secret note text"}], "contradictions": [],
+         "background_history": [{"quote": "PMH: secret"}]}
+    row = heldout.numbers("mri-9999", s, {"notes_read": 3, "notes_failed": [],
+                                          "notes_filtered": ["DocumentReference/x"]})
+    assert "secret" not in json.dumps(row)
+    assert all(isinstance(v, (int, float)) for k, v in row.items() if k != "case")
+    assert heldout.totals([row, row])["facts_found"] == 6
+    assert all(cases.split_of(c) == "test" for c in heldout.test_cases())
