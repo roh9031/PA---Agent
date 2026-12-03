@@ -59,7 +59,15 @@ class HapiClient:
         which inside Docker can be the container's hostname, so each link is rebuilt on this
         client's own base."""
         query = urllib.parse.urlencode({**params, "_count": PAGE_SIZE})
-        url: str | None = f"{self.base}/{rtype}?{query}"
+        return self._all_pages(f"{self.base}/{rtype}?{query}")
+
+    def everything(self, patient_id: str) -> list[dict]:
+        """Patient/<id>/$everything across all pages: the patient and their compartment, plus
+        what HAPI chooses to add (some referenced Practitioners, Organizations, Locations...)."""
+        pid = urllib.parse.quote(patient_id, safe="")
+        return self._all_pages(f"{self.base}/Patient/{pid}/$everything?_count={PAGE_SIZE}")
+
+    def _all_pages(self, url: str | None) -> list[dict]:
         out: list[dict] = []
         while url:
             bundle = self._get(url)

@@ -5,6 +5,7 @@
     get_observations(patient_id, category?, since?)     labs, vitals, surveys, exam findings
     get_documents(patient_id, since?)                   clinical documents, metadata only
     get_document_text(document_id)                      one document's exact text
+    get_chart(patient_id)                               the whole chart as one cleaned Bundle
 
 Run it over stdio (the orchestrator starts it as a subprocess):
 
@@ -90,6 +91,15 @@ def build_server(service: EHRService | None = None) -> MCPServer:
         """The full text of one document, exactly as stored, so character offsets into it can be
         cited. `document_id` is a resource_id from get_documents."""
         return service.get_document_text(document_id)
+
+    @server.tool()
+    @_as_tool_error
+    def get_chart(patient_id: str) -> dict[str, Any]:
+        """The patient's whole chart as one cleaned FHIR Bundle (entry[].resource): everything in
+        the patient compartment, the practitioners and medications it references, and those
+        practitioners' roles. The extractor's bulk read; prefer the typed tools for anything
+        narrower."""
+        return service.get_chart(patient_id)
 
     return server
 
