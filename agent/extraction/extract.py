@@ -16,12 +16,14 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from agent.deid.gateway import Deidentifier, with_deid
 from agent.extraction import notes as note_llm
 from agent.extraction import structured
 from agent.extraction.chart import Chart, load_chart
 from agent.llm.client import LLMClient, LLMError, QuotaExhaustedError
 
-EXTRACTOR_VERSION = "0.2"  # 0.2: value fields verified, incomplete coverage, documents, window to as_of
+EXTRACTOR_VERSION = "0.3"  # 0.2: verified values, incomplete coverage, documents, window to as_of
+# 0.3: note prefilter, de-id gateway, initial-evaluation rehab visits, PMH history marked
 # One coverage record each: `not_found` is an answer, a missing record is a bug (design s4).
 REQUIRED_KINDS = ("symptom_onset", "symptom_course", "pain_character", "pain_score", "evaluation",
                   "medication_trial", "medication_response", "rehab_course",
@@ -32,14 +34,24 @@ COVERED_BY = {"rehab_course": ("rehab_course", "rehab_visit")}
 FORBIDDEN_PARTS = (("data", "scenarios"), ("data", "notes"))
 
 
-def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None) -> dict:
+def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None,
+                  prefilter: bool = True, deid: bool = True) -> dict:
+    """prefilter: skip in-window notes with no back-pain wording (notes.relevant), listed in
+    run.notes_filtered. deid: every model call goes through the de-identification gateway
+    (agent/deid): the patient's identifiers are replaced before a prompt leaves and restored in
+    the reply, so quotes still verify against the real note."""
     if max_notes is not None and max_notes < 1:
         raise ValueError("max_notes must be at least 1")
+    if deid:
+        patient = chart.resources.get(chart.patient_id) or {}
+        client = with_deid(client, Deidentifier.from_chart(patient, chart.of_type("Coverage")))
     facts = structured.extract(chart)
     rejected: list[dict] = []
     value_dropped: list[dict] = []
     in_window = [n for n in chart.notes if chart.in_window(n.date)]
-    read = in_window[-max_notes:] if max_notes is not None else in_window  # the most recent ones
+    filtered = [n.ref for n in in_window if prefilter and not note_llm.relevant(n)]
+    candidates = [n for n in in_window if n.ref not in filtered]
+    read = candidates[-max_notes:] if max_notes is not None else candidates  # the most recent
     failed: list[dict] = []
     for note in read:
         try:
@@ -57,7 +69,9 @@ def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None)
     failed_ids = {f["doc_id"] for f in failed}
     searched_notes = [n.ref for n in read if n.ref not in failed_ids]
     read_ids = set(searched_notes)
-    unread = [n.ref for n in in_window if n.ref not in read_ids]  # failed or cut by max_notes
+    # failed or cut by max_notes; a note the prefilter skipped was read by code and found to carry
+    # no back-pain content, so it does not make absence incomplete
+    unread = [n.ref for n in candidates if n.ref not in read_ids]
     coverage = []
     for kind in REQUIRED_KINDS:
         kinds = COVERED_BY.get(kind, (kind,))
@@ -84,7 +98,8 @@ def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None)
                 "prompt_sha256": note_llm.PROMPT_SHA256,
                 "calls": [c.as_dict() for c in client.calls],
                 "notes_read": len(read) - len(failed), "notes_failed": failed,
-                "notes_unread": unread, "notes_skipped": len(chart.notes) - len(in_window)},
+                "notes_unread": unread, "notes_filtered": filtered,
+                "notes_skipped": len(chart.notes) - len(in_window), "deid": deid},
     }
 
 

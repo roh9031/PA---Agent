@@ -11,6 +11,7 @@ and reported in `value_dropped`.
 from __future__ import annotations
 
 import hashlib
+import re
 
 from agent.extraction import values
 from agent.extraction.chart import Note
@@ -195,6 +196,63 @@ def extract_note(client: LLMClient, note: Note) -> tuple[list[dict], list[dict],
                              "reason": "span check failed"})
             continue
         fact["value"].setdefault("date_of_note", note.date.isoformat() if note.date else None)
+        if kind == "history" and in_pmh_section(note.text, span[0]):
+            fact["value"]["section"] = "pmh"  # the patient's background problem list
         used.add(span)
         facts.append(fact)
-    return facts, rejected, value_dropped
+    return facts + initial_evaluation_visits(note, facts), rejected, value_dropped
+
+
+# --- code rules on the model's facts (no model call) ------------------------------------------
+
+REHAB_NOTE = re.compile(r"physical therap|chiroprac|\bPT\b|\bDC\b", re.IGNORECASE)
+INITIAL_EVAL = re.compile(r"initial|\bIE\b|\beval|\bexam", re.IGNORECASE)
+PMH_LINE = re.compile(r"^\s*(?:PMH|PSH|past (?:medical|surgical) h(?:istory|x)|medical hx|hx)\b",
+                      re.IGNORECASE)
+
+
+def _rehab_note(note: Note) -> bool:
+    return bool(note.credential in ("PT", "DC") or REHAB_NOTE.search(note.specialty or "")
+                or REHAB_NOTE.search(note.type or "") or REHAB_NOTE.search(note.service or ""))
+
+
+def initial_evaluation_visits(note: Note, facts: list[dict]) -> list[dict]:
+    """A PT / chiropractic initial evaluation is also the course's first visit. The model often
+    files it only as an `evaluation`; this adds the `rehab_visit` it implies, on the same verified
+    span (marked derived), unless a rehab visit already covers that span."""
+    if not _rehab_note(note):
+        return []
+    visits = {(f["source"]["char_start"], f["source"]["char_end"]) for f in facts
+              if f["type"] in ("rehab_visit", "rehab_course")}
+    out = []
+    for f in facts:
+        s = (f["source"]["char_start"], f["source"]["char_end"])
+        if f["type"] != "evaluation" or s in visits or not INITIAL_EVAL.search(f["quote"]):
+            continue
+        out.append({"type": "rehab_visit", "source": dict(f["source"]), "quote": f["quote"],
+                    "value": {"text": "rehab visit (initial evaluation)", "count": None,
+                              "date_of_note": f["value"].get("date_of_note"),
+                              "derived": "initial_evaluation"}})
+        out[-1]["value"] = {k: v for k, v in out[-1]["value"].items() if v is not None}
+        visits.add(s)
+    return out
+
+
+def in_pmh_section(text: str, start: int) -> bool:
+    """The span is on a past-medical-history line ("PMH: ..."), quote included."""
+    end = text.find("\n", start)
+    line = text[text.rfind("\n", 0, start) + 1:end if end != -1 else len(text)]
+    return bool(PMH_LINE.match(line))
+
+
+# Background notes in the window (Synthea visits for other problems) never carry evidence: a note
+# with none of these words is not sent to the model (measured on the 27 dev cases: it skips all 67
+# background notes and none of the 125 with answer-key evidence; dev-measured, so the extractor
+# records every note it skipped).
+RELEVANT = re.compile(r"low(?:er)? back|\bLBP\b|lumb|\bL[1-5]\b|\bL[1-5]-|\bS1\b|sciatic|radicul|"
+                      r"\bback\b[^.\n]{0,30}\bpain|back ?ache|spinal|spine|\bSLR\b|straight[- ]leg|"
+                      r"physical therap|chiroprac|\bMRI\b|(?-i:\bPT\b)", re.IGNORECASE)
+
+
+def relevant(note: Note) -> bool:
+    return bool(RELEVANT.search(note.text))

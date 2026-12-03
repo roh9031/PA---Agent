@@ -14,6 +14,7 @@ from agent.extraction import structured
 from agent.extraction.chart import load_chart, sanitize
 from agent.extraction.extract import check_path, extract_chart
 from agent.llm.client import FakeProvider, LLMClient
+from agent.verification.deterministic.spans import verify_span
 from data.generators import fhir_builder as fb
 from eval.extraction import cases, run
 from eval.extraction.match import gold_kind, score
@@ -494,3 +495,67 @@ def test_hapi_reference_forms_and_identifier_only_roles():
     chart = load_chart(bundle)
     assert practitioner(chart, {"reference": "Practitioner/dr"}) == ("Lee", "MD", "Orthopedics")
     assert practitioner(chart, {"identifier": {"value": "1"}}) == ("", "", "")
+
+
+# --- extractor 0.3: initial-evaluation visits, PMH history, prefilter, de-identification -------
+
+def _note(text, credential="PT", specialty="Physical therapy", ntype="Physical therapy note"):
+    from agent.extraction.chart import Note
+    return Note("N1", "DocumentReference/n1", date(2026, 3, 1), ntype, "", "Ann Lee", credential,
+                specialty, specialty, text)
+
+
+def test_a_rehab_initial_evaluation_is_also_the_first_visit():
+    text = "PHYSICAL THERAPY INITIAL EVAL\nLBP x3 wks."
+    reply = {"facts": [fact("evaluation", "PHYSICAL THERAPY INITIAL EVAL")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text))
+    visits = [f for f in facts if f["type"] == "rehab_visit"]
+    assert len(visits) == 1 and visits[0]["value"]["derived"] == "initial_evaluation"
+    assert verify_span(text, visits[0])
+    # not in a physician's note, and not twice when the model already gave the visit
+    doc = _note(text, credential="MD", specialty="Orthopedics", ntype="Consult note")
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"), doc)
+    assert not [f for f in facts if f["type"] == "rehab_visit"]
+    both = {"facts": [fact("evaluation", "PHYSICAL THERAPY INITIAL EVAL"),
+                      fact("rehab_visit", "PHYSICAL THERAPY INITIAL EVAL")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([both]), "f"),
+                                        _note(text))
+    assert len([f for f in facts if f["type"] == "rehab_visit"]) == 1
+
+
+def test_history_on_a_pmh_line_is_marked_and_not_a_made_up_candidate():
+    text = "S: LBP x3 wks.\nPMH: prediabetes\nPain 6/10."
+    reply = {"facts": [fact("history", "PMH: prediabetes")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text, credential="MD", specialty="Primary care"))
+    assert facts[0]["value"]["section"] == "pmh"
+    f = {"fact_id": "F1", **facts[0]}
+    s = score([{"doc_id": "DocumentReference/n1", "gold": [], "briefed": []}],
+              {"facts": [f], "rejected": []}, [])
+    assert not s["made_up"] and [b["quote"] for b in s["background_history"]] == ["PMH: prediabetes"]
+
+
+def test_the_prefilter_skips_notes_without_back_pain_content_and_records_them():
+    bundle = small_bundle()
+    bundle["entry"].append(note_entry("zz-flu", "2026-02-25", "Flu sx x2 days, cough. Rest, fluids."))
+    replies = [{"facts": []}, {"facts": []}]
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(replies), "f"))
+    assert result["run"]["notes_filtered"] == ["DocumentReference/zz-flu"]
+    assert result["run"]["notes_read"] == 2 and not result["run"]["notes_unread"]
+    assert {c["status"] for c in result["coverage"]} <= {"found", "not_found"}  # not incomplete
+    off = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(
+        [{"facts": []}] * 3), "f"), prefilter=False)
+    assert off["run"]["notes_read"] == 3 and not off["run"]["notes_filtered"]
+
+
+def test_prompts_go_through_the_deid_gateway():
+    bundle = small_bundle()
+    bundle["entry"][0]["resource"]["name"] = [{"given": ["Alanna"], "family": "Quixby"}]
+    bundle["entry"].append(note_entry("zz-named", "2026-02-26",
+                                      "Alanna Quixby here for LBP f/u, PT x6 visits."))
+    provider = FakeProvider([{"facts": []}] * 3)
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", provider, "f"))
+    assert result["run"]["deid"] is True
+    sent = " ".join(p for _, p in provider.prompts)
+    assert "Quixby" not in sent and "Alanna" not in sent and "[PATIENT_NAME" in sent
