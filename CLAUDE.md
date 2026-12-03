@@ -351,6 +351,9 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   bundles into `data/releases/<name>.zip` with a manifest (git commit, per-file SHA-256, spec decisions,
   built-bundle validation and empty note slots) and a `.sha256` file; teammates restore it with
   `scripts/unpack_release.py <zip>`, which verifies every file and refuses unlisted or out-of-tree paths.
+  A local file that differs from the release only in line endings is kept as it is, never a clash: the
+  committed index files are tracked text, so a release packaged on Windows has them with CRLF and a
+  macOS / Linux checkout with LF.
   A full release is about 100 MB.
 
 ## Conventions
