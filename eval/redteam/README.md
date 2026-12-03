@@ -28,6 +28,15 @@ The 8 code-layer misses:
 
 The 6 llm-layer errors (meaning flips, overstatements) are the verifier LLM's job.
 
+**With the verifier LLM** (`--llm --provider nvidia --model
+nvidia/nemotron-3.5-lightning-30b-a3b`, run on 2026-12-02): 221/221 caught, 0 false alarms on the
+3 correct base letters, 0 unusable replies, 17 calls (only the 14 mutants code passes, plus the 3
+base letters, go to the LLM). An LLM run cannot be recomputed in a test, so this one is a
+recorded run, not a locked number: its full report is committed as
+`results/llm-nemotron-2026-12-02.json` (every row, which layer caught it, the model's issue). It
+also flagged the "neurogenic claudication" sentence above, which is stricter than a clinician
+might be.
+
 ## Base cases (`cases/*.json`)
 
 A letter that passes verification, with what it was verified against: `{"case", "note",

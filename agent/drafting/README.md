@@ -8,12 +8,15 @@ from agent.drafting.drafter import draft_letter
 from agent.llm.client import LLMClient
 
 draft = draft_letter(LLMClient.for_step("drafter", temperature=0), extraction["facts"],
-                     engine_result, policy, documents, coverage=extraction["coverage"])
+                     engine_result, policy, documents, coverage=extraction["coverage"],
+                     reviewer=LLMClient.for_step("verifier", temperature=0, max_tokens=16000),
+                     deid=Deidentifier.from_chart(patient, coverage_resources))
 draft.letter                      # the letter text
 draft.verification.to_packet()    # verification.deterministic for the review packet
 draft.history                     # per attempt: the verifier's problems
-draft.ready                       # passed verification AND has a narrative: the only drafts
-                                  # an orchestrator may present as verified
+draft.ready                       # passed verification, has a narrative and (with a
+                                  # reviewer) the verifier LLM passed it: the only drafts an
+                                  # orchestrator may present as verified
 ```
 
 **The best failing draft is always returned** (so the nurse can see why it failed), with
