@@ -24,7 +24,8 @@ def repo(tmp_path) -> pathlib.Path:
     (synthea / "pool" / PATIENT).write_bytes((FIXTURES / PATIENT).read_bytes())
     (synthea / "index" / "curated.txt").write_text(
         "# test\ncategory\tfile\tage_at_reference\tgender\tsize_bytes\tmax_clinical_date\tflags\n"
-        f"clean\t{PATIENT}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8")
+        f"clean\t{PATIENT}\t30\tmale\t1\t2026-05-10\t-\n", encoding="utf-8",
+        newline="\n")  # LF on every platform: Windows would write CRLF
     (synthea / "index" / "patients.jsonl").write_text('{"file": "x"}\n', encoding="utf-8")
     (synthea / "index" / "payers.jsonl").write_text('{"file": "x", "claims": []}\n',
                                                     encoding="utf-8")
