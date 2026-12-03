@@ -45,7 +45,7 @@ every restart.
 ## Layout
 | File | Job |
 |---|---|
-| `hapi_client.py` | Talks to HAPI (stdlib `urllib`): follows every `next` page, rebuilt on its own base URL (HAPI in Docker can name its container host); keeps only `match` / `include` entries; every failure (HTTP error, unreachable, timeout, non-JSON reply) is a `HapiError` |
+| `hapi_client.py` | Talks to HAPI (stdlib `urllib`): follows every `next` page, rebuilt on its own base URL (HAPI in Docker can name its container host) with its own path prefix (HAPI's base path is learned from the first page's `self` link, so a proxy such as `/ehr/fhir` works); keeps only `match` / `include` entries; every failure (HTTP error, unreachable, timeout, non-JSON reply) is a `HapiError` |
 | `sanitize.py` | Drops `urn:pa-agent:` tags, identifiers and codings (the extractor's own `agent.extraction.chart.sanitize`, imported so the two never drift; a coded concept keeps its text, e.g. the "PT" / "DC" credential), drops `meta`, writes every reference as plain `Type/id` |
 | `service.py` | The tools' logic, as plain Python (testable without the MCP SDK) |
 | `server.py` | Thin MCP wrapper (`mcp.server.mcpserver.MCPServer`, same as the Submission MCP); `UnknownPatient` / `HapiError` become tool errors |
