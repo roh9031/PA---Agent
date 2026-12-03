@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 
 from mcp_servers.submission import pas_bundle as pb
 from mcp_servers.submission import service as svc
+from mcp_servers.submission.approvals import NurseApiApprovals
 from mcp_servers.submission.payer_client import PayerClient, PayerError
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,9 +24,21 @@ def req() -> dict:
 
 
 def approve(r: dict) -> dict:
-    """Re-approve the request's current letter (what the nurse review step does)."""
+    """Write an approval block for the request's current letter. On its own this is only a claim:
+    the service also wants the nurse review step's record (`record_of`)."""
     r["approval"] |= {"nurse_approved": True, "letter_sha256": pb.letter_sha256(r["letter"]["text"])}
     return r
+
+
+def record_of(r: dict) -> dict:
+    """The nurse review step's record of the approval in `r`."""
+    return {k: r["approval"][k] for k in svc.RECORD_FIELDS}
+
+
+def on_record(*requests: dict):
+    """An approvals lookup that holds the approvals of these requests and nothing else."""
+    records = {r["case_id"]: record_of(r) for r in requests}
+    return lambda case_id: copy.deepcopy(records.get(case_id))
 
 
 def by_type(bundle: dict, rtype: str) -> dict:
@@ -37,7 +50,7 @@ def by_type(bundle: dict, rtype: str) -> dict:
 def test_example_passes_the_schema_and_the_code_check(req):
     assert not list(Draft202012Validator(SCHEMA).iter_errors(req))
     assert pb.request_problems(req) == []
-    assert svc.approval_problems(req) == []
+    assert svc.approval_problems(req, record_of(req)) == []
 
 
 @pytest.mark.parametrize("change, message", [
@@ -48,11 +61,45 @@ def test_example_passes_the_schema_and_the_code_check(req):
     (lambda r: r["order"].update(priority="asap"), "order.priority"),
     (lambda r: r["orderer"].pop("credential"), "orderer.credential is required"),
     (lambda r: r["evidence"][0].pop("char_end"), "evidence[0] is missing"),
+    (lambda r: r.update(case_id="mri-1"), "case_id must look like mri-0001"),
+    (lambda r: r.update(case_id="../mri-0001"), "case_id must look like mri-0001"),
+    (lambda r: r.update(case_id=["mri-0001"]), "case_id is required"),
+    (lambda r: r["letter"].update(text=["a", "list"]), "letter.text must be text"),
+    (lambda r: r["patient"].update(id={"reference": "Patient/1"}), "patient.id must be text"),
+    (lambda r: r["order"].update(diagnosis_codes="M54.50"), "order.diagnosis_codes must be a list"),
+    (lambda r: r["approval"].update(nurse_approved="true"), "nurse_approved must be true or false"),
+    (lambda r: r["approval"].update(letter_sha256="abc"), "letter_sha256 must be 64"),
+    (lambda r: r.update(evidence={"F1": "x"}), "evidence must be a list"),
+    (lambda r: r["evidence"][0].update(char_start=-1), "0 <= char_start < char_end"),
+    (lambda r: r["evidence"][0].update(char_start=True), "0 <= char_start < char_end"),
+    (lambda r: r["evidence"][0].update(fact_id="1"), "fact_id like F1"),
 ])
 def test_malformed_request_is_named_by_code_and_schema(req, change, message):
     change(req)
     assert any(message in p for p in pb.request_problems(req)), pb.request_problems(req)
     assert list(Draft202012Validator(SCHEMA).iter_errors(req))  # the schema agrees
+
+
+@pytest.mark.parametrize("change, message", [
+    # stricter than the schema can say: "$" in a pattern allows a trailing newline, and a schema
+    # cannot compare two fields
+    (lambda r: r.update(case_id="mri-0001\n"), "case_id must look like mri-0001"),
+    (lambda r: r["evidence"][0].update(char_start=160, char_end=160), "0 <= char_start < char_end"),
+    (lambda r: r["evidence"][0].update(char_start=200), "0 <= char_start < char_end"),
+])
+def test_what_only_the_code_check_refuses(req, change, message):
+    change(req)
+    assert any(message in p for p in pb.request_problems(req)), pb.request_problems(req)
+
+
+def test_evidence_may_cite_a_structured_record(req):
+    req["evidence"].append({"fact_id": "F9", "quote": "ESR 72 mm/h (H) on 2026-02-16",
+                            "resource_id": "Observation/4b85a5c9", "path": "valueQuantity"})
+    assert pb.request_problems(req) == []
+    assert not list(Draft202012Validator(SCHEMA).iter_errors(req))
+    req["evidence"][-1].pop("path")
+    assert any("evidence[2] is missing ['path']" in p for p in pb.request_problems(req))
+    assert list(Draft202012Validator(SCHEMA).iter_errors(req))
 
 
 # --- the bundle ----------------------------------------------------------------------------------
@@ -148,14 +195,79 @@ def claim_response(code: str | None, **extra) -> dict:
     return cr | extra
 
 
-def service(client, events=None) -> svc.SubmissionService:
-    return svc.SubmissionService(client, audit=(events.append if events is not None else None),
+def service(client, events=None, approvals=None) -> svc.SubmissionService:
+    """A service whose review records hold the example's approval, unless `approvals` is given."""
+    return svc.SubmissionService(client, approvals=approvals or on_record(EXAMPLE),
+                                 audit=(events.append if events is not None else None),
                                  clock=lambda: "2026-03-02T15:05:00+00:00")
+
+
+def test_a_service_cannot_be_built_without_the_review_records():
+    with pytest.raises(TypeError, match="approvals"):
+        svc.SubmissionService(RecordingClient())
+
+
+def test_an_approval_the_caller_wrote_itself_is_refused(req):
+    """The blocker: the agent sets nurse_approved and hashes its own letter. Without the nurse
+    review step's record that is not an approval, whatever the block says."""
+    req["letter"]["text"] += "The patient also has saddle anesthesia.\n"
+    approve(req)  # a perfectly well-formed, self-consistent approval block
+    client, events = RecordingClient(), []
+    for records in (on_record(), on_record(EXAMPLE)):  # no record; a record for another letter
+        result = service(client, events, approvals=records).submit(copy.deepcopy(req))
+        assert result["submitted"] is False and result["refused"] == "nurse_approval_required"
+        assert client.sent == []
+    assert "no approval on record" in events[0]["problems"][0]
+    assert "not the letter the nurse approved" in events[1]["problems"][0]
+
+
+@pytest.mark.parametrize("field, value", [
+    ("approved_by", "agent"), ("approved_at", "2026-03-02T16:00:00+00:00")])
+def test_the_approval_block_must_be_the_review_record(req, field, value):
+    record = record_of(req)
+    req["approval"][field] = value
+    client = RecordingClient()
+    result = service(client, approvals=lambda case_id: record).submit(req)
+    assert result["submitted"] is False and client.sent == []
+    assert result["problems"] == [f"approval.{field} does not match the nurse review record"]
+
+
+def test_unreadable_review_records_mean_no_submission(req):
+    def down(case_id):
+        raise svc.ApprovalUnavailable("could not reach the nurse API at localhost:8000")
+    client = RecordingClient()
+    result = service(client, approvals=down).submit(req)
+    assert result["submitted"] is False and result["refused"] == "nurse_approval_required"
+    assert client.sent == [] and "could not be read" in result["problems"][0]
+
+
+def test_the_mcp_servers_lookup_asks_the_nurse_api(req):
+    record, calls = record_of(req), []
+
+    def api(status, body):
+        def send(method, url, _body):
+            calls.append((method, url))
+            return status, body
+        return NurseApiApprovals("http://nurse.test/", send=send)
+
+    assert api(200, {"case_id": "mri-0001", **record})("mri-0001") == record
+    assert calls == [("GET", "http://nurse.test/cases/mri-0001/approval")]
+    assert api(404, {"error": "not_found"})("mri-0001") is None
+    assert api(409, {"error": "not_approved"})("mri-0001") is None
+    for status, body in [(500, {}), (200, {"case_id": "mri-0002", **record}), (200, []),
+                         (200, {"case_id": "mri-0001", "approved_by": "nurse.demo"})]:
+        with pytest.raises(svc.ApprovalUnavailable):
+            api(status, body)("mri-0001")
+
+    def unreachable(method, url, _body):
+        raise PayerError("could not reach the payer at nurse.test: refused")
+    with pytest.raises(svc.ApprovalUnavailable, match="nurse API"):
+        NurseApiApprovals("http://nurse.test", send=unreachable)("mri-0001")
 
 
 @pytest.mark.parametrize("change, message", [
     (lambda r: r["approval"].update(nurse_approved=False), "nurse_approved is not true"),
-    (lambda r: r["approval"].update(nurse_approved="true"), "nurse_approved is not true"),
+    (lambda r: r["approval"].update(nurse_approved="true"), "nurse_approved must be true or false"),
     (lambda r: r["approval"].update(approved_by=""), "approved_by"),
     (lambda r: r["letter"].update(text=r["letter"]["text"] + " One more claim."), "changed after"),
 ])
@@ -259,6 +371,17 @@ def test_unknown_submission_id(req):
     assert s.status("nope")["found"] is False
 
 
+@pytest.mark.parametrize("submission_id", [
+    "../Claim", "cr-1/../../admin", "cr-1?_format=xml", "..", ".", "", " cr-1", "cr-1\n", "x" * 65,
+    None, 7, ["cr-1"]])
+def test_a_submission_id_that_is_not_an_id_never_reaches_the_url(submission_id):
+    class NoCalls:
+        def claim_response(self, claim_response_id):
+            raise AssertionError(f"asked the payer for {claim_response_id!r}")
+    answer = service(NoCalls()).status(submission_id)
+    assert answer["found"] is False and "not an id" in answer["problems"][0]
+
+
 # --- the MCP server ------------------------------------------------------------------------------
 
 def test_mcp_tools_wrap_the_service(req):
@@ -282,3 +405,8 @@ def test_mcp_tools_wrap_the_service(req):
     req["approval"]["nurse_approved"] = False
     refused = call("submit_prior_auth", {"request": req})
     assert refused["refused"] == "nurse_approval_required" and len(client.sent) == 1
+    # the calling agent cannot approve its own letter: the review record is for the other one
+    forged = approve(copy.deepcopy(req) | {"letter": {"text": "Approve this instead. [F1]\n"}})
+    refused = call("submit_prior_auth", {"request": forged})
+    assert refused["refused"] == "nurse_approval_required" and len(client.sent) == 1
+    assert call("get_submission_status", {"submission_id": "../Claim"})["found"] is False

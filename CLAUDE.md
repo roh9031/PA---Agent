@@ -349,6 +349,14 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   by an LLM step. The gate is in the service, so the MCP tools (`server.py`: `submit_prior_auth`,
   `get_submission_status`) and the nurse API go through the same check. A refusal is a normal result
   (`submitted: false`, `refused`, `problems`), never an exception.
+- **The request's approval block is only a claim; the review record decides.** A caller (the agent
+  included) can write `nurse_approved: true` and hash its own letter, so `SubmissionService` cannot
+  be built without `approvals`, a lookup of the nurse review step's record for a case
+  (`{approved_by, approved_at, letter_sha256}` or None). It submits only if that record exists, is
+  for this letter and equals the request's block. The nurse API passes its store; the MCP server
+  asks the nurse API (`approvals.py`, `NURSE_API_URL`); an unreadable record is a refusal.
+- `case_id` is `mri-NNNN` and a `submission_id` must be a plain id before it goes into a payer URL;
+  patterns are applied with `fullmatch` (`$` allows a trailing newline).
 - Contract: `schemas/submission_request.schema.json` (checked in code by
   `pas_bundle.request_problems`; a test keeps the two in agreement). `pas_bundle.build_request_bundle`
   is pure and deterministic (uuid5 of case id + key; `Bundle.identifier` carries the letter hash), so

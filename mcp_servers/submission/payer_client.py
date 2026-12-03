@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 
@@ -70,7 +71,7 @@ class PayerClient:
         return first
 
     def claim_response(self, claim_response_id: str) -> dict:
-        data = self._call("GET", f"ClaimResponse/{claim_response_id}")
+        data = self._call("GET", f"ClaimResponse/{urllib.parse.quote(claim_response_id, safe='')}")
         if data.get("resourceType") != "ClaimResponse":
             raise PayerError("the payer's answer is not a ClaimResponse")
         return data

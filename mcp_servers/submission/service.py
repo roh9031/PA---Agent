@@ -5,12 +5,20 @@ The rule it exists to enforce: **nothing reaches a payer without a nurse's appro
 letter being sent.** `approval_problems` is checked before a bundle is even built, and the approval
 is bound to the letter by SHA-256, so a letter edited after approval is refused.
 
+The request's own `approval` block proves nothing: any caller, the agent included, can write
+`nurse_approved: true` and hash its own letter. So the service is built with `approvals`, a lookup
+into the nurse review step's records (`approvals(case_id)` -> `{approved_by, approved_at,
+letter_sha256}` or None), and a request is sent only if that record exists and is for this letter.
+The nurse API passes its own store; the MCP server asks the nurse API (approvals.py). With no
+record, or no way to read one, the answer is a refusal.
+
 Every attempt is reported to `audit` (a callable; the caller owns the append-only log). Audit
 events carry ids, the approver, hashes and outcomes, never note text or the letter itself.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 
@@ -27,14 +35,25 @@ REVIEW_ACTION_CODE = "http://hl7.org/fhir/us/davinci-pas/StructureDefinition/ext
 STATUS_OF_ACTION = {"A1": "approved", "A2": "approved_in_part", "A3": "denied", "A4": "pended",
                     "A6": "modified"}
 FINAL = {"approved", "approved_in_part", "denied", "modified", "error"}
+# a FHIR id that is safe as one URL path segment ("." and ".." are not ids)
+SUBMISSION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,63}")
+RECORD_FIELDS = ("approved_by", "approved_at", "letter_sha256")
+ApprovalLookup = Callable[[str], dict | None]
+
+
+class ApprovalUnavailable(Exception):
+    """The nurse review step's records could not be read (so nothing may be submitted)."""
 
 
 def _now() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
-def approval_problems(req: dict) -> list[str]:
-    """Why this request may not be submitted (empty list = a nurse approved exactly this letter)."""
+def approval_problems(req: dict, record: dict | None) -> list[str]:
+    """Why this request may not be submitted (empty list = a nurse approved exactly this letter).
+
+    `record` is what the nurse review step holds for the case, or None. The request's `approval`
+    block is only a claim; it has to match the record, and the record has to be for this letter."""
     approval = req.get("approval") if isinstance(req.get("approval"), dict) else {}
     problems = []
     if approval.get("nurse_approved") is not True:
@@ -46,9 +65,19 @@ def approval_problems(req: dict) -> list[str]:
     letter = (req.get("letter") or {}).get("text") if isinstance(req.get("letter"), dict) else None
     if not isinstance(letter, str) or not letter.strip():
         problems.append("there is no letter to submit")
-    elif approval.get("letter_sha256") != letter_sha256(letter):
+        return problems
+    if approval.get("letter_sha256") != letter_sha256(letter):
         problems.append("the approval does not match this letter (letter_sha256 differs): the "
                         "letter changed after it was approved and must be reviewed again")
+    if not isinstance(record, dict) or not all(record.get(k) for k in RECORD_FIELDS):
+        problems.append("the nurse review step has no approval on record for this case: an "
+                        "approval block written by the caller is not an approval")
+    elif record["letter_sha256"] != letter_sha256(letter):
+        problems.append("this is not the letter the nurse approved (the review record's "
+                        "letter_sha256 differs): it must be reviewed again")
+    else:
+        problems += [f"approval.{k} does not match the nurse review record"
+                     for k in RECORD_FIELDS if approval.get(k) != record[k]]
     return problems
 
 
@@ -96,9 +125,13 @@ def parse_claim_response(cr: dict, source_system: str) -> dict:
 
 
 class SubmissionService:
-    def __init__(self, client: PayerClient, *, source_system: str = "mock-payer",
+    def __init__(self, client: PayerClient, *, approvals: ApprovalLookup,
+                 source_system: str = "mock-payer",
                  audit: Callable[[dict], None] | None = None, clock: Callable[[], str] = _now):
+        """`approvals` is required: there is no way to build a service that takes the caller's
+        word for the approval."""
         self.client = client
+        self._approvals = approvals
         self.source_system = source_system
         self._audit = audit or (lambda event: None)
         self._clock = clock
@@ -120,7 +153,13 @@ class SubmissionService:
         if problems:
             self._log("submission_refused", req, reason="invalid_request", problems=problems)
             return {"submitted": False, "refused": "invalid_request", "problems": problems}
-        problems = approval_problems(req)
+        try:
+            record = self._approvals(req["case_id"])
+        except ApprovalUnavailable as exc:
+            why = f"the nurse review record could not be read ({exc})"
+            problems = [f"{why}, so the approval cannot be confirmed"]
+        else:
+            problems = approval_problems(req, record)
         if problems:
             self._log("submission_refused", req, reason="nurse_approval_required", problems=problems)
             return {"submitted": False, "refused": "nurse_approval_required", "problems": problems}
@@ -140,6 +179,11 @@ class SubmissionService:
 
     def status(self, submission_id: str) -> dict:
         """The current answer for an earlier submission (poll this while it is pended)."""
+        if not isinstance(submission_id, str) or not SUBMISSION_ID.fullmatch(submission_id):
+            # it becomes a URL path segment: nothing but a plain id is sent to the payer
+            why = ("submission_id is not an id (letters, digits, '.' and '-', at most 64, "
+                   "starting with a letter or digit)")
+            return {"found": False, "submission_id": submission_id, "problems": [why]}
         try:
             claim_response = self.client.claim_response(submission_id)
         except PayerError as exc:
