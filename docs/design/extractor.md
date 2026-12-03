@@ -522,6 +522,25 @@ Code only (prompt still `extractor-5`); all 27 dev cases rescored from the cache
 | Original 16 | 560/593 (94.4%) | 266/268 | 5 | 28 | 1 | 72 (40 filtered) |
 | New 10 (mri-7011 excluded) | 368/374 (98.4%) | 179/181 | 0 | 16 | 0 | 49 (22 filtered) |
 
+**Held-out run** (`python -m eval.extraction.heldout`, 2026-12-03, extractor 0.3 at 61b9e32,
+prompt `extractor-5`, minimax-m3.1-flash; numbers only, nobody read the notes or the replies): all
+47 test-split cases with notes (P3-P6, written in sealed sessions).
+
+| Pack | Cases | Gold facts | Gold quotes | Made-up | Contradictions | FHIR |
+|---|---|---|---|---|---|---|
+| P3 | 10 | 224/225 (99.6%) | 439/448 (98.0%) | 3 | 1 | 0/0 |
+| P4 | 12 | 168/169 (99.4%) | 333/335 (99.4%) | 0 | 0 | 9/9 |
+| P5 | 13 | 219/221 (99.1%) | 447/461 (97.0%) | 1 | 2 | 15/15 |
+| P6 | 12 | 178/182 (97.8%) | 348/364 (95.6%) | 8 | 0 | 13/13 |
+| **Total** | **47** | **789/797 (99.0%)** | **1567/1608 (97.5%)** | **12** | **3** | **37/37** |
+
+Quote validity 100% (0 rejected), 215 notes sent to the model, 131 filtered, 0 failed, 217 real
+calls; 102 PMH history facts reported as background. The test set scored at least as well as the
+dev cases, so the general-rules prompt did not overfit, and the prefilter lost nothing measurable
+on unseen notes. The made-up candidates and contradictions are not inspected by the extractor's
+authors (that would mean reading test notes); a teammate outside the LLM pipeline can review them
+from `eval/runs/heldout-cache/`.
+
 **Second model, tried and rejected for now:** `nvidia/nemotron-3.5-lightning-30b-a3b` on mri-0001
 and mri-0104 (10 notes, 10 calls, same prompt, `max_tokens` 8192): every reply stopped at the
 length limit while still reasoning, so it extracted nothing. Only MiniMax and Nemotron answer on
