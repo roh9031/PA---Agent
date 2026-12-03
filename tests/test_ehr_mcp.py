@@ -611,30 +611,67 @@ def test_get_chart_in_opaque_mode_still_joins():
 
 # --- the HAPI client -----------------------------------------------------------------------------
 
-def test_search_follows_every_next_page_on_its_own_base(monkeypatch):
-    # HAPI in Docker writes next links with its container hostname; the client must not follow it
-    page2 = "http://hapi-fhir:8080/fhir?_getpages=abc&_getpagesoffset=200&_count=200"
-    pages = {
+def paged(first_self: str, page2_url: str):
+    """Two pages as HAPI writes them: page 1 with self and next links, page 2 the last."""
+    return {
         "first": {"entry": [{"resource": {"id": "1"}, "search": {"mode": "match"}},
                             {"resource": {"id": "2"}}],
-                  "link": [{"relation": "next", "url": page2}]},
+                  "link": [{"relation": "self", "url": first_self},
+                           {"relation": "next", "url": page2_url}]},
         "page-2": {"entry": [{"resource": {"id": "3"}, "search": {"mode": "match"}},
                              {"resource": {"id": "inc"}, "search": {"mode": "include"}},
                              {"resource": {"resourceType": "OperationOutcome"},
                               "search": {"mode": "outcome"}}],
                    "link": [{"relation": "self"}]},
     }
+
+
+def run_paging(monkeypatch, base: str, pages: dict, call):
     seen = []
 
     def fake_get(self, url):
         seen.append(url)
-        return pages["first"] if "/Condition?" in url else pages["page-2"]
+        return pages["first"] if len(seen) == 1 else pages["page-2"]
 
     monkeypatch.setattr(HapiClient, "_get", fake_get)
-    found = HapiClient("http://localhost:8080/fhir/").search("Condition", {"subject": "Patient/p1"})
+    return call(HapiClient(base)), seen
+
+
+def test_search_follows_every_next_page_on_its_own_base(monkeypatch):
+    # HAPI in Docker writes its links with its container hostname; the client must not follow it
+    pages = paged("http://hapi-fhir:8080/fhir/Condition?_count=200&subject=Patient%2Fp1",
+                  "http://hapi-fhir:8080/fhir?_getpages=abc&_getpagesoffset=200&_count=200")
+    found, seen = run_paging(monkeypatch, "http://localhost:8080/fhir/", pages,
+                             lambda c: c.search("Condition", {"subject": "Patient/p1"}))
     assert [r.get("id") for r in found] == ["1", "2", "3", "inc"]  # no outcome entry
     assert seen == ["http://localhost:8080/fhir/Condition?subject=Patient%2Fp1&_count=200",
                     "http://localhost:8080/fhir?_getpages=abc&_getpagesoffset=200&_count=200"]
+
+
+def test_paging_behind_a_proxy_keeps_the_proxys_path_prefix(monkeypatch):
+    # we reach HAPI as https://gw.example/ehr/fhir; HAPI thinks its base is http://hapi:8080/fhir
+    pages = paged("http://hapi:8080/fhir/Observation?_count=200&subject=Patient%2Fp1",
+                  "http://hapi:8080/fhir?_getpages=xyz&_getpagesoffset=200&_count=200")
+    found, seen = run_paging(monkeypatch, "https://gw.example/ehr/fhir", pages,
+                             lambda c: c.search("Observation", {"subject": "Patient/p1"}))
+    assert len(found) == 4
+    assert seen[1] == "https://gw.example/ehr/fhir?_getpages=xyz&_getpagesoffset=200&_count=200"
+
+    # $everything too (its self link carries the operation's own path)
+    pages = paged("http://hapi:8080/fhir/Patient/p1/$everything?_count=200",
+                  "http://hapi:8080/fhir?_getpages=evt&_getpagesoffset=200&_count=200")
+    _, seen = run_paging(monkeypatch, "https://gw.example/ehr/fhir", pages,
+                         lambda c: c.everything("p1"))
+    assert seen == ["https://gw.example/ehr/fhir/Patient/p1/$everything?_count=200",
+                    "https://gw.example/ehr/fhir?_getpages=evt&_getpagesoffset=200&_count=200"]
+
+
+def test_paging_without_a_self_link_assumes_links_at_the_base(monkeypatch):
+    pages = paged("", "http://hapi:8080/other/fhir?_getpages=q")
+    pages["first"]["link"] = [link for link in pages["first"]["link"] if link["relation"] != "self"]
+    _, seen = run_paging(monkeypatch, "https://gw.example/ehr/fhir", pages,
+                         lambda c: c.search("Condition", {}))
+    assert seen[1] == "https://gw.example/ehr/fhir?_getpages=q"
 
 
 class FakeResponse:
