@@ -507,6 +507,22 @@ def test_variant_bare_criterion_codes(sentence):
     only(run(LETTER + sentence + "\n"), "criteria")
 
 
+@pytest.mark.parametrize("sentence", [
+    "These findings meet C9 and C1 [F3].", "These findings meet C9, C1 [F3].",
+    "C1 (conservative care) is met [F3].", "The request qualifies under policy item C1 [F3].",
+    "Per requirement C1 the request qualifies [F3].", "It meets criterion 9 and C1 [F3]."])
+def test_review_bare_codes_in_lists_parentheses_and_policy_items(sentence):
+    only(run(LETTER + sentence + "\n"), "criteria")
+
+
+@pytest.mark.parametrize("sentence", [
+    "There are no cervical findings at C5-C6.", "No cervical findings at C5-C6 were seen.",
+    "C5-C6 is normal.", "C5/6 is normal.", "Disc bulge at C6 is unchanged.",
+    "C6 radiculopathy is not documented."])
+def test_review_a_spine_level_is_never_a_criterion(sentence):
+    assert run(LETTER + sentence + "\n").failed("criteria") == []
+
+
 @pytest.mark.parametrize("kwargs", [
     {"letter": None}, {"facts": None}, {"facts": "junk"},
     {"criteria": {"C9": "MET"}, "decision": "APPROVED"}, {"criteria": ["C9"]},

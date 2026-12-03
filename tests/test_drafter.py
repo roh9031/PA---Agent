@@ -433,3 +433,16 @@ def test_a_malformed_fact_does_not_crash_the_drafter():
     d = draft_letter(c, facts, engine(), POLICY, DOCS)
     assert d.letter and not d.ready  # the verifier reports the bad facts
     assert "facts" in {p.check for p in d.verification.problems}
+
+
+@pytest.mark.parametrize("claim", [
+    "These findings meet C9 and C1.", "C1 (conservative care) is met.",
+    "The request qualifies under policy item C1."])
+def test_a_model_sentence_saying_an_unmet_criterion_is_met_is_never_ready(claim):
+    # PR #30 review: C1 is NOT_MET, so a sentence claiming it in any wording must not ship
+    bad = json.loads(json.dumps(GOOD))
+    bad["sentences"][2]["text"] = ("On exam, pain is worse with standing and lumbar "
+                                   "extension. " + claim)
+    d, _ = run(bad, bad, bad)
+    assert not d.ready and not d.verification.passed
+    assert "criteria" in {p.check for p in d.verification.problems}
