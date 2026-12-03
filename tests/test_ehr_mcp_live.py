@@ -1,11 +1,13 @@
 """EHR MCP against a running HAPI loaded with data-v1 (README "Getting the data").
 
-Skipped when HAPI is not reachable (CI has none). For every dev case it checks that get_conditions
-returns every Condition HAPI holds for the patient, injected ones included, and that nothing in the
-output marks which ones were planted. The test, not the server, reads the specs: only to find each
-case's patient.
+Skipped when HAPI is not reachable (CI has none). For every dev case it checks that each tool returns
+everything HAPI holds for the patient, injected resources included, that nothing in the output marks
+which ones were planted, and that every committed note comes back byte-for-byte through
+get_document_text. The test, not the server, reads the specs (to find each case's patient) and
+data/notes/ (to compare the notes).
 """
 
+import base64
 import json
 import pathlib
 import re
@@ -13,7 +15,7 @@ import urllib.request
 
 import pytest
 
-from mcp_servers.ehr.hapi_client import DEFAULT_BASE, HapiClient
+from mcp_servers.ehr.hapi_client import DEFAULT_BASE, HapiClient, HapiError
 from mcp_servers.ehr.sanitize import OpaqueIds
 from mcp_servers.ehr.service import EHRService
 
@@ -43,20 +45,103 @@ def dev_cases() -> list[tuple[str, str]]:
     return out
 
 
-@pytest.mark.parametrize("case_id,patient", dev_cases())
-def test_get_conditions_is_complete_and_leaks_nothing(case_id, patient):
-    client = HapiClient()
-    raw = client.search("Condition", {"subject": f"Patient/{patient}"})
-    injected = [r for r in raw if any(t.get("code") == "injected"
-                                      for t in (r.get("meta") or {}).get("tag", []))]
-    assert injected, f"{case_id}: no injected Condition in HAPI; is data-v1 loaded?"
+def injected(resources: list[dict]) -> list[dict]:
+    return [r for r in resources if any(t.get("code") == "injected"
+                                        for t in (r.get("meta") or {}).get("tag", []))]
 
-    out = EHRService(client, OpaqueIds()).get_conditions(patient)
-    assert out["count"] == len(raw)
-    text = json.dumps(out)
-    assert "pa-agent" not in text
-    assert case_id not in text and not re.search(r"mri-\d{4}", text)
-    assert not UUID.search(text), "a real FHIR id got through"
-    # the planted low back pain diagnosis is still there, just unmarked
+
+PLAIN_REFERENCE = re.compile(r"[A-Z][A-Za-z]+/[A-Za-z0-9\-.]{1,64}")
+
+
+def references(node) -> list[str]:
+    if isinstance(node, dict):
+        own = [node["reference"]] if isinstance(node.get("reference"), str) else []
+        return own + [r for v in node.values() for r in references(v)]
+    if isinstance(node, list):
+        return [r for v in node for r in references(v)]
+    return []
+
+
+def assert_clean(case_id: str, output: dict, opaque: bool = False) -> None:
+    text = json.dumps(output)
+    assert "pa-agent" not in text, f"{case_id}: a pa-agent mark got through"
+    assert not re.search(r"mri-\d{4}", text), f"{case_id}: a case id got through"
+    assert '"meta"' not in text, f"{case_id}: meta got through"
+    if opaque:
+        assert not UUID.search(text), f"{case_id}: a real FHIR id got through"
+    odd = [r for r in references(output) if not PLAIN_REFERENCE.fullmatch(r)
+           and not r.startswith(("#", "Practitioner?", "Organization?", "Location?"))]
+    assert not odd, f"{case_id}: references not in Type/id form: {odd[:3]}"
+
+
+def loaded_patient(client: HapiClient, case_id: str, patient: str) -> None:
+    """Skip a case whose patient isn't in this HAPI (main may list cases from a newer release)."""
+    try:
+        client.read("Patient", patient)
+    except HapiError as e:
+        if e.status in (404, 410):
+            pytest.skip(f"{case_id}: patient not loaded in this HAPI")
+        raise
+
+
+@pytest.mark.parametrize("case_id,patient", dev_cases())
+def test_every_tool_is_complete_and_leaks_nothing(case_id, patient):
+    client = HapiClient()
+    loaded_patient(client, case_id, patient)
+    svc = EHRService(client)  # the default: real ids
+    subject = {"subject": f"Patient/{patient}"}
+
+    raw_conditions = client.search("Condition", subject)
+    assert injected(raw_conditions), f"{case_id}: no injected Condition; is data-v1 loaded?"
+    conditions = svc.get_conditions(patient)
+    assert conditions["count"] == len(raw_conditions)
     assert any("back pain" in json.dumps(c["resource"].get("code", {})).lower()
-               for c in out["conditions"])
+               for c in conditions["conditions"])
+    assert_clean(case_id, conditions)
+
+    raw_meds = client.search("MedicationRequest", subject)
+    meds = svc.get_medications(patient)
+    assert meds["count"] == len(raw_meds)
+    for m in meds["medications"]:  # every request names its drug one way or the other
+        assert m["medication"] or m["resource"].get("medicationCodeableConcept")
+    assert_clean(case_id, meds)
+
+    raw_obs = client.search("Observation", subject)
+    obs = svc.get_observations(patient)
+    assert obs["count"] == len(raw_obs)
+    assert_clean(case_id, obs)
+    vitals = svc.get_observations(patient, category="vital-signs")
+    assert 0 < vitals["count"] < obs["count"]
+
+    raw_docs = client.search("DocumentReference", subject)
+    docs = svc.get_documents(patient)
+    assert docs["count"] == len(raw_docs)
+    assert_clean(case_id, docs)
+    assert "\"data\"" not in json.dumps(docs)
+
+    # every document's text equals the raw decode, and every committed note is among them
+    raw_texts = sorted(base64.b64decode(c["attachment"]["data"]).decode("utf-8")
+                       for d in raw_docs for c in d["content"][:1] if c["attachment"].get("data"))
+    texts = []
+    for d in docs["documents"]:
+        if d["has_text"]:
+            out = svc.get_document_text(d["resource_id"])
+            assert out["found"] is True
+            assert_clean(case_id, {k: v for k, v in out.items() if k != "text"})
+            texts.append(out["text"])
+    assert sorted(texts) == raw_texts
+    notes = sorted((ROOT / "data" / "notes" / case_id).glob("note-*.txt"))
+    assert notes, f"{case_id}: no committed notes"
+    for note in notes:
+        assert note.read_bytes().decode("utf-8") in texts, f"{case_id}: {note.name} not served"
+
+
+@pytest.mark.parametrize("case_id,patient", dev_cases())
+def test_opaque_mode_hides_every_real_id(case_id, patient):
+    """The option for callers that show records to a model directly."""
+    client = HapiClient()
+    loaded_patient(client, case_id, patient)
+    svc = EHRService(client, OpaqueIds())
+    for out in (svc.get_conditions(patient), svc.get_medications(patient),
+                svc.get_observations(patient), svc.get_documents(patient)):
+        assert_clean(case_id, out, opaque=True)

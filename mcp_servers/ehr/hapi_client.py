@@ -6,6 +6,7 @@ case's chart can hold hundreds of resources (mri-0108: 860), so one request woul
 
 from __future__ import annotations
 
+import http.client
 import json
 import urllib.error
 import urllib.parse
@@ -16,7 +17,11 @@ PAGE_SIZE = 200
 
 
 class HapiError(RuntimeError):
-    """HAPI could not be reached or answered with an error."""
+    """HAPI could not be reached (`status` None) or answered with an HTTP error (`status`)."""
+
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 class HapiClient:
@@ -25,27 +30,49 @@ class HapiClient:
         self.timeout = timeout
 
     def _get(self, url: str) -> dict:
+        """GET one URL as JSON. Every failure (HTTP error, unreachable, timeout, a broken or
+        non-JSON reply) becomes a HapiError, so callers have one thing to catch."""
         req = urllib.request.Request(url, headers={"Accept": "application/fhir+json"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                body = resp.read()
         except urllib.error.HTTPError as e:
-            raise HapiError(f"HAPI answered {e.code} for {url}") from e
+            raise HapiError(f"HAPI answered {e.code} for {url}", status=e.code) from e
         except urllib.error.URLError as e:
             raise HapiError(f"cannot reach HAPI at {self.base}: {e.reason}") from e
+        except (OSError, http.client.HTTPException) as e:  # timeouts, dropped connections
+            raise HapiError(f"HAPI request failed for {url}: {e!r}") from e
+        try:
+            return json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as e:
+            raise HapiError(f"HAPI's reply to {url} is not JSON") from e
 
     def read(self, rtype: str, rid: str) -> dict:
         """One resource by type and id."""
         return self._get(f"{self.base}/{rtype}/{urllib.parse.quote(rid, safe='')}")
 
     def search(self, rtype: str, params: dict[str, str]) -> list[dict]:
-        """Every resource matching the search, across all pages."""
+        """Every resource matching the search, across all pages.
+
+        Keeps only entries whose search mode is `match` or `include` (HAPI can add an `outcome`
+        entry with warnings). HAPI writes its `next` links with the base URL it believes it has,
+        which inside Docker can be the container's hostname, so each link is rebuilt on this
+        client's own base."""
         query = urllib.parse.urlencode({**params, "_count": PAGE_SIZE})
         url: str | None = f"{self.base}/{rtype}?{query}"
         out: list[dict] = []
         while url:
             bundle = self._get(url)
-            out += [e["resource"] for e in bundle.get("entry", []) if "resource" in e]
-            url = next((link["url"] for link in bundle.get("link", [])
+            out += [e["resource"] for e in bundle.get("entry", [])
+                    if "resource" in e
+                    and (e.get("search") or {}).get("mode", "match") in ("match", "include")]
+            nxt = next((link["url"] for link in bundle.get("link", [])
                         if link.get("relation") == "next"), None)
+            url = self._on_own_base(nxt) if nxt else None
         return out
+
+    def _on_own_base(self, url: str) -> str:
+        own = urllib.parse.urlsplit(self.base)
+        theirs = urllib.parse.urlsplit(url)
+        return urllib.parse.urlunsplit(
+            (own.scheme, own.netloc, theirs.path or own.path, theirs.query, ""))

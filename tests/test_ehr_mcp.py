@@ -1,33 +1,41 @@
-"""EHR MCP: sanitizing, paging and the get_conditions tool, against an in-memory fake HAPI.
+"""EHR MCP: sanitizing, paging and the five tools, against an in-memory fake HAPI.
 
 The live check against a running HAPI with the data-v1 cases is tests/test_ehr_mcp_live.py.
 """
 
 import asyncio
+import base64
 import json
 import re
 
 import pytest
 
 from mcp_servers.ehr import hapi_client
-from mcp_servers.ehr.hapi_client import HapiClient
+from mcp_servers.ehr.hapi_client import HapiClient, HapiError
 from mcp_servers.ehr.sanitize import OpaqueIds, sanitize
-from mcp_servers.ehr.service import EHRService
+from mcp_servers.ehr.service import OBSERVATION_CATEGORIES, EHRService, UnknownPatient
 
 PATIENT = "42fdae00-1158-f714-5751-8f3726a0e404"
 INJECTED_ID = "9f0b9268-03e4-5a79-82e9-b722c81e93d6"  # uuid5, like every injected resource
 BASE_ID = "1c2d3e4f-aaaa-bbbb-cccc-000000000001"
+LOAD_TIME = "2026-11-23T01:26:39.334+00:00"
+INJECTED_META = {"versionId": "1", "lastUpdated": LOAD_TIME,
+                 "tag": [{"system": "urn:pa-agent:case-id", "code": "mri-0001"},
+                         {"system": "urn:pa-agent:tag", "code": "injected"}]}
+SUBJECT = {"reference": f"Patient/{PATIENT}"}
+NOTE_TEXT = "Pt c/o LBP x 8 wks.\r\nNaproxen: no relief — PT 5/6 visits. \nPlan: MRI L-spine.  \n"
+
+
+def b64(text: str) -> str:
+    return base64.b64encode(text.encode("utf-8")).decode("ascii")
 
 
 def injected_condition() -> dict:
     return {
-        "resourceType": "Condition", "id": INJECTED_ID,
-        "meta": {"versionId": "1", "lastUpdated": "2026-11-23T01:26:39.334+00:00",
-                 "tag": [{"system": "urn:pa-agent:case-id", "code": "mri-0001"},
-                         {"system": "urn:pa-agent:tag", "code": "injected"}]},
+        "resourceType": "Condition", "id": INJECTED_ID, "meta": INJECTED_META,
         "identifier": [{"system": "urn:pa-agent:note-slot", "value": "mri-0001:note-0"},
                        {"system": "http://example.org/real", "value": "keep-me"}],
-        "subject": {"reference": f"Patient/{PATIENT}"},
+        "subject": SUBJECT,
         "encounter": {"reference": "http://localhost:8080/fhir/Encounter/enc-9/_history/1"},
         "code": {"text": "Low back pain"},
         "onsetDateTime": "2025-11-24T09:00:00+00:00",
@@ -37,24 +45,75 @@ def injected_condition() -> dict:
 def base_condition() -> dict:
     return {
         "resourceType": "Condition", "id": BASE_ID,
-        "meta": {"versionId": "1", "lastUpdated": "2026-11-23T01:26:39.334+00:00"},
-        "subject": {"reference": f"Patient/{PATIENT}"},
-        "code": {"text": "Hypertension"},
+        "meta": {"versionId": "1", "lastUpdated": LOAD_TIME},
+        "subject": SUBJECT, "code": {"text": "Hypertension"},
         "onsetDateTime": "2019-03-01T09:00:00+00:00",
     }
 
 
+def med_request(rid: str, authored: str, **drug) -> dict:
+    return {"resourceType": "MedicationRequest", "id": rid, "meta": INJECTED_META,
+            "status": "completed", "intent": "order", "subject": SUBJECT,
+            "authoredOn": authored, "requester": {"reference": "Practitioner/5368"}, **drug}
+
+
+def medication(rid: str, name: str) -> dict:
+    return {"resourceType": "Medication", "id": rid,
+            "meta": {"lastUpdated": LOAD_TIME, "profile": ["http://hl7.org/fhir/us/core/x"]},
+            "code": {"text": name}}
+
+
+def observation(rid: str, category: str, day: str, code: dict) -> dict:
+    return {"resourceType": "Observation", "id": rid, "meta": INJECTED_META, "status": "final",
+            "category": [{"coding": [{
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": category}]}],
+            "code": code, "subject": SUBJECT, "effectiveDateTime": f"{day}T09:00:00+00:00"}
+
+
+def document(rid: str, day: str, text: str | None, **extra) -> dict:
+    attachment = {"contentType": "text/plain; charset=utf-8", "title": "PCP progress note"}
+    if text is not None:
+        attachment["data"] = b64(text)
+    return {"resourceType": "DocumentReference", "id": rid, "meta": INJECTED_META,
+            "status": "current", "subject": SUBJECT, "date": f"{day}T12:00:00+00:00",
+            "type": {"text": "Progress note"}, "content": [{"attachment": attachment}], **extra}
+
+
+DATE_FIELD = {"Observation": "effectiveDateTime", "DocumentReference": "date"}
+
+
 class FakeHapi:
-    """Answers Condition?subject=Patient/<id> from a fixed list, like HapiClient.search."""
+    """Answers the service's searches and reads from a fixed list, like HapiClient. The test
+    patient always exists (every tool checks the patient first)."""
 
     def __init__(self, resources: list[dict]):
-        self.resources = resources
+        self.resources = [{"resourceType": "Patient", "id": PATIENT}, *resources]
         self.searches: list[tuple[str, dict]] = []
+        self.reads: list[tuple[str, str]] = []
+
+    def non_patient_reads(self) -> list[tuple[str, str]]:
+        return [r for r in self.reads if r[0] != "Patient"]
 
     def search(self, rtype: str, params: dict) -> list[dict]:
         self.searches.append((rtype, params))
-        return [r for r in self.resources if r["resourceType"] == rtype
-                and r.get("subject", {}).get("reference") == params.get("subject")]
+        out = [r for r in self.resources if r["resourceType"] == rtype
+               and r.get("subject", {}).get("reference") == params.get("subject")]
+        if "category" in params:
+            code = params["category"].split("|")[-1]
+            out = [r for r in out if any(c.get("code") == code for cat in r.get("category", [])
+                                         for c in cat.get("coding", []))]
+        if "date" in params:
+            day = params["date"].removeprefix("ge")
+            out = [r for r in out if r[DATE_FIELD[rtype]][:10] >= day]
+        return out
+
+    def read(self, rtype: str, rid: str) -> dict:
+        self.reads.append((rtype, rid))
+        for r in self.resources:
+            if r["resourceType"] == rtype and r["id"] == rid:
+                return r
+        raise HapiError(f"HAPI answered 404 for {rtype}/{rid}", status=404)
 
 
 def assert_no_leak(output: dict, *real_ids: str) -> None:
@@ -63,6 +122,10 @@ def assert_no_leak(output: dict, *real_ids: str) -> None:
     assert not re.search(r"mri-\d{4}", text)
     for rid in real_ids:
         assert rid not in text
+
+
+def service(*resources: dict) -> EHRService:
+    return EHRService(FakeHapi(list(resources)), OpaqueIds(b"secret"))
 
 
 # --- sanitize ------------------------------------------------------------------------------------
@@ -84,6 +147,50 @@ def test_sanitize_strips_local_marks_nested_anywhere():
     clean = sanitize(r, ids=None)
     assert clean["content"][0] == {"attachment": {"contentType": "text/plain"}, "format": {}}
     assert clean["author"] == [{}]
+
+
+def test_sanitize_drops_local_codings_but_keeps_standard_ones():
+    code = {"coding": [{"system": "urn:pa-agent:finding", "code": "pain_worse_standing"},
+                       {"system": "http://snomed.info/sct", "code": "1234"}],
+            "text": "Pain worse on standing"}
+    clean = sanitize(observation("o1", "exam", "2026-01-01", code), ids=None)
+    assert clean["code"] == {"coding": [{"system": "http://snomed.info/sct", "code": "1234"}],
+                             "text": "Pain worse on standing"}
+    only_local = sanitize(observation("o2", "exam", "2026-01-01", {
+        "coding": [{"system": "urn:pa-agent:finding", "code": "x"}], "text": "t"}), ids=None)
+    assert only_local["code"] == {"text": "t"}
+
+
+def test_local_credential_coding_goes_but_its_text_stays():
+    """The builder codes PT / DC credentials with a urn:pa-agent system; load_chart reads the text."""
+    pt = {"resourceType": "Practitioner", "id": "p1", "qualification": [{"code": {
+        "coding": [{"system": "urn:pa-agent:credential", "code": "PT"}], "text": "PT"}}]}
+    clean = sanitize(pt)
+    assert clean["qualification"] == [{"code": {"text": "PT"}}]
+    assert_no_leak(clean)
+
+
+def test_local_identifier_in_a_single_reference_is_dropped():
+    r = {"resourceType": "Encounter", "id": "e1", "participant": [{"individual": {
+        "identifier": {"system": "urn:pa-agent:roster", "value": "dr-07"}, "display": "Dr. A"}}]}
+    assert sanitize(r)["participant"] == [{"individual": {"display": "Dr. A"}}]
+
+
+def test_sanitizer_is_the_extractors_own():
+    from agent.extraction import chart
+    from mcp_servers.ehr import sanitize as ehr_sanitize
+
+    assert ehr_sanitize.strip_local is chart.sanitize
+    assert ehr_sanitize.LOCAL_PREFIX == chart.LOCAL_PREFIX
+
+
+def test_uuid_identifiers_go_only_when_ids_are_opaque():
+    doc = document(BASE_ID, "2026-01-01", "x", identifier=[
+        {"system": "urn:ietf:rfc:3986", "value": f"urn:uuid:{BASE_ID}"},
+        {"system": "http://hospital.example/mrn", "value": "A-17"}])
+    assert sanitize(doc, OpaqueIds(b"k"))["identifier"] == [
+        {"system": "http://hospital.example/mrn", "value": "A-17"}]
+    assert len(sanitize(doc, ids=None)["identifier"]) == 2
 
 
 def test_sanitize_never_changes_the_input():
@@ -111,7 +218,7 @@ def test_references_are_rewritten_with_the_same_opaque_ids():
     assert_no_leak(clean, INJECTED_ID, PATIENT, "enc-9")
 
 
-# --- the service ---------------------------------------------------------------------------------
+# --- get_conditions ------------------------------------------------------------------------------
 
 def test_get_conditions_returns_clean_records_oldest_first():
     fake = FakeHapi([injected_condition(), base_condition()])
@@ -125,7 +232,7 @@ def test_get_conditions_returns_clean_records_oldest_first():
     for rec in out["conditions"]:
         assert set(rec) == {"resource_id", "source_system", "last_updated", "resource"}
         assert rec["source_system"] == "hapi-fhir"
-        assert rec["last_updated"] == "2026-11-23T01:26:39.334+00:00"
+        assert rec["last_updated"] == LOAD_TIME
         assert rec["resource_id"] == f"Condition/{rec['resource']['id']}"
         assert rec["resource"]["subject"]["reference"] == out["patient_id"]
     assert_no_leak(out, INJECTED_ID, BASE_ID, PATIENT)
@@ -140,58 +247,325 @@ def test_get_conditions_accepts_the_opaque_patient_id_it_handed_out():
     assert fake.searches[1] == ("Condition", {"subject": f"Patient/{PATIENT}"})
 
 
-def test_opaque_ids_can_be_switched_off_but_tags_are_still_stripped():
-    svc = EHRService(FakeHapi([injected_condition()]), opaque_ids=False)
+def test_real_ids_by_default_with_tags_still_stripped_and_references_normalised():
+    svc = EHRService(FakeHapi([injected_condition()]))
+    assert svc.ids is None
     out = svc.get_conditions(PATIENT)
     assert out["patient_id"] == f"Patient/{PATIENT}"
-    assert out["conditions"][0]["resource_id"] == f"Condition/{INJECTED_ID}"
+    rec = out["conditions"][0]
+    assert rec["resource_id"] == f"Condition/{INJECTED_ID}"
+    # an absolute, versioned reference comes back as plain Type/id
+    assert rec["resource"]["encounter"] == {"reference": "Encounter/enc-9"}
+    assert rec["resource"]["subject"] == {"reference": f"Patient/{PATIENT}"}
     assert_no_leak(out)
 
 
-def test_unknown_patient_gives_an_empty_list():
-    out = EHRService(FakeHapi([injected_condition()]), OpaqueIds(b"k")).get_conditions("nobody")
-    assert out["count"] == 0 and out["conditions"] == []
+def test_opaque_ids_can_be_switched_on():
+    assert EHRService(FakeHapi([]), opaque_ids=True).ids is not None
+
+
+def test_unknown_patient_raises_instead_of_returning_nothing():
+    fake = FakeHapi([injected_condition()])
+    svc = EHRService(fake)
+    for call in (svc.get_conditions, svc.get_medications, svc.get_observations,
+                 svc.get_documents):
+        with pytest.raises(UnknownPatient, match="nobody"):
+            call("Patient/nobody")
+    assert fake.searches == []  # never searched for a patient that isn't there
+
+
+def test_unknown_opaque_patient_id_raises_without_asking_hapi():
+    fake = FakeHapi([injected_condition()])
+    svc = EHRService(fake, OpaqueIds(b"k"))
+    with pytest.raises(UnknownPatient, match="handed out"):
+        svc.get_conditions("Patient/x" + "0" * 20)
+    assert fake.reads == [] and fake.searches == []
+
+
+def test_other_hapi_errors_on_the_patient_check_pass_through():
+    class Down(FakeHapi):
+        def read(self, rtype, rid):
+            raise HapiError("cannot reach HAPI")
+
+    with pytest.raises(HapiError):
+        EHRService(Down([])).get_conditions(PATIENT)
+
+
+# --- get_medications -----------------------------------------------------------------------------
+
+def test_get_medications_sorts_by_authored_date_and_resolves_medication_references():
+    fake = FakeHapi([
+        med_request("mr-late", "2026-01-01T09:00:00+00:00",
+                    medicationCodeableConcept={"text": "naproxen 500 MG Oral Tablet"}),
+        med_request("mr-early", "2020-11-02T01:17:53+00:00",
+                    medicationReference={"reference": "Medication/med-1"}),
+        med_request("mr-gone", "2021-05-05T01:00:00+00:00",
+                    medicationReference={"reference": "Medication/missing"}),
+        medication("med-1", "sodium fluoride 0.0272 MG/MG Oral Gel"),
+    ])
+    svc = EHRService(fake, OpaqueIds(b"secret"))
+    out = svc.get_medications(PATIENT)
+
+    assert out["count"] == 3
+    assert [m["resource"]["authoredOn"][:4] for m in out["medications"]] == ["2020", "2021", "2026"]
+    early, gone, late = out["medications"]
+    assert early["medication"]["code"] == {"text": "sodium fluoride 0.0272 MG/MG Oral Gel"}
+    assert "meta" not in early["medication"]
+    assert early["resource"]["medicationReference"]["reference"] == \
+        f"Medication/{early['medication']['id']}"  # the opaque ids line up
+    assert gone["medication"] is None
+    assert late["medication"] is None
+    assert fake.non_patient_reads() == [("Medication", "med-1"), ("Medication", "missing")]
+    assert_no_leak(out, PATIENT, "med-1", "mr-early", "5368")
+
+
+def test_get_medications_reads_each_medication_once_whatever_the_reference_form():
+    fake = FakeHapi([
+        med_request("a", "2020-01-01", medicationReference={"reference": "Medication/med-1"}),
+        med_request("b", "2021-01-01", medicationReference={
+            "reference": "http://hapi:8080/fhir/Medication/med-1/_history/3"}),
+        medication("med-1", "x")])
+    out = EHRService(fake).get_medications(PATIENT)
+    assert fake.non_patient_reads() == [("Medication", "med-1")]
+    assert [m["resource"]["medicationReference"] for m in out["medications"]] == [
+        {"reference": "Medication/med-1"}] * 2
+
+
+def test_get_medications_lets_other_hapi_errors_through():
+    class Broken(FakeHapi):
+        def read(self, rtype, rid):
+            if rtype == "Patient":
+                return super().read(rtype, rid)
+            raise HapiError("cannot reach HAPI")
+
+    fake = Broken([med_request("a", "2020-01-01", medicationReference={
+        "reference": "Medication/med-1"})])
+    with pytest.raises(HapiError):
+        EHRService(fake, OpaqueIds(b"k")).get_medications(PATIENT)
+
+
+# --- get_observations ----------------------------------------------------------------------------
+
+def observations() -> list[dict]:
+    return [
+        observation("o-bp", "vital-signs", "2026-01-10", {"text": "Blood pressure"}),
+        observation("o-esr", "laboratory", "2025-12-01", {"text": "ESR"}),
+        observation("o-old", "laboratory", "2019-06-01", {"text": "Hemoglobin"}),
+        observation("o-exam", "exam", "2026-01-12", {
+            "coding": [{"system": "urn:pa-agent:finding", "code": "pain_worse_standing"}],
+            "text": "Pain worse on standing"}),
+    ]
+
+
+def test_get_observations_all_sorted_and_clean():
+    out = service(*observations()).get_observations(PATIENT)
+    assert out["count"] == 4
+    assert [o["resource"]["code"]["text"] for o in out["observations"]] == [
+        "Hemoglobin", "ESR", "Blood pressure", "Pain worse on standing"]
+    assert_no_leak(out, PATIENT, "o-esr")
+
+
+def test_get_observations_filters_by_category_and_since():
+    fake = FakeHapi(observations())
+    svc = EHRService(fake, OpaqueIds(b"k"))
+    labs = svc.get_observations(PATIENT, category="laboratory")
+    assert [o["resource"]["code"]["text"] for o in labs["observations"]] == ["Hemoglobin", "ESR"]
+    recent_labs = svc.get_observations(PATIENT, category="laboratory", since="2025-01-01")
+    assert [o["resource"]["code"]["text"] for o in recent_labs["observations"]] == ["ESR"]
+    assert fake.searches[-1] == ("Observation", {
+        "subject": f"Patient/{PATIENT}",
+        "category": "http://terminology.hl7.org/CodeSystem/observation-category|laboratory",
+        "date": "ge2025-01-01"})
+
+
+@pytest.mark.parametrize("bad", [{"category": "labs"}, {"category": "laboratory|x"},
+                                 {"category": "urn:pa-agent:tag|injected"},
+                                 {"since": "last year"}, {"since": "2026-13-01"},
+                                 {"since": "2026-01-01T00:00:00"}])
+def test_get_observations_rejects_bad_filters_without_querying(bad):
+    fake = FakeHapi(observations())
+    out = EHRService(fake, OpaqueIds(b"k")).get_observations(PATIENT, **bad)
+    assert out["error"] and out["count"] == 0 and out["observations"] == []
+    assert fake.searches == []
+
+
+def test_server_docstring_lists_every_allowed_category():
+    pytest.importorskip("mcp", reason="needs the MCP SDK (pip install 'mcp>=2,<3')")
+    from mcp_servers.ehr.server import build_server
+
+    tools = {t.name: t for t in asyncio.run(build_server(service()).list_tools())}
+    described = tools["get_observations"].description
+    assert all(cat in described for cat in OBSERVATION_CATEGORIES)
+
+
+# --- get_documents and get_document_text ---------------------------------------------------------
+
+def documents() -> list[dict]:
+    return [
+        document("doc-new", "2026-01-20", NOTE_TEXT, description="PCP progress note",
+                 identifier=[{"system": "urn:pa-agent:note-slot", "value": "mri-0001:note-0"}]),
+        document("doc-old", "2018-04-02", "Annual exam. No complaints.\n",
+                 identifier=[{"system": "urn:ietf:rfc:3986", "value": "urn:uuid:doc-old"}]),
+        document("doc-empty", "2025-02-02", None),
+    ]
+
+
+def test_get_documents_lists_metadata_only_oldest_first():
+    out = service(*documents()).get_documents(PATIENT)
+    assert out["count"] == 3
+    assert [d["has_text"] for d in out["documents"]] == [True, False, True]
+    for d in out["documents"]:
+        for content in d["resource"]["content"]:
+            assert "data" not in content["attachment"] and "url" not in content["attachment"]
+    assert "No complaints" not in json.dumps(out) and "LBP" not in json.dumps(out)
+    assert_no_leak(out, PATIENT, "doc-new", "doc-old")
+
+
+def test_get_documents_since_and_bad_since():
+    fake = FakeHapi(documents())
+    svc = EHRService(fake, OpaqueIds(b"k"))
+    recent = svc.get_documents(PATIENT, since="2025-01-01")
+    assert recent["count"] == 2
+    assert fake.searches[-1] == ("DocumentReference",
+                                 {"subject": f"Patient/{PATIENT}", "date": "ge2025-01-01"})
+    bad = svc.get_documents(PATIENT, since="yesterday")
+    assert bad["error"] and bad["documents"] == [] and len(fake.searches) == 1
+
+
+def test_get_document_text_returns_the_exact_text():
+    svc = service(*documents())
+    listed = svc.get_documents(PATIENT)["documents"]
+    newest = listed[-1]
+    out = svc.get_document_text(newest["resource_id"])
+    assert out["found"] is True
+    assert out["text"] == NOTE_TEXT  # \r\n, unicode dash and trailing spaces all kept
+    assert out["resource_id"] == newest["resource_id"]
+    assert out["content_type"] == "text/plain; charset=utf-8"
+    assert out["last_updated"] == LOAD_TIME
+    # the bare opaque id works too
+    assert svc.get_document_text(newest["resource_id"].split("/", 1)[1])["text"] == NOTE_TEXT
+    assert_no_leak(out, PATIENT, "doc-new")
+
+
+def test_get_document_text_refuses_ids_it_never_handed_out():
+    fake = FakeHapi(documents())
+    svc = EHRService(fake, OpaqueIds(b"k"))
+    for given in ("doc-new", "DocumentReference/doc-new", "DocumentReference/x" + "0" * 20):
+        out = svc.get_document_text(given)
+        assert out["found"] is False and out["error"]
+    assert fake.reads == []  # a real id is never looked up when ids are opaque
+
+
+def test_get_document_text_without_text_or_with_real_ids():
+    svc = service(*documents())
+    empty = next(d for d in svc.get_documents(PATIENT)["documents"] if not d["has_text"])
+    assert svc.get_document_text(empty["resource_id"])["found"] is False
+
+    plain = EHRService(FakeHapi(documents()), opaque_ids=False)
+    assert plain.get_document_text("DocumentReference/doc-new")["text"] == NOTE_TEXT
+    gone = plain.get_document_text("no-such-doc")
+    assert gone["found"] is False and gone["error"] == "document not found"
 
 
 # --- the HAPI client -----------------------------------------------------------------------------
 
-def test_search_follows_every_next_page(monkeypatch):
+def test_search_follows_every_next_page_on_its_own_base(monkeypatch):
+    # HAPI in Docker writes next links with its container hostname; the client must not follow it
+    page2 = "http://hapi-fhir:8080/fhir?_getpages=abc&_getpagesoffset=200&_count=200"
     pages = {
-        "first": {"entry": [{"resource": {"id": "1"}}, {"resource": {"id": "2"}}],
-                  "link": [{"relation": "next", "url": "page-2"}]},
-        "page-2": {"entry": [{"resource": {"id": "3"}}], "link": [{"relation": "self"}]},
+        "first": {"entry": [{"resource": {"id": "1"}, "search": {"mode": "match"}},
+                            {"resource": {"id": "2"}}],
+                  "link": [{"relation": "next", "url": page2}]},
+        "page-2": {"entry": [{"resource": {"id": "3"}, "search": {"mode": "match"}},
+                             {"resource": {"id": "inc"}, "search": {"mode": "include"}},
+                             {"resource": {"resourceType": "OperationOutcome"},
+                              "search": {"mode": "outcome"}}],
+                   "link": [{"relation": "self"}]},
     }
     seen = []
 
     def fake_get(self, url):
         seen.append(url)
-        return pages["first"] if url.startswith("http://hapi.test/fhir/Condition?") else pages[url]
+        return pages["first"] if "/Condition?" in url else pages["page-2"]
 
     monkeypatch.setattr(HapiClient, "_get", fake_get)
-    found = HapiClient("http://hapi.test/fhir/").search("Condition", {"subject": "Patient/p1"})
-    assert [r["id"] for r in found] == ["1", "2", "3"]
-    assert seen[0] == "http://hapi.test/fhir/Condition?subject=Patient%2Fp1&_count=200"
-    assert seen[1] == "page-2"
+    found = HapiClient("http://localhost:8080/fhir/").search("Condition", {"subject": "Patient/p1"})
+    assert [r.get("id") for r in found] == ["1", "2", "3", "inc"]  # no outcome entry
+    assert seen == ["http://localhost:8080/fhir/Condition?subject=Patient%2Fp1&_count=200",
+                    "http://localhost:8080/fhir?_getpages=abc&_getpagesoffset=200&_count=200"]
+
+
+class FakeResponse:
+    def __init__(self, body: bytes | Exception):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        if isinstance(self.body, Exception):
+            raise self.body
+        return self.body
+
+
+@pytest.mark.parametrize("reply,match", [
+    (b"<html>gateway error</html>", "not JSON"),
+    (b"\xff\xfe\x00", "not JSON"),
+    (TimeoutError("timed out"), "request failed"),
+])
+def test_bad_replies_and_timeouts_become_hapi_errors(monkeypatch, reply, match):
+    monkeypatch.setattr(hapi_client.urllib.request, "urlopen",
+                        lambda req, timeout: FakeResponse(reply))
+    with pytest.raises(HapiError, match=match):
+        HapiClient("http://hapi.test/fhir").read("Patient", "p1")
+
+
+def test_a_timeout_while_connecting_is_a_hapi_error(monkeypatch):
+    def boom(req, timeout):
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(hapi_client.urllib.request, "urlopen", boom)
+    with pytest.raises(HapiError, match="request failed"):
+        HapiClient("http://hapi.test/fhir").search("Condition", {})
 
 
 def test_unreachable_hapi_raises_a_clear_error():
     client = HapiClient("http://127.0.0.1:9/fhir", timeout=1)
-    with pytest.raises(hapi_client.HapiError, match="cannot reach HAPI"):
+    with pytest.raises(hapi_client.HapiError, match="cannot reach HAPI") as err:
         client.search("Condition", {"subject": "Patient/p1"})
+    assert err.value.status is None
 
 
 # --- the MCP server ------------------------------------------------------------------------------
 
-def test_mcp_tool_wraps_the_service():
+def test_mcp_tools_wrap_the_service():
     pytest.importorskip("mcp", reason="needs the MCP SDK (pip install 'mcp>=2,<3')")
     from mcp_servers.ehr.server import build_server
 
-    svc = EHRService(FakeHapi([injected_condition(), base_condition()]), OpaqueIds(b"secret"))
+    svc = service(injected_condition(), base_condition(), *observations(), *documents(),
+                  med_request("a", "2020-01-01", medicationCodeableConcept={"text": "naproxen"}))
     server = build_server(svc)
     tools = {t.name: t for t in asyncio.run(server.list_tools())}
-    assert set(tools) == {"get_conditions"}
+    assert set(tools) == {"get_conditions", "get_medications", "get_observations",
+                          "get_documents", "get_document_text"}
+    assert all(t.description for t in tools.values())
 
-    result = asyncio.run(server.call_tool("get_conditions", {"patient_id": PATIENT}))
-    assert not result.is_error
-    assert result.structured_content["count"] == 2
-    assert_no_leak(result.structured_content, INJECTED_ID, BASE_ID, PATIENT)
+    def call(name, args):
+        result = asyncio.run(server.call_tool(name, args))
+        assert not result.is_error
+        assert_no_leak(result.structured_content, PATIENT, INJECTED_ID)
+        return result.structured_content
+
+    assert call("get_conditions", {"patient_id": PATIENT})["count"] == 2
+    assert call("get_medications", {"patient_id": PATIENT})["count"] == 1
+    assert call("get_observations", {"patient_id": PATIENT, "category": "exam"})["count"] == 1
+    docs = call("get_documents", {"patient_id": PATIENT, "since": "2026-01-01"})["documents"]
+    assert call("get_document_text", {"document_id": docs[0]["resource_id"]})["text"] == NOTE_TEXT
+
+    # an unknown patient is a tool error the agent reads (ToolError), not a crash or an empty list
+    from mcp.server.mcpserver.exceptions import ToolError
+    with pytest.raises(ToolError, match="no patient 'nobody'"):
+        asyncio.run(server.call_tool("get_conditions", {"patient_id": "nobody"}))
