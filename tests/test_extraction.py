@@ -461,3 +461,36 @@ def test_a_response_may_take_its_drug_from_the_text_just_before_it():
     v, dropped = values.check("medication_response", {"drug": "gabapentin"}, "no relief", note,
                               start)
     assert [d[0] for d in dropped] == ["drug"]
+
+
+# --- reading a chart from HAPI / the EHR MCP (PR #27 review) ----------------------------------
+
+def test_local_codings_are_stripped_and_their_text_kept():
+    r = sanitize({"resourceType": "Practitioner", "id": "p", "qualification": [{"code": {
+        "coding": [{"system": "urn:pa-agent:credential", "code": "PT"}], "text": "PT"}}],
+        "partOf": {"identifier": {"system": "urn:pa-agent:case-id", "value": "mri-0001"}}})
+    assert "urn:pa-agent" not in json.dumps(r)
+    assert r["qualification"][0]["code"] == {"text": "PT"}
+    assert r["partOf"] == {}
+
+
+def test_hapi_reference_forms_and_identifier_only_roles():
+    from agent.extraction.chart import _ref_id, practitioner
+    assert _ref_id("Encounter/enc-9") == "enc-9"
+    assert _ref_id("http://hapi:8080/fhir/Encounter/enc-9/_history/1") == "enc-9"
+    assert _ref_id("urn:uuid:abc") == "abc" and _ref_id("") == ""
+    bundle = small_bundle()
+    bundle["entry"] += [
+        {"resource": {"resourceType": "Practitioner", "id": "dr", "name": [{"family": "Lee"}],
+                      "qualification": [{"code": {"text": "MD"}}]}},
+        # a Synthea role points at its practitioner by NPI only: it must be skipped, not crash
+        {"resource": {"resourceType": "PractitionerRole", "id": "syn", "practitioner": {
+            "identifier": {"system": "http://hl7.org/fhir/sid/us-npi", "value": "1"}},
+            "specialty": [{"text": "General Practice"}]}},
+        {"resource": {"resourceType": "PractitionerRole", "id": "ours",
+                      "practitioner": {"reference": "Practitioner/dr"},
+                      "specialty": [{"text": "Orthopedics"}]}},
+    ]
+    chart = load_chart(bundle)
+    assert practitioner(chart, {"reference": "Practitioner/dr"}) == ("Lee", "MD", "Orthopedics")
+    assert practitioner(chart, {"identifier": {"value": "1"}}) == ("", "", "")
