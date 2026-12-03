@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2008,
+  "description": "C1 6-month lookback, outside: a full PT course with a discharge summary that ended about 7 months ago (last visit 215 days before the request), none of it in the last 183 days; everything else in Pathway 1 met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "boundary:lookback_6_months",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 260,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 255,
+        "score": 7
+      },
+      {
+        "days_before_request": 170,
+        "score": 7
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs to sit down halfway through grocery shopping"
+    ],
+    "activity_modification": [
+      "stopped babysitting her grandchildren"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 255
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 170
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 170,
+      "end_days_before_request": 100,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 100,
+      "end_days_before_request": 30,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        250,
+        243,
+        236,
+        229,
+        222,
+        215
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  }
+}

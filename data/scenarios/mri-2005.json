@@ -1,0 +1,95 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2005,
+  "description": "C1 rehab-visit boundary, at the line: 3 PT visits with a discharge summary after 13 weeks of right radicular pain; everything else in Pathway 1 met (pair: mri-2006, 2 visits).",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "boundary:rehab_visits_3",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 90,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 85,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot lift her toddler without leg pain"
+    ],
+    "activity_modification": [
+      "stopped her spin classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 85
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 85,
+      "end_days_before_request": 50,
+      "outcome": "partial"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 50,
+      "end_days_before_request": 10,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        40,
+        33,
+        26
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
