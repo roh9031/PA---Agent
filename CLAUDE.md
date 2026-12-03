@@ -367,7 +367,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   **required self-check against the policy PDF** (one line per spec in the PR), and **one approval
   from the author's review partner** (P1-P2, P3-P4, P5-P6, P7-P8) plus green tests before merging.
   P3 remains the contact for policy questions. After merge, the repo owner runs the batch
-  (`python scripts/run_batch.py`: selector, final labels, build, coverage) and commits the results to
+  (`python scripts/run_batch.py`: selector, final labels, build, re-embedding any saved notes into
+  the rebuilt bundles without a model call, coverage) and commits the results to
   `main` (the only direct commits). See `CONTRIBUTING.md`, `docs/teammate-quickstart.md` and
   `docs/spec-writing-guide.md`.
 - Before every push, run `bash scripts/ci_check.sh`: ruff, schema validation and pytest in a fresh

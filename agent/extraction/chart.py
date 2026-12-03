@@ -77,14 +77,21 @@ def sanitize(resource: dict) -> dict:
     return r
 
 
+def _local(x) -> bool:
+    return isinstance(x, dict) and str(x.get("system", "")).startswith(LOCAL_PREFIX)
+
+
 def _strip(node) -> None:
+    """Drop urn:pa-agent tags, identifiers and codings (a coded concept keeps its text, e.g. the
+    "PT" / "DC" credential), in list form and in the single-object Reference.identifier form."""
     if isinstance(node, dict):
-        for key in ("tag", "identifier"):
+        for key in ("tag", "identifier", "coding"):
             if isinstance(node.get(key), list):
-                node[key] = [x for x in node[key]
-                             if not str(x.get("system", "")).startswith(LOCAL_PREFIX)]
+                node[key] = [x for x in node[key] if not _local(x)]
                 if not node[key]:
                     node.pop(key)
+            elif _local(node.get(key)):
+                node.pop(key)
         for v in node.values():
             _strip(v)
     elif isinstance(node, list):
@@ -100,7 +107,9 @@ def day(value: str | None) -> date | None:
 
 
 def _ref_id(ref: str) -> str:
-    """urn:uuid:<id> or Type/<id> -> <id>."""
+    """urn:uuid:<id>, Type/<id>, an absolute URL or a versioned ref (.../Type/<id>/_history/n) ->
+    <id>. A reference by identifier only has no id: ""."""
+    ref = (ref or "").split("/_history/", 1)[0]
     return ref.rsplit(":", 1)[-1].rsplit("/", 1)[-1]
 
 
@@ -182,14 +191,15 @@ def practitioner(chart: Chart, ref: dict | None) -> tuple[str, str, str]:
     if not ref or "reference" not in ref:
         return "", "", ""
     pid = _ref_id(ref["reference"])
-    p = chart.resources.get(f"Practitioner/{pid}")
+    p = chart.resources.get(f"Practitioner/{pid}") if pid else None
     if not p:
         return "", "", ""
     n = (p.get("name") or [{}])[0]
     name = " ".join([*n.get("prefix", []), *n.get("given", []), n.get("family", "")]).strip()
     cred = text_of((p.get("qualification") or [{}])[0].get("code"))
     spec = next((text_of((r.get("specialty") or [{}])[0]) for r in chart.of_type("PractitionerRole")
-                 if r.get("practitioner") and _ref_id(r["practitioner"]["reference"]) == pid), "")
+                 # Synthea roles name their practitioner by identifier only (no reference)
+                 if _ref_id((r.get("practitioner") or {}).get("reference", "")) == pid), "")
     return name, cred, spec
 
 
