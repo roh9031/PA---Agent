@@ -51,7 +51,8 @@ class EHRService:
         # the nurse UI can open them, and the LLM never sees ids. Passing `ids` (or
         # opaque_ids=True) turns opaque ids on for a caller that shows records to a model.
         self.ids = ids if ids is not None else (OpaqueIds() if opaque_ids else None)
-        self._npi_roles: dict[str, list[dict]] | None = None  # get_chart's role index
+        # get_chart's role index, with the HAPI fingerprint it was built from
+        self._npi_roles: tuple[tuple, dict[str, list[dict]]] | None = None
 
     # --- ids ---------------------------------------------------------------------------------
 
@@ -252,7 +253,8 @@ class EHRService:
 
         resources = [sanitize(r, self.ids) for r in chart.values()]
         resources.sort(key=lambda r: (r["resourceType"], r.get("id", "")))
-        return {"resourceType": "Bundle", "type": "collection", "total": len(resources),
+        # no `total`: FHIR allows it only on searchset and history bundles
+        return {"resourceType": "Bundle", "type": "collection",
                 "entry": [{"resource": r} for r in resources]}
 
     def _read_or_none(self, rtype: str, rid: str) -> dict | None:
@@ -303,16 +305,19 @@ class EHRService:
 
     def _roles_by_npi(self) -> dict[str, list[dict]]:
         """NPI -> the PractitionerRoles that name their practitioner by NPI only (Synthea's).
-        Read once per server: these come from the static Synthea practitioner bundle."""
-        if self._npi_roles is None:
+
+        Reading every role takes about a second, so the index is kept between calls and rebuilt
+        only when HAPI's roles change (count or newest lastUpdated), e.g. after a reload."""
+        fingerprint = self.client.fingerprint("PractitionerRole")
+        if self._npi_roles is None or self._npi_roles[0] != fingerprint:
             index: dict[str, list[dict]] = {}
             for role in self.client.search("PractitionerRole", {}):
                 who = role.get("practitioner") or {}
                 ident = who.get("identifier") or {}
                 if "reference" not in who and ident.get("system") == NPI_SYSTEM:
                     index.setdefault(ident.get("value", ""), []).append(role)
-            self._npi_roles = index
-        return self._npi_roles
+            self._npi_roles = (fingerprint, index)
+        return self._npi_roles[1]
 
 
 def _literal_references(resources) -> set[str]:

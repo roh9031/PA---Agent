@@ -97,6 +97,10 @@ class FakeHapi:
     def non_patient_reads(self) -> list[tuple[str, str]]:
         return [r for r in self.reads if r[0] != "Patient"]
 
+    def fingerprint(self, rtype: str) -> tuple:
+        mine = [r for r in self.resources if r["resourceType"] == rtype]
+        return len(mine), max((r.get("meta", {}).get("lastUpdated", "") for r in mine), default=None)
+
     def everything(self, patient_id: str) -> list[dict]:
         """The patient plus every resource whose subject or patient is them (no practitioners)."""
         self.searches.append(("$everything", {"patient": patient_id}))
@@ -538,7 +542,8 @@ def test_get_chart_is_a_bundle_load_chart_reads_as_is():
     from agent.extraction.chart import load_chart
 
     bundle = EHRService(FakeHapi(chart_resources())).get_chart(PATIENT)  # FakeHapi adds Patient
-    assert bundle["resourceType"] == "Bundle" and bundle["total"] == len(bundle["entry"])
+    assert bundle["resourceType"] == "Bundle" and bundle["type"] == "collection"
+    assert "total" not in bundle  # FHIR allows total only on searchset / history bundles
     types = [e["resource"]["resourceType"] for e in bundle["entry"]]
     assert "Provenance" not in types
     assert types == sorted(types)  # by type, never load order
@@ -573,12 +578,21 @@ def test_get_chart_adds_what_everything_leaves_out_and_rewrites_synthea_roles():
     assert by_ref["Practitioner/5365"]["qualification"][0]["code"]["text"] == "MD"
 
 
-def test_get_chart_builds_the_npi_role_index_once():
+def test_get_chart_keeps_the_npi_role_index_until_hapi_changes():
     fake = FakeHapi(chart_resources())
     svc = EHRService(fake)
     svc.get_chart(PATIENT)
     svc.get_chart(PATIENT)
-    assert fake.searches.count(("PractitionerRole", {})) == 1
+    assert fake.searches.count(("PractitionerRole", {})) == 1  # reused while HAPI is unchanged
+
+    # HAPI reloaded: the Synthea role now carries another specialty
+    role = next(r for r in fake.resources if r.get("id") == "role-gp")
+    role["specialty"] = [{"text": "Family Medicine"}]
+    role["meta"] = {"lastUpdated": "2026-12-04T00:00:00+00:00"}
+    bundle = svc.get_chart(PATIENT)
+    assert fake.searches.count(("PractitionerRole", {})) == 2  # rebuilt
+    gp = next(e["resource"] for e in bundle["entry"] if e["resource"].get("id") == "role-gp")
+    assert gp["specialty"] == [{"text": "Family Medicine"}]
 
 
 def test_get_chart_unknown_patient_raises():
