@@ -11,17 +11,17 @@
     "boundary:duration_6_weeks",
     "source:both"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2025-09-11",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 40,
       "max": 55
     },
-    "age_at_request": null,
+    "age_at_request": 46,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Steve819_Heathcote539_66559d9f-a83c-e7c6-c976-6934b4fb0e76.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -93,5 +93,54 @@
       "clean"
     ],
     "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 43 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 42 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 5 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: APPROVED; met C1"
+    ]
   }
 }
