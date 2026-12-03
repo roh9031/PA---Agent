@@ -1,0 +1,92 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2004,
+  "description": "C1 treatment-span boundary, below the line: conservative treatment spans 41 days (naproxen from day 60 to day 19, PT inside it) after 80 days of axial LBP; everything else in Pathway 1 met (pair: mri-2003, 42 days).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "boundary:treatment_span_6_weeks",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 80,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 75,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot carry laundry up the stairs"
+    ],
+    "activity_modification": [
+      "stopped playing recreational soccer"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 75
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 19,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        55,
+        48,
+        41,
+        34,
+        27,
+        20
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
