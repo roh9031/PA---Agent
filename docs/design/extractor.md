@@ -522,6 +522,12 @@ Code only (prompt still `extractor-5`); all 27 dev cases rescored from the cache
 | Original 16 | 560/593 (94.4%) | 266/268 | 5 | 28 | 1 | 72 (40 filtered) |
 | New 10 (mri-7011 excluded) | 368/374 (98.4%) | 179/181 | 0 | 16 | 0 | 49 (22 filtered) |
 
+**Second model, tried and rejected for now:** `nvidia/nemotron-3.5-lightning-30b-a3b` on mri-0001
+and mri-0104 (10 notes, 10 calls, same prompt, `max_tokens` 8192): every reply stopped at the
+length limit while still reasoning, so it extracted nothing. Only MiniMax and Nemotron answer on
+this key (s9). Next try, after the showcase: Nemotron with its reasoning turned off or a larger
+budget. Until then the extractor stays on `minimaxai/minimax-m3.1-flash`.
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
