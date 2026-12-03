@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "review_packet.schema.json",
   "title": "ReviewPacket",
-  "description": "What the orchestrator hands to the nurse API for one case: the order, the agent's recommendation, the drafted letter with [F#] citations, the facts behind them and the source documents. The API re-checks every fact's span against its document before a nurse sees it; a packet whose letter cites a fact that fails that check cannot be approved. Draft contract: orchestrator, drafter and verifier owners should confirm the fields they produce.",
+  "description": "What the orchestrator hands to the nurse API for one case: the order, the agent's recommendation, the drafted letter with [F#] citations (one fact per tag: [F2], and [F2][F3] for two), the facts behind them, the source documents and the extractor's coverage records. The API re-checks every fact before a nurse sees it (a note fact's quote against its document span, a resource fact's quote against the rendering of its value); a packet whose letter cites a fact that fails that check, or carries a malformed citation, cannot be approved. Draft contract: orchestrator, drafter and verifier owners should confirm the fields they produce.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,12 +15,13 @@
     "recommendation",
     "letter",
     "facts",
-    "documents"
+    "documents",
+    "evidence_coverage"
   ],
   "properties": {
     "case_id": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^mri-[0-9]{4}$"
     },
     "use_case": {
       "enum": [
@@ -265,37 +266,72 @@
             "pattern": "^F[0-9]+$"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "value": {
             "type": "object"
           },
           "source": {
-            "type": "object",
-            "required": [
-              "doc_id",
-              "char_start",
-              "char_end"
-            ],
-            "properties": {
-              "doc_id": {
-                "type": "string"
+            "oneOf": [
+              {
+                "description": "A note fact: quote == documents[doc_id].text[char_start:char_end], with 0 <= char_start < char_end <= len(text).",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "doc_id",
+                  "char_start",
+                  "char_end"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "note"
+                  },
+                  "doc_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "char_start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "char_end": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
               },
-              "char_start": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "char_end": {
-                "type": "integer",
-                "minimum": 0
+              {
+                "description": "A resource fact (structured FHIR evidence, e.g. a lab): quote is the extractor's canonical rendering of value, which the API re-renders.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "resource_id",
+                  "path"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "resource"
+                  },
+                  "resource_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
-            }
+            ]
           },
           "quote": {
             "type": "string",
             "minLength": 1
           }
-        }
+        },
+        "description": "A fact as the extractor returns it (schemas/fact.schema.json)."
       }
     },
     "documents": {
@@ -307,7 +343,8 @@
         "required": [
           "doc_id",
           "title",
-          "text"
+          "text",
+          "text_sha256"
         ],
         "properties": {
           "doc_id": {
@@ -326,6 +363,56 @@
           },
           "text": {
             "type": "string"
+          },
+          "text_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the UTF-8 text the offsets index, copied from the extractor's document index; the API refuses a document whose text does not hash to it."
+          }
+        }
+      }
+    },
+    "evidence_coverage": {
+      "description": "The extractor result's `coverage` records (schemas/extraction_result.schema.json), one per required kind of evidence. Named evidence_coverage here because `coverage` is the member's insurance. An `incomplete` record (notes in the window that were not read) is shown to the nurse as a warning: absence of that evidence is not established.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "status",
+          "fact_ids",
+          "searched"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_found",
+              "incomplete"
+            ]
+          },
+          "fact_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^F[0-9]+$"
+            }
+          },
+          "searched": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unread": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

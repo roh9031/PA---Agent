@@ -381,13 +381,27 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 ## Nurse review API
 - `api/` (FastAPI, `uvicorn api.app:app --port 8000`; rules in `api/review.py`, pure). The
   orchestrator delivers a **review packet** (`schemas/review_packet.schema.json`: order,
-  recommendation, letter with `[F#]` tags, facts, source documents) with `PUT /cases/{id}/packet`;
+  recommendation, letter with `[F#]` tags, facts, source documents with `text_sha256`, the
+  extractor's coverage records as `evidence_coverage`) with `PUT /cases/{id}/packet`;
   the nurse decides with `POST /cases/{id}/review` (`approve`, `return`, `request_info`, `escalate`);
-  `POST /cases/{id}/submit` sends an approved case through `SubmissionService`.
+  `POST /cases/{id}/submit` sends an approved case through `SubmissionService`, whose approval
+  lookup is this API's review record (`GET /cases/{id}/approval` for the MCP server).
 - **The API re-runs the span check itself** (`review.integrity`, on delivery and on approval, with
   `agent/verification/deterministic/spans.verify_span`): a letter that cites a missing fact or a
   quote that is not the exact cited span makes the case `blocked`, whatever upstream verifiers said.
-  Uncited unverified facts are warnings.
+  Uncited unverified facts are warnings. A **resource fact** (`source.kind: "resource"`, FHIR-only
+  evidence such as a lab) has no span: its quote must equal `agent/extraction/structured.render` of
+  its value. The record itself is not in the packet (open point in the design note).
+- **A review names the packet `revision` it is about.** Every delivered packet raises the revision;
+  a decision on an older one is a 409 `stale_revision`, so a nurse cannot approve a letter she
+  never saw. Delivery and review run one at a time (a lock in `create_app`).
+- **Citation tags are one fact per tag** (`[F2]`, `[F2][F3]`), as the drafter writes them. Any other
+  bracket that names a fact (`[F2, F3]`, `[ F2 ]`, `[f2]`, an unclosed `[F2`) is a malformed
+  citation and blocks the letter. `tests/fixtures/citation_tags.json` is the shared case list for
+  `review.read_tags` and the UI's `ui/lib/letter.ts`; change both parsers and that file together.
+- The packet check type-checks every field a later step reads (a malformed packet is a 422 with the
+  reason, never a 500; a test puts a wrong-typed value in every place) and offsets must satisfy
+  `0 <= char_start < char_end <= len(text)`.
 - Every decision names a reviewer; everything but a plain approval needs a comment, and so does
   approving a packet the agent did not recommend for approval. The approval stores the SHA-256 of
   the letter as approved (the nurse may edit it), which is what the Submission gate checks.

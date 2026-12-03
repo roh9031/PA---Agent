@@ -4,7 +4,8 @@
     PUT  /cases/{case_id}/packet          the orchestrator delivers (or revises) a review packet
     GET  /cases[?status=...]              the nurse's queue (summaries)
     GET  /cases/{case_id}                 one case: packet, integrity check, review, submission
-    POST /cases/{case_id}/review          approve | return | request_info | escalate
+    POST /cases/{case_id}/review          approve | return | request_info | escalate, for one revision
+    GET  /cases/{case_id}/approval        the nurse's approval record (what the Submission gate checks)
     POST /cases/{case_id}/submit          send an approved case to the payer
     POST /cases/{case_id}/submission/refresh   poll the payer while the request is pended
     GET  /cases/{case_id}/audit           the case's audit trail
@@ -16,13 +17,17 @@ Run it locally:
     uvicorn api.app:app --port 8000       # PAYER_BASE_URL defaults to http://localhost:8090
 
 Submission goes through mcp_servers.submission.service.SubmissionService, the same code behind the
-Submission MCP tools, so its nurse-approval gate applies here too. There is no authentication yet:
-`reviewer` is whatever the client sends (see docs/design/api-ui-submission.md).
+Submission MCP tools, so its nurse-approval gate applies here too. That gate does not take a
+request's word for the approval: it looks the approval up in this API's review records
+(`approvals_from(store)` here, `GET /cases/{case_id}/approval` for the MCP server's own process).
+There is no authentication yet: `reviewer` is whatever the client sends (see
+docs/design/api-ui-submission.md).
 """
 
 from __future__ import annotations
 
 import os
+import threading
 from datetime import UTC, datetime
 
 from fastapi import FastAPI
@@ -32,6 +37,7 @@ from pydantic import BaseModel, Field
 
 from api import review
 from api.store import MemoryStore
+from mcp_servers.submission import pas_bundle
 from mcp_servers.submission.payer_client import PayerClient
 from mcp_servers.submission.service import SubmissionService
 
@@ -43,7 +49,7 @@ class Intake(BaseModel):
     patient_id: str = Field(min_length=1)
     service_request_id: str = Field(min_length=1)
     requested_by: str = Field(min_length=1)
-    case_id: str | None = None
+    case_id: str = ""
 
 
 class Review(BaseModel):
@@ -51,6 +57,7 @@ class Review(BaseModel):
     reviewer: str = ""
     comment: str = ""
     letter_text: str | None = None
+    revision: int | None = None  # the packet revision this decision is about (required)
 
 
 def _now() -> str:
@@ -68,6 +75,7 @@ def summary(case: dict) -> dict:
         "decision": rec.get("decision"), "denial_reason": rec.get("denial_reason"),
         "flags": rec.get("flags") or [],
         "cpt": order.get("cpt"), "order_description": order.get("description"),
+        "ordered_on": order.get("authored_on"),
         "orderer": (packet.get("orderer") or {}).get("name"),
         "patient": {k: patient.get(k) for k in ("id", "name", "birth_date", "gender")},
         "integrity_ok": (case.get("integrity") or {}).get("ok"),
@@ -78,11 +86,20 @@ def summary(case: dict) -> dict:
     }
 
 
+def approvals_from(store: MemoryStore):
+    """The Submission service's lookup of a case's approval, read from this API's review records."""
+    return lambda case_id: review.approval_record(store.get(case_id))
+
+
 def create_app(store: MemoryStore | None = None, submission: SubmissionService | None = None,
                clock=_now) -> FastAPI:
     store = store or MemoryStore(os.environ.get("API_AUDIT_LOG") or None)
     submission = submission or SubmissionService(
-        PayerClient(os.environ.get("PAYER_BASE_URL", DEFAULT_PAYER_URL)), audit=store.audit)
+        PayerClient(os.environ.get("PAYER_BASE_URL", DEFAULT_PAYER_URL)),
+        approvals=approvals_from(store), audit=store.audit)
+    # A packet delivery and a review each read a case, decide and write it back. One at a time, so
+    # a review can never be applied to a packet that arrived in between.
+    writing = threading.Lock()
     app = FastAPI(title="PA Agent nurse review API", version="0.1.0")
     app.state.store = store
     app.add_middleware(
@@ -113,7 +130,10 @@ def create_app(store: MemoryStore | None = None, submission: SubmissionService |
 
     @app.post("/intake", status_code=201)
     def intake(body: Intake):
-        case_id = body.case_id or f"{body.patient_id}:{body.service_request_id}"
+        case_id = body.case_id
+        problems = pas_bundle.case_id_problems(case_id)
+        if problems:
+            return problem(422, "invalid_case_id", problems)
         if store.get(case_id) is not None:
             return problem(409, "case_exists", [f"case {case_id} already exists"])
         now = clock()
@@ -131,18 +151,19 @@ def create_app(store: MemoryStore | None = None, submission: SubmissionService |
             problems = [f"the packet is for {packet['case_id']}, not {case_id}"]
         if problems:
             return problem(422, "invalid_packet", problems)
-        now = clock()
-        case = store.get(case_id) or {
-            "case_id": case_id, "status": "received", "revision": 0, "intake": None,
-            "review": None, "submission": None, "received_at": now, "updated_at": now}
-        if case["status"] not in review.ACCEPTS_PACKET:
-            return problem(409, "not_accepting_packets",
-                           [f"a case in status {case['status']!r} cannot take a new packet"])
-        check = review.integrity(packet)
-        case |= {"packet": packet, "integrity": check, "review": None, "submission": None,
-                 "revision": case["revision"] + 1,
-                 "status": "in_review" if check["ok"] else "blocked"}
-        save(case)
+        with writing:
+            now = clock()
+            case = store.get(case_id) or {
+                "case_id": case_id, "status": "received", "revision": 0, "intake": None,
+                "review": None, "submission": None, "received_at": now, "updated_at": now}
+            if case["status"] not in review.ACCEPTS_PACKET:
+                return problem(409, "not_accepting_packets",
+                               [f"a case in status {case['status']!r} cannot take a new packet"])
+            check = review.integrity(packet)
+            case |= {"packet": packet, "integrity": check, "review": None, "submission": None,
+                     "revision": case["revision"] + 1,
+                     "status": "in_review" if check["ok"] else "blocked"}
+            save(case)
         audit("packet_received", case, integrity_ok=check["ok"],
               letter_sha256=check["letter_sha256"], facts=len(packet["facts"]),
               produced_by=(packet.get("produced_by") or {}).get("kind", "agent"))
@@ -162,30 +183,54 @@ def create_app(store: MemoryStore | None = None, submission: SubmissionService |
 
     @app.post("/cases/{case_id}/review")
     def review_case(case_id: str, body: Review):
-        case = store.get(case_id)
-        if case is None:
-            return problem(404, "not_found", [f"no case {case_id}"])
-        problems = review.review_problems(case, body.action, body.reviewer, body.comment,
-                                          body.letter_text)
-        if problems:
-            audit("review_refused", case, attempted=body.action, reviewer=body.reviewer,
-                  problems=len(problems))
-            return problem(409, "review_not_allowed", problems)
-        letter = case["packet"]["letter"]["text"] if body.letter_text is None else body.letter_text
-        case["review"] = {
-            "action": body.action, "reviewer": body.reviewer.strip(), "comment": body.comment.strip(),
-            "at": clock(), "letter_text": letter, "letter_sha256": review.letter_sha256(letter),
-            "letter_edited": letter != case["packet"]["letter"]["text"],
-            "agent_decision": case["packet"]["recommendation"]["decision"]}
-        case["status"] = review.STATUS_AFTER[body.action]
-        if body.action == "approve":
-            case["integrity"] = review.integrity(case["packet"], letter)
-        save(case)
+        with writing:
+            case = store.get(case_id)
+            if case is None:
+                return problem(404, "not_found", [f"no case {case_id}"])
+            # the decision must be about the packet that is there now, not one it replaced
+            stale = review.stale_problems(case, body.revision)
+            if stale:
+                audit("review_refused", case, attempted=body.action, reviewer=body.reviewer,
+                      reviewed_revision=body.revision, problems=len(stale))
+                return problem(422 if body.revision is None else 409,
+                               "revision_required" if body.revision is None else "stale_revision",
+                               stale)
+            problems = review.review_problems(case, body.action, body.reviewer, body.comment,
+                                              body.letter_text)
+            if problems:
+                audit("review_refused", case, attempted=body.action, reviewer=body.reviewer,
+                      problems=len(problems))
+                return problem(409, "review_not_allowed", problems)
+            packet_letter = case["packet"]["letter"]["text"]
+            letter = packet_letter if body.letter_text is None else body.letter_text
+            case["review"] = {
+                "action": body.action, "reviewer": body.reviewer.strip(),
+                "comment": body.comment.strip(), "at": clock(), "revision": case["revision"],
+                "letter_text": letter, "letter_sha256": review.letter_sha256(letter),
+                "letter_edited": letter != packet_letter,
+                "agent_decision": case["packet"]["recommendation"]["decision"]}
+            case["status"] = review.STATUS_AFTER[body.action]
+            if body.action == "approve":
+                case["integrity"] = review.integrity(case["packet"], letter)
+            save(case)
         audit(f"review_{body.action}", case, reviewer=case["review"]["reviewer"],
               letter_sha256=case["review"]["letter_sha256"],
               letter_edited=case["review"]["letter_edited"],
               agent_decision=case["review"]["agent_decision"])
         return case | {"summary": summary(case)}
+
+    @app.get("/cases/{case_id}/approval")
+    def case_approval(case_id: str):
+        """The nurse's approval of this case's current packet: who, when and the SHA-256 of the
+        approved letter. The Submission MCP server reads this before it sends anything."""
+        case = store.get(case_id)
+        if case is None:
+            return problem(404, "not_found", [f"no case {case_id}"])
+        record = review.approval_record(case)
+        if record is None:
+            return problem(409, "not_approved",
+                           [f"case {case_id} has no nurse approval (status {case['status']!r})"])
+        return {"case_id": case_id, "revision": case["revision"]} | record
 
     @app.post("/cases/{case_id}/submit")
     def submit_case(case_id: str):
