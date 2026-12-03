@@ -1,0 +1,238 @@
+{
+  "case_id": "mri-4008",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4008:note-2",
+    "docref": "urn:uuid:9cbe4014-54e7-5334-868e-8127b41fceac",
+    "date": "2026-08-10",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "male",
+    "birth_date": "1965-05-16",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/24/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: struggles to carry groceries up the stairs",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: paused weekend hikes",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-07-26",
+      "text": "pain 5/10 on 07/26/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-08-10",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-07-26:pcp",
+      "text": "seen by PCP 07/26/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 07/26/26-08/09/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/26/26: weight loss, intentional, from a diet the pt chose (state the cause; not unexplained)",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 08/10/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Weight 07/26/26: -8% change from prior baseline weight",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP that began 07/24/26, ~2 wks ago",
+      "start": 70,
+      "end": 105
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain remains axial in the low back, nothing down the legs",
+      "start": 107,
+      "end": 164
+    },
+    {
+      "fact": "evaluation:2026-07-26:pcp",
+      "quote": "Seen here by me (PCP) 07/26/26",
+      "start": 166,
+      "end": 196
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 mg q6h PRN, used 07/26/26-08/09/26",
+      "start": 207,
+      "end": 255
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg q6h PRN, used 07/26/26-08/09/26 w/ partial relief only",
+      "start": 207,
+      "end": 278
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Course unchanged, not improving",
+      "start": 293,
+      "end": 324
+    },
+    {
+      "fact": "pain_score:2026-08-10",
+      "quote": "pain 5/10 today",
+      "start": 332,
+      "end": 347
+    },
+    {
+      "fact": "adl:0",
+      "quote": "struggles to carry groceries up the stairs",
+      "start": 355,
+      "end": 397
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "weekend hikes still on pause",
+      "start": 399,
+      "end": 427
+    },
+    {
+      "fact": "finding:0",
+      "quote": "wt loss was intentional from his chosen diet",
+      "start": 441,
+      "end": 485
+    },
+    {
+      "fact": "finding:1",
+      "quote": "suspected malignancy",
+      "start": 836,
+      "end": 856
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 894,
+      "end": 940
+    }
+  ],
+  "typos": [
+    {
+      "typo": "comfortible",
+      "correct": "comfortable"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "e81f1bfae037f0805c2649dd109f41f387753fdc6cf61798a980f5e7f307210d",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:37:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

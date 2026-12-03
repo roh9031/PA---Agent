@@ -1,0 +1,214 @@
+{
+  "case_id": "mri-3005",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-3005:note-2",
+    "docref": "urn:uuid:fa6d63a5-e3d2-50d7-a305-9f2c840d29c4",
+    "date": "2026-07-23",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 39,
+    "sex": "female",
+    "birth_date": "1987-05-13",
+    "problems": [
+      "Normal pregnancy",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/28/26, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs help getting out of bed in the morning",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: took two weeks off work",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-06-30",
+      "text": "pain 5/10 on 06/30/26",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-06-30:emergency_medicine",
+      "text": "seen by ED 06/30/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-07-13:physiatry",
+      "text": "seen by PM&R 07/13/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: 06/30/26-07/13/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "naproxen 500 mg PO BID: started 07/13/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-07-23",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 5 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 06/28/26, roughly 4 wks",
+      "start": 140,
+      "end": 173
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, denies any pain into the legs",
+      "start": 175,
+      "end": 225
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Feels it has been getting worse",
+      "start": 227,
+      "end": 258
+    },
+    {
+      "fact": "evaluation:2026-06-30:emergency_medicine",
+      "quote": "seen in ED 06/30/26",
+      "start": 264,
+      "end": 283
+    },
+    {
+      "fact": "medication:1",
+      "quote": "on naproxen 500 mg BID",
+      "start": 306,
+      "end": 328
+    },
+    {
+      "fact": "adl:0",
+      "quote": "needs help getting out of bed in the AM",
+      "start": 333,
+      "end": 372
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Took two weeks off work",
+      "start": 374,
+      "end": 397
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "has stopped running",
+      "start": 399,
+      "end": 418
+    },
+    {
+      "fact": "rehab:0:visit:2026-07-23",
+      "quote": "PT Initial Evaluation - visit 1",
+      "start": 0,
+      "end": 31
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "PT 5 visits",
+      "start": 868,
+      "end": 879
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "bfc87ef8ebb2d6dff1f4ffe3fdcf5270446c998329d7cb49d2cfaf42f85e9025",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:03:07+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

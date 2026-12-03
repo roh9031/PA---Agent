@@ -1,0 +1,243 @@
+{
+  "case_id": "mri-5003",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-5003:note-3",
+    "docref": "urn:uuid:b0309857-b88c-5c8e-a5d1-95ff026e6f9f",
+    "date": "2026-04-27",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "male",
+    "birth_date": "1975-06-01",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Reports of violence in the environment",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "Loratadine 10 MG Oral Tablet",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)"
+    ],
+    "omitted": [
+      "Acute bacterial sinusitis",
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/29/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through his delivery route without stopping to stretch",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: moved to a shorter local route",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-29",
+      "text": "pain 8/10 on 03/29/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-27",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-29:emergency_medicine",
+      "text": "seen by ED 03/29/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 03/29/26-04/27/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": false
+    },
+    {
+      "id": "medication:1:start",
+      "text": "new Rx this visit: meloxicam 15 mg PO daily",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/29/26: lumbar trauma",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 03/29/26. Impression: No acute fracture or malalignment of the lumbar spine.",
+      "required": false
+    },
+    {
+      "id": "chart:injuries:0",
+      "text": "Motor vehicle collision on 03/29/26 causing lower back injury",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-04-27",
+      "quote": "6/10 today",
+      "start": 313,
+      "end": 323
+    },
+    {
+      "fact": "medication:1:start",
+      "quote": "Begin meloxicam 15 mg PO daily",
+      "start": 1146,
+      "end": 1176
+    },
+    {
+      "fact": "onset",
+      "quote": "Hurt his back in a motor vehicle collision on 03/29/26, roughly 4 wks ago",
+      "start": 32,
+      "end": 105
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain sits across the low back and does not radiate into the legs",
+      "start": 136,
+      "end": 200
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Sx are unchanged and not improving",
+      "start": 325,
+      "end": 359
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit through his delivery route without stopping to stretch",
+      "start": 478,
+      "end": 543
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has moved to a shorter local route",
+      "start": 549,
+      "end": 583
+    },
+    {
+      "fact": "pain_score:2026-03-29",
+      "quote": "Pain 8/10 then",
+      "start": 297,
+      "end": 311
+    },
+    {
+      "fact": "evaluation:2026-03-29:emergency_medicine",
+      "quote": "Was seen in the ED that day",
+      "start": 202,
+      "end": 229
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID since the ED visit",
+      "start": 371,
+      "end": 413
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID since the ED visit w/ partial relief only",
+      "start": 371,
+      "end": 436
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a motor vehicle collision on 03/29/26, roughly 4 wks ago, w/ injury to the lower back",
+      "start": 49,
+      "end": 134
+    },
+    {
+      "fact": "chart:injuries:0",
+      "quote": "a motor vehicle collision on 03/29/26, roughly 4 wks ago, w/ injury to the lower back",
+      "start": 49,
+      "end": 134
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "lumbar films showed no acute osseous abnormality or malalignment",
+      "start": 231,
+      "end": 295
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4712dc8cd6720c5b9baea689be9a97ee932de5ddf0f00625cb5904a0f7a0187a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:34:38+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

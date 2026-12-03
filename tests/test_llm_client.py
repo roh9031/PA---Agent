@@ -212,7 +212,9 @@ def http_error(code: int, body: str, headers: dict | None = None):
     (429, '"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"', {},
      llm.QuotaExhaustedError),
     (402, '{"detail": "out of credits"}', {}, llm.QuotaExhaustedError),
-    (503, "busy", {}, llm.TransientError),
+    (503, "busy", {}, llm.OverloadedError),
+    (529, '{"type":"Overloaded"}', {}, llm.OverloadedError),
+    (500, "oops", {}, llm.TransientError),
     (400, "bad", {}, llm.LLMError),
 ])
 def test_http_errors_map_to_error_classes(monkeypatch, code, body, headers, error):
@@ -253,3 +255,12 @@ def test_conftest_blocks_real_calls():
 def test_dotenv(tmp_path):
     (tmp_path / ".env").write_text("A=1\n# c\nB = two  # note\n\nC\n", encoding="utf-8")
     assert llm.dotenv(tmp_path / ".env") == {"A": "1", "B": "two"}
+
+
+def test_overload_waits_longer_than_other_errors():
+    waits = []
+    c = fake_client([llm.OverloadedError("529"), llm.OverloadedError("529"),
+                     llm.TransientError("500"), {"a": 1}], sleep=waits.append)
+    assert c.generate_json("s", "p", {"type": "object"}).data == {"a": 1}
+    assert 30 <= waits[0] < 33 and 60 <= waits[1] < 66  # overload_base_delay 30 * 2**k
+    assert 8 <= waits[2] < 9  # a plain 5xx keeps the short backoff (2 * 2**2)

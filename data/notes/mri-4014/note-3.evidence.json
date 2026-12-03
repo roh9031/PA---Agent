@@ -1,0 +1,198 @@
+{
+  "case_id": "mri-4014",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4014:note-3",
+    "docref": "urn:uuid:6a707f17-18c3-5d06-badd-a65e54f91422",
+    "date": "2025-10-09",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Rheumatology",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 26,
+    "sex": "male",
+    "birth_date": "1998-10-29",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "Loratadine 5 MG Chewable Tablet",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Bee venom (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Mold (organism)",
+      "Tree nut (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/08/25, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness over an hour makes getting ready for work slow",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing basketball",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-09-14",
+      "text": "pain 6/10 on 09/14/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-10-09",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-09-14:pcp",
+      "text": "seen by PCP 09/14/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 09/14/25-10/08/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/09/25: suspected inflammatory process, ankylosing spondylitis",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 10/09/25: crp 18 mg/L (HIGH; ref 0-10)",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged per pt, not improving",
+      "start": 70,
+      "end": 101
+    },
+    {
+      "fact": "pain_score:2025-10-09",
+      "quote": "Pain 6/10",
+      "start": 103,
+      "end": 112
+    },
+    {
+      "fact": "evaluation:2025-09-14:pcp",
+      "quote": "Seen by PCP 09/14/25",
+      "start": 113,
+      "end": 133
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID 09/14/25-10/08/25",
+      "start": 135,
+      "end": 172
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID 09/14/25-10/08/25, partial relief only",
+      "start": 135,
+      "end": 193
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspected inflammatory process (possible ankylosing spondylitis)",
+      "start": 216,
+      "end": 280
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered, prior auth requested",
+      "start": 299,
+      "end": 353
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stoped",
+      "correct": "stopped"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "3dd8927ba8ed864b3a214dc745b8f7f816b939a47dfe13eff7fe26b377eef171",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:43:35+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

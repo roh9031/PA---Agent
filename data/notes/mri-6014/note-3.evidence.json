@@ -1,0 +1,290 @@
+{
+  "case_id": "mri-6014",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-6014:note-3",
+    "docref": "urn:uuid:cbd060a9-ad33-57b6-b9ba-9e03cc50b817",
+    "date": "2025-11-20",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Renee Kaminski",
+      "credential": "DO",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "male",
+    "birth_date": "1964-08-31",
+    "problems": [
+      "Anemia",
+      "Atrial fibrillation",
+      "Essential hypertension",
+      "Metabolic syndrome X",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "Chlorpheniramine Maleate 2 MG/ML Oral Solution",
+      "Digoxin 0.125 MG Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Warfarin Sodium 5 MG Oral Tablet",
+      "amLODIPine 2.5 MG Oral Tablet",
+      "lisinopril 10 MG Oral Tablet",
+      "verapamil hydrochloride 80 MG Oral Tablet [Calan]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Latex (substance)",
+      "Mold (organism)",
+      "Tree pollen (substance)",
+      "Wheat (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/18/25, ~5 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has to sit after walking one block",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up the daily walk",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-09",
+      "text": "pain 6/10 on 11/09/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-11-20",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-11-09:pcp",
+      "text": "seen by PCP 11/09/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: 11/09/25-11/20/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "gabapentin -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 11/13/25: radiologic spondylolysis or spondylolisthesis, spondylolisthesis",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 11/13/25: radiologic spinal stenosis",
+      "required": false
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 11/20/25: neurogenic claudication",
+      "required": true
+    },
+    {
+      "id": "finding:3",
+      "text": "Finding on 11/20/25: pain worse standing or extension",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 11/13/25. Impression: Grade 1 degenerative anterolisthesis of L4 on L5 with severe central canal stenosis at L4-L5.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 10/18/25, ~5 wks ago",
+      "start": 121,
+      "end": 151
+    },
+    {
+      "fact": "pain_character",
+      "quote": "He has low back pain w/ radicular pain radiating down both legs",
+      "start": 153,
+      "end": 216
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 287,
+      "end": 328
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He has to sit after walking one block",
+      "start": 420,
+      "end": 457
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "gave up the daily walk",
+      "start": 463,
+      "end": 485
+    },
+    {
+      "fact": "pain_score:2025-11-09",
+      "quote": "recorded 6/10",
+      "start": 250,
+      "end": 263
+    },
+    {
+      "fact": "pain_score:2025-11-20",
+      "quote": "today he is 7/10",
+      "start": 265,
+      "end": 281
+    },
+    {
+      "fact": "evaluation:2025-11-09:pcp",
+      "quote": "His PCP saw him on 11/09/25",
+      "start": 218,
+      "end": 245
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Gabapentin 300 mg PO TID 11/09/25-11/20/25",
+      "start": 330,
+      "end": 372
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Gabapentin 300 mg PO TID 11/09/25-11/20/25 gave partial relief only",
+      "start": 330,
+      "end": 397
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a degenerative spondylolisthesis at L4-L5",
+      "start": 791,
+      "end": 832
+    },
+    {
+      "fact": "finding:1",
+      "quote": "severe central canal stenosis at L4-L5",
+      "start": 743,
+      "end": 781
+    },
+    {
+      "fact": "finding:2",
+      "quote": "The history is typical of neurogenic claudication",
+      "start": 488,
+      "end": 537
+    },
+    {
+      "fact": "finding:3",
+      "quote": "His pain is worse on standing and w/ lumbar extension",
+      "start": 613,
+      "end": 666
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "CT on 11/13/25 showed grade 1 degenerative anterolisthesis of L4 on L5 w/ severe central canal stenosis at L4-L5",
+      "start": 669,
+      "end": 781
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered; prior auth requested",
+      "start": 1560,
+      "end": 1614
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "e3844cbdbf8a45450ddff65a92189494a88e4bf2900d9a3d36bfb70734e35788",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T21:03:16+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

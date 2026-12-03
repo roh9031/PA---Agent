@@ -246,7 +246,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
   API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
   first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
-  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
+  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once; a 503 / 529 overload
+  waits 30 s doubling to 300 s), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
 - Note writer default: **`gemini-3.8-flash`** (free tier; Google publishes free-tier limits only in AI
@@ -296,7 +297,26 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   templated onset-date field with no narrated duration and no comment; it never reaches a note dated
   before it (the PT initial evaluation then states no onset).
 
-### Synthea pool facts
+#### Evidence extractor (`agent/extraction/`, design: `docs/design/extractor.md`)
+- Reads one FHIR bundle only (stand-in for the EHR MCP), strips `urn:pa-agent:*` tags and
+  identifiers, shows the model opaque note ids; **never reads `data/scenarios/` or `data/notes/`**
+  (an AST test enforces it). Structured resources become facts in code; notes inside the evidence
+  window get one LLM call each; quotes are located by code and span-checked
+  (`agent/verification/deterministic/spans.py`), never fuzzy-matched. Output:
+  `schemas/extraction_result.schema.json` (facts; found / not_found / incomplete coverage per
+  required kind; `documents` with `text_sha256`). **Every model value is checked by code
+  against its quote** (`agent/extraction/values.py`; unsupported fields go to `value_dropped`).
+  The window runs from 365 days before the order to `as_of` (the PA submission date, else the
+  latest clinical date). Facts cite real `Type/id`; `historical` = finished or past as of the
+  note, placed by `date`, `quote_dates` or `date_of_note` (design doc s10, v0.2).
+- Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
+  only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
+  `eval/runs/cache/`; `report.json` is saved after every case and `progress.json` after every
+  real call. Iterate on mri-0001 and mri-0104; all 16 dev cases only for a milestone. Prompt
+  fixes are general rules, never wording from dev notes (a test checks the prompt quotes no
+  examples). Real output for P3 / P6 to build against: `tests/fixtures/extraction/` (dev only).
+
+## Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
   `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command
   are in `data/synthea/README.md`.
@@ -376,7 +396,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   **required self-check against the policy PDF** (one line per spec in the PR), and **one approval
   from the author's review partner** (P1-P2, P3-P4, P5-P6, P7-P8) plus green tests before merging.
   P3 remains the contact for policy questions. After merge, the repo owner runs the batch
-  (`python scripts/run_batch.py`: selector, final labels, build, coverage) and commits the results to
+  (`python scripts/run_batch.py`: selector, final labels, build, re-embedding any saved notes into
+  the rebuilt bundles without a model call, coverage) and commits the results to
   `main` (the only direct commits). See `CONTRIBUTING.md`, `docs/teammate-quickstart.md` and
   `docs/spec-writing-guide.md`.
 - Before every push, run `bash scripts/ci_check.sh`: ruff, schema validation and pytest in a fresh

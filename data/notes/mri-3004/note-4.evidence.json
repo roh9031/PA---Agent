@@ -1,0 +1,182 @@
+{
+  "case_id": "mri-3004",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-3004:note-4",
+    "docref": "urn:uuid:c856c254-9355-587a-a22f-77344bb93c9e",
+    "date": "2026-03-16",
+    "label": "PT discharge summary",
+    "kind": "rehab_discharge",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Maya Lindqvist",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "male",
+    "birth_date": "1975-03-29",
+    "problems": [
+      "Abnormal findings diagnostic imaging heart+coronary circulat",
+      "Ischemic heart disease"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+      "Clopidogrel 75 MG Oral Tablet",
+      "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+      "Simvastatin 20 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/14/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-16",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: started 02/19/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-03-16",
+      "text": "PT visit #4 at this visit; course began 03/01/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x4 visits total, 03/01/26-03/16/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "this is the PT discharge summary: d/c from PT 03/16/26",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-03-16",
+      "quote": "Visit #4, POC began 03/01/26",
+      "start": 42,
+      "end": 70
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x4 visits 03/01/26-03/16/26",
+      "start": 72,
+      "end": 102
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "no relief w/ PT",
+      "start": 115,
+      "end": 130
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx unchanged thru course",
+      "start": 132,
+      "end": 156
+    },
+    {
+      "fact": "pain_score:2026-03-16",
+      "quote": "Pain 7/10 today",
+      "start": 200,
+      "end": 215
+    },
+    {
+      "fact": "medication:0",
+      "quote": "remains on meloxicam 15 mg qd",
+      "start": 217,
+      "end": 246
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "D/C from PT 03/16/26",
+      "start": 367,
+      "end": 387
+    }
+  ],
+  "typos": [
+    {
+      "typo": "painfull",
+      "correct": "painful"
+    },
+    {
+      "typo": "benifit",
+      "correct": "benefit"
+    },
+    {
+      "typo": "tolarated",
+      "correct": "tolerated"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "d33c30d7a6f41f13ebca48f6f3e03bb437d8cee2c58c42c7a2cfd254cc2826de",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:01:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3005,
+  "description": "Denied: C1 otherwise met, but the only evaluations are an ED visit and physiatry, neither an eligible evaluator under 1(b).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-10-16",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": 39,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Nita296_Tambra47_Bauch723_1e6cfc7e-830b-45d1-3095-3e9ebdc5a961.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "physiatry"
+  },
+  "episode": {
+    "onset_days_before_request": 110,
+    "pain_type": "axial",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 108,
+        "score": 5
+      },
+      {
+        "days_before_request": 58,
+        "score": 6
+      },
+      {
+        "days_before_request": 8,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs help getting out of bed in the morning"
+    ],
+    "activity_modification": [
+      "took two weeks off work",
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 108
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 95
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 8
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO TID",
+      "start_days_before_request": 108,
+      "end_days_before_request": 95,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 95,
+      "end_days_before_request": 20,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        85,
+        80,
+        72,
+        65,
+        58
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "NOT_MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 39 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 110 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 88 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 5 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: none -> NOT_MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO TID: no_relief, naproxen 500 mg PO BID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

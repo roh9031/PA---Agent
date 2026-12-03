@@ -1,0 +1,299 @@
+{
+  "case_id": "mri-5007",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-5007:note-4",
+    "docref": "urn:uuid:ea55781a-aa2b-502f-aa87-9c35e1d32189",
+    "date": "2026-03-09",
+    "label": "Neurosurgery consult note",
+    "kind": "provider",
+    "source": "neurosurgery_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Rachel Ostrowski",
+      "credential": "MD",
+      "specialty": "Neurosurgery"
+    },
+    "encounter": {
+      "service": "Neurosurgery",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "birth_date": "1983-12-12",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "{7 (ethinyl estradiol 0.035 MG / norgestimate 0.18 MG Oral Tablet) / 7 (ethinyl estradiol 0.035 MG / norgestimate 0.215 MG Oral Tablet) / 7 (ethinyl estradiol 0.035 MG / norgestimate 0.25 MG Oral Tablet) / 7 (inert ingredients 1 MG Oral Tablet) } Pack [Trinessa 28 Day]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Wheat (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/22/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit in a chair for more than 20 minutes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: went back on medical leave from work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-03-01",
+      "text": "pain 7/10 on 03/01/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-09",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-02-19:neurosurgery",
+      "text": "seen by neurosurg 02/19/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-01:pcp",
+      "text": "seen by PCP 03/01/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 03/01/26-03/09/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 02/05/26: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 02/05/26: recent spinal surgery",
+      "required": false
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 03/09/26: suspected spinal infection, disc space infection",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 03/09/26: crp 29 mg/L (HIGH; ref 0-10)",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 03/09/26: 37.3 C (99.1 F)",
+      "required": true
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar discectomy at L5-S1 on 02/05/26",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "New low back pain began 02/22/26, ~2 wks ago",
+      "start": 205,
+      "end": 249
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back and does not radiate into the legs",
+      "start": 251,
+      "end": 323
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 400,
+      "end": 441
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She still cannot sit in a chair for more than 20 minutes",
+      "start": 529,
+      "end": 585
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "she went back on medical leave from work",
+      "start": 591,
+      "end": 631
+    },
+    {
+      "fact": "pain_score:2026-03-01",
+      "quote": "rated the pain 7/10",
+      "start": 357,
+      "end": 376
+    },
+    {
+      "fact": "pain_score:2026-03-09",
+      "quote": "today it is 8/10",
+      "start": 378,
+      "end": 394
+    },
+    {
+      "fact": "evaluation:2026-02-19:neurosurgery",
+      "quote": "I reviewed her in neurosurgery on 02/19/26",
+      "start": 161,
+      "end": 203
+    },
+    {
+      "fact": "evaluation:2026-03-01:pcp",
+      "quote": "Her PCP saw her on 03/01/26",
+      "start": 325,
+      "end": 352
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 03/01/26-03/09/26",
+      "start": 452,
+      "end": 493
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 03/01/26-03/09/26 w/ no relief",
+      "start": 452,
+      "end": 506
+    },
+    {
+      "fact": "finding:0",
+      "quote": "She had a lumbar discectomy at L5-S1 on 02/05/26",
+      "start": 108,
+      "end": 156
+    },
+    {
+      "fact": "finding:1",
+      "quote": "~2 wks after recent lumbar surgery",
+      "start": 1145,
+      "end": 1179
+    },
+    {
+      "fact": "finding:2",
+      "quote": "Suspect spinal infection - disc space infection at the operated level must be excluded",
+      "start": 1230,
+      "end": 1316
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "CRP 29 mg/L (H, ref 0-10)",
+      "start": 1080,
+      "end": 1105
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Temp 37.3 C (99.1 F)",
+      "start": 822,
+      "end": 842
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "a lumbar discectomy at L5-S1 on 02/05/26",
+      "start": 116,
+      "end": 156
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered; prior auth requested",
+      "start": 1325,
+      "end": 1386
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    },
+    {
+      "typo": "deterioates",
+      "correct": "deteriorates"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c63d7ac079a56bb61548a488065f665dad4dd01954c888125a06e7028ee4f1ec",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:42:25+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

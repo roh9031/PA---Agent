@@ -1,0 +1,94 @@
+{
+  "case_id": "mri-6010",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-6010:note-2",
+    "docref": "urn:uuid:95731e37-4f3d-51b2-be34-26300b8a8434",
+    "date": "2026-10-10",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Celeste Moreau",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (XR lumbar spine, 2-3 views)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Large Schmorl's node at the L2 superior endplate, acuity indeterminate; MRI recommended to assess for marrow edema.",
+    "related_key": "imaging:0",
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 35,
+    "sex": "female",
+    "birth_date": "1991-04-09",
+    "problems": [
+      "Anemia",
+      "Normal pregnancy",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Stress"
+    ],
+    "medications": [
+      "ferrous sulfate 325 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 10/10/26. Impression: Large Schmorl's node at the L2 superior endplate, acuity indeterminate; MRI recommended to assess for marrow edema.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Large Schmorl's node at the L2 superior endplate, acuity indeterminate; MRI recommended to assess for marrow edema.",
+      "start": 386,
+      "end": 501
+    }
+  ],
+  "typos": [
+    {
+      "typo": "maintaned",
+      "correct": "maintained"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "8f9c1ca825f48e15975819a3d58ae0ecc047e27b1e53e0b82fc10f686bfaddcc",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T21:00:43+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
