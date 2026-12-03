@@ -541,6 +541,18 @@ on unseen notes. The made-up candidates and contradictions are not inspected by 
 authors (that would mean reading test notes); a teammate outside the LLM pipeline can review them
 from `eval/runs/heldout-cache/`.
 
+**Policy engine on the held-out extractor results** (cached replies only, 0 API calls; run from a
+local merge of `policy-coding/mri-lumbar` (#23) with this branch, not pushed; case IDs and
+criteria only): **43/47 decisions match the answer key** (P3 10/10, P4 11/12, P5 10/13, P6 12/12);
+41/47 cases have every gate and criterion equal. The answer key has 28 APPROVED, 16 DENIED and 3
+NEEDS_INFO. The four decisions that differ, by the criterion that differs: mri-4002 (C3: engine
+NEEDS_INFO, key APPROVED), mri-5003 (C5: engine NEEDS_INFO, key DENIED), mri-5009 (C6: engine
+DENIED, key APPROVED), mri-5014 (C7: engine DENIED, key APPROVED). Two more cases agree on the
+decision but differ on one criterion: mri-3014 (C2) and mri-6006 (C2). Whether each difference
+is an extraction miss, an engine rule or an answer-key question is not looked into by the
+extractor's authors (that needs the test notes); a teammate outside the LLM pipeline and the
+engine's author (P3) can review them.
+
 **Second model, tried and rejected for now:** `nvidia/nemotron-3.5-lightning-30b-a3b` on mri-0001
 and mri-0104 (10 notes, 10 calls, same prompt, `max_tokens` 8192): every reply stopped at the
 length limit while still reasoning, so it extracted nothing. Only MiniMax and Nemotron answer on
