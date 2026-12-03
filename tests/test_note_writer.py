@@ -627,3 +627,8 @@ def test_a_note_may_repeat_its_spec_impression_even_when_it_negates_a_topic():
     assert "negates_spec_finding" not in problems(spec, s, f"Dr. A.\nImpression: {imp}")
     # outside the verbatim impression a negated trauma word is still a contradiction
     assert "negates_spec_finding" in problems(spec, s, "Dr. A.\nNo injury, no fall reported.")
+
+
+def test_the_prompt_forbids_charting_finding_category_names():
+    assert "Never write the category name itself" in nw.SYSTEM
+    assert "suspected malignancy" in nw.SYSTEM and "concern for metastatic disease" in nw.SYSTEM

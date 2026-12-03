@@ -281,7 +281,9 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   feedback, saving, provenance (provider `claude-code-session`, `--session-model`), embedding. Keep
   drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001..0008 and
   mri-0101..0108 were written this way (prompt `note-writer-5`, except mri-0001 notes 0-2 and 4:
-  `note-writer-4`). A
+  `note-writer-4`; prompt `note-writer-6` adds that a finding's category name, e.g. "suspected
+  malignancy", is never charted verbatim, only the clinician's phrasing; existing notes keep
+  their version). A
   review fix to some notes: `--force --slots N ...` rewrites only those slots and keeps the rest.
 - `python -m data.generators.auto_check <case_id>`: the note names its author; evidence quotes verbatim and stating their fact;
   numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only

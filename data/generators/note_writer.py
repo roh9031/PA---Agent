@@ -52,7 +52,7 @@ from data.generators.fhir_builder import CASE_SYSTEM, OUT_DIR, SCENARIOS, TAG_SY
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "data" / "notes"
-PROMPT_VERSION = "note-writer-5"
+PROMPT_VERSION = "note-writer-6"  # 6: finding category names are never charted verbatim
 SLOT_KEYS = ("label", "date", "kind", "author", "encounter")  # a saved note must match these
 
 SYSTEM = """You write one realistic outpatient clinical note for a SYNTHETIC test patient in a \
@@ -64,6 +64,12 @@ diagnoses, exam abnormalities, tests, imaging, results, vitals, lab values, weig
 outcome-measure scores (ODI etc.), range-of-motion degrees, percentages, medications, doses, \
 injections, procedures, referrals that happened, dates or durations.
 - Every fact marked MUST has to be stated clearly. Facts marked MAY are optional context.
+- A "Finding on <date>: ..." fact names the answer key's CATEGORY, not chart wording. Never write \
+the category name itself ("suspected malignancy", "suspected spinal infection", "suspected \
+inflammatory process", "neurogenic claudication", "pain worse standing or extension"); chart the \
+finding the way this clinician would (e.g. "concern for metastatic disease", "r/o discitis", \
+"legs give out after a block, relieved by sitting", "back pain worse w/ prolonged standing and on \
+extension").
 - The FACTS list is a briefing, NOT text to paste. Chart each fact in this clinician's own words. \
 Never copy the briefing's wording or labels ("ADLs:", "activity mod:", "at this visit", \
 "new Rx this visit", "->", "still taking", "symptom course:"). Write durations plainly ("x3 days", \
