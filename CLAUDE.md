@@ -308,7 +308,10 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   against its quote** (`agent/extraction/values.py`; unsupported fields go to `value_dropped`).
   The window runs from 365 days before the order to `as_of` (the PA submission date, else the
   latest clinical date). Facts cite real `Type/id`; `historical` = finished or past as of the
-  note, placed by `date`, `quote_dates` or `date_of_note` (design doc s10, v0.2).
+  note, placed by `date`, `quote_dates` or `date_of_note` (design doc s10, v0.2). v0.3: notes with
+  no back-pain wording are not sent to the model (`run.notes_filtered`), every call goes through
+  the de-id gateway, a PT / chiro initial evaluation also yields a `rehab_visit`, and PMH-line
+  history is marked `section: pmh` (scored as background, not made up).
 - Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
   only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
   `eval/runs/cache/`; `report.json` is saved after every case and `progress.json` after every

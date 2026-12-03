@@ -492,6 +492,36 @@ auto-check result and problem types, and never open the extractor, drafter, veri
 Neither author read the notes. The extractor's prompt and code were tuned on dev cases only, so a
 later held-out run on these cases is not contaminated by the people who built the extractor.
 
+### v0.3: prefilter, de-identification, two code rules (2026-12-03)
+
+Code only (prompt still `extractor-5`); all 27 dev cases rescored from the cached replies, 0 calls.
+- **Note prefilter** (`notes.relevant`): an in-window note with no back-pain wording (low back,
+  LBP, lumbar, a lumbar level, sciatica, radicular, "back ... pain", spine, SLR, physical therapy,
+  chiropractic, MRI, PT) is not sent to the model and is listed in `run.notes_filtered`; it does
+  not make coverage `incomplete` (code read it). On the 27 dev cases it skips 62 of 183 notes
+  (34% fewer calls: every one a Synthea background visit whose cached reply had no facts) and no
+  note with answer-key evidence; scores are unchanged. It was measured on dev notes only, so it is
+  checked again on the held-out run.
+- **De-identification on every call** (`agent/deid`, PR #35): the patient's names, birth date,
+  identifiers, address and phone are replaced before a prompt leaves and restored in the reply.
+  No dev prompt changed (injected notes never name the patient), so every cached reply still hit.
+  `run.deid` records it; `extract_chart(..., deid=False)` turns it off.
+- **Initial evaluation = first rehab visit** (`notes.initial_evaluation_visits`): in a PT /
+  chiropractic note, an `evaluation` fact whose quote names an initial evaluation / IE / exam also
+  yields a `rehab_visit` on the same verified span (`derived: initial_evaluation`), unless a rehab
+  visit already covers it. The first-visit miss of v0.2 is gone in all 4 cases: 2 now score as
+  found; in the other 2 (mri-3001, 6013) the model gave the visit from the note's "Visit 1" line,
+  while the gold quote is the note's title line, so the matcher (span overlap) still counts the
+  gold fact as missed. The visit itself is extracted.
+- **PMH history marked** (`value.section = "pmh"`): history from a past-medical-history line is the
+  patient's own problem list, which the note writer charts from the base record; the evaluation
+  reports it as `background_history`, not as a made-up candidate.
+
+| Dev cases | Gold quotes | Gold facts | Made-up | Background PMH | Contradictions | Notes sent to the model |
+|---|---|---|---|---|---|---|
+| Original 16 | 560/593 (94.4%) | 266/268 | 5 | 28 | 1 | 72 (40 filtered) |
+| New 10 (mri-7011 excluded) | 368/374 (98.4%) | 179/181 | 0 | 16 | 0 | 49 (22 filtered) |
+
 ## 11. Not in scope here
 
 The criteria engine (P3), drafting (P6), the LLM verifier, de-identification, HAPI/EHR MCP access
