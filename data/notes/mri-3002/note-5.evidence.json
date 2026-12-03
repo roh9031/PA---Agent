@@ -1,0 +1,267 @@
+{
+  "case_id": "mri-3002",
+  "slot": {
+    "index": 5,
+    "slot_id": "mri-3002:note-5",
+    "docref": "urn:uuid:0a5d03de-1446-5ca6-b58d-482f1fdf96fa",
+    "date": "2026-03-07",
+    "label": "Pain management consult note",
+    "kind": "provider",
+    "source": "pain_management_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Simone Arceneaux",
+      "credential": "MD",
+      "specialty": "Pain management"
+    },
+    "encounter": {
+      "service": "Pain management",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 34,
+    "sex": "male",
+    "birth_date": "1991-12-13",
+    "problems": [
+      "Chronic intractable migraine without aura",
+      "History of seizure",
+      "Prediabetes",
+      "Seizure disorder"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/30/25, ~18 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to sit for more than 30 minutes",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing pickup basketball",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: uses a standing desk at work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-09",
+      "text": "pain 5/10 on 11/09/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-12-19",
+      "text": "pain 6/10 on 12/19/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-07",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-11-09:pcp",
+      "text": "seen by PCP 11/09/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 11/09/25-12/09/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "meloxicam 15 mg PO daily: 12/09/25-03/04/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "meloxicam -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "chiro x5 visits 11/21/25-12/19/25, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "chiro -> no relief",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/30/25 (~18 wks)",
+      "start": 148,
+      "end": 176
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, does not radiate to the legs",
+      "start": 178,
+      "end": 227
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Overall pain is unchanged and not improving",
+      "start": 486,
+      "end": 529
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Cannot sit for more than 30 minutes",
+      "start": 568,
+      "end": 603
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped playing pickup basketball",
+      "start": 605,
+      "end": 638
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "works at a standing desk",
+      "start": 643,
+      "end": 667
+    },
+    {
+      "fact": "pain_score:2026-03-07",
+      "quote": "Pain 6/10 today",
+      "start": 551,
+      "end": 566
+    },
+    {
+      "fact": "evaluation:2025-11-09:pcp",
+      "quote": "seen by PCP on 11/09/25",
+      "start": 239,
+      "end": 262
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg TID 11/09/25 to 12/09/25",
+      "start": 270,
+      "end": 311
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg TID 11/09/25 to 12/09/25 w/ partial relief only",
+      "start": 270,
+      "end": 334
+    },
+    {
+      "fact": "medication:1",
+      "quote": "meloxicam 15 mg daily 12/09/25 to 03/04/26",
+      "start": 341,
+      "end": 383
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "meloxicam 15 mg daily 12/09/25 to 03/04/26 w/ no relief",
+      "start": 341,
+      "end": 396
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "chiropractic care x5 visits 11/21/25-12/19/25",
+      "start": 417,
+      "end": 462
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "chiropractic care x5 visits 11/21/25-12/19/25, which gave no relief",
+      "start": 417,
+      "end": 484
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast; prior auth requested",
+      "start": 1157,
+      "end": 1203
+    }
+  ],
+  "typos": [
+    {
+      "typo": "painfull",
+      "correct": "painful"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b5c9d68ef101d1116a6e04377a760a662015c238852f715cc9dda944d370cb36",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:58:55+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

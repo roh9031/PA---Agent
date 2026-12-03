@@ -1,0 +1,289 @@
+{
+  "case_id": "mri-5002",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-5002:note-4",
+    "docref": "urn:uuid:76c5e1e8-74fc-5fc4-8f79-9dff2abc7105",
+    "date": "2025-03-30",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Victor Anand",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "male",
+    "birth_date": "1979-02-26",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/07/25, ~12 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through his delivery route without stopping to stretch",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: moved to a shorter local route",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-01-07",
+      "text": "pain 8/10 on 01/07/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-02-04",
+      "text": "pain 6/10 on 02/04/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-03-30",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-01-07:emergency_medicine",
+      "text": "seen by ED 01/07/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-02-04:pcp",
+      "text": "seen by PCP 02/04/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 01/07/25-02/04/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "meloxicam 15 mg PO daily: 02/04/25-03/28/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "meloxicam -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 01/07/25: lumbar trauma",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 01/07/25. Impression: No acute fracture or malalignment of the lumbar spine.",
+      "required": false
+    },
+    {
+      "id": "chart:injuries:0",
+      "text": "Motor vehicle collision on 01/07/25 causing lower back injury",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 01/07/25 following a motor vehicle collision w/ injury to the lower back, ~12 wks ago",
+      "start": 129,
+      "end": 220
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial across the low back w/out radiation into either leg",
+      "start": 222,
+      "end": 287
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Course unchanged despite treatment, not improving",
+      "start": 526,
+      "end": 575
+    },
+    {
+      "fact": "adl:0",
+      "quote": "cannot sit through his delivery route without stopping to stretch",
+      "start": 731,
+      "end": 796
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has moved to a shorter local route",
+      "start": 802,
+      "end": 836
+    },
+    {
+      "fact": "pain_score:2025-01-07",
+      "quote": "Pain was 8/10 at the ED visit",
+      "start": 456,
+      "end": 485
+    },
+    {
+      "fact": "pain_score:2025-02-04",
+      "quote": "6/10 at the PCP visit",
+      "start": 487,
+      "end": 508
+    },
+    {
+      "fact": "pain_score:2025-03-30",
+      "quote": "7/10 today",
+      "start": 514,
+      "end": 524
+    },
+    {
+      "fact": "evaluation:2025-01-07:emergency_medicine",
+      "quote": "Seen in the ED 01/07/25 for the back pain",
+      "start": 289,
+      "end": 330
+    },
+    {
+      "fact": "evaluation:2025-02-04:pcp",
+      "quote": "Seen by his PCP 02/04/25 for the same complaint",
+      "start": 407,
+      "end": 454
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 01/07/25-02/04/25",
+      "start": 590,
+      "end": 631
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 01/07/25-02/04/25, partial relief only, stopped",
+      "start": 590,
+      "end": 661
+    },
+    {
+      "fact": "medication:1",
+      "quote": "Meloxicam 15 mg PO daily 02/04/25-03/28/25",
+      "start": 663,
+      "end": 705
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "Meloxicam 15 mg PO daily 02/04/25-03/28/25, no relief, stopped",
+      "start": 663,
+      "end": 725
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered; prior auth requested",
+      "start": 1454,
+      "end": 1508
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "lumbar films that day showed no acute osseous abnormality or malalignment",
+      "start": 332,
+      "end": 405
+    },
+    {
+      "fact": "chart:injuries:0",
+      "quote": "a motor vehicle collision w/ injury to the lower back",
+      "start": 154,
+      "end": 207
+    },
+    {
+      "fact": "finding:0",
+      "quote": "a motor vehicle collision w/ injury to the lower back",
+      "start": 154,
+      "end": 207
+    }
+  ],
+  "typos": [
+    {
+      "typo": "persistant",
+      "correct": "persistent"
+    },
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c4a01470f47727c6ca1101faa951c6675b3a1ff6fef7ec58a16a4a3f81a4b26f",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:30:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

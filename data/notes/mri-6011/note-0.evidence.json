@@ -1,0 +1,176 @@
+{
+  "case_id": "mri-6011",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6011:note-0",
+    "docref": "urn:uuid:ae90c380-aaae-5cb9-b610-6ff5832b4f8c",
+    "date": "2026-03-12",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 60,
+    "sex": "male",
+    "birth_date": "1966-01-08",
+    "problems": [
+      "Osteoarthritis of hip",
+      "Serving in military service"
+    ],
+    "social_history": [
+      "Only received primary school education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/24/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty rising from a low chair",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped woodworking",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-03-12",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: meloxicam 15 mg PO daily",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 03/12/26: alkaline phosphatase 380 U/L (HIGH; ref 44-147)",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: pagets disease since 03/18/23",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 02/24/26, ~2 wks ago",
+      "start": 33,
+      "end": 59
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial across the low back and does not radiate into the legs",
+      "start": 61,
+      "end": 129
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He has difficulty rising from a low chair",
+      "start": 154,
+      "end": 195
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped woodworking",
+      "start": 201,
+      "end": 224
+    },
+    {
+      "fact": "pain_score:2026-03-12",
+      "quote": "6/10 at today's visit",
+      "start": 131,
+      "end": 152
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start meloxicam 15 mg PO daily",
+      "start": 785,
+      "end": 815
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "alkaline phosphatase 380 U/L (H, ref 44-147)",
+      "start": 656,
+      "end": 700
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "Known hx of Paget's disease",
+      "start": 227,
+      "end": 254
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    },
+    {
+      "typo": "referal",
+      "correct": "referral"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "95f9c5ae3a878596612a07299c864dadab74791a15fb64e4c32367ddc0787746",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T21:02:51+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

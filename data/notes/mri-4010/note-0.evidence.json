@@ -1,0 +1,173 @@
+{
+  "case_id": "mri-4010",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4010:note-0",
+    "docref": "urn:uuid:b074cab9-e34e-57c7-9023-2da1a784ba81",
+    "date": "2026-10-14",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-12-09",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Osteoarthritis of knee",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "cobicistat 150 MG / elvitegravir 150 MG / emtricitabine 200 MG / tenofovir disoproxil fumarate 300 MG Oral Tablet",
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "ferrous sulfate 325 MG Oral Tablet",
+      "{21 (ethinyl estradiol 0.03 MG / levonorgestrel 0.15 MG Oral Tablet) / 7 (inert ingredients 1 MG Oral Tablet) } Pack [Levora 0.15/30 28 Day]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Human immunodeficiency virus infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/12/26, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has trouble sleeping because of the pain",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped cycling to work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-10-14",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/14/26: immunosuppression, hiv aids",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x2 days, onset 10/12/26",
+      "start": 68,
+      "end": 95
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, no radiation into legs",
+      "start": 97,
+      "end": 140
+    },
+    {
+      "fact": "pain_score:2026-10-14",
+      "quote": "Pain 5/10 today",
+      "start": 142,
+      "end": 157
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble sleeping because of the pain",
+      "start": 163,
+      "end": 199
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Stopped cycling to work",
+      "start": 201,
+      "end": 224
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 600 mg PO TID",
+      "start": 817,
+      "end": 840
+    },
+    {
+      "fact": "finding:0",
+      "quote": "HIV/AIDS on ART (immunosuppressed)",
+      "start": 250,
+      "end": 284
+    }
+  ],
+  "typos": [
+    {
+      "typo": "activty",
+      "correct": "activity"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4bb0f71629afbb42c7c6253c237b6d0b9929caada3cbea004a6e003e41e31657",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:40:00+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

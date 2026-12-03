@@ -1,0 +1,157 @@
+{
+  "case_id": "mri-4014",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4014:note-0",
+    "docref": "urn:uuid:a623950b-5448-57a2-a288-abb218b67ebd",
+    "date": "2025-09-14",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 26,
+    "sex": "male",
+    "birth_date": "1998-10-29",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "Loratadine 5 MG Chewable Tablet",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Bee venom (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Mold (organism)",
+      "Tree nut (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/08/25, 6 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness over an hour makes getting ready for work slow",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing basketball",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-09-14",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x6 days, onset 09/08/25",
+      "start": 69,
+      "end": 96
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, no radiation into legs",
+      "start": 98,
+      "end": 141
+    },
+    {
+      "fact": "pain_score:2025-09-14",
+      "quote": "Pain 6/10 today",
+      "start": 143,
+      "end": 158
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Morning stiffness lasting over an hour makes getting ready for work slow",
+      "start": 160,
+      "end": 232
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped playing basketball",
+      "start": 238,
+      "end": 264
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID",
+      "start": 722,
+      "end": 744
+    }
+  ],
+  "typos": [
+    {
+      "typo": "showr",
+      "correct": "shower"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f43441f3251fb26e53093e70c1a95f1cfc6e0eb125d52d296b89d89a6005772b",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:43:35+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

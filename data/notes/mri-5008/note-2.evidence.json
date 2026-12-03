@@ -1,0 +1,245 @@
+{
+  "case_id": "mri-5008",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5008:note-2",
+    "docref": "urn:uuid:83379b15-dddc-5938-b24b-8007efc63280",
+    "date": "2025-09-20",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 31,
+    "sex": "male",
+    "birth_date": "1994-06-20",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Social isolation",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "ferrous sulfate 325 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Body mass index 40+ - severely obese"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/07/25, 13 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: struggles to climb the three flights to his apartment",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back to part-time shifts",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-09-11",
+      "text": "pain 6/10 on 09/11/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-09-20",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-09-11:pcp",
+      "text": "seen by PCP 09/11/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 09/11/25-09/19/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 09/11/25: iv drug use or other infection source, iv drug use",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 09/20/25: suspected spinal infection, vertebral osteomyelitis",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 09/20/25: 37.2 C (99.0 F)",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: iv drug use since 09/19/22",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 09/07/25, 13 days ago",
+      "start": 48,
+      "end": 75
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back and does not radiate into the legs",
+      "start": 77,
+      "end": 149
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 244,
+      "end": 285
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He still struggles to climb the three flights to his apartment",
+      "start": 369,
+      "end": 431
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "remains on part-time shifts",
+      "start": 436,
+      "end": 463
+    },
+    {
+      "fact": "pain_score:2025-09-11",
+      "quote": "rated 6/10 then",
+      "start": 206,
+      "end": 221
+    },
+    {
+      "fact": "pain_score:2025-09-20",
+      "quote": "today it is 8/10",
+      "start": 223,
+      "end": 239
+    },
+    {
+      "fact": "evaluation:2025-09-11:pcp",
+      "quote": "Seen in primary care 09/11/25 for the same problem",
+      "start": 151,
+      "end": 201
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 09/11/25-09/19/25",
+      "start": 295,
+      "end": 335
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 09/11/25-09/19/25 w/ no relief",
+      "start": 295,
+      "end": 348
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Ongoing IV drug use, as previously documented",
+      "start": 466,
+      "end": 511
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Suspect spinal infection - vertebral osteomyelitis must be excluded",
+      "start": 1133,
+      "end": 1200
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Temp 37.2 C (99.0 F)",
+      "start": 776,
+      "end": 796
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered; prior auth requested",
+      "start": 1206,
+      "end": 1267
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "957ce1d0a4b35929429373f17b70a1cb80df2091b1279bd538712b87fb723fbe",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:43:31+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

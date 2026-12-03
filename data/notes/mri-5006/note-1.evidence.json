@@ -1,0 +1,132 @@
+{
+  "case_id": "mri-5006",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-5006:note-1",
+    "docref": "urn:uuid:903e779a-848b-50d9-b2bb-6aa3aef8fb3c",
+    "date": "2026-05-16",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 64,
+    "sex": "male",
+    "birth_date": "1962-03-12",
+    "problems": [
+      "Anemia",
+      "Osteoporosis",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 05/09/26, 7 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs his wife's help to get out of bed in the morning",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped volunteering at the food bank",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-05-16",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: meloxicam 15 mg PO daily",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-05-16",
+      "quote": "Pain 6/10 per pt",
+      "start": 56,
+      "end": 72
+    },
+    {
+      "fact": "adl:0",
+      "quote": "he needs his wife's help to get out of bed in the morning",
+      "start": 135,
+      "end": 192
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "he has stopped volunteering at the food bank",
+      "start": 202,
+      "end": 246
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "13315645feee2cbb665887a16b3019b9bdcc0994565a0f6f38ee85070799c4ba",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:39:56+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

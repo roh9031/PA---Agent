@@ -94,3 +94,25 @@ def test_batch_cli_exit_status(env):
     args = ["--scenarios-dir", str(env["scen"]), "--index-dir", str(env["index"]),
             "--pool-dir", str(env["pool"]), "--out-dir", str(env["out"])]
     assert rb.main(args) == 0
+
+
+def test_batch_reembeds_saved_notes_after_a_rebuild(env, tmp_path):
+    """A rebuild empties the note slots; the batch puts saved notes back without a model call."""
+    from data.generators import fhir_builder as fb
+    from data.generators import note_writer as nw
+    path = add_spec(env, "mri-1001")
+    run(env)  # assigns and builds: every slot empty
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    built = json.loads((env["out"] / "mri-1001.json").read_text(encoding="utf-8"))
+    slots = nw.slots_from_bundle(spec, built)
+    notes = tmp_path / "notes"
+    for slot in slots[:-1]:
+        nw.save_note(notes / "mri-1001", {"text": "a note", "meta": {"slot": slot}})
+    r = rb.run(env["scen"], env["index"], env["pool"], env["out"], notes_dir=notes)
+    assert "mri-1001" in r["note_problems"] and not r["reembedded"]  # one note missing
+    last = slots[-1]
+    nw.save_note(notes / "mri-1001", {"text": "last note", "meta": {"slot": last}})
+    r = rb.run(env["scen"], env["index"], env["pool"], env["out"], notes_dir=notes)
+    assert r["reembedded"] == ["mri-1001"] and not r["note_problems"]
+    built = json.loads((env["out"] / "mri-1001.json").read_text(encoding="utf-8"))
+    assert not fb.empty_note_slots(built)

@@ -1,0 +1,265 @@
+{
+  "case_id": "mri-5013",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-5013:note-4",
+    "docref": "urn:uuid:a55c508b-1a0f-5497-a0d1-25bad3fb2284",
+    "date": "2026-02-19",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Ian McAllister",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 54,
+    "sex": "female",
+    "birth_date": "1972-01-21",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Limited social contact",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Lack of access to transportation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/23/26, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot load or unload the dishwasher",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: hired help for the heavy deliveries at her shop",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-01-31",
+      "text": "pain 5/10 on 01/31/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-02-19",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-01-31:pcp",
+      "text": "seen by PCP 01/31/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 01/31/26-02/18/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 02/23/24: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 02/12/26: hardware failure concern",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 02/12/26. Impression: Postoperative L4-L5 posterior fusion. Lucency surrounding both L5 pedicle screws, concerning for hardware loosening. No fracture.",
+      "required": false
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar fusion at L4-L5 on 02/23/24",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 01/23/26, ~4 wks ago",
+      "start": 131,
+      "end": 161
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back and does not radiate into the legs",
+      "start": 163,
+      "end": 235
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 307,
+      "end": 348
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She cannot load or unload the dishwasher",
+      "start": 428,
+      "end": 468
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has hired help for the heavy deliveries at her shop",
+      "start": 474,
+      "end": 525
+    },
+    {
+      "fact": "pain_score:2026-01-31",
+      "quote": "recorded 5/10",
+      "start": 269,
+      "end": 282
+    },
+    {
+      "fact": "pain_score:2026-02-19",
+      "quote": "today she is 7/10",
+      "start": 284,
+      "end": 301
+    },
+    {
+      "fact": "evaluation:2026-01-31:pcp",
+      "quote": "Her PCP saw her on 01/31/26",
+      "start": 237,
+      "end": 264
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg PO BID 01/31/26-02/18/26",
+      "start": 350,
+      "end": 390
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg PO BID 01/31/26-02/18/26 gave no relief",
+      "start": 350,
+      "end": 405
+    },
+    {
+      "fact": "finding:0",
+      "quote": "She had a lumbar fusion at L4-L5 on 02/23/24",
+      "start": 528,
+      "end": 572
+    },
+    {
+      "fact": "finding:1",
+      "quote": "lucency surrounding both L5 pedicle screws, concerning for hardware loosening",
+      "start": 645,
+      "end": 722
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Plain films on 02/12/26 showed postoperative L4-L5 posterior fusion w/ lucency surrounding both L5 pedicle screws, concerning for hardware loosening; no fracture.",
+      "start": 574,
+      "end": 736
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "a lumbar fusion at L4-L5 on 02/23/24",
+      "start": 536,
+      "end": 572
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered; prior auth requested",
+      "start": 1345,
+      "end": 1406
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "65a7811cc90d40eef72c74f3233e15c5cce71cc9ac50ebdb000787187190cc2c",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:49:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

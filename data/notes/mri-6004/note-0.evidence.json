@@ -1,0 +1,164 @@
+{
+  "case_id": "mri-6004",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6004:note-0",
+    "docref": "urn:uuid:48e264dd-bd29-5064-9016-1fb105fb7f73",
+    "date": "2026-09-20",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 41,
+    "sex": "female",
+    "birth_date": "1984-11-07",
+    "problems": [
+      "Past pregnancy history of miscarriage",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "Terfenadine 60 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/02/26, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: must stop and rest after walking two blocks, legs feel heavy",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: leans on a shopping cart at the store",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-09-20",
+      "text": "pain 3/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: gabapentin 300 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 09/02/26, ~3 wks ago",
+      "start": 33,
+      "end": 59
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Low back pain w/ radicular pain radiating down both legs",
+      "start": 61,
+      "end": 117
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She must stop and rest after walking two blocks, and says her legs feel heavy",
+      "start": 142,
+      "end": 219
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "leaning on a shopping cart at the store",
+      "start": 238,
+      "end": 277
+    },
+    {
+      "fact": "pain_score:2026-09-20",
+      "quote": "3/10 at today's visit",
+      "start": 119,
+      "end": 140
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start gabapentin 300 mg PO TID",
+      "start": 663,
+      "end": 693
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "d1235ab80a20a89a80216fafe2bc064fbe28461ec20d1557af27d20546f02188",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:57:40+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

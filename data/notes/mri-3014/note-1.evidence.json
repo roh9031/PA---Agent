@@ -1,0 +1,209 @@
+{
+  "case_id": "mri-3014",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-3014:note-1",
+    "docref": "urn:uuid:5b8c336c-ccdb-57fa-bac0-061f8da14061",
+    "date": "2025-02-05",
+    "label": "Chiropractic initial evaluation",
+    "kind": "rehab_initial",
+    "source": "chiro_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Hannah Kowalczyk",
+      "credential": "DC",
+      "specialty": "Chiropractic"
+    },
+    "encounter": {
+      "service": "Chiropractic",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 44,
+    "sex": "male",
+    "birth_date": "1981-01-29",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Housing unsatisfactory"
+    ],
+    "medications": [
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Mold (organism)",
+      "Peanut (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/30/25, 6 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: unable to stand long enough to cook dinner",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: reduced to part-time hours",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped gardening",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-02-01",
+      "text": "pain 5/10 on 02/01/25",
+      "required": false
+    },
+    {
+      "id": "evaluation:2025-02-01:pcp",
+      "text": "seen by PCP 02/01/25 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: started 02/01/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 02/01/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-02-05",
+      "text": "chiro IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: chiro 3 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 01/30/25, 6 days ago",
+      "start": 91,
+      "end": 121
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain radiating down the R leg",
+      "start": 126,
+      "end": 155
+    },
+    {
+      "fact": "evaluation:2025-02-01:pcp",
+      "quote": "Saw PCP 02/01/25",
+      "start": 157,
+      "end": 173
+    },
+    {
+      "fact": "medication:0",
+      "quote": "meloxicam 15 mg daily",
+      "start": 178,
+      "end": 199
+    },
+    {
+      "fact": "medication:1",
+      "quote": "gabapentin 300 mg TID",
+      "start": 204,
+      "end": 225
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Unable to stand long enough to cook dinner",
+      "start": 227,
+      "end": 269
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Reduced to part-time hours",
+      "start": 271,
+      "end": 297
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped gardening",
+      "start": 299,
+      "end": 316
+    },
+    {
+      "fact": "rehab:0:visit:2025-02-05",
+      "quote": "Visit 1 (chiro IE)",
+      "start": 58,
+      "end": 76
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "chiro x3 visits",
+      "start": 661,
+      "end": 676
+    }
+  ],
+  "typos": [
+    {
+      "typo": "mobilzation",
+      "correct": "mobilization"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "264ee077413ec2130995be1b1d301f372bde193af328c67007260f5b469b8893",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:26:21+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

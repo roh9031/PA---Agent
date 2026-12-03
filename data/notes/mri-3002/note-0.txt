@@ -1,0 +1,25 @@
+PCP Progress Note
+DOS: 11/09/25 0900
+Provider: Jonah Whitaker, MD - Primary Care
+
+S:
+CC: low back pain
+HPI: 33 y/o M w/ LBP since 10/30/25, so 10 days now. Axial, midline-ish low back, no radiation into legs. No clear trigger he can recall. Pain 5/10 today. Unable to sit for more than 30 minutes at a time, has to get up and walk around. Stopped playing pickup basketball. Using a standing desk at work now. Hasnt tried anything regular for it yet.
+
+PMH: chronic intractable migraine w/o aura, hx seizure / seizure disorder
+Meds: none
+Allergies: NKDA
+Social: college educated, reports work stress
+ROS: denies fever, chills, wt loss, B/B changes, saddle anesthesia, numbness/tingling, weakness. No trauma or falls.
+
+O:
+Gen: NAD, pleasent
+Back: lumbar paraspinal tenderness bilat w/ mild spasm, flexion painful and limited. SLR neg bilat.
+Neuro: strength 5/5 BLE, reflexes 2+ symmetric, sensation intact, gait normal.
+
+A: acute axial LBP, mechanical
+
+P:
+- start ibuprofen 600 mg PO TID w/ food
+- HEP handout, stay active as tolerated
+- f/u 2-3 wks or sooner if worse
