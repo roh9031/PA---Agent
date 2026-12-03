@@ -27,13 +27,19 @@ an empty result, which the extractor would read as "nothing documented".
 - Every Practitioner and Medication those resources reference that `$everything` left out.
 - Every practitioner's PractitionerRoles (the extractor's specialty source): ours by
   `practitioner=Practitioner/<id>`; Synthea's name their practitioner by NPI only, which HAPI can't
-  search (`:identifier` is unsupported), so all roles are read once per server, indexed by NPI, and
-  the matching ones rewritten to `Practitioner/<id>`.
+  search (`:identifier` is unsupported), so all roles are read once, indexed by NPI, and the
+  matching ones rewritten to `Practitioner/<id>`. The index is kept between calls and rebuilt only
+  when HAPI's PractitionerRoles change (count or newest `lastUpdated`, one cheap request per call),
+  so a reload never leaves it stale.
 - Conditional `Practitioner?identifier=` references resolved to `Practitioner/<id>`.
 - **Provenance is left out:** Synthea's Provenance targets every Synthea resource and none of the
   injected ones (mri-0001: 392 targets, 0 of 33 injected), so it alone would show what was planted.
+- A `type: collection` Bundle with no `total` (FHIR allows `total` only on searchset / history
+  bundles).
+- Not included yet (fine for now, per review): Organization / Location resources that some
+  references point to.
 - Same cleanup as the typed tools; entries sorted by type then id. About 2 s for the first call
-  (the role index), under 1 s after.
+  (the role index), under 1 s after while HAPI is unchanged.
 
 ## Ids
 Real FHIR ids by default (team decision): every fact cites the real DocumentReference / Observation id
