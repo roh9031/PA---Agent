@@ -1,0 +1,188 @@
+{
+  "case_id": "mri-3013",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-3013:note-1",
+    "docref": "urn:uuid:f61ca70f-e4e1-5399-8e2e-e7e3f9ec4b4f",
+    "date": "2025-02-15",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Olivia Grant",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "male",
+    "birth_date": "1977-03-19",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Osteoarthritis of knee",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Reports of violence in the environment",
+      "Social isolation"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/31/25, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty getting dressed",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped coaching youth soccer",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-02-05",
+      "text": "pain 6/10 on 02/05/25",
+      "required": false
+    },
+    {
+      "id": "evaluation:2025-02-05:pcp",
+      "text": "seen by PCP 02/05/25 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: started 02/05/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-02-15",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 4 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 01/31/25, ~2 wks",
+      "start": 106,
+      "end": 132
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain radiates into both legs",
+      "start": 134,
+      "end": 162
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Dificulty getting dressed in AM",
+      "start": 164,
+      "end": 195
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Stopped coaching youth soccer",
+      "start": 197,
+      "end": 226
+    },
+    {
+      "fact": "evaluation:2025-02-05:pcp",
+      "quote": "Ref: PCP 02/05/25",
+      "start": 79,
+      "end": 96
+    },
+    {
+      "fact": "medication:0",
+      "quote": "On ibuprofen 600 TID from PCP",
+      "start": 228,
+      "end": 257
+    },
+    {
+      "fact": "rehab:0:visit:2025-02-15",
+      "quote": "PT IE - Olivia Grant, PT",
+      "start": 0,
+      "end": 24
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "POC: PT 4 visits",
+      "start": 592,
+      "end": 608
+    }
+  ],
+  "typos": [
+    {
+      "typo": "Dificulty",
+      "correct": "Difficulty"
+    },
+    {
+      "typo": "activty",
+      "correct": "activity"
+    },
+    {
+      "typo": "potentail",
+      "correct": "potential"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c37ecd5e03f9576d557c88a080cb82031c29e242756d42fabcd407530f0b0c86",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:29:49+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

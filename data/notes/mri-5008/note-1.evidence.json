@@ -1,0 +1,148 @@
+{
+  "case_id": "mri-5008",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-5008:note-1",
+    "docref": "urn:uuid:1f79d6df-8545-5701-bb92-acec36519a0c",
+    "date": "2025-09-11",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 31,
+    "sex": "male",
+    "birth_date": "1994-06-20",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Stress"
+    ],
+    "medications": [
+      "ferrous sulfate 325 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 40+ - severely obese"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/07/25, 4 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: struggles to climb the three flights to his apartment",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back to part-time shifts",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-09-11",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 09/11/25: iv drug use or other infection source, iv drug use",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: iv drug use since 09/19/22",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2025-09-11",
+      "quote": "Pain 6/10 per pt",
+      "start": 48,
+      "end": 64
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Pt discloses ongoing IV drug use during intake",
+      "start": 67,
+      "end": 113
+    },
+    {
+      "fact": "adl:0",
+      "quote": "he struggles to climb the three flights to his apartment",
+      "start": 217,
+      "end": 273
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has cut back to part-time shifts",
+      "start": 278,
+      "end": 310
+    }
+  ],
+  "typos": [
+    {
+      "typo": "independantly",
+      "correct": "independently"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "0a7348bd6a60deb92ece23da21a7012858f688068375fb82fd174949a032edb2",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:43:31+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

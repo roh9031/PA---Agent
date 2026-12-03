@@ -1,0 +1,159 @@
+{
+  "case_id": "mri-4013",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-4013:note-1",
+    "docref": "urn:uuid:f5581cff-b2a4-5ce1-90b5-aa9f1a895169",
+    "date": "2026-06-15",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 50,
+    "sex": "female",
+    "birth_date": "1975-10-23",
+    "problems": [
+      "Complete miscarriage",
+      "Miscarriage in first trimester",
+      "Normal pregnancy",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education"
+    ],
+    "medications": [
+      "Chlorpheniramine Maleate 2 MG/ML Oral Solution"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Cow's milk (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Latex (substance)",
+      "Mold (organism)",
+      "Tree nut (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/13/26, 2 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through a full workday",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-15",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: gabapentin 300 mg PO TID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/15/26: suspected demyelinating process, multiple sclerosis",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: multiple sclerosis since 07/10/19",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-06-15",
+      "quote": "Pain 5/10",
+      "start": 61,
+      "end": 70
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspected demyelinating process",
+      "start": 96,
+      "end": 127
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "1fe7182a3bd101bdf9f75ffc6c28240ff7f7568b24653a130a6f6c6820fa4ad2",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:42:32+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

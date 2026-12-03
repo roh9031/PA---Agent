@@ -35,15 +35,26 @@ CASE_SYSTEM = "urn:pa-agent:case-id"
 CREDENTIAL_SYSTEM = "urn:pa-agent:credential"
 NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://github.com/roh9031/PA---Agent/submission")
 
-SHA256 = re.compile(r"^[0-9a-f]{64}$")
-ICD = re.compile(r"^[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?$")
-REQUIRED = {
-    "patient": ("id", "birth_date", "gender"),
-    "coverage": ("id", "payer_name", "member_id"),
-    "order": ("service_request_id", "cpt", "diagnosis_codes", "authored_on"),
-    "orderer": ("id", "name", "credential"),
-    "letter": ("text",),
-    "approval": ("nurse_approved", "approved_by", "approved_at", "letter_sha256"),
+CASE_ID = re.compile(r"mri-[0-9]{4}")  # always used with fullmatch: "$" would allow a newline
+SHA256 = re.compile(r"[0-9a-f]{64}")
+ICD = re.compile(r"[A-Z][0-9][0-9A-Z](\.[0-9A-Z]{1,4})?")
+FACT_ID = re.compile(r"F[0-9]+")
+TYPE_NAME = {str: "text", list: "a list", bool: "true or false", dict: "an object"}
+# section -> field -> (type, required). Shared with the nurse API's packet check (api/review.py).
+PARTY_FIELDS = {
+    "patient": {"id": (str, True), "birth_date": (str, True), "gender": (str, True),
+                "name": (str, False)},
+    "coverage": {"id": (str, True), "payer_name": (str, True), "member_id": (str, True)},
+    "order": {"service_request_id": (str, True), "cpt": (str, True),
+              "diagnosis_codes": (list, True), "authored_on": (str, True),
+              "description": (str, False), "priority": (str, False)},
+    "orderer": {"id": (str, True), "name": (str, True), "credential": (str, True),
+                "specialty": (str, False), "npi": (str, False)},
+    "letter": {"text": (str, True)},
+}
+FIELDS = PARTY_FIELDS | {
+    "approval": {"nurse_approved": (bool, True), "approved_by": (str, True),
+                 "approved_at": (str, True), "letter_sha256": (str, True)},
 }
 
 
@@ -52,33 +63,93 @@ def letter_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def case_id_problems(case_id) -> list[str]:
+    """Case ids are mri-NNNN. They go into URLs, uuid5 keys and the audit log, so nothing else is
+    taken."""
+    if not isinstance(case_id, str) or not case_id:
+        return ["case_id is required"]
+    if not CASE_ID.fullmatch(case_id):
+        return ["case_id must look like mri-0001 (mri- and four digits)"]
+    return []
+
+
+def section_problems(obj: dict, sections: dict) -> list[str]:
+    """Missing sections, missing required fields and fields of the wrong type (a list where text
+    is expected must be refused here, not crash later)."""
+    problems = []
+    for section, fields in sections.items():
+        part = obj.get(section)
+        if not isinstance(part, dict):
+            problems.append(f"{section} is required")
+            continue
+        for name, (kind, required) in fields.items():
+            value = part.get(name)
+            if value is None or value == "" or value == []:
+                if required:
+                    problems.append(f"{section}.{name} is required")
+            elif not isinstance(value, kind) or (kind is not bool and isinstance(value, bool)):
+                problems.append(f"{section}.{name} must be {TYPE_NAME[kind]}")
+    return problems
+
+
+def order_problems(order) -> list[str]:
+    order = order if isinstance(order, dict) else {}
+    problems = []
+    codes = order.get("diagnosis_codes")
+    if isinstance(codes, list) and codes and not all(
+            isinstance(c, str) and ICD.fullmatch(c) for c in codes):
+        problems.append("order.diagnosis_codes must be dotted ICD-10-CM codes, e.g. M54.50")
+    if order.get("priority", "normal") not in ("normal", "stat"):
+        problems.append("order.priority must be 'normal' or 'stat'")
+    return problems
+
+
+def _whole(n) -> bool:
+    return isinstance(n, int) and not isinstance(n, bool)
+
+
+def evidence_problems(evidence) -> list[str]:
+    """Each cited fact is a note quote ({doc_id, char_start, char_end}, 0 <= start < end) or a
+    structured record ({resource_id, path}); both carry fact_id and quote."""
+    if evidence is None:
+        return []
+    if not isinstance(evidence, list):
+        return ["evidence must be a list"]
+    problems = []
+    for i, ev in enumerate(evidence):
+        if not isinstance(ev, dict):
+            problems.append(f"evidence[{i}] must be an object")
+            continue
+        keys = (("fact_id", "resource_id", "path", "quote") if "resource_id" in ev
+                else ("fact_id", "doc_id", "quote", "char_start", "char_end"))
+        missing = [k for k in keys if ev.get(k) in (None, "")]
+        if missing:
+            problems.append(f"evidence[{i}] is missing {missing}")
+            continue
+        texts = [k for k in keys if not k.startswith("char_")]
+        if (not all(isinstance(ev[k], str) for k in texts)
+                or not FACT_ID.fullmatch(ev["fact_id"])):
+            problems.append(f"evidence[{i}]: {', '.join(texts)} must be text, fact_id like F1")
+        elif "resource_id" not in ev and not (
+                _whole(ev["char_start"]) and _whole(ev["char_end"])
+                and 0 <= ev["char_start"] < ev["char_end"]):
+            problems.append(f"evidence[{i}]: char_start and char_end must be whole numbers with "
+                            "0 <= char_start < char_end")
+    return problems
+
+
 def request_problems(req: dict) -> list[str]:
     """Why `req` is not a well-formed submission request (empty list = it is). Shape only: whether
     the nurse actually approved it is decided in service.approval_problems."""
     if not isinstance(req, dict):
         return ["the submission request must be an object"]
-    problems = []
-    if not isinstance(req.get("case_id"), str) or not req.get("case_id"):
-        problems.append("case_id is required")
-    for section, fields in REQUIRED.items():
-        part = req.get(section)
-        if not isinstance(part, dict):
-            problems.append(f"{section} is required")
-            continue
-        problems += [f"{section}.{f} is required" for f in fields if part.get(f) in (None, "", [])]
-    order = req.get("order") if isinstance(req.get("order"), dict) else {}
-    codes = order.get("diagnosis_codes")
-    if codes and (not isinstance(codes, list) or not all(isinstance(c, str) and ICD.match(c)
-                                                         for c in codes)):
-        problems.append("order.diagnosis_codes must be dotted ICD-10-CM codes, e.g. M54.50")
-    if order.get("priority", "normal") not in ("normal", "stat"):
-        problems.append("order.priority must be 'normal' or 'stat'")
-    for i, ev in enumerate(req.get("evidence") or []):
-        missing = [k for k in ("fact_id", "doc_id", "quote", "char_start", "char_end")
-                   if not isinstance(ev, dict) or ev.get(k) in (None, "")]
-        if missing:
-            problems.append(f"evidence[{i}] is missing {missing}")
-    return problems
+    problems = case_id_problems(req.get("case_id")) + section_problems(req, FIELDS)
+    problems += order_problems(req.get("order"))
+    approval = req.get("approval") if isinstance(req.get("approval"), dict) else {}
+    sha = approval.get("letter_sha256")
+    if isinstance(sha, str) and sha and not SHA256.fullmatch(sha):
+        problems.append("approval.letter_sha256 must be 64 lowercase hex characters")
+    return problems + evidence_problems(req.get("evidence"))
 
 
 def _b64(text: str) -> str:

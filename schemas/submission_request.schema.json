@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "submission_request.schema.json",
   "title": "SubmissionRequest",
-  "description": "One nurse-approved case handed to the Submission MCP (mcp_servers/submission). The service refuses it unless approval.nurse_approved is true and approval.letter_sha256 is the SHA-256 of letter.text, so the approval covers exactly the letter that is sent. Ids are the EHR's own ids.",
+  "description": "One nurse-approved case handed to the Submission MCP (mcp_servers/submission). The service refuses it unless approval is the nurse review step's own record for the case (it looks that record up; a block written by the caller is not an approval) and approval.letter_sha256 is the SHA-256 of letter.text, so the approval covers exactly the letter that is sent. Ids are the EHR's own ids.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
   "properties": {
     "case_id": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^mri-[0-9]{4}$"
     },
     "patient": {
       "type": "object",
@@ -159,44 +159,76 @@
       }
     },
     "evidence": {
-      "description": "The cited facts behind the letter's [F#] tags: each quote is source_text[char_start:char_end] of doc_id (schemas/fact.schema.json).",
+      "description": "The cited facts behind the letter's [F#] tags (schemas/fact.schema.json). A note fact's quote is source_text[char_start:char_end] of doc_id, with 0 <= char_start < char_end; a structured fact cites a FHIR resource and the element quoted.",
       "type": "array",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "fact_id",
-          "doc_id",
-          "quote",
-          "char_start",
-          "char_end"
-        ],
-        "properties": {
-          "fact_id": {
-            "type": "string",
-            "pattern": "^F[0-9]+$"
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "doc_id",
+              "quote",
+              "char_start",
+              "char_end"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "pattern": "^F[0-9]+$"
+              },
+              "doc_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              },
+              "char_start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "char_end": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
           },
-          "doc_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "quote": {
-            "type": "string",
-            "minLength": 1
-          },
-          "char_start": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "char_end": {
-            "type": "integer",
-            "minimum": 0
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "resource_id",
+              "path",
+              "quote"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "pattern": "^F[0-9]+$"
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
-        }
+        ]
       }
     },
     "approval": {
-      "description": "Written by the nurse review step only, never by an LLM step.",
+      "description": "Written by the nurse review step only, never by an LLM step. The Submission service compares it with that step's record for the case.",
       "type": "object",
       "additionalProperties": false,
       "required": [

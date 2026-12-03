@@ -101,6 +101,22 @@
         "char_end": 83
       },
       "quote": "PT x6 visits 12/08/25-01/12/26, no relief"
+    },
+    {
+      "fact_id": "F4",
+      "type": "pain_score",
+      "value": {
+        "test": "pain score",
+        "number": 7,
+        "unit": "/10",
+        "date": "2026-02-23"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/example-pain-score",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 7 /10 on 2026-02-23"
     }
   ],
   "documents": [
@@ -109,14 +125,52 @@
       "title": "PCP progress note",
       "date": "2025-11-27",
       "author": "Sofia Brennan, DO",
-      "text": "OFFICE VISIT 11/27/25  S. Brennan, DO\nLBP into L leg. Onset 11/24/25, so x3 days now. Rates 7/10.\nP: naproxen 500 mg PO BID w/ food, start today\n"
+      "text": "OFFICE VISIT 11/27/25  S. Brennan, DO\nLBP into L leg. Onset 11/24/25, so x3 days now. Rates 7/10.\nP: naproxen 500 mg PO BID w/ food, start today\n",
+      "text_sha256": "3804b0503ce03b40c7b0536552379fac3b17a21bd9de25ac5e981d879b932ead"
     },
     {
       "doc_id": "DocumentReference/note-1",
       "title": "Orthopedic consult note",
       "date": "2026-02-23",
       "author": "Ian McAllister, MD",
-      "text": "ORTHO CONSULT 02/23/26  I. McAllister, MD\nPT x6 visits 12/08/25-01/12/26, no relief; discharge summary reviewed.\nMRI lumbar spine w/o contrast ordered.\n"
+      "text": "ORTHO CONSULT 02/23/26  I. McAllister, MD\nPT x6 visits 12/08/25-01/12/26, no relief; discharge summary reviewed.\nMRI lumbar spine w/o contrast ordered.\n",
+      "text_sha256": "3727b830a81fed64caab03ae8167455496519917469c3386a805aeba80d94bff"
+    }
+  ],
+  "evidence_coverage": [
+    {
+      "kind": "symptom_onset",
+      "status": "found",
+      "fact_ids": [
+        "F1"
+      ],
+      "searched": [
+        "DocumentReference/note-0",
+        "DocumentReference/note-1",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "pain_score",
+      "status": "found",
+      "fact_ids": [
+        "F4"
+      ],
+      "searched": [
+        "DocumentReference/note-0",
+        "DocumentReference/note-1",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "rehab_discharge_summary",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/note-0",
+        "DocumentReference/note-1",
+        "structured resources"
+      ]
     }
   ],
   "verification": {

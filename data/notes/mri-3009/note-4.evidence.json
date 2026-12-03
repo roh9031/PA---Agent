@@ -1,0 +1,240 @@
+{
+  "case_id": "mri-3009",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-3009:note-4",
+    "docref": "urn:uuid:fc7bb287-e919-5522-9e35-27f90463044b",
+    "date": "2026-03-11",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Renee Kaminski",
+      "credential": "DO",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 64,
+    "sex": "male",
+    "birth_date": "1961-12-17",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/15/26, ~8 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble standing at his workbench",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back on shifts",
+      "required": false
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped weekend fishing trips",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-20",
+      "text": "pain 6/10 on 01/20/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-06",
+      "text": "pain 7/10 on 03/06/26",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-01-20:pcp",
+      "text": "seen by PCP 01/20/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: 01/20/26-02/09/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 02/09/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits 01/30/26-03/06/26, completed",
+      "required": false
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 01/15/26 (~8 wk)",
+      "start": 74,
+      "end": 100
+    },
+    {
+      "fact": "pain_character",
+      "quote": "radiating down L leg",
+      "start": 101,
+      "end": 121
+    },
+    {
+      "fact": "evaluation:2026-01-20:pcp",
+      "quote": "seen by PCP 01/20/26",
+      "start": 123,
+      "end": 143
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 TID 01/20/26-02/09/26",
+      "start": 145,
+      "end": 180
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 TID 01/20/26-02/09/26 - no relief",
+      "start": 145,
+      "end": 192
+    },
+    {
+      "fact": "medication:1",
+      "quote": "on gabapentin 300 TID since 02/09/26",
+      "start": 194,
+      "end": 230
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 01/30/26-03/06/26",
+      "start": 232,
+      "end": 262
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x6 visits 01/30/26-03/06/26, no relief",
+      "start": 232,
+      "end": 273
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "getting worse despite tx",
+      "start": 275,
+      "end": 299
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble standing at workbench",
+      "start": 301,
+      "end": 330
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "cut back on shifts",
+      "start": 332,
+      "end": 350
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped weekend fishing trips",
+      "start": 352,
+      "end": 381
+    }
+  ],
+  "typos": [
+    {
+      "typo": "limitd",
+      "correct": "limited"
+    },
+    {
+      "typo": "fevr",
+      "correct": "fever"
+    },
+    {
+      "typo": "weaknes",
+      "correct": "weakness"
+    },
+    {
+      "typo": "intct",
+      "correct": "intact"
+    },
+    {
+      "typo": "coordnate",
+      "correct": "coordinate"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "9480994c07775225eb5c4e532f15cc7ab492d811225a8e7018aa0a54b4e45c51",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:07:39+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

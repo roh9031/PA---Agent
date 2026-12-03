@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import urllib.error
@@ -116,7 +117,8 @@ def build_packet(case_id: str, scenarios: Path = SCENARIOS, notes: Path = NOTES)
         author = slot["author"]
         documents.append({"doc_id": doc_id, "title": slot["label"], "date": slot["date"],
                           "author": f"{author['name'].removeprefix('Dr. ')}, {author['credential']}",
-                          "text": text})
+                          "text": text,
+                          "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()})
         # the ordering visit also has nursing notes: the orderer's own note is the clinician's
         orderers_note = bool(slot.get("order_visit")) and author["credential"] in ORDERER_CREDENTIALS
         if orderers_note:
@@ -177,6 +179,8 @@ def build_packet(case_id: str, scenarios: Path = SCENARIOS, notes: Path = NOTES)
         "letter": {"text": "\n".join(lines) + "\n"},
         "facts": facts,
         "documents": documents,
+        # the extractor has not run on a demo fixture, so there are no coverage records to show
+        "evidence_coverage": [],
         "verification": {
             "deterministic": {"passed": True, "checks": [
                 {"name": "spans", "passed": True, "detail": "quotes come from the gold evidence map"}]},

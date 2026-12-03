@@ -1,0 +1,233 @@
+{
+  "case_id": "mri-4010",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4010:note-2",
+    "docref": "urn:uuid:94f1ed71-254d-5629-8420-dbadc3c574f6",
+    "date": "2026-10-25",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-12-09",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Osteoarthritis of knee",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "cobicistat 150 MG / elvitegravir 150 MG / emtricitabine 200 MG / tenofovir disoproxil fumarate 300 MG Oral Tablet",
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "ferrous sulfate 325 MG Oral Tablet",
+      "{21 (ethinyl estradiol 0.03 MG / levonorgestrel 0.15 MG Oral Tablet) / 7 (inert ingredients 1 MG Oral Tablet) } Pack [Levora 0.15/30 28 Day]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)",
+      "Tree pollen (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Human immunodeficiency virus infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/12/26, 13 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has trouble sleeping because of the pain",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped cycling to work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-10-14",
+      "text": "pain 5/10 on 10/14/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-10-25",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-10-14:pcp",
+      "text": "seen by PCP 10/14/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 10/14/26-10/24/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/14/26: immunosuppression, hiv aids",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 10/12/26, 13 days now",
+      "start": 71,
+      "end": 102
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial low back, not going down either leg",
+      "start": 104,
+      "end": 153
+    },
+    {
+      "fact": "evaluation:2026-10-14:pcp",
+      "quote": "I saw her in PCP clinic 10/14/26",
+      "start": 155,
+      "end": 187
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg TID 10/14/26-10/24/26",
+      "start": 189,
+      "end": 227
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg TID 10/14/26-10/24/26 gave no relief",
+      "start": 189,
+      "end": 242
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Getting worse despite tx",
+      "start": 260,
+      "end": 284
+    },
+    {
+      "fact": "pain_score:2026-10-25",
+      "quote": "Pain 7/10 today",
+      "start": 286,
+      "end": 301
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble sleeping because of the pain",
+      "start": 313,
+      "end": 349
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Has not gone back to cycling to work since she stopped",
+      "start": 351,
+      "end": 405
+    },
+    {
+      "fact": "finding:0",
+      "quote": "HIV on ART, immunosuppressed",
+      "start": 412,
+      "end": 440
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 903,
+      "end": 949
+    }
+  ],
+  "typos": [
+    {
+      "typo": "soonr",
+      "correct": "sooner"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "ab165d34f32006e3a1bd3ca7d06fc82fa129fb08eeedd8aff39bea5dbc775da4",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:40:01+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

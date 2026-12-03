@@ -1,0 +1,24 @@
+Primary Care Progress Note
+07/17/26 0900 - Sofia Brennan, DO
+
+S:
+CC: low back pain
+HPI: 61 y/o F w/ LBP x4 days, onset 07/13/26. Axial low back pain, no radiation into legs. Pain 6/10 today. Woken by back pain most nights. Has stopped her morning walks. Denies trauma.
+PMH: DM2, HTN, prediabetes, tooth loss. Hx breast cancer dx 03/2022, in remission since 10/2022.
+Meds: vitamin B12 5 mg/mL
+Allergies: NKDA
+Social: high school educated, stress at home
+ROS: denies fever, chills, night sweats, wt loss, B/B changes, numbness/tingling, weakness
+
+O:
+Gen: NAD
+Back: bilat lumbar paraspinal tenderness, mild spasm, flexion painfull
+SLR neg bilat
+Neuro: strength 5/5 BLE, DTR 2+ symmetric, sensation intact, gait normal
+
+A: acute mechanical axial LBP
+
+P:
+- naproxen 500 mg PO BID w/ food, monitor BP
+- heat, gentle activity
+- RTC 2-3 wks
