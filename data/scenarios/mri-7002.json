@@ -1,0 +1,89 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7002,
+  "description": "Negated-history trap: 4 weeks of axial LBP in a patient whose notes state 'no history of malignancy'; a lumbar X-ray shows only mild degenerative disc space narrowing at L4-L5, with no fracture or destructive change. No cancer finding and no concern for malignancy, so C3 is not met; C1 fails on duration (DENIED).",
+  "tags": [
+    "pathway:C3",
+    "outcome:DENIED",
+    "trap:negated_history",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 28,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 24,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot stand through a full work shift"
+    ],
+    "activity_modification": [
+      "stopped bowling"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 24,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 4,
+        "shows": [],
+        "impression": "Mild degenerative disc space narrowing at L4-L5. No acute fracture or destructive bone change."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 4
+  }
+}

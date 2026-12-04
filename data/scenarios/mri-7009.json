@@ -1,0 +1,87 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7009",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7009,
+  "description": "Notes-only evidence: 12 days of radicular LBP; the PCP's exam documents a positive Babinski sign in the note only, with no FHIR exam Observation. C2 is met from the notes alone (APPROVED); C1 fails on duration.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "trap:notes_only_evidence",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 12,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 9,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a meal"
+    ],
+    "activity_modification": [
+      "stopped driving"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 9
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 9,
+      "end_days_before_request": 2,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "pathologic_reflexes",
+      "days_before_request": 2,
+      "detail": "babinski",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 3
+  }
+}

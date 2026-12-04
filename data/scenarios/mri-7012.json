@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7012",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7012,
+  "description": "Historical-finding trap: 3 weeks of axial LBP; the PMH in the notes records cauda equina syndrome in 2015, treated and fully resolved, and the neuro exam now is normal. A resolved history is not a current finding, so it stays out of findings: C2 is not met and C1 fails on duration (DENIED).",
+  "tags": [
+    "pathway:C2",
+    "outcome:DENIED",
+    "trap:historical_finding",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 1,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty bending to tie shoes"
+    ],
+    "activity_modification": [
+      "stopped swimming"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 1
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 2,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 3,
+    "mentions": [
+      {
+        "mention": "resolved_history",
+        "topic": "cauda_equina",
+        "detail": "cauda equina syndrome 2015, treated and fully resolved"
+      }
+    ]
+  }
+}

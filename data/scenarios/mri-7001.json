@@ -1,0 +1,79 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7001",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 7001,
+  "description": "Negation trap: 3 weeks of axial LBP; the PCP's red-flag screen reads 'denies saddle anesthesia, no bladder or bowel changes' and the neuro exam is normal. No finding in the spec, so C2 is not met; C1 fails on duration and no rehab (DENIED).",
+  "tags": [
+    "pathway:C2",
+    "outcome:DENIED",
+    "trap:negation",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty getting up from a chair"
+    ],
+    "activity_modification": [
+      "stopped lifting weights at the gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 3
+  }
+}
