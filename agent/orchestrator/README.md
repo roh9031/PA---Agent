@@ -9,10 +9,10 @@ chart -> extract -> policy engine -> draft + verify (de-identified) -> review pa
    (pipeline.py: one case)                                             -> nurse API (worker.py)
 ```
 
-_Status: the core (`pipeline.py`, `replay.py`) works on the dev cases. The worker (`worker.py`:
-intake, delivery, acting on the nurse's review) and the command line are not written yet._
-Needs the policy engine (`agent/criteria/engine.py`, PR #23); until #23 is on main this branch
-carries it.
+_Status: the core (`pipeline.py`, `replay.py`) is on main: the four demo cases run chart to
+payer through it (`scripts/demo/e2e_harness.py`), and a returned case is redrafted with the
+nurse's comment (`feedback=`). The worker (`worker.py`: intake, delivery, acting on the nurse's
+review) and the command line are being written on `orchestrator/worker`._
 
 ## The core: `pipeline.run_case`
 ```python
