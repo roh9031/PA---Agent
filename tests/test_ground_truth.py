@@ -652,3 +652,22 @@ def test_mri_0008_visit_count_conflict_needs_info():
     assert exp["expected_decision"] == "NEEDS_INFO"
     assert exp["c1_components"]["1a_rehab"] == INSUFFICIENT
     assert exp["flags"] == ["conflicting_evidence:rehab_visit_count:0"]
+
+
+def test_a_nonbillable_order_code_is_flagged_without_changing_the_decision():
+    spec = load("mri-0001")
+    before = gt.compute_expected(spec)
+    spec["order"]["diagnosis_codes"] = ["M54.5"]
+    after = gt.compute_expected(spec)
+    assert "nonbillable_order_code:M54.5" in after["flags"]
+    assert after["expected_decision"] == before["expected_decision"]
+    spec["order"]["diagnosis_codes"] = ["M54.50"]
+    assert not any(f.startswith("nonbillable") for f in gt.compute_expected(spec)["flags"])
+
+
+def test_mentions_do_not_change_the_answer_key():
+    spec = load("mri-0001")
+    before = gt.compute_expected(spec)
+    spec["documentation"]["mentions"] = [{"mention": "family_history", "topic": "cancer",
+                                          "detail": "mother, breast cancer"}]
+    assert gt.compute_expected(spec) == before

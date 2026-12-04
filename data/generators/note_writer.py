@@ -52,7 +52,7 @@ from data.generators.fhir_builder import CASE_SYSTEM, OUT_DIR, SCENARIOS, TAG_SY
 
 ROOT = Path(__file__).resolve().parents[2]
 NOTES = ROOT / "data" / "notes"
-PROMPT_VERSION = "note-writer-5"
+PROMPT_VERSION = "note-writer-6"  # 6: finding category names are never charted verbatim
 SLOT_KEYS = ("label", "date", "kind", "author", "encounter")  # a saved note must match these
 
 SYSTEM = """You write one realistic outpatient clinical note for a SYNTHETIC test patient in a \
@@ -64,6 +64,12 @@ diagnoses, exam abnormalities, tests, imaging, results, vitals, lab values, weig
 outcome-measure scores (ODI etc.), range-of-motion degrees, percentages, medications, doses, \
 injections, procedures, referrals that happened, dates or durations.
 - Every fact marked MUST has to be stated clearly. Facts marked MAY are optional context.
+- A "Finding on <date>: ..." fact names the answer key's CATEGORY, not chart wording. Never write \
+the category name itself (""" + ", ".join(f'"{n}"' for n in nf.CATEGORY_NAMES) + """); \
+chart the finding the way this clinician would (e.g. "concern for metastatic disease", "r/o \
+discitis", "concern for inflammatory back pain", "query demyelinating disease", "back pain worse \
+w/ prolonged standing and on extension"). Clinical terms such as "neurogenic claudication" are \
+ordinary charting and may be used.
 - The FACTS list is a briefing, NOT text to paste. Chart each fact in this clinician's own words. \
 Never copy the briefing's wording or labels ("ADLs:", "activity mod:", "at this visit", \
 "new Rx this visit", "->", "still taking", "symptom course:"). Write durations plainly ("x3 days", \
@@ -154,6 +160,11 @@ DOC_STYLE = {
     "negation": ("Use templated negatives generously (ROS, red-flag screen), only from ALLOWED "
                  "NEGATIVES."),
     "missing_info": "Thin documentation: short note, but every MUST fact still stated.",
+    "misspelled_findings": ("Misspell the words that state each exam or red-flag finding the way "
+                            "a hurried clinician does (a letter or two off, e.g. 'weekness', "
+                            "'reflx'), keeping grades, numbers and sides exact; this overrides the "
+                            "no-typos-in-fact-words rule for finding words only. List every such "
+                            "misspelling in typos."),
 }
 TOPIC_TEXT = {
     "weight_loss": "weight loss", "fever": "fever, chills, night sweats",
@@ -341,7 +352,10 @@ def build_prompt(spec: dict, slot: dict, ctx: dict, facts: list[dict],
     permitted = nf.permitted_topics(spec, when)
     present = {t for _, f in nf.note_findings(spec) for t in nf.finding_topics(f["finding"])}
     hidden = {t for f in nf.fhir_only_findings(spec) for t in nf.finding_topics(f["finding"])}
-    never = [TOPIC_TEXT[t] for t in nf.TOPICS if t not in permitted or (t in hidden - present)]
+    mentioned = {m["topic"] for _, m in nf.mentions(spec)}
+    never = [TOPIC_TEXT[t] + (" (except the family / past history fact given)" if t in mentioned
+                              else "")
+             for t in nf.TOPICS if t not in permitted or (t in hidden - present)]
     negatives = [TOPIC_TEXT[t] for t in NEGATABLE if t not in present and t not in hidden]
     a, e = slot["author"], slot["encounter"]
     lines = [

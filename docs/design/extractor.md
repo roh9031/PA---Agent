@@ -452,7 +452,9 @@ Code only; the prompt is still `extractor-5`, so the milestone was rescored from
   latest clinical date in the chart (never before the order). A follow-up pain score between the
   order and the submission now counts (C8 decides on the latest score).
 - **Structured path:** the order's diagnoses come from the Conditions it links (`reasonReference`,
-  e.g. M54.50) as `diagnosis_codes`, besides any `reasonCode`; history and injury Conditions are
+  e.g. M54.50) as `diagnosis_codes` (ICD-10-CM only, what a PA request carries; SNOMED codes go to
+  `diagnosis_snomed`), besides any `reasonCode`; the order fact also names the orderer
+  (`practitioner`, `practitioner_id`) for the review packet; history and injury Conditions are
   matched by verified code as well as by words (Paget's is coded "Osteitis deformans of
   vertebrae"); `medicationReference` is resolved; a lab with no value no longer crashes.
 - **`documents`**: every note with date, type, title, author, credential, specialty, service,
@@ -489,6 +491,160 @@ and auto-check as the dev notes (provider `claude-code-session`), report only ca
 auto-check result and problem types, and never open the extractor, drafter, verifier or de-id code.
 Neither author read the notes. The extractor's prompt and code were tuned on dev cases only, so a
 later held-out run on these cases is not contaminated by the people who built the extractor.
+
+### Unseen dev cases (2026-12-02)
+
+**Extractor on 10 new dev cases** (P3-P6 sprint specs mri-3001, 3008, 3013, 4004, 4006, 4012,
+5011, 6005, 6012, 6013; prompt `extractor-5`, extractor 0.2; none of these notes existed when
+the prompt was tuned): 366/374 gold quotes (97.9%), 177/181 gold facts, 100% quote validity,
+0 contradictions, 6/6 FHIR evidence, 71 notes read, none failed. That is higher than on the 16
+cases the prompt was tuned on (94.4%), so the general-rules approach held on these cases.
+mri-7011 (P7 vague-notes trap) was also run but is left out of these numbers: its answer-key rule
+for unquantified rehab visits is being changed (the builder will treat such a course as outside
+care, mentioned in notes with no FHIR visits).
+- **The only missed fact (4 cases), one pattern:** the first visit of a PT / chiropractic course,
+  charted as an initial evaluation ("PT INITIAL EVALUATION", "CHIROPRACTIC INITIAL EXAMINATION"),
+  is typed `evaluation`, not `rehab_visit`, despite prompt 5's rule. In these cases every visit is
+  also in FHIR, so the structured path still finds it and no C1(a) result changes; a course
+  documented only in notes would lose that visit. A targeted prompt fix is planned.
+- **Not in the gold (6 facts), true PMH from the base patient's record:** PMH lines such as
+  "PMH: prediabetes" or "PMH: hip OA, s/p appendectomy", extracted as `history`. The note writer
+  is given the patient's Synthea problem list as context (the PATIENT block of its prompt) and
+  charts it, but the gold only covers the facts a note is briefed with, so these count as made-up
+  candidates although they are true.
+
+The policy engine on this output (all dev cases) is reported once #23 is on main, with the command
+to reproduce it.
+
+### v0.3: prefilter, de-identification, two code rules (2026-12-03)
+
+Code only (prompt still `extractor-5`); all 27 dev cases rescored from the cached replies, 0 calls.
+- **Note prefilter** (`notes.relevant`): an in-window note with no back-pain wording (low back,
+  LBP, lumbar, a lumbar level, sciatica, radicular, "back ... pain", spine, SLR, physical therapy,
+  chiropractic, MRI, PT) is not sent to the model and is listed in `run.notes_filtered`; it does
+  not make coverage `incomplete` (code read it). On the 27 dev cases it skips 62 of 183 notes
+  (34% fewer calls: every one a Synthea background visit whose cached reply had no facts) and no
+  note with answer-key evidence; scores are unchanged. It was measured on dev notes only, so it is
+  checked again on the held-out run. (Widened in 0.3.1: notes naming the background conditions
+  behind criteria 2-10 are sent too; see below.)
+- **De-identification on every call** (`agent/deid`, PR #35): the patient's names, birth date,
+  identifiers, address and phone are replaced before a prompt leaves and restored in the reply.
+  No dev prompt changed (injected notes never name the patient), so every cached reply still hit.
+  `run.deid` records it; `extract_chart(..., deid=False)` turns it off.
+- **Initial evaluation = first rehab visit** (`notes.initial_evaluation_visits`): in a PT /
+  chiropractic note, an `evaluation` fact whose quote names an initial evaluation / IE / exam also
+  yields a `rehab_visit` on the same verified span (`derived: initial_evaluation`), unless a rehab
+  visit already covers it. The first-visit miss of v0.2 is gone in all 4 cases: 2 now score as
+  found; in the other 2 (mri-3001, 6013) the model gave the visit from the note's "Visit 1" line,
+  while the gold quote is the note's title line, so the matcher (span overlap) still counts the
+  gold fact as missed. The visit itself is extracted. **Corrected in 0.3.1:** the 2 "now found"
+  were a second visit from the same note (the model had already given it from the "Visit 1"
+  line), so the rule double-counted; see below.
+- **PMH history marked** (`value.section = "pmh"`): history from a past-medical-history line is the
+  patient's own problem list, which the note writer charts from the base record; the evaluation
+  reports it as `background_history`, not as a made-up candidate.
+
+| Dev cases | Gold quotes | Gold facts | Made-up | Background PMH | Contradictions | Notes sent to the model |
+|---|---|---|---|---|---|---|
+| Original 16 | 560/593 (94.4%) | 266/268 | 5 | 28 | 1 | 72 (40 filtered) |
+| New 10 (mri-7011 excluded) | 368/374 (98.4%) | 179/181 | 0 | 16 | 0 | 49 (22 filtered) |
+
+**Held-out run** (`python -m eval.extraction.heldout`, 2026-12-03, extractor 0.3 at 61b9e32,
+prompt `extractor-5`, minimax-m3.1-flash; numbers only, nobody read the notes or the replies): all
+47 test-split cases with notes (P3-P6, written in sealed sessions).
+
+| Pack | Cases | Gold facts | Gold quotes | Made-up | Contradictions | FHIR |
+|---|---|---|---|---|---|---|
+| P3 | 10 | 224/225 (99.6%) | 439/448 (98.0%) | 3 | 1 | 0/0 |
+| P4 | 12 | 168/169 (99.4%) | 333/335 (99.4%) | 0 | 0 | 9/9 |
+| P5 | 13 | 219/221 (99.1%) | 447/461 (97.0%) | 1 | 2 | 15/15 |
+| P6 | 12 | 178/182 (97.8%) | 348/364 (95.6%) | 8 | 0 | 13/13 |
+| **Total** | **47** | **789/797 (99.0%)** | **1567/1608 (97.5%)** | **12** | **3** | **37/37** |
+
+Quote validity 100% (0 rejected), 215 notes sent to the model, 131 filtered, 0 failed, 217 real
+calls; 102 PMH history facts reported as background. The test set scored at least as well as the
+dev cases, so the general-rules prompt did not overfit, and the prefilter lost nothing measurable
+on unseen notes (but the gold covers injected notes only, so this could not show the prefilter
+was safe for background notes; 0.3.1 fixes that in code). The made-up candidates and
+contradictions are not inspected by the extractor's authors (that would mean reading test
+notes). **The held-out cache (`eval/runs/heldout-cache/`) is gitignored and exists only on the
+machine that ran it**, so a teammate outside the LLM pipeline cannot review it from the repo: it
+has to be handed over directly (it holds test-note replies, so it is never committed or shown to
+the extractor's authors).
+
+**These are the final held-out numbers for extractor v0.3.** They name test cases and criteria,
+so nothing is tuned toward them: the held-out run is not repeated for 0.3.x fixes, and the next
+held-out measurement needs new test cases. Caveat for 0.3.1 (below): both of its changes can
+change what a held-out run returns (more background notes sent to the model; at most one derived
+visit per note, so a gold first-visit fact matched only by a duplicate visit would now count as
+missed). The numbers above are v0.3's and were not re-run.
+
+**Policy engine on the held-out extractor results: held** until #23 is on main. It was run from
+a local merge of `policy-coding/mri-lumbar` (#23) with this branch that was never pushed, so it
+cannot be reproduced from main yet; once #23 lands it is reported with the command to reproduce
+it, as for the dev cases above. Final for v0.3, like the extractor numbers: nothing is tuned
+toward these cases or criteria. (Cached replies only, 0 API calls; case IDs and criteria only.)
+**43/47 decisions match the answer key** (P3 10/10, P4 11/12, P5 10/13, P6 12/12);
+41/47 cases have every gate and criterion equal. The answer key has 28 APPROVED, 16 DENIED and 3
+NEEDS_INFO. The four decisions that differ, by the criterion that differs: mri-4002 (C3: engine
+NEEDS_INFO, key APPROVED), mri-5003 (C5: engine NEEDS_INFO, key DENIED), mri-5009 (C6: engine
+DENIED, key APPROVED), mri-5014 (C7: engine DENIED, key APPROVED). Two more cases agree on the
+decision but differ on one criterion: mri-3014 (C2) and mri-6006 (C2). Whether each difference
+is an extraction miss, an engine rule or an answer-key question is not looked into by the
+extractor's authors (that needs the test notes); a teammate outside the LLM pipeline and the
+engine's author (P3) can review them.
+
+### v0.3.1: PR #43 review fixes (2026-12-03)
+
+Code only (prompt still `extractor-5`), dev cases only, from cached replies, 0 API calls.
+- **The prefilter keeps notes naming background conditions** (`notes.CRITERION_TERMS`). The 0.3
+  filter kept only back-pain wording, so a Synthea background note naming cancer, HIV, an
+  immunosuppressant, fever or weight loss, with no word about the back, was skipped while its
+  kind could still be reported `not_found`, and the letter verifier trusts `not_found` for "not
+  documented" lines. A note is now sent to the model when it has back-pain wording **or** any
+  wording that criteria 2-10 rest on: neurological deficits (bladder, bowel, urinary, numbness,
+  weakness, reflexes, gait, ...), malignancy and weight loss, immunosuppressants and transplant,
+  RA / lupus / ankylosing spondylitis / MS / ALS / HIV, trauma and falls, fever and infection,
+  IV drug use, prior surgery and hardware, stenosis / claudication, cyst / mass / syrinx /
+  Schmorl / Paget. A skipped note therefore has none of that wording, so treating it as read
+  (no `incomplete`) stays sound for history and red flags too. Short all-caps abbreviations (HIV,
+  AIDS, RA, SLE, MS, ALS, PT) match case-sensitively, so "Ms. Lee" does not keep a note. Chosen
+  over marking red_flag `incomplete` whenever a note was filtered, which would make "not
+  documented" unusable for almost every chart (nearly all have background visits).
+- **At most one derived visit per note.** 0.3 deduped by span only: when the model had already
+  given the visit from another line of the same note ("Visit 1" vs the title line), the note
+  yielded two rehab visits. Now nothing is added when the model gave any `rehab_visit` from that
+  note, and at most one is added otherwise. **`INITIAL_EVAL` matches initial evaluations only**:
+  "initial eval / exam / assessment / consult / visit", "IE" (case-sensitive), "new patient
+  exam", "evaluation and plan of care"; no longer any "eval" or "exam" (a re-evaluation, a
+  discharge exam or "lumbar exam" matched in 0.3). The policy engine on #23
+  (`agent/criteria/derive.visit_count_by_source`) counts rehab visits by **distinct date**, for
+  FHIR and for notes, so the 0.3 duplicate (same note, same date) did not change an engine visit
+  count; the extractor no longer relies on that.
+
+| Dev cases (0.3.1) | Gold quotes | Gold facts | Made-up | Background PMH | Contradictions | Notes sent / filtered |
+|---|---|---|---|---|---|---|
+| Original 16 | 560/593 (94.4%) | 266/268 | 5 | 28 | 1 | 89 / 23 |
+| New 10 (mri-7011 excluded) | 366/374 (97.9%) | 177/181 | 0 | 16 | 0 | 61 / 10 |
+
+Prefilter re-measured on all 27 dev cases (mri-7011 included): 192 in-window notes, 159 sent to
+the model (was 125), 33 filtered (was 67); none of the filtered notes has answer-key evidence, and
+with the filter off the cached replies for all 67 notes 0.3 skipped hold no facts at all (no
+history, no red flag). The 34 newly sent notes are Synthea background visits, scored here from
+their cached pre-de-id replies: de-identification changes those prompts (Synthea notes name the
+patient), so with de-id on they need 34 real calls, not made. In the derived-visit rule, every
+dev PT / chiropractic initial evaluation already had a model-given visit, so the rule now adds
+none on dev; the 2 gold first visits "found" in 0.3 are missed again (the matcher wants the
+title-line quote), though each visit is extracted once. Fixtures: mri-0003 (its duplicate derived
+visit removed) and mri-0104 regenerated at 0.3.1; mri-0001 and mri-0107 stay 0.3 output, because
+each now sends background notes that have no de-identified cached reply (their facts are
+unaffected: neither had a derived visit).
+
+**Second model, tried and rejected for now:** `nvidia/nemotron-3.5-lightning-30b-a3b` on mri-0001
+and mri-0104 (10 notes, 10 calls, same prompt, `max_tokens` 8192): every reply stopped at the
+length limit while still reasoning, so it extracted nothing. Only MiniMax and Nemotron answer on
+this key (s9). Next try, after the showcase: Nemotron with its reasoning turned off or a larger
+budget. Until then the extractor stays on `minimaxai/minimax-m3.1-flash`.
 
 ## 11. Not in scope here
 

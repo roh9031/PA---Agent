@@ -28,6 +28,9 @@ an API key or a HAPI server.
 - **Values:** every value field on a note fact was checked by code against its quote; fields
   that failed are listed in `value_dropped`, not kept. `quote_dates` are dates code read from
   the quote. `documents` lists every note (author, specialty, `text_sha256`, `read`).
+- **The order fact** (`type: order`, from the MRI ServiceRequest) carries `diagnosis_codes`
+  (ICD-10-CM only), `diagnosis_snomed`, `reason_codes` (codes written on the order itself),
+  `cpt`, the orderer's `credential`, `specialty`, `practitioner` and `practitioner_id`.
 - **Ids point at the built bundles** (`data/synthea/built/<case>.json`, from a data release).
   The note texts are also committed in `data/notes/<case>/`.
 - These are model output, not gold: they contain the extractor's own mistakes. Don't hand-edit
