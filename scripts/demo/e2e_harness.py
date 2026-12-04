@@ -75,7 +75,37 @@ def result(v):
     return v["result"] if isinstance(v, dict) else v
 
 
-def build_packet(case, chart, ext, engine, draft):
+def rationale(policy, engine, max_facts=5):
+    """The engine's reasoning as lines for the nurse's reasoning panel: every gate and criterion,
+    and under a failed gate or a criterion that is MET or INSUFFICIENT_EVIDENCE each check with
+    its evidence type, the engine's reason and the facts it looked at."""
+    def checks(prefix):
+        out = []
+        for nid, node in engine["nodes"].items():
+            if not nid.startswith(prefix + ".") or "evidence" not in node or node["result"] is None:
+                continue
+            facts = node.get("deciding_facts") or node.get("facts") or []
+            more = f" +{len(facts) - max_facts}" if len(facts) > max_facts else ""
+            out.append(f"  {nid} {node['result']}: {node['evidence']}, {node['reason']}"
+                       + (f" ({', '.join(facts[:max_facts])}{more})" if facts else ""))
+        return out
+
+    lines = [f"Decision {engine['decision']}"
+             + (f" ({engine['denial_reason']})" if engine.get("denial_reason") else "")]
+    for gate in policy["gates"]:
+        res = result(engine["gates"][gate["id"]])
+        lines.append(f"{gate['id']} {res}: {gate['description']}")
+        if res != "MET":
+            lines += checks(gate["id"].split("_")[0])  # G2_orderer -> its checks G2.*
+    for criterion in policy["criteria"]:
+        res = result(engine["criteria"][criterion["id"]])
+        lines.append(f"{criterion['id']} {res}: {criterion['title']}")
+        if res != "NOT_MET":
+            lines += checks(criterion["id"])
+    return lines
+
+
+def build_packet(case, chart, ext, engine, draft, policy):
     cov = next(iter(chart.of_type("Coverage")), {})
     payer = (cov.get("payor") or [{}])[0].get("display") or "Capital Health Plan"
     member = cov.get("subscriberId") or (cov.get("identifier") or [{}])[0].get("value") or "?"
@@ -106,7 +136,8 @@ def build_packet(case, chart, ext, engine, draft):
             "decision": engine["decision"], "denial_reason": engine.get("denial_reason"),
             "gates": {k: result(v) for k, v in (engine.get("gates") or {}).items()},
             "criteria_results": {k: result(v) for k, v in (engine.get("criteria") or {}).items()},
-            "flags": [str(f) for f in engine.get("flags") or []]},
+            "flags": [str(f) for f in engine.get("flags") or []],
+            "rationale": rationale(policy, engine)},
         "letter": {"text": draft.letter},
         "facts": ext["facts"],
         "documents": docs,
@@ -212,7 +243,7 @@ def run(case, args, policy):
                 f"{draft.attempts} attempt(s), {len(probs)} problems"):
         return False
 
-    packet = build_packet(case, chart, ext, engine, draft)
+    packet = build_packet(case, chart, ext, engine, draft, policy)
     import jsonschema
     schema = json.loads((ROOT / "schemas/review_packet.schema.json").read_text(encoding="utf-8"))
     errs = list(jsonschema.Draft202012Validator(schema).iter_errors(packet))
