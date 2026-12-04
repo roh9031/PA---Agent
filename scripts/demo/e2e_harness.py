@@ -7,18 +7,21 @@
 This is a harness, not the orchestrator: the drafter and LLM verifier are fakes that cite the first
 few facts, so it shows the pieces fit together, not letter quality. It needs code that is not on
 main yet: the policy engine (policy-coding/mri-lumbar, #23), extractor 0.3 (#40, #43) and the
-nurse API / submission service (#14-#16). Run it from a local merge of those branches.
+nurse API / submission service (#14-#16, now on main). Run it from a local merge of those.
 
 The extractor step reads the gitignored model-reply cache (eval/runs/cache/) and fails rather than
 call a model, so a case whose replies are not cached stops at "extract". Dev cases only.
 
 Usage (from the repo root of the integration checkout):
     python scripts/demo/e2e_harness.py mri-0001 mri-0003 [--data-root PATH] [--cache PATH]
-        [--fixture] [--engine-only]
+        [--fixture] [--engine-only] [--api-url URL]
 
 --data-root: the checkout holding data/synthea/built/ (default: this repo root)
 --cache:     the extractor reply cache (default: <data-root>/eval/runs/cache)
 --fixture:   use tests/fixtures/extraction/<case>.json instead of the cache
+--api-url:   deliver each packet to a running nurse API (e.g. http://localhost:8000) and stop
+             there, so the case waits in the nurse queue (in_review) for review in the UI;
+             without it the API, submission service and mock payer run in process
 """
 
 from __future__ import annotations
@@ -28,6 +31,8 @@ import json
 import re
 import sys
 import traceback
+import urllib.error
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -127,6 +132,18 @@ def nurse_api():
     return TestClient(create_app(store, sub))
 
 
+def deliver(api_url, case, packet):
+    """PUT the packet to a running nurse API; returns (HTTP status, body)."""
+    req = urllib.request.Request(f"{api_url.rstrip('/')}/cases/{case}/packet", method="PUT",
+                                 data=json.dumps(packet).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b"{}")
+
+
 def run(case, args, policy):
     from agent.criteria.engine import evaluate_extraction
 
@@ -197,6 +214,16 @@ def run(case, args, policy):
     if not step("packet schema", not errs, "; ".join(e.message[:100] for e in errs[:5])):
         return False
 
+    if args.api_url:
+        try:
+            status, body = deliver(args.api_url, case, packet)
+        except (urllib.error.URLError, OSError) as e:
+            return step("deliver packet", False, f"cannot reach {args.api_url}: {e}")
+        return step("deliver packet", status == 200,
+                    f"HTTP {status}, status {body.get('status')}, revision {body.get('revision')}, "
+                    f"integrity ok {body.get('integrity_ok')} "
+                    f"{json.dumps(body.get('problems') or '')[:400]}")
+
     http = nurse_api()
     r = http.put(f"/cases/{case}/packet", json=packet)
     body = r.json()
@@ -237,6 +264,7 @@ def main(argv=None):
     p.add_argument("--cache", type=Path)
     p.add_argument("--fixture", action="store_true")
     p.add_argument("--engine-only", action="store_true")
+    p.add_argument("--api-url")
     args = p.parse_args(argv)
     args.cache = args.cache or args.data_root / "eval/runs/cache"
 
