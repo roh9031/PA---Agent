@@ -11,17 +11,17 @@
     "trap:historical_finding",
     "source:notes"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-06-25",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 45,
       "max": 65
     },
-    "age_at_request": null,
+    "age_at_request": 63,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Vada440_Toshia520_Stokes453_ef98affb-fdee-db0a-e5cf-0335a09605bc.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -81,6 +81,55 @@
         "topic": "cauda_equina",
         "detail": "cauda equina syndrome 2015, treated and fully resolved"
       }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 63 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 21 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 16 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
     ]
   }
 }

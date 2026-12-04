@@ -11,17 +11,17 @@
     "trap:misspellings",
     "source:notes"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-11-06",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 30,
       "max": 50
     },
-    "age_at_request": null,
+    "age_at_request": 46,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Mathew182_White193_3149d369-82bb-cfbb-5ea5-d40e0033ff5f.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -92,5 +92,54 @@
       "misspelled_findings"
     ],
     "notes_count": 3
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 26 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 17 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2 objective neuro deficit: asymmetric_reflexes, muscle_weakness 3/5 -> MET",
+      "Decision: APPROVED; met C2"
+    ]
   }
 }

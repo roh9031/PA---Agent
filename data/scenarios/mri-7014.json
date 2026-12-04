@@ -11,17 +11,17 @@
     "trap:needle_in_haystack",
     "source:notes"
   ],
-  "mri_request_date": null,
+  "mri_request_date": "2026-05-13",
   "cpt": "72148",
   "base_patient": {
     "age_range": {
       "min": 40,
       "max": 60
     },
-    "age_at_request": null,
+    "age_at_request": 52,
     "sex": "any",
     "allowed_confounders": [],
-    "patient_file": null
+    "patient_file": "Lucas404_Nieto461_d19c9670-4316-dd3c-52cb-4c1f8bc0c8b1.json"
   },
   "order": {
     "orderer_credential": "MD",
@@ -125,5 +125,54 @@
       "clean"
     ],
     "notes_count": 15
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "NOT_MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 52 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 98 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 85 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 8 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: none -> NOT_MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2 objective neuro deficit: sensory_loss_severe_persistent_or_progressive -> MET",
+      "Decision: APPROVED; met C2"
+    ]
   }
 }
