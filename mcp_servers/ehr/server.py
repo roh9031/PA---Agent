@@ -19,14 +19,13 @@ MCP layer returns as a tool error.
 from __future__ import annotations
 
 import functools
-import os
 from collections.abc import Callable
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
-from mcp_servers.ehr.hapi_client import DEFAULT_BASE, HapiClient, HapiError
+from mcp_servers.ehr.hapi_client import HapiError
 from mcp_servers.ehr.service import EHRService, UnknownPatient
 
 INSTRUCTIONS = (
@@ -49,7 +48,7 @@ def _as_tool_error(fn: Callable[..., dict[str, Any]]) -> Callable[..., dict[str,
 
 
 def build_server(service: EHRService | None = None) -> MCPServer:
-    service = service or EHRService(HapiClient(os.environ.get("HAPI_BASE_URL", DEFAULT_BASE)))
+    service = service or EHRService.from_env()
     server = MCPServer("ehr", instructions=INSTRUCTIONS)
 
     @server.tool()
