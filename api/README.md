@@ -49,6 +49,10 @@ python scripts/load_demo_cases.py               # fill the queue with the 16 dev
 - **Every decision names a person and, except a plain approval, gives a reason.** Approving a packet
   the agent did not recommend for approval needs a comment: the agent's `DENIED` is a recommendation
   ("criteria not met, route to a physician reviewer"), not a determination.
+- **An edit that leaves a claim uncited needs a reason.** A line of the nurse's edited letter that
+  cites no fact and is not a line of the drafted letter (`review.uncited_edits`) has had no
+  verifier look at it, so approving needs a comment saying why. The UI applies the same rule
+  (`ui/lib/letter.ts` `uncitedEdits`).
 - **An approval covers one exact letter.** The approval stores the SHA-256 of the letter as approved
   (edited or not). The Submission service looks that record up itself and refuses a request whose
   approval block is not that record or whose letter is another one, so no caller can approve its

@@ -1,0 +1,9 @@
+{
+  "policy_id": "chp_mri_lumbar_outpatient_com",
+  "cpt": ["72148", "72149", "72158"],
+  "diagnoses": [
+    {"code": "M54.50", "display": "Low back pain, unspecified"},
+    {"code": "M54.16", "display": "Radiculopathy, lumbar region"}
+  ],
+  "review": {"status": "draft", "reviewed_by": null, "reviewed_on": null}
+}

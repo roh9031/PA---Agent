@@ -433,6 +433,20 @@ def test_edited_letter_is_rechecked_and_rehashed(env, packet):
     assert r.status_code == 409
 
 
+def test_an_edit_that_leaves_a_claim_uncited_needs_a_reason(env, packet):
+    env.deliver(packet)
+    original = packet["letter"]["text"]
+    # the drafted letter's own uncited line (the request line) is not an edit
+    assert review.uncited_edits(original, original) == []
+    edited = "Low back pain since 11/24/25 [F1].\nShe also tried every possible treatment.\n"
+    assert review.uncited_edits(original, edited) == ["She also tried every possible treatment."]
+    r = env.review("mri-0001", "approve", letter_text=edited)
+    assert r.status_code == 409 and "cite no fact" in " ".join(r.json()["problems"])
+    case = env.review("mri-0001", "approve", letter_text=edited,
+                      comment="added from the phone call with the clinic").json()
+    assert case["status"] == "approved" and case["review"]["letter_edited"]
+
+
 def test_returned_case_takes_a_revised_packet(env, packet):
     env.deliver(packet)
     env.review("mri-0001", "return", comment="letter overstates PT")

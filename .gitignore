@@ -22,6 +22,9 @@ data/notes/.rejected/
 # CMS reference downloads (checksums are committed in data/reference/*/checksums.json)
 data/reference/icd10cm/raw/
 data/releases/
+# The policy engine's dev-case facts, rebuilt with scripts/build_engine_oracle.py from the built
+# bundles and the extractor's structured path; local only (tests/test_engine_oracle.py skips without them)
+data/engine_oracle/
 
 # extraction eval reports and the LLM response cache
 eval/runs/

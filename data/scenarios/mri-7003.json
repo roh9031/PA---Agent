@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7003,
+  "description": "Family-history trap: 3 weeks of axial LBP; the PCP note records the patient's mother's breast cancer under family history, but the patient has no personal cancer history and no concern for malignancy is documented. C3 is not met; C1 fails on duration (DENIED).",
+  "tags": [
+    "pathway:C3",
+    "outcome:DENIED",
+    "trap:family_history",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 17,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "woken when turning over in bed"
+    ],
+    "activity_modification": [
+      "stopped yoga classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 17
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 17,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 3,
+    "mentions": [
+      {
+        "mention": "family_history",
+        "topic": "cancer",
+        "detail": "mother, breast cancer at 58"
+      }
+    ]
+  }
+}
