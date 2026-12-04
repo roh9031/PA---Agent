@@ -39,6 +39,9 @@ GOLD_TYPES = {
     "chart:injuries": {"injury"},
     "chart:background_meds": {"medication_trial", "history"},
     "mri_order": {"order"},
+    # documentation.mentions: found if extracted at all; scored by subject / temporality below
+    "family_history": {"history", "red_flag"},
+    "resolved_history": {"history", "red_flag"},
 }
 ANY = set().union(*GOLD_TYPES.values())  # conflict quotes can be any kind
 # gold kinds that record treatment that happened (a fact marked planned contradicts them)
@@ -133,6 +136,13 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
         if f["value"].get("temporality") == "planned" and gold_kind(gold[gi]["kind"]) in DONE:
             contradictions.append({"fact_id": fid, "why": "completed treatment marked planned",
                                    "gold": gold[gi]["quote"]})
+        kind = gold_kind(gold[gi]["kind"])
+        if kind == "family_history" and f["value"].get("subject") != "family":
+            contradictions.append({"fact_id": fid, "why": "a family member's condition extracted "
+                                   "as the patient's", "gold": gold[gi]["quote"]})
+        if kind == "resolved_history" and f["value"].get("temporality") not in ("historical",):
+            contradictions.append({"fact_id": fid, "why": "a resolved past problem extracted as "
+                                   "current", "gold": gold[gi]["quote"]})
         if f["value"].get("present") is False and gold_kind(gold[gi]["kind"]) == "finding":
             contradictions.append({"fact_id": fid, "why": "extracted as absent, the chart has it",
                                    "gold": gold[gi]["quote"]})

@@ -541,3 +541,211 @@ def test_a_note_dated_before_the_episode_knows_nothing_about_it():
     op = slot(spec, 250, kind="procedure", source="spine_surgery_note")
     ids = {f["id"] for f in nf.facts_for(spec, op, CTX)}
     assert not ids & {"pain_character", "symptom_course", "adl:0", "activity_modification:0"}
+
+
+
+# --- note pipeline: impressions, mentions, misspelled findings (P4 mri-4005, P7 #3 / #5) ------
+
+def test_an_imaging_impression_permits_what_it_states_from_the_report_date():
+    spec = spec_of("mri-0001")
+    spec["chart_data"] = {"imaging": [{"study": "xray_lumbar", "days_before_request": 12,
+                                       "shows": [], "impression": "L2 lucent lesion, neoplasm not "
+                                       "excluded. No fracture."}]}
+    on = nf.permitted_topics(spec, nf.day(spec, 12))
+    assert "cancer" in on and "trauma" not in on  # "No fracture" is negated: not permitted
+    assert "cancer" not in nf.permitted_topics(spec, nf.day(spec, 13))  # not before the report
+
+
+def test_a_family_history_mention_is_briefed_and_allowed_only_with_its_cue():
+    spec = spec_of("mri-0001")
+    spec["documentation"]["mentions"] = [{"mention": "family_history", "topic": "cancer",
+                                          "detail": "mother, breast cancer at 58"}]
+    s = slot(spec, 7)
+    (fact,) = [f for f in nf.facts_for(spec, s, CTX) if f["id"] == "family_history:0"]
+    assert fact["required"] and "NOT the patient's own" in fact["text"]
+    assert ac._states(fact, "FHx: mother w/ breast cancer") is None
+    assert ac._states(fact, "hx breast cancer") is not None  # no relative named
+    ok = problems(spec, s, "Dr. A.\nFHx: mother - breast cancer at 58.")
+    assert "forbidden_content" not in ok, ok
+    bad = problems(spec, s, "Dr. A.\nPMH: breast cancer.")
+    assert "forbidden_content" in bad
+    ctx = CTX | {"social_history": [], "allergies": []}
+    assert "except the family / past history fact" in nw.build_prompt(spec, s, ctx, [fact], [])
+
+
+def test_a_resolved_history_mention_needs_a_past_cue():
+    spec = spec_of("mri-0001")
+    spec["documentation"]["mentions"] = [{"mention": "resolved_history", "topic": "cauda_equina",
+                                          "detail": "cauda equina syndrome 2015, decompressed, "
+                                                    "fully resolved"}]
+    s = slot(spec, 7)
+    assert "forbidden_content" not in problems(
+        spec, s, "Dr. A.\nPMH: cauda equina syndrome 2015, s/p decompression, resolved.")
+    assert "forbidden_content" in problems(spec, s, "Dr. A.\nConcern for cauda equina.")
+
+
+def test_misspelled_findings_are_matched_through_their_declared_typos():
+    spec = spec_of("mri-0001")
+    spec["findings"] = [{"finding": "asymmetric_reflexes", "days_before_request": 7,
+                         "detail": "achilles_hyporeflexia", "documented_in": ["note"]}]
+    spec["documentation"]["doc_style"] = ["abbreviated", "misspelled_findings"]
+    s = slot(spec, 7)
+    text = "Dr. A.\nasymetric reflx, L achilles."
+    facts = nf.facts_for(spec, s, CTX)
+    (f,) = [x for x in facts if x["id"] == "finding:0"]
+    q = "asymetric reflx, L achilles"
+    assert ac._states(f, q) is not None  # the misspellings alone hide the topic
+    note = {"text": text, "meta": {"slot": s, "patient": CTX, "typos": [
+        {"typo": "asymetric", "correct": "asymmetric"}, {"typo": "reflx", "correct": "reflex"}],
+        "evidence": [{"fact": "finding:0", "quote": q, "start": text.index(q),
+                      "end": text.index(q) + len(q)}]}}
+    checks = {p["check"] for p in ac.check_note(spec, note)}
+    assert "evidence_states_fact" not in checks and "misspelling" not in checks
+    note["meta"]["typos"] = []
+    note["text"] = text.replace("asymetric reflx", "asymmetric reflex")
+    q2 = q.replace("asymetric reflx", "asymmetric reflex")
+    note["meta"]["evidence"] = [{"fact": "finding:0", "quote": q2, "start": note["text"].index(q2),
+                                 "end": note["text"].index(q2) + len(q2)}]
+    assert "misspelling" in {p["check"] for p in ac.check_note(spec, note)}
+
+
+def test_mention_topics_in_the_schema_match_the_lexicon():
+    schema = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+    topics = schema["properties"]["documentation"]["properties"]["mentions"]["items"][
+        "properties"]["topic"]["enum"]
+    assert sorted(topics) == sorted(nf.TOPICS)
+
+
+def test_a_note_may_repeat_its_spec_impression_even_when_it_negates_a_topic():
+    spec = spec_of("mri-0001")
+    spec["findings"] = [{"finding": "lumbar_trauma", "days_before_request": 30,
+                         "documented_in": ["note"]}]
+    imp = "No acute fracture or malalignment of the lumbar spine."
+    spec["chart_data"] = {"imaging": [{"study": "xray_lumbar", "days_before_request": 30,
+                                       "shows": [], "impression": imp}]}
+    s = slot(spec, 30, kind="radiology")
+    assert "negates_spec_finding" not in problems(spec, s, f"Dr. A.\nImpression: {imp}")
+    # outside the verbatim impression a negated trauma word is still a contradiction
+    assert "negates_spec_finding" in problems(spec, s, "Dr. A.\nNo injury, no fall reported.")
+
+
+def test_the_prompt_forbids_charting_finding_category_names():
+    assert "Never write the category name itself" in nw.SYSTEM
+    assert "suspected malignancy" in nw.SYSTEM and "concern for metastatic disease" in nw.SYSTEM
+
+
+@pytest.mark.parametrize("finding,phrase", [
+    ("suspected_malignancy", "concern for metastatic disease"),
+    ("suspected_spinal_infection", "r/o discitis"),
+    ("suspected_inflammatory_process", "concern for inflammatory back pain"),
+    ("suspected_demyelinating_process", "query demyelinating disease"),
+    ("pain_worse_standing_or_extension", "back pain worse w/ prolonged standing and on extension"),
+    ("neurogenic_claudication", "neurogenic claudication"),  # ordinary charting, not banned
+])
+def test_every_suggested_phrasing_satisfies_its_findings_check(finding, phrase):
+    """Prompt 6 bans the category names: each phrasing it suggests instead must still pass the
+    finding's evidence check, or the finding could never be charted."""
+    assert phrase in nw.SYSTEM
+    fact = {"id": "finding:0", "text": "", "required": True,
+            "check": {"topics": sorted(nf.finding_topics(finding))}}
+    assert ac._states(fact, phrase) is None, phrase
+    banned = finding.replace("_", " ")
+    if finding != "neurogenic_claudication":
+        assert banned in nw.SYSTEM and f'"{banned}"' in nw.SYSTEM.split("Clinical terms")[0]
+
+
+def test_a_mention_cue_only_excuses_its_own_clause_and_must_say_the_problem_is_over():
+    spec = spec_of("mri-0001")
+    spec["documentation"]["mentions"] = [{"mention": "resolved_history", "topic": "cauda_equina",
+                                          "detail": "cauda equina syndrome 2015, resolved"}]
+    s = slot(spec, 7)
+    assert "forbidden_content" not in problems(spec, s, "Dr. A.\nPMH: CES in 2015, resolved.")
+    # same line, other clause: the cue does not reach across the semicolon
+    assert "forbidden_content" in problems(spec, s, "Dr. A.\nPMH: htn, resolved; now cauda equina.")
+    # "prior", "treated" and a bare year are not enough
+    for line in ("prior cauda equina.", "cauda equina 2015, treated."):
+        assert "forbidden_content" in problems(spec, s, f"Dr. A.\nPMH: {line}"), line
+
+
+# --- PR #39 review: resolved_history topics, category names, misspellings in the finding ---------
+
+@pytest.mark.parametrize("topic", ["cancer", "spine_surgery", "inflammatory", "demyelinating",
+                                   "immunosuppression", "lesion", "trauma", "iv_drug_use"])
+def test_resolved_history_refuses_a_topic_the_policy_counts_however_old(topic):
+    """ground_truth ignores mentions, so a "resolved breast cancer" (C3 counts any cancer history)
+    or "s/p laminectomy" (C7: any prior lumbar surgery) as a mention would give a wrong key."""
+    spec = spec_of("mri-0001")
+    spec["documentation"]["mentions"] = [{"mention": "resolved_history", "topic": topic,
+                                          "detail": "years ago, resolved"}]
+    (msg,) = nf.mention_problems(spec)
+    assert topic in msg and "encode it as a finding" in msg
+    with pytest.raises(ValueError, match="resolved_history"):
+        nf.mentions(spec)
+    schema = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+    from jsonschema import Draft202012Validator
+    assert any("is not one of" in e.message for e in Draft202012Validator(schema).iter_errors(spec))
+    # a relative's condition satisfies no criterion: family_history takes any topic
+    spec["documentation"]["mentions"][0]["mention"] = "family_history"
+    assert not nf.mention_problems(spec) and nf.mentions(spec)
+
+
+def test_resolved_history_topics_in_the_schema_match_note_facts():
+    schema = json.loads((ROOT / "schemas" / "scenario_spec.schema.json").read_text(encoding="utf-8"))
+    item = schema["properties"]["documentation"]["properties"]["mentions"]["items"]
+    assert item["if"]["properties"]["mention"]["const"] == "resolved_history"
+    assert set(item["then"]["properties"]["topic"]["enum"]) == nf.RESOLVED_HISTORY_TOPICS
+    assert nf.RESOLVED_HISTORY_TOPICS <= set(nf.TOPICS)
+    # every allowed topic is a current-state sign: none permits a C3-C10 history finding
+    history = {"cancer_history", "prior_lumbar_surgery", "immunosuppression",
+               "suspected_inflammatory_process", "suspected_demyelinating_process", "pagets_disease",
+               "iv_drug_use_or_other_infection_source", "lumbar_trauma"}
+    assert not any(nf.TOPICS[t][1] & history for t in nf.RESOLVED_HISTORY_TOPICS)
+
+
+def test_the_prompt_bans_exactly_the_category_names_auto_check_fails():
+    banned = nw.SYSTEM.split("Never write the category name itself (")[1].split(")")[0]
+    assert re.findall(r'"([^"]+)"', banned) == list(nf.CATEGORY_NAMES)
+    assert "neurogenic claudication" not in nf.CATEGORY_NAMES
+
+
+@pytest.mark.parametrize("text", ["Dr. A.\nA/P: suspected malignancy, MRI ordered.",
+                                  "Dr. A.\nDx: Suspected_Spinal_Infection",
+                                  "Dr. A.\npain worse standing-or extension"])
+def test_a_note_naming_a_finding_category_fails(text):
+    spec = spec_of("mri-0001")
+    s = slot(spec, 7)
+    assert "category_name" in problems(spec, s, text)
+    # clinical wording, and a clinical term that is also a finding name, pass
+    for ok in ("Dr. A.\nconcern for metastatic disease", "Dr. A.\nneurogenic claudication"):
+        assert "category_name" not in problems(spec, s, ok)
+
+
+def test_the_category_name_rule_applies_from_prompt_6():
+    spec = spec_of("mri-0001")
+    s = slot(spec, 7)
+    meta = {"slot": s, "patient": CTX, "evidence": []}
+    text = "Dr. A.\nA/P: suspected malignancy."
+    for version, fails in (("note-writer-5", False), ("note-writer-6", True),
+                           ("note-writer-7", True)):
+        note = {"text": text, "meta": meta | {"generation": {"prompt_version": version}}}
+        got = "category_name" in {p["check"] for p in ac.check_note(spec, note)}
+        assert got is fails, version
+
+
+def test_a_misspelling_must_be_in_the_findings_own_words():
+    spec = spec_of("mri-0001")
+    spec["findings"] = [{"finding": "asymmetric_reflexes", "days_before_request": 7,
+                         "detail": "achilles_hyporeflexia", "documented_in": ["note"]}]
+    spec["documentation"]["doc_style"] = ["abbreviated", "misspelled_findings"]
+    s = slot(spec, 7)
+    (f,) = [x for x in nf.facts_for(spec, s, CTX) if x["id"] == "finding:0"]
+    q = "asymmetric reflexes, pt anxous"
+    assert not ac._misspells_finding(f, q, [("anxous", "anxious")])
+    assert ac._misspells_finding(f, "asymetric reflexes, pt anxious", [("asymetric", "asymmetric")])
+    text = f"Dr. A.\n{q}."
+    note = {"text": text, "meta": {"slot": s, "patient": CTX,
+                                   "typos": [{"typo": "anxous", "correct": "anxious"}],
+                                   "evidence": [{"fact": "finding:0", "quote": q,
+                                                 "start": text.index(q),
+                                                 "end": text.index(q) + len(q)}]}}
+    assert "misspelling" in {p["check"] for p in ac.check_note(spec, note)}

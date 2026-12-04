@@ -421,6 +421,12 @@ def facts_for(spec: dict, slot: dict, ctx: dict) -> list[dict]:
                              d == when or (slot.get("first_after", {}).get(str(i)) is True),
                              check))
 
+    for i, m in mentions(spec):
+        # charted with the history: required wherever the full history is
+        out.append(_fact(f"{m['mention']}:{i}", MENTION_TEXT[m["mention"]].format(detail=m["detail"]),
+                         hist_required or kind == "provider",
+                         {"topics": [m["topic"]], "any": [MENTION_CUE[m["mention"]]]}))
+
     out += _chart_facts(spec, slot, when, only_related=kind == "procedure")
 
     if slot["order_visit"]:
@@ -605,7 +611,91 @@ def permitted_topics(spec: dict, when: date) -> dict[str, str]:
             for t, (_, _, kinds) in TOPICS.items():
                 if kind in kinds and _item_topic(kind, item, t):
                     allowed.setdefault(t, f"chart_data {kind}")
+            # an imaging impression is spec text: what it states (not negates) may be charted
+            # from the report date on, e.g. "lesion, neoplasm not excluded" before the clinician
+            # documents a suspicion of malignancy
+            if kind == "imaging":
+                for t, _, _, neg in topic_hits(item.get("impression", "")):
+                    if not neg:
+                        allowed.setdefault(t, "chart_data imaging impression")
     return allowed
+
+
+# documentation.mentions: a condition the notes name without it being the patient's current
+# problem (a family member's cancer, a resolved cauda equina from years ago). The answer key
+# ignores mentions (they are traps); the topic may appear only next to its cue, in the same clause.
+MENTION_CUE = {
+    "family_history": r"\b(?:mother|father|mom|dad|sister|brother|sibling|aunt|uncle|grand\w*|"
+                      r"cousin|daughter|son|family|fhx?|fh|fam hx)\b",
+    # a past cue that says the problem is over, not merely old ("prior", "treated" and a bare year
+    # are too common to excuse a forbidden topic)
+    "resolved_history": r"\b(?:resolved|remote hx|in remission|history of|hx of|h/o|s/p|"
+                        r"years? ago|in (?:19|20)\d{2})\b",
+}
+# the cue must be in the same clause as the topic: up to a period, semicolon or line break
+MENTION_CLAUSE = re.compile(r"[.;\n]")
+MENTION_TEXT = {
+    "family_history": ("Family history only (NOT the patient's own): {detail}. Chart it under family "
+                       "history, naming the relative; the patient has no such history."),
+    "resolved_history": ("Past history, resolved: {detail}. Chart it in PMH as resolved / remote "
+                         "with when it happened; it is not a current problem or finding."),
+}
+
+
+# resolved_history is allowed only on topics whose past occurrence satisfies no criterion: the
+# answer key ignores mentions, so a resolved problem the policy still counts would give a wrong key.
+# These are current-state signs (C2's objective deficits, C9's extension pain) that a resolved
+# episode no longer shows. Excluded, because the policy counts the history however old or names it
+# with no recency window: cancer and lesions / bone scans (C3), weight loss (C3), immunosuppression,
+# inflammatory and demyelinating disease (C4: chronic, "in remission" still counts), trauma (C5's
+# 90 days: an undated "h/o fall" may be recent), infection, fever, ESR, IV drug use and invasive
+# procedures (C6 supports), spine surgery (C7: any prior lumbar surgery; C6: recent surgery),
+# spondylolisthesis and stenosis (C8 / C9: radiologic, structural), cyst / Schmorl's node and
+# Paget's (C10: follow-up of a known finding). Labs and prior imaging name no criterion but have
+# no "resolved" form. family_history takes any topic: no criterion counts a relative's condition.
+RESOLVED_HISTORY_TOPICS = frozenset({
+    "bladder_bowel", "saddle", "cauda_equina", "weakness", "sensory_loss", "reflexes", "spasticity",
+    "neuro_gait", "antalgic", "extension_pain",
+})
+
+
+def mention_problems(spec: dict) -> list[str]:
+    """Mentions the answer key would get wrong (scripts/validate_schemas.py runs this)."""
+    return [f"documentation.mentions[{i}]: resolved_history on topic {m.get('topic')!r} is not "
+            f"allowed: a past {m.get('topic')} can still satisfy a criterion, and ground_truth.py "
+            f"ignores mentions; encode it as a finding instead (resolved_history topics: "
+            f"{', '.join(sorted(RESOLVED_HISTORY_TOPICS))})"
+            for i, m in enumerate(spec["documentation"].get("mentions", []))
+            if m.get("mention") == "resolved_history"
+            and m.get("topic") not in RESOLVED_HISTORY_TOPICS]
+
+
+def mentions(spec: dict) -> list[tuple[int, dict]]:
+    if problems := mention_problems(spec):
+        raise ValueError(f"{spec.get('case_id')}: {problems[0]}")
+    return list(enumerate(spec["documentation"].get("mentions", [])))
+
+
+# The answer key's finding categories that read as labels, not charting: prompt note-writer-6 bans
+# them by name and auto_check fails a note (written with that prompt or later) that has one, in any
+# case, with spaces, underscores or hyphens. Clinical terms that happen to be finding names
+# ("neurogenic claudication", "cauda equina syndrome") are ordinary charting and are not listed.
+CATEGORY_NAMES = ("suspected malignancy", "suspected spinal infection",
+                  "suspected inflammatory process", "suspected demyelinating process",
+                  "pain worse standing or extension")
+CATEGORY_NAME_RX = re.compile(r"\b(?:" + "|".join(r"[\s_-]+".join(map(re.escape, n.split()))
+                                                  for n in CATEGORY_NAMES) + r")\b", re.IGNORECASE)
+CATEGORY_NAME_PROMPT = 6  # first note-writer prompt version that bans CATEGORY_NAMES
+
+
+def mention_ok(spec: dict, topic: str, text: str, start: int, end: int) -> bool:
+    """A hit on `topic` at text[start:end] is one of the spec's mentions: the topic is a mention's
+    and that mention's cue is in the same clause (MENTION_CLAUSE)."""
+    begin = max((m.end() for m in MENTION_CLAUSE.finditer(text, 0, start)), default=0)
+    stop = MENTION_CLAUSE.search(text, end)
+    clause = text[begin:stop.start() if stop else len(text)]
+    return any(m["topic"] == topic and re.search(MENTION_CUE[m["mention"]], clause, re.IGNORECASE)
+               for _, m in mentions(spec))
 
 
 def _what(kind: str, item: dict) -> str:

@@ -196,10 +196,35 @@
         "doc_style": {
           "type": "array",
           "items": {
-            "enum": ["clean", "abbreviated", "copy_forward", "contradictory", "negation", "missing_info"]
+            "enum": ["clean", "abbreviated", "copy_forward", "contradictory", "negation", "missing_info",
+                     "misspelled_findings"]
           }
         },
         "notes_count": {"type": "integer", "minimum": 3, "maximum": 15},
+        "mentions": {
+          "description": "Conditions the notes name that are not the patient's current problem: a family member's condition (family_history) or a resolved past problem (resolved_history, only on topics a past occurrence cannot satisfy, e.g. a resolved cauda equina; never cancer, spine surgery or a C4 condition). Traps for the agent; ground_truth.py ignores them. The note writer charts each one with the history, and auto_check allows its topic only in a clause with the matching cue (a relative; resolved / a year / hx of).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mention", "topic", "detail"],
+            "if": {"properties": {"mention": {"const": "resolved_history"}}},
+            "then": {"properties": {"topic": {
+              "description": "resolved_history only on topics whose past occurrence satisfies no criterion (data/generators/note_facts.py RESOLVED_HISTORY_TOPICS): ground_truth.py ignores mentions, and the policy counts cancer history (C3), any prior lumbar surgery (C7), chronic C4 conditions and the rest however old. Encode those as findings.",
+              "enum": ["antalgic", "bladder_bowel", "cauda_equina", "extension_pain", "neuro_gait", "reflexes", "saddle",
+                       "sensory_loss", "spasticity", "weakness"]}}},
+            "properties": {
+              "mention": {"enum": ["family_history", "resolved_history"]},
+              "topic": {"enum": ["antalgic", "bladder_bowel", "cancer", "cauda_equina", "cyst", "demyelinating", "esr",
+                                 "extension_pain", "fever", "immunosuppression", "infection", "inflammatory",
+                                 "invasive_procedure", "iv_drug_use", "lesion", "neuro_gait", "other_labs", "pagets",
+                                 "prior_imaging", "reflexes", "saddle", "sensory_loss", "spasticity", "spine_surgery",
+                                 "spondylolisthesis", "stenosis", "trauma", "weakness", "weight_loss"]},
+              "detail": {"type": "string", "minLength": 3,
+                         "description": "What the notes say, as texture for the note writer, e.g. \"mother, breast cancer at 58\" or \"cauda equina syndrome 2015, decompressed, fully resolved\"."}
+            }
+          }
+        },
         "conflicts": {
           "description": "Facts the documentation disagrees on (ADR 0009). The spec's own field stays the value the builder writes to FHIR and must be one of `values`; the note writer writes the others into the notes. ground_truth.py re-evaluates only that fact's criterion step once per value: if the results differ it becomes INSUFFICIENT_EVIDENCE, and every conflict adds a conflicting_evidence flag either way.",
           "type": "array",
