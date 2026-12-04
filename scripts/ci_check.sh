@@ -22,3 +22,10 @@ cd "$tmp/clone"
 "$py" -m ruff check .
 "$py" scripts/validate_schemas.py
 "$py" -m pytest -q
+# The service tests (mock payer, Submission MCP, nurse API) skip themselves without these packages.
+# That is fine for a spec author, but it means this run did not check them: say so.
+if ! "$py" -c "import fastapi, httpx, mcp" 2>/dev/null; then
+  echo "NOTE: fastapi / httpx / mcp are not installed for $py, so the mock payer, Submission MCP" >&2
+  echo "      and nurse API tests were SKIPPED above (CI runs them). To run them here:" >&2
+  echo "      $py -m pip install -e '.[services]'" >&2
+fi
