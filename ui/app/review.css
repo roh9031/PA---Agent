@@ -230,9 +230,9 @@
   transition: background-color 120ms ease, width 120ms ease, left 120ms ease;
 }
 
-.pane-divider:hover::before,
-.pane-divider:focus-visible::before,
-body.is-resizing .pane-divider::before {
+.pane-divider:not(.pane-divider--rows):hover::before,
+.pane-divider:not(.pane-divider--rows):focus-visible::before,
+body.is-resizing .pane-divider:not(.pane-divider--rows)::before {
   left: 3px;
   width: 3px;
   background: var(--accent);
@@ -245,6 +245,38 @@ body.is-resizing .pane-divider::before {
 
 body.is-resizing {
   cursor: col-resize;
+  user-select: none;
+}
+
+/* the same rule lying flat, between the document list and the note */
+.pane-divider--rows {
+  flex: none;
+  height: 9px;
+  cursor: row-resize;
+}
+
+.pane-divider--rows::before {
+  top: 4px;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 1px;
+  transition: background-color 120ms ease, height 120ms ease, top 120ms ease;
+}
+
+.pane-divider--rows:hover::before,
+.pane-divider--rows:focus-visible::before,
+body.is-resizing-rows .pane-divider--rows::before {
+  top: 3px;
+  left: 0;
+  width: auto;
+  height: 3px;
+  background: var(--accent);
+}
+
+body.is-resizing-rows {
+  cursor: row-resize;
   user-select: none;
 }
 
@@ -376,11 +408,13 @@ body.is-resizing {
   color: var(--ink-2);
 }
 
+/* --list: the document list's share of the pane's height (lib/split.ts DOCLIST), set by dragging
+   the rule under it; the note gets the rest */
 .doclist {
   flex: none;
-  max-height: 156px;
+  height: calc(var(--list, 25) * 1%);
+  min-height: 30px;
   overflow: auto;
-  border-bottom: 1px solid var(--rule);
 }
 
 .doclist__row {
@@ -628,6 +662,12 @@ body.is-resizing {
 
   .pane-divider {
     display: none;
+  }
+
+  .doclist {
+    height: auto;
+    max-height: 156px;
+    border-bottom: 1px solid var(--rule);
   }
 
   .panes__switch {

@@ -82,7 +82,9 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 - **Review screen** fills the viewport: case header, then two panes side by side that scroll
   independently (letter 44%, source 56% by default, split by a draggable rule: drag it, arrow keys
   when focused, double-click or Enter to reset; 25-70%, kept in the browser), then a sticky
-  decision bar. Below
+  decision bar.
+  Inside the source pane a second, flat rule splits the document list from the note (Up / Down
+  keys; the list takes 8-60% of the pane, 25% by default). Below
   1024 px the panes become two tabs; below 640 px the queue table becomes stacked rows.
 - Radius `--r: 2px`. Border `1px solid var(--rule)`. Focus ring: 2 px `--accent` outline, 2 px offset,
   on every interactive element, never removed.

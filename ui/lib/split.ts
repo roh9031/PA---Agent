@@ -2,27 +2,32 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-const KEY = "pa-review.split";
-export const SPLIT_DEFAULT = 44; // the letter pane's share of the width, in percent
-export const SPLIT_MIN = 25;
-export const SPLIT_MAX = 70;
+/** A resizable split: its default, its limits (percent) and where the browser keeps it. */
+export type SplitSpec = { key: string; initial: number; min: number; max: number };
 
-export function clampSplit(value: number): number {
-  if (!Number.isFinite(value)) return SPLIT_DEFAULT;
-  return Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, Math.round(value * 10) / 10));
+/** Letter pane's share of the review screen's width. */
+export const PANES: SplitSpec = { key: "pa-review.split", initial: 44, min: 25, max: 70 };
+/** Document list's share of the source pane's height; the note text gets the rest. */
+export const DOCLIST: SplitSpec = { key: "pa-review.doclist", initial: 25, min: 8, max: 60 };
+
+export function clampTo(spec: SplitSpec, value: number): number {
+  if (!Number.isFinite(value)) return spec.initial;
+  return Math.min(spec.max, Math.max(spec.min, Math.round(value * 10) / 10));
 }
 
-/** The letter / source split, kept in this browser so the review screen opens the way it was left. */
-export function useSplit(): [number, (next: number) => void] {
-  const [split, setSplit] = useState(SPLIT_DEFAULT);
+/** A split kept in this browser, so the review screen opens the way it was left. */
+export function useStoredSplit(spec: SplitSpec): [number, (next: number) => void] {
+  const [value, setValue] = useState(spec.initial);
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem(KEY));
-    if (saved) setSplit(clampSplit(saved));
-  }, []);
+    const saved = Number(window.localStorage.getItem(spec.key));
+    if (saved) setValue(clampTo(spec, saved));
+  }, [spec]);
   const save = useCallback((next: number) => {
-    const value = clampSplit(next);
-    setSplit(value);
-    window.localStorage.setItem(KEY, String(value));
-  }, []);
-  return [split, save];
+    const clamped = clampTo(spec, next);
+    setValue(clamped);
+    window.localStorage.setItem(spec.key, String(clamped));
+  }, [spec]);
+  return [value, save];
 }
+
+export const useSplit = () => useStoredSplit(PANES);

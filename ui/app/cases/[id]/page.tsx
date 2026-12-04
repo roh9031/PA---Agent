@@ -393,7 +393,7 @@ export default function ReviewPage() {
           </div>
         </section>
 
-        <PaneDivider split={split} onChange={setSplit} container={panesRef} />
+        <PaneDivider value={split} onChange={setSplit} container={panesRef} />
 
         <section className="pane pane--source" aria-label="Source notes">
           <div className="pane__head">
