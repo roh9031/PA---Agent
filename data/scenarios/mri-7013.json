@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 7013,
-  "description": "Misspelling trap: 26 days of left radicular LBP managed by the PCP; at the outpatient follow-up visit the exam note documents left ankle dorsiflexion weakness graded 3/5 and an absent left Achilles reflex, both written with misspellings ('dorsiflexsion weakness', 'asymetric achiles reflex'). A subacute deficit found in clinic, so the MRI goes through prior authorization rather than an emergency pathway. C2 is met from the notes (APPROVED); C1 fails on duration and no rehab.",
+  "description": "Misspelling trap: 26 days of left radicular LBP managed by the PCP; at the outpatient follow-up visit the exam note documents left ankle dorsiflexion weakness graded 3/5 and a diminished left Achilles reflex, both written with misspellings ('dorsiflexsion weakness', 'asymetric achiles reflex'). A subacute deficit found in clinic, so the MRI goes through prior authorization rather than an emergency pathway. C2 is met from the notes (APPROVED); C1 fails on duration and no rehab.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",

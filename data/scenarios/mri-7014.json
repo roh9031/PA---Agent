@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 7014,
-  "description": "Needle in a haystack: a 15-note chart of 14 weeks of radicular LBP managed by physiatry (8 PT visits with a discharge summary, two medication trials, telephone follow-ups); one sentence in the physiatrist's ordering note documents severe, progressive sensory loss in the L5 dermatome. C1 is not met because physiatry is not an eligible 1(b) evaluator; C2 is met from that one sentence (APPROVED).",
+  "description": "Needle in a haystack: a 15-note chart of 14 weeks of radicular LBP managed by physiatry alone (four physiatry visits, 8 PT visits with a discharge summary, two medication trials); one sentence in the physiatrist's ordering note documents severe, progressive sensory loss in the L5 dermatome. Every pain score is recorded at a physiatry or PT visit, so the chart holds no PCP contact for this episode: C1 is not met because physiatry is not an eligible 1(b) evaluator, and without the needle the answer is a denial. C2 is met from that one sentence (APPROVED).",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -38,7 +38,7 @@
         "score": 7
       },
       {
-        "days_before_request": 75,
+        "days_before_request": 77,
         "score": 7
       },
       {
@@ -46,7 +46,7 @@
         "score": 6
       },
       {
-        "days_before_request": 45,
+        "days_before_request": 42,
         "score": 7
       },
       {
@@ -65,6 +65,14 @@
     {
       "specialty": "physiatry",
       "days_before_request": 95
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 28
     },
     {
       "specialty": "physiatry",
