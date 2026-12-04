@@ -34,6 +34,10 @@ export default function QueuePage() {
     return out;
   }, [cases]);
 
+  // the summary counts open cases only (not yet closed by the payer), so it goes down as work is done
+  const closedStatuses = QUEUE_TABS.find((t) => t.id === "closed")?.statuses ?? [];
+  const open = (cases ?? []).filter((c) => !closedStatuses.includes(c.status));
+
   const current = QUEUE_TABS.find((t) => t.id === tab) ?? QUEUE_TABS[0]!;
   const rows = (cases ?? []).filter((c) => !current.statuses || current.statuses.includes(c.status));
 
@@ -58,12 +62,12 @@ export default function QueuePage() {
       ) : (
         <>
           {cases && cases.length > 0 ? (
-            <dl className="summary" aria-label="Queue summary, all cases">
+            <dl className="summary" aria-label="Queue summary, open cases">
               {[
-                { label: "Cases in the queue", n: cases.length, tone: "info" },
-                { label: "Agent: criteria met", n: cases.filter((c) => c.decision === "APPROVED").length, tone: "ok" },
-                { label: "Agent: needs information", n: cases.filter((c) => c.decision === "NEEDS_INFO").length, tone: "wait" },
-                { label: "Agent: criteria not met", n: cases.filter((c) => c.decision === "DENIED").length, tone: "no" },
+                { label: "Open cases", n: open.length, tone: "info" },
+                { label: "Agent: criteria met", n: open.filter((c) => c.decision === "APPROVED").length, tone: "ok" },
+                { label: "Agent: needs information", n: open.filter((c) => c.decision === "NEEDS_INFO").length, tone: "wait" },
+                { label: "Agent: criteria not met", n: open.filter((c) => c.decision === "DENIED").length, tone: "no" },
               ].map((s) => (
                 <div key={s.label} className={`summary__cell summary__cell--${s.tone}`}>
                   <dt className="summary__label">{s.label}</dt>
