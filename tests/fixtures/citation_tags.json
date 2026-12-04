@@ -1,0 +1,26 @@
+{
+  "about": "How a letter's citation tags are read. One fact per tag: [F2], and [F2][F3] for two. Any other bracket group that names a fact, and any unclosed [F<digits>, is a malformed citation. `cited` is in first-mention order without repeats; `malformed` lists closed groups in order, then unclosed ones. The nurse API (api/review.py read_tags) and the nurse UI (ui/lib/letter.ts) are both tested against this file, so the two parsers cannot drift apart.",
+  "cases": [
+    {"text": "Pain since Nov [F1], PT failed [F12].", "cited": ["F1", "F12"], "malformed": []},
+    {"text": "a [F2] b [F1] c [F2]", "cited": ["F2", "F1"], "malformed": []},
+    {"text": "Two facts for one claim [F2][F3].", "cited": ["F2", "F3"], "malformed": []},
+    {"text": "Tag after the period. [F4]", "cited": ["F4"], "malformed": []},
+    {"text": "A grouped tag [F1, F999].", "cited": [], "malformed": ["[F1, F999]"]},
+    {"text": "No space [F2,F3] either.", "cited": [], "malformed": ["[F2,F3]"]},
+    {"text": "Padded [ F4 ] tag.", "cited": [], "malformed": ["[ F4 ]"]},
+    {"text": "Lower case [f5].", "cited": [], "malformed": ["[f5]"]},
+    {"text": "Other separators [F1; F2] and a range [F1-F3].", "cited": [], "malformed": ["[F1; F2]", "[F1-F3]"]},
+    {"text": "Words inside [see F7].", "cited": [], "malformed": ["[see F7]"]},
+    {"text": "A trailing comma [F1,].", "cited": [], "malformed": ["[F1,]"]},
+    {"text": "A space in the id [F 8].", "cited": [], "malformed": ["[F 8]"]},
+    {"text": "A line break inside [F1\n] the tag.", "cited": [], "malformed": ["[F1\n]"]},
+    {"text": "A full-width digit [F１].", "cited": [], "malformed": ["[F１]"]},
+    {"text": "Never closed [F6 and more text.", "cited": [], "malformed": ["[F6"]},
+    {"text": "Never closed [F6 then a good one [F7].", "cited": ["F7"], "malformed": ["[F6"]},
+    {"text": "A good one [F1] next to a bad one [F2, F3] and another good one [F4].", "cited": ["F1", "F4"], "malformed": ["[F2, F3]"]},
+    {"text": "Ordinary brackets [L4-5] [sic] [1] [AF2] [F] stay text [F1].", "cited": ["F1"], "malformed": []},
+    {"text": "Leading zero is its own id [F01].", "cited": ["F01"], "malformed": []},
+    {"text": "No tags at all.", "cited": [], "malformed": []},
+    {"text": "", "cited": [], "malformed": []}
+  ]
+}

@@ -47,7 +47,7 @@ from python.org if needed (Windows: tick "Add python.exe to PATH").
 
    Your prompt now starts with `(.venv)`. With the venv active, `python` is the right Python on every
    system.
-4. **Install the dependencies** (the same list CI uses):
+4. **Install the dependencies** (what the spec checks need; CI also installs the service packages):
    ```bash
    python -m pip install jsonschema pytest pyyaml ruff==0.17.2
    ```
