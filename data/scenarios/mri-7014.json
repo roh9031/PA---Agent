@@ -1,0 +1,129 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7014,
+  "description": "Needle in a haystack: a 15-note chart of 14 weeks of radicular LBP managed by physiatry alone (four physiatry visits, 8 PT visits with a discharge summary, two medication trials); one sentence in the physiatrist's ordering note documents severe, progressive sensory loss in the L5 dermatome. Every pain score is recorded at a physiatry or PT visit, so the chart holds no PCP contact for this episode: C1 is not met because physiatry is not an eligible 1(b) evaluator, and without the needle the answer is a denial. C2 is met from that one sentence (APPROVED).",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "trap:needle_in_haystack",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "physiatry"
+  },
+  "episode": {
+    "onset_days_before_request": 98,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 95,
+        "score": 7
+      },
+      {
+        "days_before_request": 77,
+        "score": 7
+      },
+      {
+        "days_before_request": 60,
+        "score": 6
+      },
+      {
+        "days_before_request": 42,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit longer than 20 minutes at work"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "physiatry",
+      "days_before_request": 95
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 28
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 95,
+      "end_days_before_request": 60,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        84,
+        77,
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "sensory_loss_severe_persistent_or_progressive",
+      "days_before_request": 5,
+      "detail": "l5_dermatome",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 15
+  }
+}

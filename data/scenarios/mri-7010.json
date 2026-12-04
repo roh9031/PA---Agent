@@ -1,0 +1,103 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7010",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 7010,
+  "description": "FHIR-only evidence: 2 weeks of worsening axial LBP; the PCP suspects a disc-space infection in the note, and the supporting ESR of 46 mm/h exists only as a lab Observation in FHIR, never mentioned in any note. C6 is met (APPROVED); C1 fails on duration.",
+  "tags": [
+    "pathway:C6",
+    "outcome:APPROVED",
+    "trap:fhir_only_evidence",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 14,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 10,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "unable to sleep through the night"
+    ],
+    "activity_modification": [
+      "off work since the pain started"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 10
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 10,
+      "end_days_before_request": 3,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "elevated_esr",
+      "days_before_request": 3,
+      "documented_in": [
+        "fhir"
+      ]
+    },
+    {
+      "finding": "suspected_spinal_infection",
+      "days_before_request": 3,
+      "detail": "disc_space_infection",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "labs": [
+      {
+        "test": "esr",
+        "days_before_request": 3,
+        "value": 46
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 3
+  }
+}

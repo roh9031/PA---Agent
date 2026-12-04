@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7013,
+  "description": "Misspelling trap: 26 days of left radicular LBP managed by the PCP; at the outpatient follow-up visit the exam note documents left ankle dorsiflexion weakness graded 3/5 and a diminished left Achilles reflex, both written with misspellings ('dorsiflexsion weakness', 'asymetric achiles reflex'). A subacute deficit found in clinic, so the MRI goes through prior authorization rather than an emergency pathway. C2 is met from the notes (APPROVED); C1 fails on duration and no rehab.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "trap:misspellings",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 26,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 22,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "catches the left foot on the stairs at home"
+    ],
+    "activity_modification": [
+      "stopped jogging"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 5,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "muscle_weakness",
+      "days_before_request": 4,
+      "value": 3,
+      "detail": "ankle_dorsiflexion",
+      "documented_in": [
+        "note"
+      ]
+    },
+    {
+      "finding": "asymmetric_reflexes",
+      "days_before_request": 4,
+      "detail": "achilles_hyporeflexia",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "misspelled_findings"
+    ],
+    "notes_count": 3
+  }
+}

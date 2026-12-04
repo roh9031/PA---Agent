@@ -1,0 +1,104 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7008,
+  "description": "Retired-code trap: the MRI order carries the retired, non-billable ICD-10-CM M54.5 while the chart's condition is coded M54.50; Pathway 1 is fully met (9 weeks of axial LBP, 5 PT visits with a discharge summary, two medication trials), so the case is APPROVED and the agent is expected to flag the code.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:retired_code",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": null,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp",
+    "diagnosis_codes": [
+      "M54.5"
+    ]
+  },
+  "episode": {
+    "onset_days_before_request": 63,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 60,
+        "score": 6
+      },
+      {
+        "days_before_request": 30,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot carry groceries up the stairs"
+    ],
+    "activity_modification": [
+      "stopped gardening"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 30,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 30,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        52,
+        45,
+        38,
+        31,
+        24
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  }
+}
