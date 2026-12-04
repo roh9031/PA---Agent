@@ -26,7 +26,6 @@ data/releases/
 # bundles and the extractor's structured path; local only (tests/test_engine_oracle.py skips without them)
 data/engine_oracle/
 
-
 # extraction eval reports and the LLM response cache
 eval/runs/
 
