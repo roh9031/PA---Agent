@@ -14,6 +14,8 @@ than raising, so the calling agent reads it instead of retrying an exception.
 from __future__ import annotations
 
 import base64
+import copy
+import urllib.parse
 from datetime import date
 
 from mcp_servers.ehr.hapi_client import HapiClient, HapiError
@@ -34,6 +36,12 @@ OBSERVATION_CATEGORIES = frozenset({
     "therapy", "activity"})
 OBSERVATION_CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/observation-category"
 
+# get_chart
+NPI_SYSTEM = "http://hl7.org/fhir/sid/us-npi"
+CONDITIONAL_PRACTITIONER = "Practitioner?identifier="
+CHART_FOLLOWED_TYPES = frozenset({"Practitioner", "Medication"})
+CHART_EXCLUDED_TYPES = frozenset({"Provenance"})
+
 
 class EHRService:
     def __init__(self, client: HapiClient, ids: OpaqueIds | None = None,
@@ -43,6 +51,8 @@ class EHRService:
         # the nurse UI can open them, and the LLM never sees ids. Passing `ids` (or
         # opaque_ids=True) turns opaque ids on for a caller that shows records to a model.
         self.ids = ids if ids is not None else (OpaqueIds() if opaque_ids else None)
+        # get_chart's role index, with the HAPI fingerprint it was built from
+        self._npi_roles: tuple[tuple, dict[str, list[dict]]] | None = None
 
     # --- ids ---------------------------------------------------------------------------------
 
@@ -206,6 +216,136 @@ class EHRService:
             "content_type": attachment.get("contentType"),
             "text": base64.b64decode(attachment["data"]).decode("utf-8"),
         }
+
+
+    # --- get_chart: the extractor's bulk read --------------------------------------------------
+
+    def get_chart(self, patient_id: str) -> dict:
+        """The patient's whole chart as one cleaned FHIR Bundle (`entry[].resource`), which
+        `agent.extraction.chart.load_chart` reads as is.
+
+        - the patient and everything in their compartment ($everything, every page), with
+          DocumentReference attachments byte-exact;
+        - every Practitioner and Medication those resources reference that $everything left out;
+        - the PractitionerRoles of every Practitioner (the extractor's specialty source), found by
+          `practitioner=` for ours and by NPI for Synthea's, whose roles point at the practitioner
+          by identifier only (HAPI can't search that), rewritten to `Practitioner/<id>`;
+        - conditional `Practitioner?identifier=` references resolved to `Practitioner/<id>`;
+        - Provenance left out: Synthea's lists every Synthea resource and none of the injected
+          ones, so its targets alone would show which resources were planted;
+        - sanitized like every tool (no pa-agent marks, no meta, references as Type/id), real ids
+          unless this service uses opaque ids; entries sorted by type then id, never load order.
+        """
+        pid = self._real_patient_id(patient_id)
+        chart: dict[str, dict] = {}
+        for r in self.client.everything(pid):
+            if r.get("resourceType") not in CHART_EXCLUDED_TYPES:
+                chart[f"{r['resourceType']}/{r.get('id', '')}"] = r
+
+        self._resolve_conditional_practitioners(chart)
+        for ref in sorted(_literal_references(chart.values())):
+            rtype, rid = ref.split("/", 1)
+            if rtype in CHART_FOLLOWED_TYPES and ref not in chart:
+                found = self._read_or_none(rtype, rid)
+                if found is not None:
+                    chart[ref] = found
+        for practitioner in [r for r in chart.values() if r["resourceType"] == "Practitioner"]:
+            for role in self._roles_of(practitioner):
+                chart[f"PractitionerRole/{role['id']}"] = role
+
+        resources = [sanitize(r, self.ids) for r in chart.values()]
+        resources.sort(key=lambda r: (r["resourceType"], r.get("id", "")))
+        # no `total`: FHIR allows it only on searchset and history bundles
+        return {"resourceType": "Bundle", "type": "collection",
+                "entry": [{"resource": r} for r in resources]}
+
+    def _read_or_none(self, rtype: str, rid: str) -> dict | None:
+        try:
+            return self.client.read(rtype, rid)
+        except HapiError as e:
+            if e.status not in (404, 410):
+                raise
+            return None
+
+    def _resolve_conditional_practitioners(self, chart: dict[str, dict]) -> None:
+        """`Practitioner?identifier=<system>|<value>` -> `Practitioner/<id>` (in place), adding the
+        practitioner to the chart; left alone unless exactly one practitioner matches."""
+        cache: dict[str, dict | None] = {}
+
+        def resolve(node) -> None:
+            if isinstance(node, dict):
+                ref = node.get("reference")
+                if isinstance(ref, str) and ref.startswith(CONDITIONAL_PRACTITIONER):
+                    ident = urllib.parse.unquote(ref.removeprefix(CONDITIONAL_PRACTITIONER))
+                    if ident not in cache:
+                        hits = self.client.search("Practitioner", {"identifier": ident})
+                        cache[ident] = hits[0] if len(hits) == 1 else None
+                    if (p := cache[ident]) is not None:
+                        node["reference"] = f"Practitioner/{p['id']}"
+                        chart.setdefault(f"Practitioner/{p['id']}", p)
+                for value in list(node.values()):
+                    resolve(value)
+            elif isinstance(node, list):
+                for value in node:
+                    resolve(value)
+
+        for resource in list(chart.values()):
+            resolve(resource)
+
+    def _roles_of(self, practitioner: dict) -> list[dict]:
+        pid = practitioner["id"]
+        roles = list(self.client.search("PractitionerRole",
+                                        {"practitioner": f"Practitioner/{pid}"}))
+        for npi in _npis(practitioner):
+            for role in self._roles_by_npi().get(npi, []):
+                role = copy.deepcopy(role)
+                role["practitioner"] = {"reference": f"Practitioner/{pid}",
+                                        **({"display": d} if (d := role["practitioner"].get(
+                                            "display")) else {})}
+                roles.append(role)
+        return roles
+
+    def _roles_by_npi(self) -> dict[str, list[dict]]:
+        """NPI -> the PractitionerRoles that name their practitioner by NPI only (Synthea's).
+
+        Reading every role takes about a second, so the index is kept between calls and rebuilt
+        only when HAPI's roles change (count or newest lastUpdated), e.g. after a reload."""
+        fingerprint = self.client.fingerprint("PractitionerRole")
+        if self._npi_roles is None or self._npi_roles[0] != fingerprint:
+            index: dict[str, list[dict]] = {}
+            for role in self.client.search("PractitionerRole", {}):
+                who = role.get("practitioner") or {}
+                ident = who.get("identifier") or {}
+                if "reference" not in who and ident.get("system") == NPI_SYSTEM:
+                    index.setdefault(ident.get("value", ""), []).append(role)
+            self._npi_roles = (fingerprint, index)
+        return self._npi_roles[1]
+
+
+def _literal_references(resources) -> set[str]:
+    """Every literal `Type/id` reference in the resources (normalised)."""
+    found: set[str] = set()
+
+    def walk(node) -> None:
+        if isinstance(node, dict):
+            parsed = parse_reference(node.get("reference")) if isinstance(
+                node.get("reference"), str) else None
+            if parsed:
+                found.add(f"{parsed[0]}/{parsed[1]}")
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    for r in resources:
+        walk(r)
+    return found
+
+
+def _npis(practitioner: dict) -> list[str]:
+    return [i["value"] for i in practitioner.get("identifier", [])
+            if i.get("system") == NPI_SYSTEM and i.get("value")]
 
 
 def _iso_day(value: str) -> str | None:

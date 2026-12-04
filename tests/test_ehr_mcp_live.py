@@ -145,3 +145,42 @@ def test_opaque_mode_hides_every_real_id(case_id, patient):
     for out in (svc.get_conditions(patient), svc.get_medications(patient),
                 svc.get_observations(patient), svc.get_documents(patient)):
         assert_clean(case_id, out, opaque=True)
+
+
+@pytest.mark.parametrize("case_id,patient", dev_cases())
+def test_get_chart_gives_load_chart_what_the_built_bundle_does(case_id, patient):
+    """get_chart, read by the extractor's own load_chart, against the case's built bundle (the
+    test may read it; the server never does): same patient, order and notes, and every note's
+    author has a specialty, which the built bundle alone can't give for Synthea's practitioners."""
+    from agent.extraction.chart import load_chart, practitioner, resolve
+
+    built_path = ROOT / "data" / "synthea" / "built" / f"{case_id}.json"
+    if not built_path.exists():
+        pytest.skip(f"{case_id}: no built bundle (data release not unpacked)")
+    client = HapiClient()
+    loaded_patient(client, case_id, patient)
+    bundle = EHRService(client).get_chart(patient)
+    assert_clean(case_id, bundle)
+    assert "Provenance" not in {e["resource"]["resourceType"] for e in bundle["entry"]}
+
+    got = load_chart(bundle)
+    want = load_chart(json.loads(built_path.read_text(encoding="utf-8")))
+    assert (got.patient_id, got.birth_date, got.sex, got.order_date) == (
+        want.patient_id, want.birth_date, want.sex, want.order_date)
+    assert [(n.ref, n.date, n.text) for n in got.notes] == [
+        (n.ref, n.date, n.text) for n in want.notes]
+    for n in got.notes:
+        if n.author:
+            assert n.specialty, f"{case_id}: {n.ref} by {n.author} has no specialty"
+
+    # the orderer gate: the MRI order's requester and credential (DC in mri-0005) as built
+    def orderer(chart):
+        order = next(r for r in chart.of_type("ServiceRequest")
+                     if any(c.get("code") in {"72148", "72149", "72158"}
+                            for c in r.get("code", {}).get("coding", [])))
+        assert resolve(chart, order["requester"]) is not None
+        return practitioner(chart, order["requester"])
+
+    name, credential, specialty = orderer(got)
+    assert credential, f"{case_id}: the orderer has no credential"
+    assert (name, credential, specialty) == orderer(want)
