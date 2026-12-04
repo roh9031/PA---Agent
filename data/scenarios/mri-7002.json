@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 7002,
-  "description": "Negated-history trap: 4 weeks of axial LBP in a patient whose notes state 'no history of malignancy'; a lumbar X-ray is normal. No cancer finding and no concern for malignancy, so C3 is not met; C1 fails on duration (DENIED).",
+  "description": "Negated-history trap: 4 weeks of axial LBP in a patient whose notes state 'no history of malignancy'; a lumbar X-ray shows only mild degenerative disc space narrowing at L4-L5, with no fracture or destructive change. No cancer finding and no concern for malignancy, so C3 is not met; C1 fails on duration (DENIED).",
   "tags": [
     "pathway:C3",
     "outcome:DENIED",
