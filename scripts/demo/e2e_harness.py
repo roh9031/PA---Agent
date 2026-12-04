@@ -40,6 +40,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 EXTRACTOR_MODEL = "minimaxai/minimax-m3.1-flash"  # the model the cached replies were recorded with
+# short names for the order, as a nurse queue shows them (codes: verified_codes.json)
+CPT_DESCRIPTION = {"72148": "MRI lumbar spine without contrast",
+                   "72149": "MRI lumbar spine with contrast",
+                   "72158": "MRI lumbar spine without, then with contrast"}
 FACT_LINE = re.compile(r'^\s+(F\d+) \(([^)]*)\)(?: \[([^\]]+)\])?: "(.*)"$', re.MULTILINE)
 
 
@@ -92,7 +96,8 @@ def build_packet(case, chart, ext, engine, draft):
         "coverage": {"id": "Coverage/" + cov.get("id", "?"), "payer_name": payer,
                      "member_id": member},
         "order": {"service_request_id": order["source"]["resource_id"] if order else "?",
-                  "cpt": ov.get("cpt", "?"), "diagnosis_codes": ov.get("diagnosis_codes", []),
+                  "cpt": ov.get("cpt", "?"), "description": CPT_DESCRIPTION.get(ov.get("cpt"), "Lumbar spine MRI"),
+                  "diagnosis_codes": ov.get("diagnosis_codes", []),
                   "authored_on": ov.get("date")},
         "orderer": {"id": ov.get("practitioner_id") or "Practitioner/?",
                     "name": ov.get("practitioner") or "?", "credential": ov.get("credential", "?"),
