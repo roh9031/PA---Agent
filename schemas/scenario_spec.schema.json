@@ -624,9 +624,9 @@
           ]
         },
         "flags": {
-          "description": "conflicting_evidence:<fact>[:<course/trial/finding>] for each documentation conflict (ADR 0009), whether or not it changed a result.",
+          "description": "conflicting_evidence:<fact>[:<course/trial/finding>] for each documentation conflict (ADR 0009), whether or not it changed a result; nonbillable_order_code:<ICD-10-CM code> for each order diagnosis code that is not billable, e.g. the retired M54.5 (ground truth 1.6; the decision is unchanged).",
           "type": "array",
-          "items": {"type": "string", "pattern": "^conflicting_evidence:[a-z_]+(:[a-z0-9_]+)?$"}
+          "items": {"type": "string", "pattern": "^(conflicting_evidence:[a-z_]+(:[a-z0-9_]+)?|nonbillable_order_code:[A-Z][0-9][0-9A-Z](\\.[0-9A-Z]{1,4})?)$"}
         },
         "explanation": {"type": "array", "items": {"type": "string"}}
       }
