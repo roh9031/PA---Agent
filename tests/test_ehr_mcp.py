@@ -88,17 +88,38 @@ class FakeHapi:
     patient always exists (every tool checks the patient first)."""
 
     def __init__(self, resources: list[dict]):
-        self.resources = [{"resourceType": "Patient", "id": PATIENT}, *resources]
+        has_patient = any(r["resourceType"] == "Patient" and r["id"] == PATIENT for r in resources)
+        self.resources = [*([] if has_patient else [{"resourceType": "Patient", "id": PATIENT}]),
+                          *resources]
         self.searches: list[tuple[str, dict]] = []
         self.reads: list[tuple[str, str]] = []
 
     def non_patient_reads(self) -> list[tuple[str, str]]:
         return [r for r in self.reads if r[0] != "Patient"]
 
+    def fingerprint(self, rtype: str) -> tuple:
+        mine = [r for r in self.resources if r["resourceType"] == rtype]
+        return len(mine), max((r.get("meta", {}).get("lastUpdated", "") for r in mine), default=None)
+
+    def everything(self, patient_id: str) -> list[dict]:
+        """The patient plus every resource whose subject or patient is them (no practitioners)."""
+        self.searches.append(("$everything", {"patient": patient_id}))
+        me = f"Patient/{patient_id}"
+        return [r for r in self.resources
+                if (r["resourceType"] == "Patient" and r["id"] == patient_id)
+                or (r.get("subject") or r.get("patient") or {}).get("reference") == me]
+
     def search(self, rtype: str, params: dict) -> list[dict]:
         self.searches.append((rtype, params))
-        out = [r for r in self.resources if r["resourceType"] == rtype
-               and r.get("subject", {}).get("reference") == params.get("subject")]
+        out = [r for r in self.resources if r["resourceType"] == rtype]
+        if "subject" in params:
+            out = [r for r in out if r.get("subject", {}).get("reference") == params["subject"]]
+        if "practitioner" in params:
+            out = [r for r in out
+                   if (r.get("practitioner") or {}).get("reference") == params["practitioner"]]
+        if "identifier" in params:
+            system, value = params["identifier"].split("|", 1)
+            out = [r for r in out if {"system": system, "value": value} in r.get("identifier", [])]
         if "category" in params:
             code = params["category"].split("|")[-1]
             out = [r for r in out if any(c.get("code") == code for cat in r.get("category", [])
@@ -467,6 +488,127 @@ def test_get_document_text_without_text_or_with_real_ids():
     assert gone["found"] is False and gone["error"] == "document not found"
 
 
+# --- get_chart -----------------------------------------------------------------------------------
+
+NPI = "http://hl7.org/fhir/sid/us-npi"
+
+
+def chart_resources() -> list[dict]:
+    """A small chart with every join get_chart has to make (as load_chart reads it)."""
+    roster = {"resourceType": "Practitioner", "id": "5365", "meta": INJECTED_META,
+              "name": [{"prefix": ["Dr."], "given": ["Ian"], "family": "McAllister"}],
+              "identifier": [{"system": "urn:pa-agent:practitioner", "value": "ortho-md-03"}],
+              "qualification": [{"code": {"coding": [
+                  {"system": "http://terminology.hl7.org/CodeSystem/v2-0360", "code": "MD"}],
+                  "text": "MD"}}]}
+    synthea = {"resourceType": "Practitioner", "id": "4005",
+               "name": [{"prefix": ["Dr."], "given": ["Mica978"], "family": "Lemke654"}],
+               "identifier": [{"system": NPI, "value": "9999998997"}]}
+    return [
+        {"resourceType": "Patient", "id": PATIENT, "birthDate": "1980-10-12", "gender": "male"},
+        roster, synthea,
+        {"resourceType": "PractitionerRole", "id": "role-ortho", "meta": INJECTED_META,
+         "practitioner": {"reference": "Practitioner/5365"},
+         "specialty": [{"text": "Orthopedics"}]},
+        {"resourceType": "PractitionerRole", "id": "role-gp",  # Synthea: by NPI only
+         "practitioner": {"identifier": {"system": NPI, "value": "9999998997"},
+                          "display": "Dr. Mica978 Lemke654"},
+         "specialty": [{"text": "General Practice Physician"}]},
+        {"resourceType": "PractitionerRole", "id": "role-other",  # someone else's role
+         "practitioner": {"identifier": {"system": NPI, "value": "1111111111"}},
+         "specialty": [{"text": "Dermatology"}]},
+        {"resourceType": "Encounter", "id": "enc-ortho", "meta": INJECTED_META, "subject": SUBJECT,
+         "period": {"start": "2026-02-23T09:00:00+00:00"},
+         "serviceType": {"text": "Orthopedics"},
+         "participant": [{"individual": {"reference": "Practitioner/5365"}}]},
+        {"resourceType": "ServiceRequest", "id": "sr-mri", "meta": INJECTED_META,
+         "subject": SUBJECT, "authoredOn": "2026-02-23T09:30:00+00:00",
+         "code": {"coding": [{"system": "http://www.ama-assn.org/go/cpt", "code": "72148"}]},
+         "requester": {"reference": "http://localhost:8080/fhir/Practitioner/5365/_history/2"}},
+        document("doc-ortho", "2026-02-23", NOTE_TEXT,
+                 author=[{"reference": "Practitioner/5365"}],
+                 context={"encounter": [{"reference": "Encounter/enc-ortho"}]}),
+        document("doc-gp", "2026-02-01", "Seen at urgent care.\n",
+                 author=[{"reference": f"Practitioner?identifier={NPI}|9999998997"}]),
+        med_request("mr-1", "2026-01-01T09:00:00+00:00",
+                    medicationReference={"reference": "Medication/med-1"}),
+        medication("med-1", "naproxen sodium 500 MG Oral Tablet"),
+        {"resourceType": "Provenance", "id": "prov", "patient": SUBJECT,
+         "target": [{"reference": "Condition/" + BASE_ID}]},
+    ]
+
+
+def test_get_chart_is_a_bundle_load_chart_reads_as_is():
+    from agent.extraction.chart import load_chart
+
+    bundle = EHRService(FakeHapi(chart_resources())).get_chart(PATIENT)  # FakeHapi adds Patient
+    assert bundle["resourceType"] == "Bundle" and bundle["type"] == "collection"
+    assert "total" not in bundle  # FHIR allows total only on searchset / history bundles
+    types = [e["resource"]["resourceType"] for e in bundle["entry"]]
+    assert "Provenance" not in types
+    assert types == sorted(types)  # by type, never load order
+
+    chart = load_chart(bundle)
+    assert chart.patient_id == f"Patient/{PATIENT}"
+    assert str(chart.birth_date) == "1980-10-12" and chart.sex == "male"
+    assert str(chart.order_date) == "2026-02-23"
+    notes = {n.ref: n for n in chart.notes}
+    ortho = notes["DocumentReference/doc-ortho"]
+    assert (ortho.author, ortho.credential, ortho.specialty, ortho.service) == (
+        "Dr. Ian McAllister", "MD", "Orthopedics", "Orthopedics")
+    assert ortho.text == NOTE_TEXT  # attachment byte-exact
+    gp = notes["DocumentReference/doc-gp"]  # conditional author resolved, Synthea role by NPI
+    assert (gp.author, gp.specialty) == ("Dr. Mica978 Lemke654", "General Practice Physician")
+    assert_no_leak(bundle)
+
+
+def test_get_chart_adds_what_everything_leaves_out_and_rewrites_synthea_roles():
+    fake = FakeHapi(chart_resources())
+    bundle = EHRService(fake).get_chart(PATIENT)
+    by_ref = {f"{e['resource']['resourceType']}/{e['resource']['id']}": e["resource"]
+              for e in bundle["entry"]}
+    for ref in ("Practitioner/5365", "Practitioner/4005", "Medication/med-1",
+                "PractitionerRole/role-ortho", "PractitionerRole/role-gp"):
+        assert ref in by_ref
+    assert "PractitionerRole/role-other" not in by_ref
+    assert by_ref["PractitionerRole/role-gp"]["practitioner"] == {
+        "reference": "Practitioner/4005", "display": "Dr. Mica978 Lemke654"}
+    assert by_ref["ServiceRequest/sr-mri"]["requester"] == {"reference": "Practitioner/5365"}
+    assert by_ref["DocumentReference/doc-gp"]["author"] == [{"reference": "Practitioner/4005"}]
+    assert by_ref["Practitioner/5365"]["qualification"][0]["code"]["text"] == "MD"
+
+
+def test_get_chart_keeps_the_npi_role_index_until_hapi_changes():
+    fake = FakeHapi(chart_resources())
+    svc = EHRService(fake)
+    svc.get_chart(PATIENT)
+    svc.get_chart(PATIENT)
+    assert fake.searches.count(("PractitionerRole", {})) == 1  # reused while HAPI is unchanged
+
+    # HAPI reloaded: the Synthea role now carries another specialty
+    role = next(r for r in fake.resources if r.get("id") == "role-gp")
+    role["specialty"] = [{"text": "Family Medicine"}]
+    role["meta"] = {"lastUpdated": "2026-12-04T00:00:00+00:00"}
+    bundle = svc.get_chart(PATIENT)
+    assert fake.searches.count(("PractitionerRole", {})) == 2  # rebuilt
+    gp = next(e["resource"] for e in bundle["entry"] if e["resource"].get("id") == "role-gp")
+    assert gp["specialty"] == [{"text": "Family Medicine"}]
+
+
+def test_get_chart_unknown_patient_raises():
+    with pytest.raises(UnknownPatient):
+        EHRService(FakeHapi(chart_resources())).get_chart("nobody")
+
+
+def test_get_chart_in_opaque_mode_still_joins():
+    from agent.extraction.chart import load_chart
+
+    bundle = EHRService(FakeHapi(chart_resources()), OpaqueIds(b"k")).get_chart(PATIENT)
+    assert_no_leak(bundle, PATIENT, "5365", "4005", "doc-ortho", "sr-mri")
+    ortho = next(n for n in load_chart(bundle).notes if n.text == NOTE_TEXT)
+    assert (ortho.credential, ortho.specialty) == ("MD", "Orthopedics")
+
+
 # --- the HAPI client -----------------------------------------------------------------------------
 
 def paged(first_self: str, page2_url: str):
@@ -514,6 +656,14 @@ def test_paging_behind_a_proxy_keeps_the_proxys_path_prefix(monkeypatch):
                              lambda c: c.search("Observation", {"subject": "Patient/p1"}))
     assert len(found) == 4
     assert seen[1] == "https://gw.example/ehr/fhir?_getpages=xyz&_getpagesoffset=200&_count=200"
+
+    # $everything too (its self link carries the operation's own path)
+    pages = paged("http://hapi:8080/fhir/Patient/p1/$everything?_count=200",
+                  "http://hapi:8080/fhir?_getpages=evt&_getpagesoffset=200&_count=200")
+    _, seen = run_paging(monkeypatch, "https://gw.example/ehr/fhir", pages,
+                         lambda c: c.everything("p1"))
+    assert seen == ["https://gw.example/ehr/fhir/Patient/p1/$everything?_count=200",
+                    "https://gw.example/ehr/fhir?_getpages=evt&_getpagesoffset=200&_count=200"]
 
 
 def test_paging_without_a_self_link_assumes_links_at_the_base(monkeypatch):
@@ -579,7 +729,7 @@ def test_mcp_tools_wrap_the_service():
     server = build_server(svc)
     tools = {t.name: t for t in asyncio.run(server.list_tools())}
     assert set(tools) == {"get_conditions", "get_medications", "get_observations",
-                          "get_documents", "get_document_text"}
+                          "get_documents", "get_document_text", "get_chart"}
     assert all(t.description for t in tools.values())
 
     def call(name, args):
@@ -593,6 +743,7 @@ def test_mcp_tools_wrap_the_service():
     assert call("get_observations", {"patient_id": PATIENT, "category": "exam"})["count"] == 1
     docs = call("get_documents", {"patient_id": PATIENT, "since": "2026-01-01"})["documents"]
     assert call("get_document_text", {"document_id": docs[0]["resource_id"]})["text"] == NOTE_TEXT
+    assert call("get_chart", {"patient_id": PATIENT})["resourceType"] == "Bundle"
 
     # an unknown patient is a tool error the agent reads (ToolError), not a crash or an empty list
     from mcp.server.mcpserver.exceptions import ToolError

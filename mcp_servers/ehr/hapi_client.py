@@ -61,6 +61,22 @@ class HapiClient:
         query = urllib.parse.urlencode({**params, "_count": PAGE_SIZE})
         return self._all_pages(f"/{rtype}", query)
 
+    def everything(self, patient_id: str) -> list[dict]:
+        """Patient/<id>/$everything across all pages: the patient and their compartment, plus
+        what HAPI chooses to add (some referenced Practitioners, Organizations, Locations...)."""
+        pid = urllib.parse.quote(patient_id, safe="")
+        return self._all_pages(f"/Patient/{pid}/$everything", f"_count={PAGE_SIZE}")
+
+    def fingerprint(self, rtype: str) -> tuple[int | None, str | None]:
+        """(how many, newest lastUpdated) for a resource type: one cheap request that changes
+        whenever HAPI's resources of that type are added, removed or reloaded."""
+        query = urllib.parse.urlencode({"_sort": "-_lastUpdated", "_count": 1,
+                                        "_total": "accurate", "_elements": "id"})
+        bundle = self._get(f"{self.base}/{rtype}?{query}")
+        newest = next((e["resource"].get("meta", {}).get("lastUpdated")
+                       for e in bundle.get("entry", []) if "resource" in e), None)
+        return bundle.get("total"), newest
+
     def _all_pages(self, rel: str, query: str) -> list[dict]:
         """Every page of the search at `<base><rel>?<query>`."""
         url: str | None = f"{self.base}{rel}?{query}"
