@@ -452,7 +452,9 @@ Code only; the prompt is still `extractor-5`, so the milestone was rescored from
   latest clinical date in the chart (never before the order). A follow-up pain score between the
   order and the submission now counts (C8 decides on the latest score).
 - **Structured path:** the order's diagnoses come from the Conditions it links (`reasonReference`,
-  e.g. M54.50) as `diagnosis_codes`, besides any `reasonCode`; history and injury Conditions are
+  e.g. M54.50) as `diagnosis_codes` (ICD-10-CM only, what a PA request carries; SNOMED codes go to
+  `diagnosis_snomed`), besides any `reasonCode`; the order fact also names the orderer
+  (`practitioner`, `practitioner_id`) for the review packet; history and injury Conditions are
   matched by verified code as well as by words (Paget's is coded "Osteitis deformans of
   vertebrae"); `medicationReference` is resolved; a lab with no value no longer crashes.
 - **`documents`**: every note with date, type, title, author, credential, specialty, service,
