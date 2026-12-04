@@ -584,7 +584,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Osteoporosis",
-        "date_of_note": "2026-03-21"
+        "date_of_note": "2026-03-21",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -602,7 +603,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Knee osteoarthritis",
-        "date_of_note": "2026-03-21"
+        "date_of_note": "2026-03-21",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -620,7 +622,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Metabolic syndrome",
-        "date_of_note": "2026-03-21"
+        "date_of_note": "2026-03-21",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -638,7 +641,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Anemia",
-        "date_of_note": "2026-03-21"
+        "date_of_note": "2026-03-21",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -1679,7 +1683,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Osteoporosis",
-        "date_of_note": "2026-04-01"
+        "date_of_note": "2026-04-01",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -1697,7 +1702,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Metabolic syndrome",
-        "date_of_note": "2026-04-01"
+        "date_of_note": "2026-04-01",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -1715,7 +1721,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "Anemia",
-        "date_of_note": "2026-04-01"
+        "date_of_note": "2026-04-01",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -2042,14 +2049,11 @@
         "F73"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2061,14 +2065,11 @@
         "F77"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2083,14 +2084,11 @@
         "F74"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2108,14 +2106,11 @@
         "F76"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2137,14 +2132,11 @@
         "F71"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2165,14 +2157,11 @@
         "F83"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2185,14 +2174,11 @@
         "F85"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2201,14 +2187,11 @@
       "status": "not_found",
       "fact_ids": [],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2217,14 +2200,11 @@
       "status": "not_found",
       "fact_ids": [],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2236,14 +2216,11 @@
         "F79"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2254,14 +2231,11 @@
         "F80"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2279,14 +2253,11 @@
         "F103"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     },
@@ -2299,14 +2270,11 @@
         "F104"
       ],
       "searched": [
-        "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
-        "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
         "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
         "DocumentReference/91d62522-c7db-5dbc-8c4c-71462a469a5f",
         "DocumentReference/ada8cafd-adcb-53e2-a754-d523d85aa8c8",
         "DocumentReference/b73b251f-bb71-5698-9191-15583385331a",
         "DocumentReference/ac230b78-457d-567b-9902-f7a78e94cf5f",
-        "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae",
         "structured resources"
       ]
     }
@@ -2765,7 +2733,7 @@
       "specialty": "",
       "service": "General examination of patient (procedure)",
       "text_sha256": "418e2af5af01b4b0992c54765683c9948a6d09db57cac4f787e26619397d72d9",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
@@ -2777,7 +2745,7 @@
       "specialty": "",
       "service": "Encounter for problem (procedure)",
       "text_sha256": "79a590d3800f11cc7185b24683fe1c5e84f96df3e1093901ef7932b4ef0f76a5",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/9ff6e6c3-afdd-51c7-9032-48e84ad255af",
@@ -2849,11 +2817,11 @@
       "specialty": "",
       "service": "Follow-up encounter (procedure)",
       "text_sha256": "490def0e7cf711e7b16d73a0b5138be0a59428008b376bcfc4d378c5b2123038",
-      "read": true
+      "read": false
     }
   ],
   "run": {
-    "extractor_version": "0.2",
+    "extractor_version": "0.3",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -2913,44 +2881,17 @@
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1563,
-        "output_tokens": 1190,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1935,
-        "output_tokens": 4016,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1613,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.01
       }
     ],
-    "notes_read": 8,
+    "notes_read": 5,
     "notes_failed": [],
     "notes_unread": [],
-    "notes_skipped": 34
+    "notes_filtered": [
+      "DocumentReference/6572241c-8218-9e08-3ccc-f2bd2ab552f5",
+      "DocumentReference/8405b81f-a44e-9e3d-2147-09590e284cf3",
+      "DocumentReference/3238ce92-fec7-2aa9-771e-75f9b99d9fae"
+    ],
+    "notes_skipped": 34,
+    "deid": true
   }
 }
