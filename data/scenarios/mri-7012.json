@@ -74,6 +74,13 @@
       "clean",
       "negation"
     ],
-    "notes_count": 3
+    "notes_count": 3,
+    "mentions": [
+      {
+        "mention": "resolved_history",
+        "topic": "cauda_equina",
+        "detail": "cauda equina syndrome 2015, decompressed, fully resolved"
+      }
+    ]
   }
 }

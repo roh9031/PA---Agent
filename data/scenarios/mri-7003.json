@@ -73,6 +73,13 @@
     "doc_style": [
       "clean"
     ],
-    "notes_count": 3
+    "notes_count": 3,
+    "mentions": [
+      {
+        "mention": "family_history",
+        "topic": "cancer",
+        "detail": "mother, breast cancer at 58"
+      }
+    ]
   }
 }
