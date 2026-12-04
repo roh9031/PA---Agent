@@ -23,6 +23,12 @@ Two more rules close gaps found in review (December 2026): a review names the pa
 is about and is refused if a newer packet has arrived, and the Submission service is built with a
 lookup of the review record, so a caller that writes its own `approval` block is refused.
 
+## The UI
+`ui/` is the nurse's screen over this API. Its design rules are in `ui/DESIGN_SYSTEM.md`. What it
+assumes about the data: the letter is plain text with `[F#]` tags; each document's `text` is the
+exact string the facts' offsets index; a fact the letter cites and that passed the API's check is
+marked in its note, and clicking a tag opens that passage.
+
 ## Contracts
 - **`schemas/review_packet.schema.json`**: what the orchestrator hands the API. Patient, coverage,
   order and orderer (EHR ids); `recommendation` (decision, gates, criteria results, flags,
