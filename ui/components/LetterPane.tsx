@@ -29,7 +29,7 @@ export function LetterPane({
     return (
       <div className="letter letter--editing">
         <label className="field__label" htmlFor="letter-edit">
-          Edit the letter. Keep each claim&apos;s [F#] tag, one fact per tag: the approval covers
+          Edit the letter. Keep each claim&apos;s [F#] tag, one fact per tag (a line with none needs a reason to approve): the approval covers
           exactly this text.
         </label>
         <textarea
