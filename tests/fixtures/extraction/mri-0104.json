@@ -324,18 +324,22 @@
         "cpt": "72148",
         "reason_codes": [],
         "diagnosis_codes": [
-          "279039007",
           "M54.50"
         ],
+        "diagnosis_snomed": [
+          "279039007"
+        ],
         "credential": "DO",
-        "specialty": "Emergency medicine"
+        "specialty": "Emergency medicine",
+        "practitioner": "Dr. Nadia Haddad",
+        "practitioner_id": "Practitioner/e9247034-d129-5d89-ad37-27f22048bd6f"
       },
       "source": {
         "kind": "resource",
         "resource_id": "ServiceRequest/9fd59c27-1bad-559b-bebc-8eec0b9254c2",
         "path": "code"
       },
-      "quote": "order CPT 72148 on 2026-02-16 by DO, Emergency medicine; diagnoses 279039007, M54.50"
+      "quote": "order CPT 72148 on 2026-02-16 by Dr. Nadia Haddad (DO, Emergency medicine) [Practitioner/e9247034-d129-5d89-ad37-27f22048bd6f]; diagnoses M54.50; SNOMED 279039007"
     },
     {
       "fact_id": "F19",
@@ -646,7 +650,8 @@
         "subject": "patient",
         "temporality": "historical",
         "text": "IV drug use since 2022",
-        "date_of_note": "2026-02-09"
+        "date_of_note": "2026-02-09",
+        "section": "pmh"
       },
       "source": {
         "kind": "note",
@@ -1970,7 +1975,6 @@
         "F62"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -1988,7 +1992,6 @@
         "F92"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2006,7 +2009,6 @@
         "F64"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2030,7 +2032,6 @@
         "F93"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2053,7 +2054,6 @@
         "F68"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2077,7 +2077,6 @@
         "F94"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2096,7 +2095,6 @@
         "F95"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2110,7 +2108,6 @@
       "status": "not_found",
       "fact_ids": [],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2124,7 +2121,6 @@
       "status": "not_found",
       "fact_ids": [],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2142,7 +2138,6 @@
         "F71"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2156,7 +2151,6 @@
       "status": "not_found",
       "fact_ids": [],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2178,7 +2172,6 @@
         "F98"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2197,7 +2190,6 @@
         "F100"
       ],
       "searched": [
-        "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
         "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
         "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
         "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
@@ -2389,7 +2381,7 @@
       "specialty": "",
       "service": "General examination of patient (procedure)",
       "text_sha256": "4e6cc66ce83664d9b143a5727ad8be1c6d38608942cbc7ebe0b5acd0de72f78d",
-      "read": true
+      "read": false
     },
     {
       "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
@@ -2453,23 +2445,12 @@
     }
   ],
   "run": {
-    "extractor_version": "0.2",
+    "extractor_version": "0.3.1",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
     "prompt_sha256": "f4ed02f654929130ba5a3b5004e1912a1eb0a795ff2565fee5300183fc7e8bc8",
     "calls": [
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1743,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
       {
         "step": "extractor",
         "provider": "nvidia",
@@ -2501,7 +2482,7 @@
         "output_tokens": 1509,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.0
+        "latency_s": 0.01
       },
       {
         "step": "extractor",
@@ -2526,9 +2507,13 @@
         "latency_s": 0.0
       }
     ],
-    "notes_read": 6,
+    "notes_read": 5,
     "notes_failed": [],
     "notes_unread": [],
-    "notes_skipped": 10
+    "notes_filtered": [
+      "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79"
+    ],
+    "notes_skipped": 10,
+    "deid": true
   }
 }

@@ -7,6 +7,15 @@ dependencies = ["pyyaml>=6", "psycopg[binary]>=3.2"]
 [project.optional-dependencies]
 # Keep the ruff pin in sync with .github/workflows/ci.yml; new ruff releases add default rules.
 dev = ["jsonschema", "pytest", "ruff==0.17.2"]
+# The HTTP services and MCP servers (mock payer, Submission MCP, nurse API) and their tests. Spec
+# authors do not need these: the service tests skip themselves when fastapi is not installed.
+services = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.27", "mcp>=2,<3"]
+
+# Not an installable package: the code runs from the repo root (scripts, uvicorn api.app:app,
+# python -m ...). An empty package list lets `pip install -e ".[services]"` install the
+# dependencies instead of failing on setuptools' flat-layout discovery (api, agent, data, ui, ...).
+[tool.setuptools]
+packages = []
 
 [tool.ruff]
 line-length = 100

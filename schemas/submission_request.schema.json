@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "submission_request.schema.json",
+  "title": "SubmissionRequest",
+  "description": "One nurse-approved case handed to the Submission MCP (mcp_servers/submission). The service refuses it unless approval is the nurse review step's own record for the case (it looks that record up; a block written by the caller is not an approval) and approval.letter_sha256 is the SHA-256 of letter.text, so the approval covers exactly the letter that is sent. Ids are the EHR's own ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "patient",
+    "coverage",
+    "order",
+    "orderer",
+    "letter",
+    "approval"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^mri-[0-9]{4}$"
+    },
+    "patient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "birth_date",
+        "gender"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "birth_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "gender": {
+          "enum": [
+            "male",
+            "female",
+            "other",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "payer_name",
+        "member_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payer_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_request_id",
+        "cpt",
+        "diagnosis_codes",
+        "authored_on"
+      ],
+      "properties": {
+        "service_request_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpt": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "diagnosis_codes": {
+          "description": "ICD-10-CM codes on the order, dotted (e.g. M54.50).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9][0-9A-Z](\\.[0-9A-Z]{1,4})?$"
+          }
+        },
+        "authored_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "priority": {
+          "enum": [
+            "normal",
+            "stat"
+          ]
+        }
+      }
+    },
+    "orderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "credential"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specialty": {
+          "type": "string"
+        },
+        "npi": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$"
+        }
+      }
+    },
+    "letter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence": {
+      "description": "The cited facts behind the letter's [F#] tags (schemas/fact.schema.json). A note fact's quote is source_text[char_start:char_end] of doc_id, with 0 <= char_start < char_end; a structured fact cites a FHIR resource and the element quoted.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "doc_id",
+              "quote",
+              "char_start",
+              "char_end"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "pattern": "^F[0-9]+$"
+              },
+              "doc_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              },
+              "char_start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "char_end": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fact_id",
+              "resource_id",
+              "path",
+              "quote"
+            ],
+            "properties": {
+              "fact_id": {
+                "type": "string",
+                "pattern": "^F[0-9]+$"
+              },
+              "resource_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "approval": {
+      "description": "Written by the nurse review step only, never by an LLM step. The Submission service compares it with that step's record for the case.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nurse_approved",
+        "approved_by",
+        "approved_at",
+        "letter_sha256"
+      ],
+      "properties": {
+        "nurse_approved": {
+          "type": "boolean"
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "letter_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -155,3 +155,17 @@ def test_main_refuses_before_touching_the_server_and_loads_support_first(tmp_pat
     (built / "mri-9001.json").write_text(json.dumps(case_bundle()), encoding="utf-8")
     assert lh.main(["--built-dir", str(built), "--pool-dir", str(pool)]) == 0
     assert server.calls == ["Organization", "Practitioner", "p-1"]  # hospital, practitioner, case
+
+
+def test_skip_empty_loads_the_filled_cases_and_lists_the_rest(tmp_path, monkeypatch, capsys):
+    (tmp_path / "pool_dir").mkdir()
+    built, pool, server = tmp_path / "built", support(tmp_path / "pool_dir"), FakeHapi()
+    built.mkdir()
+    monkeypatch.setattr(lh, "FhirClient", lambda base: server)
+    (built / "mri-9001.json").write_text(json.dumps(case_bundle()), encoding="utf-8")
+    (built / "mri-9002.json").write_text(json.dumps(case_bundle(note_data="")), encoding="utf-8")
+    args = ["--built-dir", str(built), "--pool-dir", str(pool)]
+    assert lh.main(args) == 1 and server.calls == []  # still refused without the flag
+    assert lh.main([*args, "--skip-empty"]) == 0
+    out = capsys.readouterr().out
+    assert "skipping 1 case(s) with empty note slots: mri-9002" in out and "1/1 cases verified" in out
