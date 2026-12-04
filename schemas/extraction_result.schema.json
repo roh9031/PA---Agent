@@ -18,7 +18,7 @@
           "kind": {"type": "string"},
           "status": {
             "enum": ["found", "not_found", "incomplete"],
-            "description": "found: fact_ids back it. not_found: every in-window note and the structured resources were read and nothing backs it (an answer). incomplete: nothing found, but some in-window notes were not read (see unread), so absence is not established: a consumer must treat it as INSUFFICIENT_EVIDENCE, never NOT_MET."
+            "description": "found: fact_ids back it. not_found: every in-window note and the structured resources were read and nothing backs it (an answer); a note the prefilter skipped (run.notes_filtered) counts as read, since code found none of the back-pain or criterion 2-10 wording in it. incomplete: nothing found, but some in-window notes were not read (see unread), so absence is not established: a consumer must treat it as INSUFFICIENT_EVIDENCE, never NOT_MET."
           },
           "fact_ids": {"type": "array", "items": {"type": "string", "pattern": "^F[0-9]+$"}},
           "searched": {

@@ -111,7 +111,7 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
 
     gold_docs = {n["doc_id"]: n for n in gold_notes}
     used = set(matched.values())
-    unsupported, unmatched = [], []
+    unsupported, unmatched, background = [], [], []
     for f in facts:
         s = f["source"]
         if s.get("kind") != "note" or s["doc_id"] not in gold_docs or f["fact_id"] in used:
@@ -119,6 +119,10 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
         if f["type"] not in CLAIM_TYPES or f["value"].get("present") is False:
             continue
         if f["value"].get("temporality") == "planned":  # a plan claims no treatment happened
+            continue
+        if f["type"] == "history" and f["value"].get("section") == "pmh":
+            # the patient's own problem list, charted from the base record: true, outside the gold
+            background.append({"fact_id": f["fact_id"], "doc_id": s["doc_id"], "quote": f["quote"]})
             continue
         briefed = {gold_kind(b) for b in gold_docs[s["doc_id"]]["briefed"]}
         row = {"fact_id": f["fact_id"], "type": f["type"], "doc_id": s["doc_id"], "quote": f["quote"]}
@@ -165,6 +169,7 @@ def score(gold_notes: list[dict], result: dict, fhir_findings: list[dict]) -> di
         if note_facts + rejected else None,
         "rejected_quotes": rejected,
         "made_up": unsupported, "unmatched_claims_for_review": unmatched,
+        "background_history": background,  # PMH lines: true, not in the gold, not made up
         "contradictions": contradictions,
         "findings_typed_as_exam": findings_as_exam,  # found, but not as a red flag
         "fhir_recall": f"{sum(x['matched'] for x in fhir)}/{len(fhir)}", "fhir": fhir,
