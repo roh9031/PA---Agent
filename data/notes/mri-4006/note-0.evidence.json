@@ -1,0 +1,182 @@
+{
+  "case_id": "mri-4006",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4006:note-0",
+    "docref": "urn:uuid:7d7a3166-53d8-5154-80d7-fd741281c574",
+    "date": "2026-04-19",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 51,
+    "sex": "female",
+    "birth_date": "1974-04-27",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/17/26, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: pain when bending to load the dishwasher",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped lifting at the gym",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-19",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: cyclobenzaprine 10 mg PO qHS",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/19/26: cancer history, breast",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: breast cancer since 08/09/20, resolved / in remission since 04/16/21",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 04/17/26",
+      "start": 96,
+      "end": 114
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is across the low back, does not travel into either leg",
+      "start": 116,
+      "end": 176
+    },
+    {
+      "fact": "adl:0",
+      "quote": "pain when bending to load the dishwasher",
+      "start": 182,
+      "end": 222
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Has stopped lifting at the gym",
+      "start": 224,
+      "end": 254
+    },
+    {
+      "fact": "pain_score:2026-04-19",
+      "quote": "Pain 6/10",
+      "start": 264,
+      "end": 273
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "cyclobenzaprine 10 mg PO qHS, new Rx",
+      "start": 825,
+      "end": 861
+    },
+    {
+      "fact": "finding:0",
+      "quote": "breast cancer dx 08/09/20",
+      "start": 280,
+      "end": 305
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "breast cancer dx 08/09/20, treated, in remission since 04/16/21",
+      "start": 280,
+      "end": 343
+    }
+  ],
+  "typos": [
+    {
+      "typo": "liftng",
+      "correct": "lifting"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "1caa6e93aa4319fcac942c122c25a17cb274c2c55f111e48b730529afb36ca62",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:39:44+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

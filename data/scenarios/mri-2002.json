@@ -1,0 +1,146 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2002,
+  "description": "C1 duration boundary, on the line: pain for exactly 42 days (not beyond 6 weeks) with everything else in Pathway 1 met (pair: mri-2001, 43 days).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "boundary:duration_6_weeks",
+    "source:both"
+  ],
+  "mri_request_date": "2025-11-26",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 55
+    },
+    "age_at_request": 46,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Zonia753_Joselyn874_O'Reilly797_5b00963f-bbe0-71fa-8cf7-14e703054d7e.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 42,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 42,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit longer than 20 minutes at work"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 42
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 42,
+      "end_days_before_request": 21,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 20,
+      "end_days_before_request": 0,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        38,
+        31,
+        24,
+        17,
+        10
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 42 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 42 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 5 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

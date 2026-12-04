@@ -1,0 +1,227 @@
+{
+  "case_id": "mri-6007",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-6007:note-3",
+    "docref": "urn:uuid:549f514a-ac6c-593c-9726-7a91b053899f",
+    "date": "2026-04-19",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-10-19",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Has a criminal record",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/24/26, ~4 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: stiffness after sitting more than an hour",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: takes short walking breaks at work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-07",
+      "text": "pain 4/10 on 04/07/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-19",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-04-07:pcp",
+      "text": "seen by PCP 04/07/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 04/07/26-04/19/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 04/11/26: radiologic spinal stenosis",
+      "required": false
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 04/11/26. Impression: Moderate central canal stenosis at L4-L5 with mild degenerative change elsewhere.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 03/24/26, ~4 wks ago",
+      "start": 29,
+      "end": 55
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back and does not radiate into the legs",
+      "start": 57,
+      "end": 129
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is unchanged and not improving despite treatment",
+      "start": 207,
+      "end": 266
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He still gets stiffness after sitting more than an hour",
+      "start": 361,
+      "end": 416
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "continues to take short walking breaks at work",
+      "start": 422,
+      "end": 468
+    },
+    {
+      "fact": "pain_score:2026-04-07",
+      "quote": "recorded 4/10",
+      "start": 165,
+      "end": 178
+    },
+    {
+      "fact": "pain_score:2026-04-19",
+      "quote": "today he remains 4/10",
+      "start": 180,
+      "end": 201
+    },
+    {
+      "fact": "evaluation:2026-04-07:pcp",
+      "quote": "Seen in primary care 04/07/26",
+      "start": 131,
+      "end": 160
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Ibuprofen 400 mg PO q6h PRN 04/07/26-04/19/26",
+      "start": 268,
+      "end": 313
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Ibuprofen 400 mg PO q6h PRN 04/07/26-04/19/26 gave partial relief only",
+      "start": 268,
+      "end": 338
+    },
+    {
+      "fact": "finding:0",
+      "quote": "moderate central canal stenosis at L4-L5",
+      "start": 493,
+      "end": 533
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "CT on 04/11/26 showed moderate central canal stenosis at L4-L5 w/ mild degenerative change elsewhere",
+      "start": 471,
+      "end": 571
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered; prior auth requested",
+      "start": 1012,
+      "end": 1066
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "964844cea081fd5db18fe3de5713a8fa997afb3389c009b75dbce17f31722319",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:59:04+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

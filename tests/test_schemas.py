@@ -3,8 +3,13 @@ import pathlib
 
 import pytest
 from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
 
 SCHEMAS = pathlib.Path(__file__).resolve().parent.parent / "schemas"
+# schemas refer to each other by $id (extraction_result -> fact)
+REGISTRY = Registry().with_resources(
+    (s["$id"], Resource.from_contents(s))
+    for s in (json.loads(p.read_text(encoding="utf-8")) for p in SCHEMAS.glob("*.schema.json")))
 
 
 def test_schema_files_are_valid_json():
@@ -19,4 +24,5 @@ def test_example_matches_its_schema(schema_path):
     Draft202012Validator.check_schema(schema)
     name = schema_path.name.removesuffix(".schema.json")
     example = json.loads((SCHEMAS / "examples" / f"{name}.example.json").read_text(encoding="utf-8"))
-    assert [e.message for e in Draft202012Validator(schema).iter_errors(example)] == []
+    validator = Draft202012Validator(schema, registry=REGISTRY)
+    assert [e.message for e in validator.iter_errors(example)] == []

@@ -1,0 +1,194 @@
+{
+  "case_id": "mri-4011",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4011:note-3",
+    "docref": "urn:uuid:f49bfc33-a4a0-5f4d-a312-4c8738e0f03e",
+    "date": "2026-07-04",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 58,
+    "sex": "female",
+    "birth_date": "1967-10-05",
+    "problems": [
+      "Anemia",
+      "Awaiting transplantation of kidney",
+      "Disorder of kidney due to diabetes mellitus",
+      "Essential hypertension",
+      "History of renal transplant",
+      "Limited social contact",
+      "Loss of teeth",
+      "Metabolic syndrome X",
+      "Microalbuminuria due to type 2 diabetes mellitus",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Proteinuria due to type 2 diabetes mellitus"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Only received primary school education",
+      "Social isolation",
+      "Transport problem"
+    ],
+    "medications": [
+      "24 HR tacrolimus 1 MG Extended Release Oral Tablet [Envarsus]",
+      "insulin isophane, human 70 UNT/ML / insulin, regular, human 30 UNT/ML Injectable Suspension [Humulin]",
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/19/26, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs to stop and rest halfway through vacuuming",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped swimming laps",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-21",
+      "text": "pain 6/10 on 06/21/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-04",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-06-21:pcp",
+      "text": "seen by PCP 06/21/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 06/21/26-07/03/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/21/26: immunosuppression, immunosuppressive medication",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged per pt, not improving",
+      "start": 56,
+      "end": 87
+    },
+    {
+      "fact": "pain_score:2026-07-04",
+      "quote": "Pain 6/10",
+      "start": 89,
+      "end": 98
+    },
+    {
+      "fact": "evaluation:2026-06-21:pcp",
+      "quote": "Seen by PCP 06/21/26",
+      "start": 99,
+      "end": 119
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 mg q6h PRN 06/21/26-07/03/26",
+      "start": 126,
+      "end": 168
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg q6h PRN 06/21/26-07/03/26, partial relief only",
+      "start": 126,
+      "end": 189
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 227,
+      "end": 273
+    }
+  ],
+  "typos": [
+    {
+      "typo": "resorces",
+      "correct": "resources"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "30e35c7dcdf2c7bbbd580f7804697e137e78d072ce247960ff984fb233684adb",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:41:13+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

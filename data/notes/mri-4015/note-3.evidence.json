@@ -1,0 +1,181 @@
+{
+  "case_id": "mri-4015",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4015:note-3",
+    "docref": "urn:uuid:eba768c7-bbf4-5013-9c94-9bdd10996c03",
+    "date": "2025-08-20",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "male",
+    "birth_date": "1979-06-24",
+    "problems": [],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector",
+      "cetirizine hydrochloride 10 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Aspirin"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 08/04/25, ~2 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: pain when getting in and out of the car",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing tennis",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-08-06",
+      "text": "pain 6/10 on 08/06/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-08-20",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-08-06:pcp",
+      "text": "seen by PCP 08/06/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 08/06/25-08/19/25, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "chart:background_meds:0",
+      "text": "Past medication: prednisone 20 mg PO daily, 08/26/21-08/31/21, course completed, NOT taken now (never list it as a current med)",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "unchanged per pt, not improving",
+      "start": 52,
+      "end": 83
+    },
+    {
+      "fact": "pain_score:2025-08-20",
+      "quote": "Pain 6/10",
+      "start": 85,
+      "end": 94
+    },
+    {
+      "fact": "evaluation:2025-08-06:pcp",
+      "quote": "Seen by PCP 08/06/25",
+      "start": 95,
+      "end": 115
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID 08/06/25-08/19/25",
+      "start": 117,
+      "end": 154
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID 08/06/25-08/19/25, partial relief only",
+      "start": 117,
+      "end": 175
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast ordered, prior auth requested",
+      "start": 202,
+      "end": 256
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stoped",
+      "correct": "stopped"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "97bfb91e72afd8be4f5dfc70a3f2bff3d178613534cf28205b7d0855652a6bcc",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:44:38+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

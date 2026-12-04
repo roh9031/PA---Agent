@@ -1,0 +1,264 @@
+{
+  "case_id": "mri-5011",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5011:note-2",
+    "docref": "urn:uuid:2cb9035a-fff3-52f4-b46a-60d8e3830b93",
+    "date": "2026-03-14",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Victor Anand",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 53,
+    "sex": "male",
+    "birth_date": "1973-02-08",
+    "problems": [],
+    "social_history": [
+      "Educated to high school level",
+      "Social isolation",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis",
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/24/26, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit through a full shift behind the wheel",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stepped down from coaching his son's soccer team",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-02-28",
+      "text": "pain 6/10 on 02/28/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-14",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-02-28:pcp",
+      "text": "seen by PCP 02/28/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 600 mg PO TID: 02/28/26-03/07/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "cyclobenzaprine 10 mg PO qHS: 03/07/26-03/14/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "cyclobenzaprine -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/14/26: suspected spinal infection, disc space infection",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 03/14/26: esr 9 mm/h (normal; ref 0-15)",
+      "required": true
+    },
+    {
+      "id": "chart:labs:1",
+      "text": "Lab 03/14/26: crp 7 mg/L (normal; ref 0-10)",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 03/14/26: 36.9 C (98.4 F)",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 02/24/26 (~3 wks)",
+      "start": 142,
+      "end": 169
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial back pain, no radiation into the legs",
+      "start": 171,
+      "end": 214
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Unchanged, not improving despite treatment",
+      "start": 216,
+      "end": 258
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still cannot sit through a full shift behind the wheel",
+      "start": 260,
+      "end": 314
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stepped down from coaching his son's soccer team",
+      "start": 316,
+      "end": 364
+    },
+    {
+      "fact": "pain_score:2026-03-14",
+      "quote": "Pain 6/10 today",
+      "start": 366,
+      "end": 381
+    },
+    {
+      "fact": "evaluation:2026-02-28:pcp",
+      "quote": "Seen by PCP 02/28/26 for the LBP",
+      "start": 383,
+      "end": 415
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 600 mg PO TID 02/28/26-03/07/26",
+      "start": 429,
+      "end": 470
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 600 mg PO TID 02/28/26-03/07/26, partial relief only",
+      "start": 429,
+      "end": 491
+    },
+    {
+      "fact": "medication:1",
+      "quote": "Cyclobenzaprine 10 mg PO qHS 03/07/26-03/14/26",
+      "start": 502,
+      "end": 548
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "Cyclobenzaprine 10 mg PO qHS 03/07/26-03/14/26, no relief",
+      "start": 502,
+      "end": 559
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Concern for disc space infection - suspected spinal infection",
+      "start": 1093,
+      "end": 1154
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "ESR 9 mm/h (nl, ref 0-15)",
+      "start": 969,
+      "end": 994
+    },
+    {
+      "fact": "chart:labs:1",
+      "quote": "CRP 7 mg/L (nl, ref 0-10)",
+      "start": 996,
+      "end": 1021
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Temp 36.9 C (98.4 F)",
+      "start": 757,
+      "end": 777
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast, prior auth requested",
+      "start": 1186,
+      "end": 1239
+    }
+  ],
+  "typos": [
+    {
+      "typo": "soonr",
+      "correct": "sooner"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "70f20fe06c4b70751b709d9324dfed29139cd3549aa19d7ce268b1c70fc37ec8",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:43:42+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

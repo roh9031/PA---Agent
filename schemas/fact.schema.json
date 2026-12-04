@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "fact.schema.json",
   "title": "Fact",
+  "description": "One fact the evidence extractor found in the chart (docs/design/extractor.md). A note fact quotes the note verbatim at [char_start, char_end) of the note's decoded text; a resource fact cites a FHIR resource and quotes its canonical rendered value.",
   "type": "object",
   "required": [
     "fact_id",
@@ -23,32 +24,51 @@
         "lab",
         "red_flag",
         "imaging",
-        "other"
+        "other",
+        "symptom_onset",
+        "symptom_course",
+        "pain_character",
+        "pain_score",
+        "evaluation",
+        "medication_trial",
+        "medication_response",
+        "rehab_course",
+        "rehab_visit",
+        "rehab_discharge_summary",
+        "adl_interference",
+        "activity_modification",
+        "exam_finding",
+        "vital",
+        "history",
+        "procedure",
+        "injury",
+        "order"
       ]
     },
     "value": {
-      "type": "object"
+      "description": "Kind-specific value. Optional attributes shared by all kinds: present (false for a denied or absent finding), subject (patient | family), temporality (current | historical | planned: a referral, recommendation or intention, not treatment that happened), date (YYYY-MM-DD), text (the normalized statement).",
+      "type": "object",
+      "properties": {
+        "present": {"type": ["boolean", "null"]},
+        "subject": {"enum": ["patient", "family", null]},
+        "temporality": {"enum": ["current", "historical", "planned", null]},
+        "date": {"type": ["string", "null"]},
+        "text": {"type": ["string", "null"]}
+      }
     },
     "source": {
       "type": "object",
-      "required": [
-        "doc_id",
-        "char_start",
-        "char_end"
-      ],
       "properties": {
-        "doc_id": {
-          "type": "string"
-        },
-        "char_start": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "char_end": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
+        "kind": {"enum": ["note", "resource"]},
+        "doc_id": {"type": "string"},
+        "char_start": {"type": "integer", "minimum": 0},
+        "char_end": {"type": "integer", "minimum": 0},
+        "resource_id": {"type": "string", "description": "e.g. Observation/<id>"},
+        "path": {"type": "string", "description": "the element quoted, e.g. valueQuantity"}
+      },
+      "if": {"properties": {"kind": {"const": "resource"}}, "required": ["kind"]},
+      "then": {"required": ["resource_id", "path"]},
+      "else": {"required": ["doc_id", "char_start", "char_end"]}
     },
     "quote": {
       "type": "string",

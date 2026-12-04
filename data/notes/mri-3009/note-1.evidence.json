@@ -1,0 +1,198 @@
+{
+  "case_id": "mri-3009",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-3009:note-1",
+    "docref": "urn:uuid:fd485856-bd75-5fb3-96b0-cab3161d7a67",
+    "date": "2026-01-30",
+    "label": "PT initial evaluation",
+    "kind": "rehab_initial",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Maya Lindqvist",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 64,
+    "sex": "male",
+    "birth_date": "1961-12-17",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/15/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble standing at his workbench",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back on shifts",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped weekend fishing trips",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-01-20",
+      "text": "pain 6/10 on 01/20/26",
+      "required": false
+    },
+    {
+      "id": "evaluation:2026-01-20:pcp",
+      "text": "seen by PCP 01/20/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: started 01/20/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-01-30",
+      "text": "PT IE (visit 1) at this visit",
+      "required": true
+    },
+    {
+      "id": "rehab:0:plan",
+      "text": "POC: PT 1x/wk, 6 visits",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP onset 01/15/26 (~2 wk)",
+      "start": 50,
+      "end": 76
+    },
+    {
+      "fact": "pain_character",
+      "quote": "radiating down L leg",
+      "start": 78,
+      "end": 98
+    },
+    {
+      "fact": "evaluation:2026-01-20:pcp",
+      "quote": "seen PCP 01/20/26",
+      "start": 100,
+      "end": 117
+    },
+    {
+      "fact": "medication:0",
+      "quote": "on ibuprofen 400 TID",
+      "start": 119,
+      "end": 139
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble standing at his workbench",
+      "start": 141,
+      "end": 174
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "cut back on shifts",
+      "start": 176,
+      "end": 194
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped weekend fishing trips",
+      "start": 196,
+      "end": 225
+    },
+    {
+      "fact": "rehab:0:visit:2026-01-30",
+      "quote": "PT IE 01/30/26 - M. Lindqvist PT\nVisit 1",
+      "start": 0,
+      "end": 40
+    },
+    {
+      "fact": "rehab:0:plan",
+      "quote": "PT 1x/wk x6 visits",
+      "start": 458,
+      "end": 476
+    }
+  ],
+  "typos": [
+    {
+      "typo": "intct",
+      "correct": "intact"
+    },
+    {
+      "typo": "werk",
+      "correct": "work"
+    },
+    {
+      "typo": "potentail",
+      "correct": "potential"
+    },
+    {
+      "typo": "tolarance",
+      "correct": "tolerance"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "0ebdeb9c0db6a29007599259cfc63fc3c6aef017261c4958ea3e175b6434d664",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:07:39+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

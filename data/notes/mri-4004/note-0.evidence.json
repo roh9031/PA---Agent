@@ -1,0 +1,183 @@
+{
+  "case_id": "mri-4004",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4004:note-0",
+    "docref": "urn:uuid:632e66e7-d738-5e52-9e9b-9f32f4d0ed24",
+    "date": "2026-07-04",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 47,
+    "sex": "female",
+    "birth_date": "1979-03-10",
+    "problems": [
+      "Anemia",
+      "Limited social contact",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/27/26, 7 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: woken by back pain most nights",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped going to the gym",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-07-04",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/04/26: unexplained weight loss",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Weight 07/04/26: -8% change from prior baseline weight",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 06/27/26",
+      "start": 100,
+      "end": 118
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is central low back, does not go into the legs",
+      "start": 146,
+      "end": 197
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Pain wakes her up most nights",
+      "start": 199,
+      "end": 228
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Has stopped going to the gym",
+      "start": 230,
+      "end": 258
+    },
+    {
+      "fact": "pain_score:2026-07-04",
+      "quote": "Pain 6/10 today",
+      "start": 274,
+      "end": 289
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID w/ food, Rx sent",
+      "start": 999,
+      "end": 1038
+    },
+    {
+      "fact": "finding:0",
+      "quote": "unexplained wt loss",
+      "start": 434,
+      "end": 453
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "weight is down 8% from her prior baseline",
+      "start": 309,
+      "end": 350
+    }
+  ],
+  "typos": [
+    {
+      "typo": "soner",
+      "correct": "sooner"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b11287df83c418b014220f47d89b39942ff65a45c28826e33be41bbe283fd16f",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:38:34+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

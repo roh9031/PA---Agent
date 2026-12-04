@@ -6,6 +6,12 @@ temporary directory, verifies every file's size and SHA-256 against the manifest
 files into place. Existing files that differ are not overwritten unless --force. Warns when the release
 was packaged from a different git commit than the one checked out.
 
+A local file that differs from the release **only in line endings** is not a difference: it is left
+exactly as it is, with or without --force. The committed index files (curated.txt, splits.tsv,
+confounder_matches.txt) are text files tracked in git, so a release packaged on Windows carries them
+with CRLF while a macOS or Linux checkout has them with LF. Replacing them would only make git report
+three modified files.
+
 Usage:
     python scripts/unpack_release.py path/to/data-v1.zip [--force]
 """
@@ -34,7 +40,15 @@ def _safe(path: str) -> bool:
             and path.startswith(ALLOWED_PREFIXES))
 
 
+def _line_endings_only(a: Path, b: Path) -> bool:
+    """True if the two files hold the same text with different line endings (CRLF vs LF)."""
+    x, y = a.read_bytes(), b.read_bytes()
+    return x != y and x.replace(b"\r\n", b"\n") == y.replace(b"\r\n", b"\n")
+
+
 def unpack(zip_path: Path, root: Path, force: bool = False) -> dict:
+    """Unpack and verify the release; returns its manifest plus `kept_local`, the files left as they
+    were because the local copy differs from the release only in line endings."""
     sidecar = zip_path.with_name(zip_path.name + ".sha256")
     if sidecar.exists():
         expected = sidecar.read_text(encoding="utf-8").split()[0]
@@ -62,16 +76,20 @@ def unpack(zip_path: Path, root: Path, force: bool = False) -> dict:
                     shutil.copyfileobj(src, dst)
                 if target.stat().st_size != listed[name]["bytes"] or sha256(target) != listed[name]["sha256"]:
                     raise ReleaseError(f"{name} does not match its manifest checksum")
-            clashes = [n for n in members
-                       if (root / n).exists() and sha256(root / n) != listed[n]["sha256"]]
+            differing = [n for n in members
+                         if (root / n).exists() and sha256(root / n) != listed[n]["sha256"]]
+            kept = [n for n in differing if _line_endings_only(stage / n, root / n)]
+            clashes = [n for n in differing if n not in kept]
             if clashes and not force:
                 raise ReleaseError(f"{len(clashes)} local files differ from the release (e.g. "
                                    f"{clashes[:2]}); re-run with --force to replace them")
             for name in members:
+                if name in kept:
+                    continue
                 dest = root / name
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(stage / name), dest)
-    return man
+    return man | {"kept_local": kept}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -86,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR {exc}", file=sys.stderr)
         return 1
     print(f"unpacked {man['release']}: {man['counts']} ({len(man['files'])} files verified)")
+    if man["kept_local"]:
+        print(f"kept {len(man['kept_local'])} local files that differ from the release only in line "
+              f"endings (e.g. {man['kept_local'][0]})")
     head = _git(args.root, "rev-parse", "HEAD")
     if man["git_commit"] and head and head != man["git_commit"]:
         print(f"warning: release was packaged at {man['git_commit'][:7]}, you are at {head[:7]}; "

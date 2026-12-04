@@ -1,0 +1,151 @@
+{
+  "case_id": "mri-6007",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6007:note-0",
+    "docref": "urn:uuid:3ac424e3-54aa-5625-ade4-5f3aa85fac9b",
+    "date": "2026-04-07",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Sofia Brennan",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-10-19",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Has a criminal record",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Acute bacterial sinusitis",
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/24/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: stiffness after sitting more than an hour",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: takes short walking breaks at work",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-07",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 03/24/26, ~2 wks ago",
+      "start": 33,
+      "end": 59
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial across the low back, no radiation into the legs",
+      "start": 61,
+      "end": 122
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He gets stiffness after sitting more than an hour",
+      "start": 136,
+      "end": 185
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "taking short walking breaks at work",
+      "start": 203,
+      "end": 238
+    },
+    {
+      "fact": "pain_score:2026-04-07",
+      "quote": "4/10 today",
+      "start": 124,
+      "end": 134
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start ibuprofen 400 mg PO q6h PRN",
+      "start": 604,
+      "end": 637
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "0e6a35de27c23dbfd7d50634f06abbc008c06faeb839bc6e70b15fc65092a514",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:59:04+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

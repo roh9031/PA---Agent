@@ -1,0 +1,263 @@
+{
+  "case_id": "mri-5009",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-5009:note-3",
+    "docref": "urn:uuid:2abd373b-8b79-50d8-a53d-9bb0a7b33e04",
+    "date": "2026-04-09",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Claire Dubois",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "female",
+    "birth_date": "1964-01-20",
+    "problems": [
+      "Osteoporosis",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Refugee (person)",
+      "Social isolation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "Alendronic acid 10 MG Oral Tablet",
+      "doxycycline hyclate 100 MG"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Penicillin V",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 03/29/26, 11 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs to hold the counter to stand up from a chair",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up her weekly line-dancing class",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-03-31",
+      "text": "pain 6/10 on 03/31/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-04-09",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-20:pcp",
+      "text": "seen by PCP 03/20/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-03-31:pcp",
+      "text": "seen by PCP 03/31/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 03/31/26-04/08/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/20/26: iv drug use or other infection source, other infection source",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 04/09/26: suspected spinal infection, vertebral osteomyelitis",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 04/09/26: 37.0 C (98.6 F)",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: urinary tract infection since 03/20/26, resolved / in remission since 03/27/26",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP began 03/29/26, 11 days ago",
+      "start": 115,
+      "end": 146
+    },
+    {
+      "fact": "pain_character",
+      "quote": "The pain is axial across the low back w/out radiation into the legs",
+      "start": 148,
+      "end": 215
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 323,
+      "end": 364
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She needs to hold the counter to stand up from a chair",
+      "start": 458,
+      "end": 512
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "gave up her weekly line-dancing class",
+      "start": 518,
+      "end": 555
+    },
+    {
+      "fact": "pain_score:2026-03-31",
+      "quote": "Pain was 6/10 at the 03/31/26 visit",
+      "start": 268,
+      "end": 303
+    },
+    {
+      "fact": "pain_score:2026-04-09",
+      "quote": "is 7/10 today",
+      "start": 308,
+      "end": 321
+    },
+    {
+      "fact": "evaluation:2026-03-20:pcp",
+      "quote": "Her PCP saw her on 03/20/26",
+      "start": 217,
+      "end": 244
+    },
+    {
+      "fact": "evaluation:2026-03-31:pcp",
+      "quote": "Her PCP saw her on 03/20/26 and again on 03/31/26",
+      "start": 217,
+      "end": 266
+    },
+    {
+      "fact": "medication:0",
+      "quote": "ibuprofen 400 mg PO q6h PRN 03/31/26-04/08/26",
+      "start": 375,
+      "end": 420
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "ibuprofen 400 mg PO q6h PRN 03/31/26-04/08/26 w/ partial relief only",
+      "start": 375,
+      "end": 443
+    },
+    {
+      "fact": "finding:0",
+      "quote": "she was treated for a urinary tract infection last month",
+      "start": 566,
+      "end": 622
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Suspect spinal infection - vertebral osteomyelitis needs excluding",
+      "start": 1290,
+      "end": 1356
+    },
+    {
+      "fact": "chart:vitals:0",
+      "quote": "Temp 37.0 C (98.6 F)",
+      "start": 906,
+      "end": 926
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered; prior auth requested",
+      "start": 1365,
+      "end": 1426
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f426fa1274a6384ece33781dfa5e733e89c105f3ce628eb99b27ec033d17f0f5",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:44:46+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

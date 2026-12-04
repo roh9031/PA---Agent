@@ -1,0 +1,171 @@
+{
+  "case_id": "mri-4012",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4012:note-0",
+    "docref": "urn:uuid:6ed60a19-d062-53ff-9382-3df5cc1fb40c",
+    "date": "2025-10-16",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1979-08-28",
+    "problems": [
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/14/25, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: needs help lifting her toddler",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped her yoga classes",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-10-16",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/16/25: suspected inflammatory process, lupus",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: lupus since 11/01/19",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "low back pain since 10/14/25",
+      "start": 81,
+      "end": 109
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial LBP, no radiation into the legs",
+      "start": 138,
+      "end": 175
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Needs help lifting her toddler",
+      "start": 177,
+      "end": 207
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Stopped her yoga classes",
+      "start": 209,
+      "end": 233
+    },
+    {
+      "fact": "pain_score:2025-10-16",
+      "quote": "Pain 5/10",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID w/ food, new Rx",
+      "start": 745,
+      "end": 783
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Suspect inflammatory process related to her lupus",
+      "start": 688,
+      "end": 737
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "systemic lupus erythematosus since 11/01/19",
+      "start": 251,
+      "end": 294
+    }
+  ],
+  "typos": [
+    {
+      "typo": "evalution",
+      "correct": "evaluation"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "606b7472eeda0cd34df4ac52301fe1b9b09f39aec8e0fa0e5cee104ad8ac4b17",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:40:59+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

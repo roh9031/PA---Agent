@@ -1,0 +1,256 @@
+{
+  "case_id": "mri-3006",
+  "slot": {
+    "index": 5,
+    "slot_id": "mri-3006:note-5",
+    "docref": "urn:uuid:9247a17c-43c2-5b93-a277-68e0c232a1f4",
+    "date": "2026-09-05",
+    "label": "Neurosurgery consult note",
+    "kind": "provider",
+    "source": "neurosurgery_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Rachel Ostrowski",
+      "credential": "MD",
+      "specialty": "Neurosurgery"
+    },
+    "encounter": {
+      "service": "Neurosurgery",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 60,
+    "sex": "male",
+    "birth_date": "1966-06-16",
+    "problems": [
+      "Abnormal findings diagnostic imaging heart+coronary circulat",
+      "Anemia",
+      "Hyperlipidemia",
+      "Ischemic heart disease",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Received higher education",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "24 HR metoprolol succinate 100 MG Extended Release Oral Tablet",
+      "Clopidogrel 75 MG Oral Tablet",
+      "Nitroglycerin 0.4 MG/ACTUAT Mucosal Spray",
+      "Simvastatin 10 MG Oral Tablet",
+      "Simvastatin 20 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/19/26, ~20 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: difficulty climbing the stairs at home",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped golfing",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: sleeps in a recliner",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-29",
+      "text": "pain 6/10 on 04/29/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-01",
+      "text": "pain 6/10 on 06/01/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-05",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-04-29:pcp",
+      "text": "seen by PCP 04/29/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 04/29/26-05/29/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome_undocumented",
+      "text": "naproxen: response NOT documented, do not describe how well it worked",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: 05/29/26-08/27/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome_undocumented",
+      "text": "gabapentin: response NOT documented, do not describe how well it worked",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x4 visits 05/14/26-06/01/26, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 04/19/26, ~20 wks",
+      "start": 120,
+      "end": 147
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain radiating down the R leg",
+      "start": 154,
+      "end": 183
+    },
+    {
+      "fact": "evaluation:2026-04-29:pcp",
+      "quote": "Seen by PCP 04/29/26",
+      "start": 185,
+      "end": 205
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg BID 04/29/26-05/29/26",
+      "start": 219,
+      "end": 256
+    },
+    {
+      "fact": "medication:1",
+      "quote": "gabapentin 300 mg TID 05/29/26-08/27/26",
+      "start": 263,
+      "end": 302
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x4 visits 05/14/26-06/01/26",
+      "start": 328,
+      "end": 358
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x4 visits 05/14/26-06/01/26 with no relief",
+      "start": 328,
+      "end": 373
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Sx unchanged and not improving despite tx",
+      "start": 375,
+      "end": 416
+    },
+    {
+      "fact": "pain_score:2026-09-05",
+      "quote": "Pain 6/10 today",
+      "start": 418,
+      "end": 433
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Difficulty climbing the stairs at home",
+      "start": 435,
+      "end": 473
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped golfing",
+      "start": 475,
+      "end": 490
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "sleeps in a recliner",
+      "start": 492,
+      "end": 512
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 1089,
+      "end": 1135
+    }
+  ],
+  "typos": [
+    {
+      "typo": "educted",
+      "correct": "educated"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b206dbd3d9b9307a8e12d598985849e3603278e511405590357bf933d897acc5",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:04:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

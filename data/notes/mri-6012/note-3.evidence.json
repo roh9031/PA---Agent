@@ -1,0 +1,211 @@
+{
+  "case_id": "mri-6012",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-6012:note-3",
+    "docref": "urn:uuid:ff773629-3b8b-53c9-9ff3-f677f94f6d59",
+    "date": "2026-09-03",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1980-05-15",
+    "problems": [
+      "History of tubal ligation",
+      "Hyperlipidemia",
+      "Osteoarthritis of knee"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "Simvastatin 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 08/13/26, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: aches after a full day at a desk",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: takes standing breaks",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-08-26",
+      "text": "pain 4/10 on 08/26/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-03",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-08-26:pcp",
+      "text": "seen by PCP 08/26/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO q6h PRN: 08/26/26-09/03/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "ibuprofen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 08/29/26. Impression: Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Back pain since 08/13/26, ~3 wks now",
+      "start": 67,
+      "end": 103
+    },
+    {
+      "fact": "pain_character",
+      "quote": "stays in the low back, no radiation into the legs",
+      "start": 112,
+      "end": 161
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Unchanged, not improving w/ treatment",
+      "start": 163,
+      "end": 200
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still aches after a full day at her desk",
+      "start": 202,
+      "end": 242
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "keeps taking standing breaks",
+      "start": 244,
+      "end": 272
+    },
+    {
+      "fact": "pain_score:2026-09-03",
+      "quote": "Pain 4/10",
+      "start": 274,
+      "end": 283
+    },
+    {
+      "fact": "evaluation:2026-08-26:pcp",
+      "quote": "Seen here 08/26/26 (PCP) for the LBP",
+      "start": 285,
+      "end": 321
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Ibuprofen 400 mg PO q6h PRN 08/26/26-09/03/26",
+      "start": 323,
+      "end": 368
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Ibuprofen 400 mg PO q6h PRN 08/26/26-09/03/26 helped partially - partial relief only",
+      "start": 323,
+      "end": 407
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "mild degenerative disc-space narrowing at L4-L5 and L5-S1",
+      "start": 460,
+      "end": 517
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 841,
+      "end": 887
+    }
+  ],
+  "typos": [
+    {
+      "typo": "neeeded",
+      "correct": "needed"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a343ed79f1fff1db428d869593ff17783ce69757af34a40ee0de9a32b05fa997",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:46:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

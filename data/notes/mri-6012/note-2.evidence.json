@@ -1,0 +1,91 @@
+{
+  "case_id": "mri-6012",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-6012:note-2",
+    "docref": "urn:uuid:194c5731-c1c7-5904-b824-4d560d8d5427",
+    "date": "2026-08-29",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Celeste Moreau",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (XR lumbar spine, 2-3 views)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
+    "related_key": "imaging:0",
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1980-05-15",
+    "problems": [
+      "History of tubal ligation",
+      "Hyperlipidemia",
+      "Osteoarthritis of knee"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "Simvastatin 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 08/29/26. Impression: Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Mild degenerative disc-space narrowing at L4-L5 and L5-S1. No spondylolysis, listhesis, stenosis or focal lesion.",
+      "start": 433,
+      "end": 546
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "e08114cf73cef2c1b50d349eca6e354c008d78232b319d73237930f9f9421b9e",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:46:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

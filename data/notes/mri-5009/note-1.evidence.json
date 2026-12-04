@@ -1,0 +1,115 @@
+{
+  "case_id": "mri-5009",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-5009:note-1",
+    "docref": "urn:uuid:853327cb-94e7-5487-83d6-2781f240df98",
+    "date": "2026-03-20",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "female",
+    "birth_date": "1964-01-20",
+    "problems": [
+      "Limited social contact",
+      "Osteoporosis",
+      "Past pregnancy history of miscarriage"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Refugee (person)",
+      "Social isolation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "doxycycline hyclate 100 MG"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Penicillin V",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "finding:0",
+      "text": "Finding on 03/20/26: iv drug use or other infection source, other infection source",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: urinary tract infection since 03/20/26, resolved / in remission since 03/27/26",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "finding:0",
+      "quote": "Provider has diagnosed a urinary tract infection",
+      "start": 41,
+      "end": 89
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "Provider has diagnosed a urinary tract infection and treatment has been started",
+      "start": 41,
+      "end": 120
+    }
+  ],
+  "typos": [
+    {
+      "typo": "attendng",
+      "correct": "attending"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "606c362aef2a3dc76e4dd370278b0ca1db4ec0874cdf97fcd957fbe09aeb7aa4",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:44:46+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
