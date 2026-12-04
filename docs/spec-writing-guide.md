@@ -473,7 +473,8 @@ build, notes, auto-check, HAPI load and verification, package, tag.
   `python scripts/unpack_release.py /path/to/data-v1.zip`. It checks the zip against its `.sha256`, rejects
   files that are not in the manifest or would land outside `data/synthea/{index,pool,built}/`, verifies
   every file before moving anything into place, and refuses to overwrite local files that differ
-  (`--force` to replace them). It warns if your checkout is not the commit the release was made from.
+  (`--force` to replace them). A local file that differs only in line endings (the committed index
+  files, CRLF from a Windows-packaged release against LF on macOS or Linux) is left as it is. It warns if your checkout is not the commit the release was made from.
 - **Loading HAPI:** `docker compose up -d hapi-fhir`, then `python scripts/load_hapi.py` (hospital and
   practitioner bundles first, then every built case; re-runnable, and it verifies each case by querying
   HAPI back). See the README's "Getting the data".

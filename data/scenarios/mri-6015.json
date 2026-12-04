@@ -1,0 +1,163 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6015,
+  "description": "Multi-pathway (P6 #15): 10 weeks of left radicular back pain; an X-ray shows an L3 Schmorl's node needing MRI follow-up (Pathway 10 met), while Pathway 1 is missing its PT discharge summary (4 visits, no summary), so the met pathway decides.",
+  "tags": [
+    "pathway:C10",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-10-15",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": 64,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Fredrick998_Hartmann983_a3b4d455-313f-86c8-e85d-0c77f0166bf6.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 6
+      },
+      {
+        "days_before_request": 30,
+        "score": 6
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot walk the dog for more than ten minutes"
+    ],
+    "activity_modification": [
+      "stopped bowling"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 66,
+      "end_days_before_request": 20,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        55,
+        48,
+        41,
+        34
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "schmorls_node_followup",
+      "days_before_request": 62,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 62,
+        "impression": "Schmorl's node at the inferior endplate of L3 with surrounding sclerosis; MRI suggested if pain persists.",
+        "shows": [
+          "schmorls_node_followup"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "INSUFFICIENT_EVIDENCE",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 64 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 70 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 46 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 4 visits in last 6 months, discharge summary no, facility not documented -> INSUFFICIENT_EVIDENCE",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> INSUFFICIENT_EVIDENCE",
+      "C10 red-flag criterion: schmorls_node_followup -> MET",
+      "Decision: APPROVED; met C10"
+    ]
+  }
+}

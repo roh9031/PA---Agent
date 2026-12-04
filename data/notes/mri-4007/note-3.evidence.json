@@ -1,0 +1,251 @@
+{
+  "case_id": "mri-4007",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4007:note-3",
+    "docref": "urn:uuid:af3f8b36-7f8f-5502-8d2b-cca48df9b5b2",
+    "date": "2026-03-08",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Victor Anand",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 44,
+    "sex": "female",
+    "birth_date": "1982-02-18",
+    "problems": [
+      "History of tubal ligation",
+      "Limited social contact",
+      "Prediabetes",
+      "Severe anxiety (panic)"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation",
+      "Stress"
+    ],
+    "medications": [
+      "Fexofenadine hydrochloride 60 MG Oral Tablet",
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Recurrent urinary tract infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/13/26, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand long enough to cook dinner",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to a standing desk",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-02-16",
+      "text": "pain 5/10 on 02/16/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-08",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-02-16:pcp",
+      "text": "seen by PCP 02/16/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 02/16/26-03/04/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 02/25/26. Impression: Incidental well-circumscribed L3 vertebral body lesion with coarse vertical trabeculae, consistent with a typical benign hemangioma. No aggressive or destructive features. Mild disc space narrowing at L4-L5.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 02/13/26, ~3 wks",
+      "start": 108,
+      "end": 134
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, does not go into legs",
+      "start": 136,
+      "end": 178
+    },
+    {
+      "fact": "evaluation:2026-02-16:pcp",
+      "quote": "Seen by PCP 02/16/26",
+      "start": 180,
+      "end": 200
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg BID 02/16/26-03/04/26",
+      "start": 202,
+      "end": 239
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg BID 02/16/26-03/04/26 gave partial relief only",
+      "start": 202,
+      "end": 264
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Pain is unchanged, not improving",
+      "start": 275,
+      "end": 307
+    },
+    {
+      "fact": "pain_score:2026-03-08",
+      "quote": "Pain 6/10 today",
+      "start": 309,
+      "end": 324
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Cannot stand long enough to cook dinner",
+      "start": 326,
+      "end": 365
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "switched to a standing desk",
+      "start": 371,
+      "end": 398
+    },
+    {
+      "fact": "chart:imaging:0",
+      "quote": "incidental well-circumscribed L3 vertebral body lesion w/ coarse vertical trabeculae, consistent with a typical benign hemangioma",
+      "start": 430,
+      "end": 559
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 1112,
+      "end": 1158
+    }
+  ],
+  "typos": [
+    {
+      "typo": "exercizes",
+      "correct": "exercises"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "e95ecad679c8b2c703040a5d017817d669e76b5237d71157780df12c6f0680a2",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 4,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:36:00+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
