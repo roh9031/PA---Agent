@@ -94,11 +94,17 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 | `Tabs` | text tabs with a 2 px accent underline for the current one; counts in `--ink-3`. |
 | `Notice` | a left 3 px rule in the status colour, weak tint behind, plain sentence. For blocked cases, errors and demo marking. Not dismissible unless it is a transient error. |
 | `Citation` | the `[F#]` tag as an 18 px chip with the number, mono. States: default (sunken), viewed (rule outline, ink-3), selected (accent fill, white), broken (no-weak, strikes nothing, says why on focus). Tags are one fact per tag (`[F2][F3]`); a bracket that names a fact any other way (`[F2, F3]`) is not a chip: it is shown as typed in mono on `--no-weak` (`.cite-raw`) and the letter cannot be approved until it is rewritten. The rule lives in `lib/letter.ts` and is tested against `tests/fixtures/citation_tags.json`, the same cases as the API. |
-| `CriteriaStrip` | gates and C1 to C10 as one row of equal cells, each a label and a one-word result with its colour square. The decided row is not bigger; the reason list sits underneath, collapsed by default. |
+| `CriteriaStrip` | gates and C1 to C10 as one row of equal cells, each a label and a one-word result with its colour square. The decided row is not bigger; the reason list sits underneath, collapsed by default. One row whatever the number of gates (`--cells`); gate keys are shown by their label (`G2_orderer` and `orderer` both read "Orderer", `lib/status.ts` `GATES`). |
 | `SourcePane` | document list (date, title, author, cited count) then the note in mono with marks. A citation to structured chart data (a lab, a vital: no note behind it) opens a **structured record** block above the note: the rendered text in mono with the highlighter, the record id and element, and one plain sentence saying what was and was not checked. |
 | `DecisionBar` | sticky bottom bar: left, what has been checked; right, the four actions. Choosing an action other than a plain approval opens the reason field in place. |
 
 ## 7. Screens
+- **Top bar**: a 3 px accent rule along the top edge, the `PA` mark (the one solid accent block in the
+  chrome), the product name and the plan line.
+- **Queue summary**: above the tabs, one row of four counts (to review, and the agent's three
+  recommendations), each with a 3 px top rule in its status colour. Counts only: not a chart.
+- **Verdict panel**: on the review screen the agent's recommendation sits on the weak tint of its
+  status colour with a 3 px left rule, and the decision is 18 px.
 - **Queue (`/`)**: a table, not cards. Tabs: To review, Waiting, With payer, Closed, All. Columns:
   case, service, member, ordered by, agent says, status, updated. The whole row is the link.
   Empty state names what would appear there. If the API is down, say so and how to start it.

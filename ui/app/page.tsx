@@ -41,7 +41,7 @@ export default function QueuePage() {
     <main className="page">
       <div className="page__head">
         <h1 className="page__title">Queue</h1>
-        <span className="meta">Lumbar spine MRI, Capital Health Plan</span>
+        <span className="meta">Every case is prepared by the agent and decided by a nurse</span>
       </div>
 
       {error ? (
@@ -57,6 +57,22 @@ export default function QueuePage() {
         </Notice>
       ) : (
         <>
+          {cases && cases.length > 0 ? (
+            <dl className="summary" aria-label="Queue summary">
+              {[
+                { label: "To review", n: counts.review ?? 0, tone: "info" },
+                { label: "Agent: criteria met", n: cases.filter((c) => c.decision === "APPROVED").length, tone: "ok" },
+                { label: "Agent: needs information", n: cases.filter((c) => c.decision === "NEEDS_INFO").length, tone: "wait" },
+                { label: "Agent: criteria not met", n: cases.filter((c) => c.decision === "DENIED").length, tone: "no" },
+              ].map((s) => (
+                <div key={s.label} className={`summary__cell summary__cell--${s.tone}`}>
+                  <dt className="summary__label">{s.label}</dt>
+                  <dd className="summary__count">{s.n}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
           <div className="tabs" role="tablist" aria-label="Queue sections">
             {QUEUE_TABS.map((t) => (
               <button

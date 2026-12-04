@@ -272,7 +272,7 @@ export default function ReviewPage() {
         </dl>
 
         <div className="case__agent">
-          <div className="case__verdict">
+          <div className={`case__verdict case__verdict--${decision.tone}`}>
             <span className="label">The agent recommends</span>
             <Status tone={decision.tone} strong>
               {decision.label}
