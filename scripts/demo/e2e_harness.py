@@ -1,0 +1,257 @@
+"""End-to-end demo harness: one dev case through every step, in process, with no real LLM calls.
+
+    built bundle -> extractor (cached model replies only) -> policy engine (vs the answer key)
+    -> drafter + deterministic verifier + LLM verifier (fake models) -> review packet
+    -> nurse review API (approve with the packet revision) -> submission service -> mock payer
+
+This is a harness, not the orchestrator: the drafter and LLM verifier are fakes that cite the first
+few facts, so it shows the pieces fit together, not letter quality. It needs code that is not on
+main yet: the policy engine (policy-coding/mri-lumbar, #23), extractor 0.3 (#40, #43) and the
+nurse API / submission service (#14-#16). Run it from a local merge of those branches.
+
+The extractor step reads the gitignored model-reply cache (eval/runs/cache/) and fails rather than
+call a model, so a case whose replies are not cached stops at "extract". Dev cases only.
+
+Usage (from the repo root of the integration checkout):
+    python scripts/demo/e2e_harness.py mri-0001 mri-0003 [--data-root PATH] [--cache PATH]
+        [--fixture] [--engine-only]
+
+--data-root: the checkout holding data/synthea/built/ (default: this repo root)
+--cache:     the extractor reply cache (default: <data-root>/eval/runs/cache)
+--fixture:   use tests/fixtures/extraction/<case>.json instead of the cache
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import traceback
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+EXTRACTOR_MODEL = "minimaxai/minimax-m3.1-flash"  # the model the cached replies were recorded with
+FACT_LINE = re.compile(r'^\s+(F\d+) \(([^)]*)\)(?: \[([^\]]+)\])?: "(.*)"$', re.MULTILINE)
+
+
+def fake_drafter(system, prompt, schema):
+    """Cites the first few unmarked facts in the drafter prompt, one sentence each."""
+    seen, out = set(), []
+    for fid, _when, marks, quote in FACT_LINE.findall(prompt):
+        if marks or fid in seen or len(quote) < 8:
+            continue
+        seen.add(fid)
+        q = re.sub(r"\s+", " ", quote.strip().rstrip(".").replace('"', ""))
+        out.append({"text": f"The chart records: {q}.", "facts": [fid]})
+        if len(out) >= 6:
+            break
+    return {"sentences": out}
+
+
+def fake_reviewer(system, prompt, schema):
+    ns = [int(n) for n in re.findall(r"^Sentence (\d+):", prompt, re.MULTILINE)]
+    return {"sentences": [{"n": n, "supported": True, "issue": ""} for n in ns]}
+
+
+def step(name, ok, detail=""):
+    print(f"  [{'ok' if ok else 'FAIL'}] {name}: {detail}")
+    return ok
+
+
+def result(v):
+    return v["result"] if isinstance(v, dict) else v
+
+
+def build_packet(case, chart, ext, engine, draft):
+    cov = next(iter(chart.of_type("Coverage")), {})
+    payer = (cov.get("payor") or [{}])[0].get("display") or "Capital Health Plan"
+    member = cov.get("subscriberId") or (cov.get("identifier") or [{}])[0].get("value") or "?"
+    order = next((f for f in ext["facts"] if f["type"] == "order"
+                  and f["source"].get("kind") == "resource"), None)
+    ov = order["value"] if order else {}
+    texts = {n.ref: n.text for n in chart.notes}
+    cited = {f["source"]["doc_id"] for f in ext["facts"] if f["source"].get("kind") == "note"}
+    docs = [{"doc_id": d["doc_id"], "title": d["title"] or "", "date": d["date"],
+             "author": f"{d['author']}, {d['credential']}", "text": texts[d["doc_id"]],
+             "text_sha256": d["text_sha256"]}
+            for d in ext["documents"] if d["doc_id"] in cited]
+    return {
+        "case_id": case, "use_case": "mri_lumbar",
+        "produced_by": {"kind": "agent", "detail": "demo harness (fake drafter and verifier LLMs)"},
+        "patient": {"id": chart.patient_id, "birth_date": chart.birth_date.isoformat(),
+                    "gender": chart.sex},
+        "coverage": {"id": "Coverage/" + cov.get("id", "?"), "payer_name": payer,
+                     "member_id": member},
+        "order": {"service_request_id": order["source"]["resource_id"] if order else "?",
+                  "cpt": ov.get("cpt", "?"), "diagnosis_codes": ov.get("diagnosis_codes", []),
+                  "authored_on": ov.get("date")},
+        "orderer": {"id": ov.get("practitioner_id") or "Practitioner/?",
+                    "name": ov.get("practitioner") or "?", "credential": ov.get("credential", "?"),
+                    "specialty": ov.get("specialty", "")},
+        "recommendation": {
+            "decision": engine["decision"], "denial_reason": engine.get("denial_reason"),
+            "gates": {k: result(v) for k, v in (engine.get("gates") or {}).items()},
+            "criteria_results": {k: result(v) for k, v in (engine.get("criteria") or {}).items()},
+            "flags": [str(f) for f in engine.get("flags") or []]},
+        "letter": {"text": draft.letter},
+        "facts": ext["facts"],
+        "documents": docs,
+        "evidence_coverage": ext["coverage"],
+        "verification": {"deterministic": draft.verification.to_packet(),
+                         **({"llm": draft.review.to_packet()} if draft.review else {})},
+    }
+
+
+def nurse_api():
+    from api.app import approvals_from, create_app
+    from api.store import MemoryStore
+    from fastapi.testclient import TestClient
+    from mcp_servers.submission.payer_client import PayerClient
+    from mcp_servers.submission.service import SubmissionService
+    from mock_payer.app import create_app as create_payer
+    from mock_payer.pas import MockPayer
+
+    payer = TestClient(create_payer(MockPayer(pend_reads=1)))
+
+    def send(method, url, body):
+        r = payer.request(method, url.removeprefix("http://payer.test"), json=body)
+        return r.status_code, r.json()
+
+    store = MemoryStore()
+    sub = SubmissionService(PayerClient("http://payer.test", send=send),
+                            approvals=approvals_from(store), audit=store.audit)
+    return TestClient(create_app(store, sub))
+
+
+def run(case, args, policy):
+    from agent.criteria.engine import evaluate_extraction
+
+    from agent.drafting.drafter import draft_letter
+    from agent.extraction.chart import load_chart
+    from agent.extraction.extract import extract_chart
+    from agent.llm import client as llm
+    from eval.extraction import cases as evcases
+    from eval.extraction.run import CachingProvider
+
+    class NoCalls(llm.Provider):
+        name = "nvidia"  # the provider name is part of the cache key
+
+        def complete(self, *a, **k):
+            raise llm.LLMError("demo harness makes no model calls; reply not cached")
+
+    print(f"=== {case}")
+    evcases.require_dev(case)
+    spec = json.loads((ROOT / "data/scenarios" / f"{case}.json").read_text(encoding="utf-8"))
+    exp = spec["expected"]
+    built = args.data_root / "data/synthea/built" / f"{case}.json"
+    chart = load_chart(json.loads(built.read_text(encoding="utf-8")),
+                       as_of=date.fromisoformat(spec["mri_request_date"]))
+    step("load chart", True, f"{len(chart.notes)} notes, order date {chart.order_date}")
+
+    try:
+        if args.fixture:
+            ext = json.loads((ROOT / "tests/fixtures/extraction" / f"{case}.json")
+                             .read_text(encoding="utf-8"))
+        else:
+            prov = CachingProvider(NoCalls(), args.cache, max_calls=0, use_cache=True,
+                                   progress=None)
+            ext = extract_chart(chart, llm.LLMClient("extractor", prov, EXTRACTOR_MODEL,
+                                                     temperature=0, max_tokens=8192))
+    except Exception as e:  # noqa: BLE001 (a harness reports every failure)
+        return step("extract", False, f"{type(e).__name__}: {str(e)[:200]}")
+    incomplete = [c["kind"] for c in ext["coverage"] if c["status"] == "incomplete"]
+    step("extract", True, f"{len(ext['facts'])} facts, incomplete {incomplete}")
+
+    engine = evaluate_extraction(policy, ext, spec["mri_request_date"],
+                                 chart={"Patient.birthDate": chart.birth_date.isoformat()})
+    met = [k for k, v in engine["criteria"].items() if result(v) == "MET"]
+    key_met = [k for k, v in exp["criteria_results"].items() if v == "MET"]
+    step("policy engine", engine["decision"] == exp["expected_decision"],
+         f"{engine['decision']}/{engine.get('denial_reason')} vs answer key "
+         f"{exp['expected_decision']}/{exp.get('denial_reason')}; met {met}, key met {key_met}")
+    if args.engine_only:
+        return True
+
+    try:
+        draft = draft_letter(
+            llm.LLMClient("drafter", llm.FakeProvider(fake_drafter), "fake-drafter"),
+            ext["facts"], engine, policy, {n.ref: n.text for n in chart.notes},
+            coverage=ext["coverage"],
+            reviewer=llm.LLMClient("verifier", llm.FakeProvider(fake_reviewer), "fake-verifier"),
+            document_index=ext["documents"])
+    except Exception:  # noqa: BLE001 (a harness reports every failure)
+        return step("drafter + verifiers", False, traceback.format_exc()[-600:])
+    probs = draft.verification.problems
+    if not step("drafter + verifiers", draft.ready,
+                f"{draft.attempts} attempt(s), {len(probs)} problems"):
+        return False
+
+    packet = build_packet(case, chart, ext, engine, draft)
+    import jsonschema
+    schema = json.loads((ROOT / "schemas/review_packet.schema.json").read_text(encoding="utf-8"))
+    errs = list(jsonschema.Draft202012Validator(schema).iter_errors(packet))
+    if not step("packet schema", not errs, "; ".join(e.message[:100] for e in errs[:5])):
+        return False
+
+    http = nurse_api()
+    r = http.put(f"/cases/{case}/packet", json=packet)
+    body = r.json()
+    if not step("deliver packet", r.status_code == 200,
+                f"HTTP {r.status_code}, revision {body.get('revision')} "
+                f"{json.dumps(body.get('problems') or '')[:400]}"):
+        return False
+    integ = http.get(f"/cases/{case}").json().get("integrity") or {}
+    step("integrity", not integ.get("blocking"),
+         f"blocking {integ.get('blocking')}, warnings {(integ.get('warnings') or [])[:3]}")
+
+    old = body["revision"]
+    rev = http.put(f"/cases/{case}/packet", json=packet).json().get("revision")
+    step("redeliver while in review", rev == old + 1, f"revision {old} -> {rev}")
+    r = http.post(f"/cases/{case}/review", json={"action": "approve", "reviewer": "Demo Nurse RN",
+                                                 "revision": old})
+    step("stale revision refused", r.status_code == 409, f"HTTP {r.status_code}")
+    comment = "" if engine["decision"] == "APPROVED" else "demo: approving a non-APPROVED rec"
+    r = http.post(f"/cases/{case}/review", json={"action": "approve", "reviewer": "Demo Nurse RN",
+                                                 "comment": comment, "revision": rev})
+    if not step("nurse approves", r.status_code == 200, f"HTTP {r.status_code} "
+                f"{json.dumps(r.json().get('problems') or '')[:300]}"):
+        return False
+
+    r = http.post(f"/cases/{case}/submit")
+    if not step("submit to mock payer", r.status_code == 200,
+                f"HTTP {r.status_code}, status {r.json().get('status')}"):
+        return False
+    b = http.post(f"/cases/{case}/submission/refresh").json()
+    return step("payer status", True, f"{b.get('status')}, pre-auth ref "
+                f"{(b.get('submission') or {}).get('pre_auth_ref')}")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("cases", nargs="+")
+    p.add_argument("--data-root", type=Path, default=ROOT)
+    p.add_argument("--cache", type=Path)
+    p.add_argument("--fixture", action="store_true")
+    p.add_argument("--engine-only", action="store_true")
+    args = p.parse_args(argv)
+    args.cache = args.cache or args.data_root / "eval/runs/cache"
+
+    from mcp_servers.payer_policy.integrity import load_policy
+    policy = load_policy(str(ROOT / "policies/mri_lumbar/chp_mri_lumbar_outpatient_com.json"))
+    ok = {}
+    for case in args.cases:
+        try:
+            ok[case] = bool(run(case, args, policy))
+        except Exception:  # noqa: BLE001 (a harness reports every failure)
+            print(traceback.format_exc()[-1500:])
+            ok[case] = False
+    print("\n" + ", ".join(f"{c}: {'ok' if v else 'FAILED'}" for c, v in ok.items()))
+    return 0 if all(ok.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
