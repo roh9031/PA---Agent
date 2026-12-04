@@ -177,3 +177,40 @@ def test_a_case_whose_order_is_not_in_the_chart_stops_at_the_engine():
     assert run.packet is None and not run.ok
     assert run.steps[-1]["step"] == "policy engine" and not run.steps[-1]["ok"]
     assert "not-this-one" in run.steps[-1]["detail"]
+
+
+@pytest.mark.skipif(not (BUILT / "mri-0001.json").exists(), reason="built bundles are local only")
+def test_a_letter_the_verifier_rejects_goes_out_flagged_instead_of_stopping(monkeypatch):
+    bundle = json.loads((BUILT / "mri-0001.json").read_text(encoding="utf-8"))
+    sr = next(e["resource"]["id"] for e in bundle["entry"]
+              if e["resource"]["resourceType"] == "ServiceRequest"
+              and "mri-0001" in json.dumps(e["resource"].get("meta", {})))
+    pid = next(e["resource"]["id"] for e in bundle["entry"]
+               if e["resource"]["resourceType"] == "Patient")
+    holder = {}
+    real_evaluate = pipeline._evaluate
+
+    def spy(policy, ext, chart, request):
+        engine, detail = real_evaluate(policy, ext, chart, request)
+        holder.update(engine=engine, policy=policy, facts=ext["facts"])
+        return engine, detail
+    monkeypatch.setattr(pipeline, "_evaluate", spy)
+    clients = _fake_clients(holder)
+
+    def rejecting(system, prompt, schema):
+        ns = [int(n) for n in re.findall(r"^Sentence (\d+):", prompt, re.MULTILINE)]
+        return {"sentences": [{"n": n, "supported": False, "issue": "overstated"} for n in ns]}
+    clients.verifier = LLMClient("verifier", FakeProvider(rejecting), "fake-verifier")
+    request = CaseRequest("mri-0001", f"Patient/{pid}", f"ServiceRequest/{sr}", date(2026, 3, 2))
+    run = run_case(request, from_bundle_files(BUILT), clients)
+    draft_step = next(s for s in run.steps if s["step"] == "draft + verify")
+    assert not draft_step["ok"] and "delivered flagged" in draft_step["detail"]
+    assert run.deliverable and not run.ok
+    assert pipeline.LETTER_NOT_VERIFIED in run.packet["recommendation"]["flags"]
+    assert run.packet["verification"]["llm"]["passed"] is False
+    assert run.steps[-1]["step"] == "packet" and run.steps[-1]["ok"]
+
+
+def test_the_drafter_and_verifier_use_the_settings_they_were_measured_with():
+    assert pipeline.STEP_SETTINGS["drafter"] == {"temperature": 0}
+    assert pipeline.STEP_SETTINGS["verifier"] == {"temperature": 0, "max_tokens": 16000}

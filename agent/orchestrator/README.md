@@ -37,7 +37,10 @@ run.record()    # for the audit trail: ids, steps, decision; no clinical text
   date is that day. Without it, the chart's latest clinical date is used.
 - **A failed step stops the run** with its reason in `run.steps`. Nothing is filled in: a chart
   with no Coverage, order or orderer fails the "packet" step instead of sending "?" to the nurse.
-  A letter that did not pass both verifiers fails "draft + verify" and is never delivered.
+  A letter that did not pass both verifiers is never presented as verified: "draft + verify" is
+  recorded as failed and the packet goes to the nurse flagged `letter_not_verified`, with the
+  verifiers' results in it (`run.deliverable`; a problem in a code-written line cannot be
+  fixed by a redraft). Only a draft with no model reply at all stops the run.
 - It never reads a scenario spec, the notes folder or the answer key (a test checks).
 
 ### Models (`Clients.from_env`)
@@ -46,8 +49,8 @@ Per step, from `.env` (`EXTRACTOR_PROVIDER` / `EXTRACTOR_MODEL`, `DRAFTER_*`, `V
 | Step | Provider | Model |
 |---|---|---|
 | extractor | nvidia | `minimaxai/minimax-m3.1-flash` |
-| drafter | nvidia | `minimaxai/minimax-m3.1-flash` |
-| verifier | nvidia | `nvidia/nemotron-3.5-lightning-30b-a3b` (a different family from the drafter) |
+| drafter | nvidia | `minimaxai/minimax-m3.1-flash`, temperature 0 |
+| verifier | nvidia | `nvidia/nemotron-3.5-lightning-30b-a3b` (a different family from the drafter), temperature 0, max_tokens 16000 |
 
 `replay=` saves every reply and answers a repeated request from disk (`replay.py`), so a demo
 or rerun makes no calls: one directory (a subfolder per step) or `{step: directory}`, which

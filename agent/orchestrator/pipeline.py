@@ -37,9 +37,13 @@ PACKET_SCHEMA = ROOT / "schemas/review_packet.schema.json"
 DEFAULTS = {"extractor": ("nvidia", "minimaxai/minimax-m3.1-flash"),
             "drafter": ("nvidia", "minimaxai/minimax-m3.1-flash"),
             "verifier": ("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b")}
+# the settings the drafter and verifier were measured with (P6). Nemotron reasons for ~4-6k tokens
+# before it answers, so at 8k a review can stop on "length", which counts as an unusable review.
 STEP_SETTINGS = {"extractor": {"temperature": 0, "max_tokens": 8192},
-                 "drafter": {},
-                 "verifier": {"temperature": 0}}
+                 "drafter": {"temperature": 0},
+                 "verifier": {"temperature": 0, "max_tokens": 16000}}
+# flag on a packet whose letter did not pass both verifiers: it still goes to the nurse, marked
+LETTER_NOT_VERIFIED = "letter_not_verified"
 # short names for the order, as the nurse queue shows them (codes: verified_codes.json)
 CPT_DESCRIPTION = {"72148": "MRI lumbar spine without contrast",
                    "72149": "MRI lumbar spine with contrast",
@@ -123,18 +127,28 @@ class Run:
 
     @property
     def ok(self) -> bool:
+        """Every step passed and there is a packet."""
         return self.packet is not None and all(s["ok"] for s in self.steps)
+
+    @property
+    def deliverable(self) -> bool:
+        """There is a packet for the nurse. It may be flagged: a letter that did not pass both
+        verifiers is delivered with the LETTER_NOT_VERIFIED flag rather than stopping the case."""
+        return self.packet is not None
 
     def record(self) -> dict:
         """What the audit trail keeps: ids, steps and counts, no clinical text."""
-        return {"case_id": self.request.case_id, "ok": self.ok, "steps": self.steps,
-                "decision": (self.engine or {}).get("decision")}
+        return {"case_id": self.request.case_id, "ok": self.ok, "deliverable": self.deliverable,
+                "steps": self.steps, "decision": (self.engine or {}).get("decision"),
+                "flags": (self.packet or {}).get("recommendation", {}).get("flags", [])}
 
 
 def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
              policy: dict | None = None) -> Run:
     """Chart to review packet for one case. Returns the Run; run.packet is None if a step failed
-    (run.steps says which and why)."""
+    (run.steps says which and why). A letter that did not pass verification is not a stop: its
+    step is recorded as failed and the packet goes out flagged LETTER_NOT_VERIFIED, so a person
+    sees the case (problems in code-written lines cannot be fixed by a redraft)."""
     from mcp_servers.payer_policy.integrity import load_policy
     policy = policy or load_policy(POLICY_PATH)
     run = Run(request)
@@ -142,7 +156,7 @@ def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
     def step(name, work):
         start, calls = time.monotonic(), clients.calls()
         try:
-            out, detail = work()
+            out, detail, *soft = work()  # a third value False: failed, but the run goes on
         except StepFailed as e:
             run.steps.append({"step": name, "ok": False, "detail": str(e),
                               "seconds": round(time.monotonic() - start, 2),
@@ -153,7 +167,7 @@ def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
                               "seconds": round(time.monotonic() - start, 2),
                               "model_calls": clients.calls() - calls})
             raise StepFailed(name) from e
-        run.steps.append({"step": name, "ok": True, "detail": detail,
+        run.steps.append({"step": name, "ok": soft[0] if soft else True, "detail": detail,
                           "seconds": round(time.monotonic() - start, 2),
                           "model_calls": clients.calls() - calls})
         return out
@@ -202,13 +216,16 @@ def _draft(chart: Chart, ext: dict, engine: dict, policy: dict, clients: Clients
     draft = draft_letter(clients.drafter, ext["facts"], engine, policy,
                          {n.ref: n.text for n in chart.notes}, coverage=ext["coverage"],
                          reviewer=clients.verifier, document_index=ext["documents"], deid=deid)
-    if not draft.ready:  # never presented as verified
-        last = (draft.history or [{}])[-1]
-        why = last.get("error") or last.get("problems") or [
-            p.as_dict() for p in draft.verification.problems][:5]
-        raise StepFailed(f"no letter passed verification after {draft.attempts} attempt(s); "
-                         f"last attempt: {str(why)[:300]}")
-    return draft, f"{draft.attempts} attempt(s), passed both verifiers"
+    if draft.ready:
+        return draft, f"{draft.attempts} attempt(s), passed both verifiers"
+    last = (draft.history or [{}])[-1]
+    why = last.get("error") or last.get("problems") or last.get("review_problems") or [
+        p.as_dict() for p in draft.verification.problems][:5]
+    if all("error" in h for h in draft.history):  # no model reply at all: an outage, not a letter
+        raise StepFailed(f"no draft after {draft.attempts} attempt(s); last error: {why}")
+    # never presented as verified: delivered flagged, with the verifiers' results in the packet
+    return draft, (f"not ready after {draft.attempts} attempt(s), delivered flagged; "
+                   f"last attempt: {str(why)[:300]}"), False
 
 
 def _packet(request, chart, ext, engine, draft, policy, clients):
@@ -311,7 +328,8 @@ def build_packet(request: CaseRequest, chart: Chart, ext: dict, engine: dict, dr
             "decision": engine["decision"], "denial_reason": engine.get("denial_reason"),
             "gates": {k: result(v) for k, v in (engine.get("gates") or {}).items()},
             "criteria_results": {k: result(v) for k, v in (engine.get("criteria") or {}).items()},
-            "flags": [str(f) for f in engine.get("flags") or []],
+            "flags": [str(f) for f in engine.get("flags") or []]
+            + ([] if draft.ready else [LETTER_NOT_VERIFIED]),
             "rationale": rationale(policy, engine)},
         "letter": {"text": draft.letter},
         "facts": ext["facts"],
