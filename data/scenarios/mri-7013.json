@@ -89,7 +89,8 @@
   ],
   "documentation": {
     "doc_style": [
-      "abbreviated"
+      "abbreviated",
+      "misspelled_findings"
     ],
     "notes_count": 3
   }
