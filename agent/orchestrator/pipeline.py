@@ -145,12 +145,16 @@ class Run:
 
 def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
              policy: dict | None = None,
-             on_step: Callable[[str, object], None] | None = None) -> Run:
+             on_step: Callable[[str, object], None] | None = None,
+             feedback: str | None = None) -> Run:
     """Chart to review packet for one case. Returns the Run; run.packet is None if a step failed
     (run.steps says which and why). A letter that did not pass verification is not a stop: its
     step is recorded as failed and the packet goes out flagged LETTER_NOT_VERIFIED, so a person
     sees the case (problems in code-written lines cannot be fixed by a redraft).
-    on_step(name, output) is called after each step that produced an output (progress, tests)."""
+    on_step(name, output) is called after each step that produced an output (progress, tests).
+    feedback: the nurse's comment on a case she returned (the review's `comment`). The drafter gets
+    it as a request, never as evidence (draft_letter's `feedback`), and the letter is verified
+    exactly as without it; the run record says a comment was used, not what it said."""
     from mcp_servers.payer_policy.integrity import load_policy
     policy = policy or load_policy(POLICY_PATH)
     run = Run(request)
@@ -181,7 +185,8 @@ def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
         ext = run.extraction = step("extract", lambda: _extract(chart, clients))
         engine = run.engine = step("policy engine",
                                    lambda: _evaluate(policy, ext, chart, request))
-        draft = step("draft + verify", lambda: _draft(chart, ext, engine, policy, clients))
+        draft = step("draft + verify",
+                     lambda: _draft(chart, ext, engine, policy, clients, feedback))
         run.packet = step("packet", lambda: _packet(request, chart, ext, engine, draft, policy,
                                                     clients))
     except StepFailed:
@@ -214,21 +219,24 @@ def _evaluate(policy: dict, ext: dict, chart: Chart, request: CaseRequest):
                                               if engine.get("denial_reason") else "")
 
 
-def _draft(chart: Chart, ext: dict, engine: dict, policy: dict, clients: Clients):
+def _draft(chart: Chart, ext: dict, engine: dict, policy: dict, clients: Clients,
+           feedback: str | None = None):
     deid = Deidentifier.from_chart(chart.resources.get(chart.patient_id) or {},
                                    chart.of_type("Coverage"))
     draft = draft_letter(clients.drafter, ext["facts"], engine, policy,
                          {n.ref: n.text for n in chart.notes}, coverage=ext["coverage"],
-                         reviewer=clients.verifier, document_index=ext["documents"], deid=deid)
+                         reviewer=clients.verifier, document_index=ext["documents"], deid=deid,
+                         feedback=feedback)
+    redraft = " (redrafted with the nurse's comment)" if draft.nurse_feedback else ""
     if draft.ready:
-        return draft, f"{draft.attempts} attempt(s), passed both verifiers"
+        return draft, f"{draft.attempts} attempt(s), passed both verifiers{redraft}"
     last = (draft.history or [{}])[-1]
     why = last.get("error") or last.get("problems") or last.get("review_problems") or [
         p.as_dict() for p in draft.verification.problems][:5]
     if all("error" in h for h in draft.history):  # no model reply at all: an outage, not a letter
         raise StepFailed(f"no draft after {draft.attempts} attempt(s); last error: {why}")
     # never presented as verified: delivered flagged, with the verifiers' results in the packet
-    return draft, (f"not ready after {draft.attempts} attempt(s), delivered flagged; "
+    return draft, (f"not ready after {draft.attempts} attempt(s), delivered flagged{redraft}; "
                    f"last attempt: {str(why)[:300]}"), False
 
 
