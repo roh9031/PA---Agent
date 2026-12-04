@@ -202,12 +202,17 @@
         },
         "notes_count": {"type": "integer", "minimum": 3, "maximum": 15},
         "mentions": {
-          "description": "Conditions the notes name that are not the patient's current problem: a family member's condition (family_history) or a resolved past problem (resolved_history). Traps for the agent; ground_truth.py ignores them. The note writer charts each one with the history, and auto_check allows its topic only on a line with the matching cue (a relative; resolved / a year / hx of).",
+          "description": "Conditions the notes name that are not the patient's current problem: a family member's condition (family_history) or a resolved past problem (resolved_history, only on topics a past occurrence cannot satisfy, e.g. a resolved cauda equina; never cancer, spine surgery or a C4 condition). Traps for the agent; ground_truth.py ignores them. The note writer charts each one with the history, and auto_check allows its topic only in a clause with the matching cue (a relative; resolved / a year / hx of).",
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": ["mention", "topic", "detail"],
+            "if": {"properties": {"mention": {"const": "resolved_history"}}},
+            "then": {"properties": {"topic": {
+              "description": "resolved_history only on topics whose past occurrence satisfies no criterion (data/generators/note_facts.py RESOLVED_HISTORY_TOPICS): ground_truth.py ignores mentions, and the policy counts cancer history (C3), any prior lumbar surgery (C7), chronic C4 conditions and the rest however old. Encode those as findings.",
+              "enum": ["antalgic", "bladder_bowel", "cauda_equina", "extension_pain", "neuro_gait", "reflexes", "saddle",
+                       "sensory_loss", "spasticity", "weakness"]}}},
             "properties": {
               "mention": {"enum": ["family_history", "resolved_history"]},
               "topic": {"enum": ["antalgic", "bladder_bowel", "cancer", "cauda_equina", "cyst", "demyelinating", "esr",

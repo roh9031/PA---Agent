@@ -65,8 +65,7 @@ outcome-measure scores (ODI etc.), range-of-motion degrees, percentages, medicat
 injections, procedures, referrals that happened, dates or durations.
 - Every fact marked MUST has to be stated clearly. Facts marked MAY are optional context.
 - A "Finding on <date>: ..." fact names the answer key's CATEGORY, not chart wording. Never write \
-the category name itself ("suspected malignancy", "suspected spinal infection", "suspected \
-inflammatory process", "suspected demyelinating process", "pain worse standing or extension"); \
+the category name itself (""" + ", ".join(f'"{n}"' for n in nf.CATEGORY_NAMES) + """); \
 chart the finding the way this clinician would (e.g. "concern for metastatic disease", "r/o \
 discitis", "concern for inflammatory back pain", "query demyelinating disease", "back pain worse \
 w/ prolonged standing and on extension"). Clinical terms such as "neurogenic claudication" are \
