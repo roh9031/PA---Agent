@@ -14,7 +14,7 @@ import { SourcePane } from "@/components/SourcePane";
 import { Status } from "@/components/Status";
 import { api, ApiError, API_BASE, isNoteFact, type AuditEvent, type Case, type ReviewAction } from "@/lib/api";
 import { day, member } from "@/lib/format";
-import { brokenCitations, citedIds, malformedCitations } from "@/lib/letter";
+import { brokenCitations, citedIds, malformedCitations, uncitedEdits } from "@/lib/letter";
 import { useReviewer } from "@/lib/reviewer";
 import { useSplit } from "@/lib/split";
 import { CASE_STATUS, DECISION, DENIAL_REASON, describeFlag } from "@/lib/status";
@@ -425,6 +425,7 @@ export default function ReviewPage() {
         viewed={cited.filter((id) => viewed.has(id)).length}
         cited={cited.length}
         letterEdited={draft !== null && draft !== original}
+        uncitedEdits={draft !== null ? uncitedEdits(packet.letter.text, draft).length : 0}
         letterBroken={broken.length > 0 || malformed.length > 0 || cited.length === 0}
         busy={busy}
         problems={problems}

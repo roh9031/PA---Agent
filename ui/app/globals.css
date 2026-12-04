@@ -584,9 +584,33 @@ select {
   line-height: 16px;
 }
 
+/* the plan line gives way first, so the product name keeps its room */
+@media (max-width: 1024px) {
+  .topbar__line {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .page {
     padding: var(--s-4) var(--s-3);
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary__cell:nth-child(3) {
+    border-left: 0;
+  }
+
+  .summary__cell:nth-child(n + 3) {
+    border-top-width: 3px;
+    box-shadow: inset 0 1px 0 var(--rule);
+  }
+
+  .topbar__line {
+    display: none;
   }
 
   .table thead {

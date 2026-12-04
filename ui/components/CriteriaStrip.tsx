@@ -23,8 +23,9 @@ export function CriteriaStrip({ recommendation }: { recommendation: Packet["reco
   return (
     <ol className="criteria" aria-label="Gates and criteria" style={style}>
       {cells.map((c, i) => {
-        // a failed gate is a hard stop, so it reads as "no"; an unmet criterion is just not the pathway
-        const failedGate = c.gate && c.value !== "MET";
+        // a NOT_MET gate is a hard stop, so it reads as "no"; an insufficient gate leads to
+        // NEEDS_INFO and keeps its amber; an unmet criterion is just not the pathway
+        const failedGate = c.gate && c.value === "NOT_MET";
         const result = RESULT[c.value] ?? { label: c.value, tone: "neutral" as const };
         const tone = failedGate ? "no" : result.tone;
         const start = i === gates.length && gates.length > 0 ? " criteria__cell--start" : "";

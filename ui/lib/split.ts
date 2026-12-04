@@ -15,17 +15,34 @@ export function clampTo(spec: SplitSpec, value: number): number {
   return Math.min(spec.max, Math.max(spec.min, Math.round(value * 10) / 10));
 }
 
+/** Browser storage can be blocked (private mode, a policy): then the split is just not kept. */
+export function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStored(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // not kept; the page works the same
+  }
+}
+
 /** A split kept in this browser, so the review screen opens the way it was left. */
 export function useStoredSplit(spec: SplitSpec): [number, (next: number) => void] {
   const [value, setValue] = useState(spec.initial);
   useEffect(() => {
-    const saved = Number(window.localStorage.getItem(spec.key));
+    const saved = Number(readStored(spec.key));
     if (saved) setValue(clampTo(spec, saved));
   }, [spec]);
   const save = useCallback((next: number) => {
     const clamped = clampTo(spec, next);
     setValue(clamped);
-    window.localStorage.setItem(spec.key, String(clamped));
+    writeStored(spec.key, String(clamped));
   }, [spec]);
   return [value, save];
 }

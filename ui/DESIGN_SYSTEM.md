@@ -105,8 +105,9 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 ## 7. Screens
 - **Top bar**: a 3 px accent rule along the top edge, the `PA` mark (the one solid accent block in the
   chrome), the product name and the plan line.
-- **Queue summary**: above the tabs, one row of four counts (to review, and the agent's three
-  recommendations), each with a 3 px top rule in its status colour. Counts only: not a chart.
+- **Queue summary**: above the tabs, one row of four counts over all cases in the queue (the total,
+  and the agent's three recommendations), each with a 3 px top rule in its status colour; 2 x 2
+  below 640 px. Counts only: not a chart. The plan line in the top bar is hidden below 1024 px.
 - **Verdict panel**: on the review screen the agent's recommendation sits on the weak tint of its
   status colour with a 3 px left rule, and the decision is 18 px.
 - **Queue (`/`)**: a table, not cards. Tabs: To review, Waiting, With payer, Closed, All. Columns:

@@ -41,7 +41,7 @@ export default function QueuePage() {
     <main className="page">
       <div className="page__head">
         <h1 className="page__title">Queue</h1>
-        <span className="meta">Every case is prepared by the agent and decided by a nurse</span>
+        <span className="meta">Every case is prepared by the agent and reviewed by a nurse</span>
       </div>
 
       {error ? (
@@ -58,9 +58,9 @@ export default function QueuePage() {
       ) : (
         <>
           {cases && cases.length > 0 ? (
-            <dl className="summary" aria-label="Queue summary">
+            <dl className="summary" aria-label="Queue summary, all cases">
               {[
-                { label: "To review", n: counts.review ?? 0, tone: "info" },
+                { label: "Cases in the queue", n: cases.length, tone: "info" },
                 { label: "Agent: criteria met", n: cases.filter((c) => c.decision === "APPROVED").length, tone: "ok" },
                 { label: "Agent: needs information", n: cases.filter((c) => c.decision === "NEEDS_INFO").length, tone: "wait" },
                 { label: "Agent: criteria not met", n: cases.filter((c) => c.decision === "DENIED").length, tone: "no" },

@@ -75,6 +75,9 @@ export const QUEUE_TABS: { id: QueueTab; label: string; statuses: string[] | nul
 ];
 
 export function describeFlag(flag: string): string {
+  if (flag === "letter_not_verified") {
+    return "The letter did not pass the agent's verifiers: check every sentence";
+  }
   if (flag.startsWith("conflicting_evidence:")) {
     const what = flag.split(":")[1] ?? "";
     const words: Record<string, string> = {
