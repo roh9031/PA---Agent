@@ -40,6 +40,7 @@ export function DecisionBar({
   cited,
   letterEdited,
   letterBroken,
+  uncitedEdits,
   busy,
   problems,
   onReview,
@@ -52,6 +53,7 @@ export function DecisionBar({
   cited: number;
   letterEdited: boolean;
   letterBroken: boolean;
+  uncitedEdits: number;
   busy: boolean;
   problems: string[];
   onReview: (action: ReviewAction, comment: string) => Promise<boolean>;
@@ -79,7 +81,8 @@ export function DecisionBar({
   // --- a decision is being written ---------------------------------------------------------
   if (mode && REVIEWABLE.has(data.status)) {
     const form = FORMS[mode];
-    const needsReason = mode !== "approve" || override;
+    const uncited = mode === "approve" ? uncitedEdits : 0;
+    const needsReason = mode !== "approve" || override || uncited > 0;
     const blockedByLetter = mode === "approve" && letterBroken;
     return (
       <footer className="decision decision--open">
@@ -101,7 +104,9 @@ export function DecisionBar({
                 : `As ${reviewer.trim()}.`}{" "}
               {mode === "approve" && override
                 ? `The agent did not recommend approval (${DECISION[agentDecision]?.label ?? agentDecision}), so a reason is required.`
-                : form.prompt}
+                : uncited > 0
+                  ? `${uncited} edited line${uncited > 1 ? "s" : ""} of the letter cite${uncited > 1 ? "" : "s"} no fact and would reach the payer unchecked, so a reason is required.`
+                  : form.prompt}
             </span>
           </div>
           <label className="visually-hidden" htmlFor="decision-comment">

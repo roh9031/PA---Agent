@@ -14,6 +14,7 @@ from agent.extraction import structured
 from agent.extraction.chart import load_chart, sanitize
 from agent.extraction.extract import check_path, extract_chart
 from agent.llm.client import FakeProvider, LLMClient
+from agent.verification.deterministic.spans import verify_span
 from data.generators import fhir_builder as fb
 from eval.extraction import cases, run
 from eval.extraction.match import gold_kind, score
@@ -497,6 +498,146 @@ def test_hapi_reference_forms_and_identifier_only_roles():
     assert practitioner(chart, {"identifier": {"value": "1"}}) == ("", "", "")
 
 
+# --- extractor 0.3: initial-evaluation visits, PMH history, prefilter, de-identification -------
+
+def _note(text, credential="PT", specialty="Physical therapy", ntype="Physical therapy note"):
+    from agent.extraction.chart import Note
+    return Note("N1", "DocumentReference/n1", date(2026, 3, 1), ntype, "", "Ann Lee", credential,
+                specialty, specialty, text)
+
+
+def test_a_rehab_initial_evaluation_is_also_the_first_visit():
+    text = "PHYSICAL THERAPY INITIAL EVAL\nLBP x3 wks."
+    reply = {"facts": [fact("evaluation", "PHYSICAL THERAPY INITIAL EVAL")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text))
+    visits = [f for f in facts if f["type"] == "rehab_visit"]
+    assert len(visits) == 1 and visits[0]["value"]["derived"] == "initial_evaluation"
+    assert verify_span(text, visits[0])
+    # not in a physician's note, and not twice when the model already gave the visit
+    doc = _note(text, credential="MD", specialty="Orthopedics", ntype="Consult note")
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"), doc)
+    assert not [f for f in facts if f["type"] == "rehab_visit"]
+    both = {"facts": [fact("evaluation", "PHYSICAL THERAPY INITIAL EVAL"),
+                      fact("rehab_visit", "PHYSICAL THERAPY INITIAL EVAL")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([both]), "f"),
+                                        _note(text))
+    assert len([f for f in facts if f["type"] == "rehab_visit"]) == 1
+
+
+def test_history_on_a_pmh_line_is_marked_and_not_a_made_up_candidate():
+    text = "S: LBP x3 wks.\nPMH: prediabetes\nPain 6/10."
+    reply = {"facts": [fact("history", "PMH: prediabetes")]}
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text, credential="MD", specialty="Primary care"))
+    assert facts[0]["value"]["section"] == "pmh"
+    f = {"fact_id": "F1", **facts[0]}
+    s = score([{"doc_id": "DocumentReference/n1", "gold": [], "briefed": []}],
+              {"facts": [f], "rejected": []}, [])
+    assert not s["made_up"] and [b["quote"] for b in s["background_history"]] == ["PMH: prediabetes"]
+
+
+def test_the_prefilter_skips_notes_without_back_pain_content_and_records_them():
+    bundle = small_bundle()
+    bundle["entry"].append(note_entry("zz-flu", "2026-02-25", "Flu sx x2 days, cough. Rest, fluids."))
+    replies = [{"facts": []}, {"facts": []}]
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(replies), "f"))
+    assert result["run"]["notes_filtered"] == ["DocumentReference/zz-flu"]
+    assert result["run"]["notes_read"] == 2 and not result["run"]["notes_unread"]
+    assert {c["status"] for c in result["coverage"]} <= {"found", "not_found"}  # not incomplete
+    off = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(
+        [{"facts": []}] * 3), "f"), prefilter=False)
+    assert off["run"]["notes_read"] == 3 and not off["run"]["notes_filtered"]
+
+
+def test_prompts_go_through_the_deid_gateway():
+    bundle = small_bundle()
+    bundle["entry"][0]["resource"]["name"] = [{"given": ["Alanna"], "family": "Quixby"}]
+    bundle["entry"].append(note_entry("zz-named", "2026-02-26",
+                                      "Alanna Quixby here for LBP f/u, PT x6 visits."))
+    provider = FakeProvider([{"facts": []}] * 3)
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", provider, "f"))
+    assert result["run"]["deid"] is True
+    sent = " ".join(p for _, p in provider.prompts)
+    assert "Quixby" not in sent and "Alanna" not in sent and "[PATIENT_NAME" in sent
+
+
+# --- PR #43 review: prefilter keeps background-condition notes, one derived visit per note ------
+
+def test_the_prefilter_keeps_notes_naming_background_conditions_without_back_words():
+    # what C3 / C4 / C6 rest on can sit in a background note that never mentions the back
+    kept = ["Patient has a history of malignant neoplasm of breast (disorder).",
+            "Hx HIV, on ART.", "Pt on methotrexate for rheumatoid arthritis.",
+            "Fever 38.9 C x2 days.", "Unintentional weight loss, lost 12 lb since spring.",
+            "s/p kidney transplant, tacrolimus.", "Multiple sclerosis follow-up.",
+            "Fell from a ladder last week.", "Urinary incontinence since Tuesday.",
+            "History of IV drug use.", "Prior laminectomy and fusion."]
+    for text in kept:
+        assert note_llm.relevant(_note(text, credential="MD", specialty="Primary care")), text
+    skipped = ["Flu sx x2 days, cough. Rest, fluids.",
+               "Ms. Lee here for a medication review. No complaints. Dental cleaning advised."]
+    for text in skipped:
+        assert not note_llm.relevant(_note(text, credential="MD", specialty="Primary care")), text
+
+
+def test_a_filtered_background_note_with_a_red_flag_word_is_sent_to_the_model():
+    bundle = small_bundle()
+    bundle["entry"].append(note_entry("zz-onc", "2026-02-25",
+                                      "Oncology f/u: metastatic carcinoma, on chemotherapy."))
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(
+        [{"facts": []}] * 3), "f"))
+    assert not result["run"]["notes_filtered"] and result["run"]["notes_read"] == 3
+
+
+def _visits(reply, text):
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text))
+    return [f for f in facts if f["type"] == "rehab_visit"]
+
+
+def test_no_derived_visit_when_the_model_gave_the_visit_from_another_line_of_the_note():
+    text = "PT INITIAL EVALUATION\nDOS 03/01/26  Visit 1\nLBP x3 wks."
+    reply = {"facts": [fact("evaluation", "PT INITIAL EVALUATION"),
+                       fact("rehab_visit", "DOS 03/01/26  Visit 1")]}
+    visits = _visits(reply, text)
+    assert len(visits) == 1 and "derived" not in visits[0]["value"]
+    # two initial-evaluation quotes in one note are still one visit
+    two = {"facts": [fact("evaluation", "PT INITIAL EVALUATION"),
+                     fact("evaluation", "PT IE today")]}
+    assert len(_visits(two, "PT INITIAL EVALUATION\nPT IE today, LBP.")) == 1
+
+
+def test_only_an_initial_evaluation_implies_the_first_visit():
+    for title in ("PT INITIAL EVALUATION", "Chiropractic initial examination", "PT IE - A. Lee, PT",
+                  "NEW PATIENT EXAM", "Evaluation and plan of care"):
+        visits = _visits({"facts": [fact("evaluation", title)]}, title + "\nLBP x3 wks.")
+        assert len(visits) == 1 and visits[0]["value"]["derived"] == "initial_evaluation", title
+    for title in ("PT re-eval", "Re-examination, visit 8", "Discharge exam", "PT evaluation note",
+                  "Exam: lumbar ROM limited", "Lumbar exam today"):
+        assert not _visits({"facts": [fact("evaluation", title)]}, title + "\nLBP."), title
+
+
+def test_mention_gold_scores_family_and_resolved_history():
+    gold = [{"doc_id": "DocumentReference/n", "kind": "family_history:0", "quote": "FHx: mother w/ ca",
+             "start": 0, "end": 17},
+            {"doc_id": "DocumentReference/n", "kind": "resolved_history:1", "quote": "CES 2015",
+             "start": 20, "end": 28}]
+    facts = [{"fact_id": "F1", "type": "history", "quote": "FHx: mother w/ ca",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 0,
+                         "char_end": 17}},
+             {"fact_id": "F2", "type": "history", "quote": "CES 2015",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 20,
+                         "char_end": 28}}]
+    s = score([{"doc_id": "DocumentReference/n", "gold": gold, "briefed": []}],
+              {"facts": facts, "rejected": []}, [])
+    assert s["matched"] == 2
+    assert sorted(c["why"] for c in s["contradictions"]) == [
+        "a family member's condition extracted as the patient's",
+        "a resolved past problem extracted as current"]
+
+
 def test_order_diagnoses_are_icd10_with_snomed_apart_and_the_orderer_is_named():
     spec = json.loads((ROOT / "data" / "scenarios" / "mri-0104.json").read_text(encoding="utf-8"))
     spec["base_patient"] |= {"patient_file": "Alan10_Clean20_aaaa.json", "age_at_request": 30}
@@ -528,3 +669,19 @@ def test_every_order_field_is_verified_and_the_orderer_id_must_resolve():
         sr["requester"] = {"reference": ref}
         (o,) = [f for f in structured.extract(load_chart(bundle)) if f["type"] == "order"]
         assert o["value"]["practitioner_id"] is None, ref
+
+
+def test_the_heldout_run_keeps_numbers_only_and_reads_test_cases_only():
+    from eval.extraction import heldout
+    with pytest.raises(ValueError):
+        heldout.gold_notes("mri-0001")  # a dev case
+    s = {"fact_recall": "3/4", "fhir_recall": "1/1", "gold_quotes": 9, "matched": 8,
+         "quote_validity": 1.0, "rejected_quotes": 0,
+         "made_up": [{"quote": "secret note text"}], "contradictions": [],
+         "background_history": [{"quote": "PMH: secret"}]}
+    row = heldout.numbers("mri-9999", s, {"notes_read": 3, "notes_failed": [],
+                                          "notes_filtered": ["DocumentReference/x"]})
+    assert "secret" not in json.dumps(row)
+    assert all(isinstance(v, (int, float)) for k, v in row.items() if k != "case")
+    assert heldout.totals([row, row])["facts_found"] == 6
+    assert all(cases.split_of(c) == "test" for c in heldout.test_cases())

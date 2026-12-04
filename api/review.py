@@ -307,6 +307,15 @@ def stale_problems(case: dict, revision: int | None) -> list[str]:
     return []
 
 
+def uncited_edits(original: str, edited: str) -> list[str]:
+    """Lines of a nurse-edited letter that carry no citation and are not lines of the drafted
+    letter: a claim with no fact behind it, which no verifier has checked. The drafted letter's own
+    uncited lines (the request line) are not counted. Blank lines are ignored."""
+    drafted = {line.strip() for line in original.splitlines()}
+    return [line.strip() for line in edited.splitlines()
+            if line.strip() and not read_tags(line)[0] and line.strip() not in drafted]
+
+
 def review_problems(case: dict, action: str, reviewer: str, comment: str,
                     letter: str | None) -> list[str]:
     """Why this review action is not allowed on this case now (empty = allowed)."""
@@ -326,6 +335,11 @@ def review_problems(case: dict, action: str, reviewer: str, comment: str,
         return problems
     check = integrity(case["packet"], letter)
     problems += check["blocking"]
+    uncited = uncited_edits(case["packet"]["letter"]["text"], letter) if letter is not None else []
+    if uncited and not comment.strip():
+        problems.append(f"{len(uncited)} edited line{'s' if len(uncited) > 1 else ''} of the letter "
+                        "cite no fact: approving needs a comment saying why (an uncited claim "
+                        "reaches the payer unchecked)")
     if case["packet"]["recommendation"]["decision"] != "APPROVED" and not comment.strip():
         problems.append("the agent did not recommend approval "
                         f"({case['packet']['recommendation']['decision']}): approving needs a "
