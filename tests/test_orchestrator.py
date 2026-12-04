@@ -225,3 +225,35 @@ def test_on_step_reports_each_step_with_its_output():
     run_case(CaseRequest("mri-0001", f"Patient/{pid}", "ServiceRequest/not-this-one"),
              from_bundle_files(BUILT), _fake_clients({}), on_step=lambda n, o: seen.append(n))
     assert seen == ["chart", "extract"]  # the engine step failed, so it reported nothing
+
+
+@pytest.mark.skipif(not (BUILT / "mri-0001.json").exists(), reason="built bundles are local only")
+def test_a_returned_case_is_redrafted_with_the_nurses_comment(monkeypatch):
+    bundle = json.loads((BUILT / "mri-0001.json").read_text(encoding="utf-8"))
+    sr = next(e["resource"]["id"] for e in bundle["entry"]
+              if e["resource"]["resourceType"] == "ServiceRequest"
+              and "mri-0001" in json.dumps(e["resource"].get("meta", {})))
+    pid = next(e["resource"]["id"] for e in bundle["entry"]
+               if e["resource"]["resourceType"] == "Patient")
+    holder = {}
+    real_evaluate = pipeline._evaluate
+
+    def spy(policy, ext, chart, request):
+        engine, detail = real_evaluate(policy, ext, chart, request)
+        holder.update(engine=engine, policy=policy, facts=ext["facts"])
+        return engine, detail
+    monkeypatch.setattr(pipeline, "_evaluate", spy)
+    clients = _fake_clients(holder)
+    request = CaseRequest("mri-0001", f"Patient/{pid}", f"ServiceRequest/{sr}", date(2026, 3, 2))
+    comment = "Please put the physical therapy course first."
+    run = run_case(request, from_bundle_files(BUILT), clients, feedback=comment)
+    sent = " ".join(p for _, p in clients.drafter.provider.prompts)
+    assert comment in sent and "a request, not evidence" in sent
+    assert comment not in " ".join(p for _, p in clients.verifier.provider.prompts)
+    draft_step = next(s for s in run.steps if s["step"] == "draft + verify")
+    assert "redrafted with the nurse's comment" in draft_step["detail"] and run.ok
+    assert comment not in json.dumps(run.record())  # the record says a comment was used, not what
+    # no comment: the drafter's prompt is exactly what it was, so saved replies still replay
+    plain = _fake_clients(holder)
+    run_case(request, from_bundle_files(BUILT), plain)
+    assert "nurse reviewer" not in " ".join(p for _, p in plain.drafter.provider.prompts)

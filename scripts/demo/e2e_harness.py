@@ -25,6 +25,11 @@ Usage (from the repo root):
 --data-root: the checkout holding data/synthea/built/ and eval/runs/ (default: this repo root)
 --cache:     the extractor reply cache (default: <data-root>/eval/runs/cache)
 --max-calls: real model calls allowed per step (default 0: replay only)
+--return-comment TEXT: the nurse returns the case with this comment instead of deciding; the
+             agent redrafts with it (run_case's feedback), delivers revision 2, and the nurse then
+             takes the usual action on it. In process only (refused with --api-url). The
+             redraft's prompt holds the comment, so its reply is only cached for that exact
+             comment: record it once with --max-calls 1 for the comment you plan to demo.
 --api-url:   deliver each packet to a running nurse API (e.g. http://localhost:8000) and stop
              there, so the case waits in the nurse queue (in_review) for review in the UI;
              without it the API, submission service and mock payer run in process
@@ -220,6 +225,34 @@ def run(case, args, policy):
     r = http.post(f"/cases/{case}/review", json={"action": "approve", "reviewer": "Demo Nurse RN",
                                                  "revision": old})
     step("stale revision refused", r.status_code == 409, f"HTTP {r.status_code}")
+    if args.return_comment:  # the nurse sends it back; the agent redrafts with her comment
+        r = http.post(f"/cases/{case}/review", json={"action": "return", "reviewer": "Demo Nurse RN",
+                                                     "comment": args.return_comment, "revision": rev})
+        if not step("nurse: return", r.status_code == 200,
+                    f"HTTP {r.status_code}, status {r.json().get('status')}"):
+            return False
+        comment_back = r.json()["review"]["comment"]
+        again = run_case(request, from_bundle_files(built), clients, policy, on_step=seen,
+                         feedback=comment_back)
+        redraft = next((s for s in again.steps if s["step"] == "draft + verify"), None)
+        step("redraft with the comment", again.deliverable and redraft is not None,
+             f"{redraft['detail'] if redraft else 'no draft'} ({redraft['model_calls'] if redraft else 0}"
+             " calls)")
+        if again.packet is None:
+            return False
+        before, after = packet["letter"]["text"], again.packet["letter"]["text"]
+        step("letter changed", before != after, f"{len(before)} -> {len(after)} characters")
+        print("  --- letter the nurse returned ---\n" + "\n".join("  | " + ln for ln in before.splitlines()))
+        print("  --- redrafted letter ---\n" + "\n".join("  | " + ln for ln in after.splitlines()))
+        packet = again.packet
+        r = http.put(f"/cases/{case}/packet", json=packet)
+        new_rev = r.json().get("revision")
+        if not step("deliver revision", r.status_code == 200 and new_rev == rev + 1,
+                    f"HTTP {r.status_code}, revision {rev} -> {new_rev}, status "
+                    f"{r.json().get('status')}"):
+            return False
+        rev = new_rev
+
     # the nurse's action for what the agent recommends; only an approval goes to the payer
     action, comment = {
         "APPROVED": ("approve", ""),
@@ -257,7 +290,10 @@ def main(argv=None):
     p.add_argument("--max-calls", type=int, default=0,
                    help="real model calls allowed per step (0: replay only)")
     p.add_argument("--api-url")
+    p.add_argument("--return-comment", help="the nurse returns the case with this comment first")
     args = p.parse_args(argv)
+    if args.return_comment and args.api_url:
+        p.error("--return-comment runs in process only; drop --api-url")
     args.cache = args.cache or args.data_root / "eval/runs/cache"
     args.letters_cache = args.data_root / "eval/runs/demo-letters-cache"
 
