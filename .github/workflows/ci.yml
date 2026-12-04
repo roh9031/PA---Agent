@@ -12,6 +12,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install jsonschema pytest pyyaml ruff==0.17.2  # ruff pin matches pyproject.toml [dev]
+      - run: pip install "fastapi>=0.115" "uvicorn>=0.30" "httpx>=0.27" "mcp>=2,<3"  # pyproject.toml [services]
       - run: ruff check .
       - run: python scripts/validate_schemas.py
       - run: pytest -q
