@@ -48,6 +48,18 @@ export const CRITERIA: Record<string, string> = {
   C10: "Cyst, mass, Schmorl's node or Paget's",
 };
 
+/** Gates, keyed by the policy's gate id without its number ("G2_orderer" and "orderer" both name
+ * the orderer gate): a short label for the strip and the rule it checks. */
+export const GATES: Record<string, { label: string; rule: string }> = {
+  age: { label: "Age", rule: "Gate: member is 13 or older" },
+  orderer: { label: "Orderer", rule: "Gate: ordered by an M.D. or D.O. managing the patient" },
+  low_back_pain: { label: "Back pain", rule: "Gate: the request is for low back pain" },
+};
+
+export function gateKey(key: string): string {
+  return key.replace(/^G\d+_/, "");
+}
+
 export type QueueTab = "review" | "waiting" | "payer" | "closed" | "all";
 
 export const QUEUE_TABS: { id: QueueTab; label: string; statuses: string[] | null; empty: string }[] = [
@@ -63,6 +75,9 @@ export const QUEUE_TABS: { id: QueueTab; label: string; statuses: string[] | nul
 ];
 
 export function describeFlag(flag: string): string {
+  if (flag === "letter_not_verified") {
+    return "The letter did not pass the agent's verifiers: check every sentence";
+  }
   if (flag.startsWith("conflicting_evidence:")) {
     const what = flag.split(":")[1] ?? "";
     const words: Record<string, string> = {

@@ -34,6 +34,10 @@ export default function QueuePage() {
     return out;
   }, [cases]);
 
+  // the summary counts open cases only (not yet closed by the payer), so it goes down as work is done
+  const closedStatuses = QUEUE_TABS.find((t) => t.id === "closed")?.statuses ?? [];
+  const open = (cases ?? []).filter((c) => !closedStatuses.includes(c.status));
+
   const current = QUEUE_TABS.find((t) => t.id === tab) ?? QUEUE_TABS[0]!;
   const rows = (cases ?? []).filter((c) => !current.statuses || current.statuses.includes(c.status));
 
@@ -41,7 +45,7 @@ export default function QueuePage() {
     <main className="page">
       <div className="page__head">
         <h1 className="page__title">Queue</h1>
-        <span className="meta">Lumbar spine MRI, Capital Health Plan</span>
+        <span className="meta">Every case is prepared by the agent and reviewed by a nurse</span>
       </div>
 
       {error ? (
@@ -57,6 +61,22 @@ export default function QueuePage() {
         </Notice>
       ) : (
         <>
+          {cases && cases.length > 0 ? (
+            <dl className="summary" aria-label="Queue summary, open cases">
+              {[
+                { label: "Open cases", n: open.length, tone: "info" },
+                { label: "Agent: criteria met", n: open.filter((c) => c.decision === "APPROVED").length, tone: "ok" },
+                { label: "Agent: needs information", n: open.filter((c) => c.decision === "NEEDS_INFO").length, tone: "wait" },
+                { label: "Agent: criteria not met", n: open.filter((c) => c.decision === "DENIED").length, tone: "no" },
+              ].map((s) => (
+                <div key={s.label} className={`summary__cell summary__cell--${s.tone}`}>
+                  <dt className="summary__label">{s.label}</dt>
+                  <dd className="summary__count">{s.n}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
           <div className="tabs" role="tablist" aria-label="Queue sections">
             {QUEUE_TABS.map((t) => (
               <button
