@@ -6,6 +6,9 @@
   flex-direction: column;
   height: calc(100vh - var(--bar));
   min-height: 560px;
+  /* the panes keep their height; when the reasoning or history panel is open (or the window is
+     short) the review area scrolls instead of squeezing them, and the decision bar stays put */
+  overflow-y: auto;
 }
 
 /* --- case header --------------------------------------------------------------------------- */
@@ -204,8 +207,9 @@
 /* --- panes --------------------------------------------------------------------------------- */
 
 .panes {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: 440px;
+  height: 0; /* with flex-grow, the panes take what is left; min-height stops the squeeze */
   display: grid;
   /* --split: the letter pane's share in percent (lib/split.ts), set by dragging the divider */
   grid-template-columns: minmax(0, calc(var(--split, 44) * 1%)) 9px minmax(0, 1fr);
@@ -552,6 +556,8 @@ body.is-resizing-rows {
 
 .decision {
   flex: none;
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -658,6 +664,8 @@ body.is-resizing-rows {
 
   .panes {
     display: block;
+    height: auto;
+    min-height: 0;
   }
 
   .pane-divider {

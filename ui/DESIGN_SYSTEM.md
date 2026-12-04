@@ -115,7 +115,8 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 - **Review (`/cases/[id]`)**: header (service, member, orderer, diagnosis, agent recommendation,
   criteria strip), letter pane, source pane, decision bar. After approval the bar becomes the
   submission state (send, payer status, poll). Reasoning and history open from two quiet buttons
-  beside the case status and push the panes down; they are closed by default so the panes keep
+  beside the case status and push the panes down (the panes keep at least 440 px: the review area
+  scrolls, with the decision bar pinned, rather than squeezing them); they are closed by default so the panes keep
   their height. N and P step through the citations. A decision is sent with the packet revision
   on screen; if the agent delivered a newer packet meanwhile, nothing is recorded, the new letter
   replaces the old one, the checked count starts over and the decision bar says what happened.
