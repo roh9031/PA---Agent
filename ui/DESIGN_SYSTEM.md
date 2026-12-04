@@ -80,7 +80,9 @@ All text pairs meet WCAG AA on their backgrounds. Status is never colour alone: 
 - Controls are 32 px high (28 px in table rows and the citation chips are 18 px).
 - Top bar 48 px. Page gutter 24 px. Queue content max width 1280 px.
 - **Review screen** fills the viewport: case header, then two panes side by side that scroll
-  independently (letter 44%, source 56%, 1 px rule between), then a sticky decision bar. Below
+  independently (letter 44%, source 56% by default, split by a draggable rule: drag it, arrow keys
+  when focused, double-click or Enter to reset; 25-70%, kept in the browser), then a sticky
+  decision bar. Below
   1024 px the panes become two tabs; below 640 px the queue table becomes stacked rows.
 - Radius `--r: 2px`. Border `1px solid var(--rule)`. Focus ring: 2 px `--accent` outline, 2 px offset,
   on every interactive element, never removed.
