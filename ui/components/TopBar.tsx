@@ -10,8 +10,12 @@ export function TopBar() {
   const [reviewer, setReviewer] = useReviewer();
   return (
     <header className="topbar">
-      <Link href="/" className="topbar__name">
-        Prior Authorization Review
+      <Link href="/" className="topbar__brand">
+        <span className="topbar__mark" aria-hidden="true">
+          PA
+        </span>
+        <span className="topbar__name">Prior Authorization Review</span>
+        <span className="topbar__line">Lumbar spine MRI, Capital Health Plan</span>
       </Link>
       <nav className="topbar__nav" aria-label="Main">
         <Link href="/" aria-current={path === "/" ? "page" : undefined}>

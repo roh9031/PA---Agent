@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { ageOn, day } from "./format.ts";
-import { brokenCitations, citedIds, malformedCitations, parseLetter } from "./letter.ts";
+import { brokenCitations, citedIds, malformedCitations, parseLetter, uncitedEdits } from "./letter.ts";
 import { segment } from "./marks.ts";
 
 test("parseLetter keeps text and tags in order", () => {
@@ -84,4 +84,12 @@ test("dates", () => {
   assert.equal(day("2026-02-23"), "23 Feb 2026");
   assert.equal(ageOn("1980-10-12", "2026-02-23"), 45);
   assert.equal(ageOn("1980-10-12", "2026-10-12"), 46);
+});
+
+test("uncitedEdits finds edited lines that cite nothing, not the drafted letter's own", () => {
+  const original = "Request: MRI lumbar spine.\nPain since 11/24/25 [F1].\n";
+  assert.deepEqual(uncitedEdits(original, original), []);
+  assert.deepEqual(uncitedEdits(original, "Request: MRI lumbar spine.\nPain since 11/24/25.\n"),
+    ["Pain since 11/24/25."]);
+  assert.deepEqual(uncitedEdits(original, original + "\nShe saw a chiropractor [F2].\n"), []);
 });

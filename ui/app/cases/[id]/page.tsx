@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { AuditTrail } from "@/components/AuditTrail";
 import { CriteriaStrip } from "@/components/CriteriaStrip";
 import { DecisionBar } from "@/components/DecisionBar";
 import { LetterPane } from "@/components/LetterPane";
+import { PaneDivider } from "@/components/PaneDivider";
 import { Notice } from "@/components/Notice";
 import { SourcePane } from "@/components/SourcePane";
 import { Status } from "@/components/Status";
 import { api, ApiError, API_BASE, isNoteFact, type AuditEvent, type Case, type ReviewAction } from "@/lib/api";
 import { day, member } from "@/lib/format";
-import { brokenCitations, citedIds, malformedCitations } from "@/lib/letter";
+import { brokenCitations, citedIds, malformedCitations, uncitedEdits } from "@/lib/letter";
 import { useReviewer } from "@/lib/reviewer";
+import { useSplit } from "@/lib/split";
 import { CASE_STATUS, DECISION, DENIAL_REASON, describeFlag } from "@/lib/status";
 
 const REVIEWABLE = new Set(["in_review", "needs_info", "escalated"]);
@@ -37,6 +39,8 @@ export default function ReviewPage() {
   const [panel, setPanel] = useState<"reasoning" | "history" | null>(null);
   const [audit, setAudit] = useState<AuditEvent[] | null>(null);
   const [pane, setPane] = useState<"letter" | "source">("letter");
+  const [split, setSplit] = useSplit();
+  const panesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -272,7 +276,7 @@ export default function ReviewPage() {
         </dl>
 
         <div className="case__agent">
-          <div className="case__verdict">
+          <div className={`case__verdict case__verdict--${decision.tone}`}>
             <span className="label">The agent recommends</span>
             <Status tone={decision.tone} strong>
               {decision.label}
@@ -327,7 +331,8 @@ export default function ReviewPage() {
         ) : null}
       </header>
 
-      <div className="panes" data-show={pane}>
+      <div className="panes" data-show={pane} ref={panesRef}
+        style={{ "--split": split } as CSSProperties}>
         <div className="panes__switch tabs" role="tablist" aria-label="Letter or source">
           <button role="tab" className="tab" aria-selected={pane === "letter"} onClick={() => setPane("letter")}>
             Letter
@@ -388,6 +393,8 @@ export default function ReviewPage() {
           </div>
         </section>
 
+        <PaneDivider value={split} onChange={setSplit} container={panesRef} />
+
         <section className="pane pane--source" aria-label="Source notes">
           <div className="pane__head">
             <h2 className="label">Source notes</h2>
@@ -418,6 +425,7 @@ export default function ReviewPage() {
         viewed={cited.filter((id) => viewed.has(id)).length}
         cited={cited.length}
         letterEdited={draft !== null && draft !== original}
+        uncitedEdits={draft !== null ? uncitedEdits(packet.letter.text, draft).length : 0}
         letterBroken={broken.length > 0 || malformed.length > 0 || cited.length === 0}
         busy={busy}
         problems={problems}

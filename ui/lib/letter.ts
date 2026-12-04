@@ -68,6 +68,16 @@ export function malformedCitations(text: string): string[] {
 }
 
 /** Tags in an edited letter that name no known fact, or a fact that is not verified. */
+/** Lines of an edited letter that cite no fact and are not lines of the drafted letter: a claim
+ *  no verifier has checked. The same rule as api/review.py uncited_edits. */
+export function uncitedEdits(original: string, edited: string): string[] {
+  const drafted = new Set(original.split("\n").map((l) => l.trim()));
+  return edited
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && citedIds(l).length === 0 && !drafted.has(l));
+}
+
 export function brokenCitations(text: string, factStates: Record<string, string>): string[] {
   return citedIds(text).filter((id) => factStates[id] !== "verified");
 }
