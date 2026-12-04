@@ -65,8 +65,8 @@ saved.
 - **Deliver:** `PUT /cases/{case_id}/packet` with `run.packet`, retrying on a connection error;
   a 422 is a bug in the packet (log it, don't retry). Keep `run.record()` in the audit log.
 - **Act on the review:** `returned` (the nurse sent it back, `case["review"]["comment"]` says
-  why): run again and deliver a new revision. The drafter does not take the nurse's comment yet
-  (a `feedback` argument to `draft_letter` is P6's). `needs_info`: wait until the chart has new
+  why): run again with `run_case(..., feedback=case["review"]["comment"])` and deliver the new
+  revision (the drafter takes the comment as a request, never as evidence). `needs_info`: wait until the chart has new
   documents, then run again. Other statuses are the nurse's or the payer's.
 - **Command line:** `python -m agent.orchestrator run <case_id> --patient ... --order ...` (one
   case, print the steps) and `serve` (poll the API).

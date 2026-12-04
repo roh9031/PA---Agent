@@ -27,7 +27,9 @@ Usage (from the repo root):
 --max-calls: real model calls allowed per step (default 0: replay only)
 --return-comment TEXT: the nurse returns the case with this comment instead of deciding; the
              agent redrafts with it (run_case's feedback), delivers revision 2, and the nurse then
-             takes the usual action on it. In process only.
+             takes the usual action on it. In process only (refused with --api-url). The
+             redraft's prompt holds the comment, so its reply is only cached for that exact
+             comment: record it once with --max-calls 1 for the comment you plan to demo.
 --api-url:   deliver each packet to a running nurse API (e.g. http://localhost:8000) and stop
              there, so the case waits in the nurse queue (in_review) for review in the UI;
              without it the API, submission service and mock payer run in process
@@ -290,6 +292,8 @@ def main(argv=None):
     p.add_argument("--api-url")
     p.add_argument("--return-comment", help="the nurse returns the case with this comment first")
     args = p.parse_args(argv)
+    if args.return_comment and args.api_url:
+        p.error("--return-comment runs in process only; drop --api-url")
     args.cache = args.cache or args.data_root / "eval/runs/cache"
     args.letters_cache = args.data_root / "eval/runs/demo-letters-cache"
 
