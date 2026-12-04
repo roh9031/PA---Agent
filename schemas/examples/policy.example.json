@@ -1,24 +1,204 @@
 {
-  "policy_id": "EXAMPLE-MRI-LS",
-  "version": "0.1-draft",
-  "source_url": "REPLACE_WITH_REAL_PUBLIC_POLICY_URL",
-  "reviewed_by": "unreviewed",
+  "policy_id": "example-mri-lumbar",
+  "version": "0.1.0",
+  "title": "Example lumbar spine MRI policy (ILLUSTRATIVE excerpt; the real encoding lives in policies/mri_lumbar/)",
+  "source": {
+    "document_title": "Precertification of Outpatient Lumbar Spine MRI (excerpt)",
+    "payer": "Capital Health Plan",
+    "file": "policies/mri_lumbar/MRI-Lumbar-Spine-Criteria-Outpatient-COM-1.pdf",
+    "url": null,
+    "effective_date": "2025-12-11"
+  },
+  "review": {
+    "status": "draft",
+    "encoded_by": "example",
+    "reviewed_by": null,
+    "reviewed_on": null
+  },
+  "applies_to": {
+    "products": ["Commercial"],
+    "setting": "outpatient",
+    "services": [
+      {
+        "system": "http://www.ama-assn.org/go/cpt",
+        "code": "72148",
+        "display": "Magnetic resonance (eg, proton) imaging, spinal canal and contents, lumbar; without contrast material"
+      }
+    ],
+    "prior_auth_required": true
+  },
+  "parameters": {
+    "require_discharge_summary": {
+      "type": "boolean",
+      "default": true,
+      "description": "Criterion 1(a): sessions must include a PT/chiropractic discharge summary.",
+      "decision_refs": ["ADR 0004"]
+    }
+  },
+  "evaluation": {
+    "reference_date": "request_date",
+    "conflicting_evidence": "evaluate_each_value",
+    "fact_defaults": {
+      "present": [true],
+      "subject": ["patient", null],
+      "temporality": ["current", "historical", null]
+    },
+    "term_fields": ["text", "quote"]
+  },
+  "evidence_types": {
+    "mri_order": {
+      "description": "The MRI order and its ordering practitioner.",
+      "found_in": ["fhir"],
+      "match": {"fact_types": ["order"]},
+      "attributes": {
+        "credential": {
+          "type": "string",
+          "description": "Ordering practitioner's credential.",
+          "enum": ["MD", "DO", "DC", "NP", "PA"]
+        }
+      }
+    },
+    "symptom_onset": {
+      "description": "When the low back pain episode started.",
+      "found_in": ["fhir", "notes"],
+      "match": {"fact_types": ["symptom_onset"]},
+      "attributes": {
+        "onset_date": {
+          "type": "date",
+          "description": "value.date, else the note date minus the stated duration.",
+          "derived": true
+        }
+      }
+    },
+    "rehab_visit": {
+      "description": "One physical therapy or chiropractic visit.",
+      "found_in": ["fhir", "notes"],
+      "match": {"fact_types": ["rehab_visit"]}
+    },
+    "rehab_discharge_summary": {
+      "description": "A discharge summary from the therapist or chiropractor.",
+      "found_in": ["notes"],
+      "match": {"fact_types": ["rehab_discharge_summary"]}
+    },
+    "neurological_gait_abnormality": {
+      "description": "A neurological gait on exam, e.g. ataxic.",
+      "found_in": ["fhir", "notes"],
+      "match": {
+        "fact_types": ["red_flag"],
+        "terms_any": ["ataxic", "spastic gait"],
+        "terms_none": ["antalgic"],
+        "temporality": ["current", null]
+      },
+      "decision_refs": ["ADR 0007"]
+    },
+    "antalgic_gait": {
+      "description": "Limping from pain; never a C2 deficit.",
+      "found_in": ["fhir", "notes"],
+      "match": {"fact_types": ["red_flag", "exam_finding"], "terms_any": ["antalgic"]},
+      "decision_refs": ["ADR 0007"]
+    }
+  },
+  "documents": {
+    "rehab_notes": {"description": "Physical therapy or chiropractic visit notes and discharge summary."}
+  },
+  "gates": [
+    {
+      "id": "G1_orderer",
+      "description": "MRI ordered by an M.D. or D.O.",
+      "rule": {
+        "id": "G1.credential",
+        "description": "Ordering provider is an MD or DO.",
+        "evidence": "mri_order",
+        "value": {"attribute": "credential", "select": "most_recent", "test": {"in": ["MD", "DO"]}},
+        "if_absent": "INSUFFICIENT_EVIDENCE"
+      },
+      "on_fail": {"decision": "DENIED", "reason": "administrative_orderer_not_eligible"},
+      "source_ref": {"page": 1, "section": "ordering requirement"}
+    }
+  ],
   "criteria": [
     {
       "id": "C1",
-      "type": "duration",
-      "description": "Symptoms for at least 6 weeks (ILLUSTRATIVE)"
+      "title": "Pain beyond 6 weeks with rehab participation (part of criterion 1 only)",
+      "source_ref": {"page": 1, "section": "1"},
+      "supporting_documents": ["rehab_notes"],
+      "rule": {
+        "all": [
+          {
+            "id": "C1.duration",
+            "description": "Pain beyond 6 weeks (more than 42 days).",
+            "evidence": "symptom_onset",
+            "elapsed_days": {"attribute": "onset_date", "select": "each", "test": {"gt": 42}},
+            "if_absent": "INSUFFICIENT_EVIDENCE"
+          },
+          {
+            "id": "C1.a.documentation",
+            "parameter": "require_discharge_summary",
+            "when_true": {
+              "id": "C1.a.strict",
+              "description": "At least 3 sessions in the last 6 months, including a discharge summary.",
+              "all": [
+                {
+                  "id": "C1.a.sessions",
+                  "description": "At least 3 sessions.",
+                  "evidence": "rehab_visit",
+                  "within_days": 183,
+                  "count": {"gte": 3}
+                },
+                {
+                  "id": "C1.a.discharge_summary",
+                  "description": "A discharge summary.",
+                  "evidence": "rehab_discharge_summary",
+                  "within_days": 183,
+                  "if_absent": "INSUFFICIENT_EVIDENCE"
+                }
+              ]
+            },
+            "when_false": {
+              "id": "C1.a.lenient",
+              "description": "At least 3 visits, or a discharge summary.",
+              "any": [
+                {
+                  "id": "C1.a.sessions_lenient",
+                  "description": "At least 3 visits.",
+                  "evidence": "rehab_visit",
+                  "within_days": 183,
+                  "count": {"gte": 3}
+                },
+                {
+                  "id": "C1.a.discharge_summary_lenient",
+                  "description": "A discharge summary.",
+                  "evidence": "rehab_discharge_summary",
+                  "within_days": 183
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "id": "C2",
-      "type": "failed_therapy",
-      "description": "Conservative therapy tried without relief (ILLUSTRATIVE)"
-    },
-    {
-      "id": "C3",
-      "type": "red_flag",
-      "description": "Red flag present (ILLUSTRATIVE)"
+      "title": "Neurological gait abnormality (one bullet of criterion 2 only)",
+      "source_ref": {"page": 2, "section": "2, gait bullet"},
+      "rule": {
+        "id": "C2.gait",
+        "description": "Neurological gait abnormality, e.g. ataxic.",
+        "evidence": "neurological_gait_abnormality",
+        "does_not_qualify": [
+          {
+            "evidence": "antalgic_gait",
+            "reason": "Antalgic gait (limping from pain) is not a neurological deficit.",
+            "decision_refs": ["ADR 0007"]
+          }
+        ]
+      }
     }
   ],
-  "logic": "(C1 AND C2) OR C3"
+  "decision": {
+    "criteria_logic": {"any": [{"criterion": "C1"}, {"criterion": "C2"}]},
+    "criteria_not_met_reason": "criteria_not_met",
+    "gate_insufficient": "NEEDS_INFO",
+    "denied_means": "Recommendation only; route to a physician reviewer."
+  }
 }
