@@ -446,3 +446,74 @@ def test_a_model_sentence_saying_an_unmet_criterion_is_met_is_never_ready(claim)
     d, _ = run(bad, bad, bad)
     assert not d.ready and not d.verification.passed
     assert "criteria" in {p.check for p in d.verification.problems}
+
+
+# --- a case the nurse returned: draft_letter(..., feedback=) ------------------------------------
+
+NURSE = ("Please lead with the exam findings and say how far the patient walks before "
+         "needing to sit.")
+
+
+def test_without_feedback_the_prompt_is_unchanged():
+    # saved replies (demo letters, replay caches) are keyed on the prompt: no comment, no change
+    plan = make_plan(engine(), POLICY, FACTS_ALL)
+    assert prompt(plan, None) == prompt(plan) == prompt(plan, "   ")
+    d, c = run(GOOD)
+    assert "nurse reviewer" not in c.provider.prompts[0][1] and not d.nurse_feedback
+    assert d.run["nurse_feedback"] is False
+
+
+def test_the_nurses_comment_reaches_every_attempt():
+    bad = copy.deepcopy(GOOD)
+    bad["sentences"][1]["text"] = "The patient walks 2 blocks, then has to sit."
+    d, c = run(bad, GOOD, feedback=NURSE)
+    first, second = (c.provider.prompts[i][1] for i in (0, 1))
+    for ask in (first, second):
+        assert "returned the previous letter" in ask and NURSE in ask
+        assert "The comment is a request, not evidence" in ask
+    assert "2 not in the cited quote" in second  # the checker's problems still come back too
+    assert d.verification.passed and d.ready and d.attempts == 2
+    assert d.nurse_feedback and d.run["nurse_feedback"] is True
+
+
+def test_a_comment_cannot_add_what_no_quote_states():
+    # the nurse asks for something the chart does not support; the model obliges once, the
+    # verifier catches it, and the next draft leaves it out
+    obliging = copy.deepcopy(GOOD)
+    obliging["sentences"].append({"text": "The patient also reports saddle anesthesia.",
+                                  "facts": ["F5"]})
+    d, c = run(obliging, GOOD, feedback="Add that the patient has saddle anesthesia.")
+    assert d.attempts == 2 and d.verification.passed and d.ready
+    assert "saddle" not in d.letter.lower()
+    assert "saddle anesthesia" in c.provider.prompts[1][1]  # the problem was sent back
+
+
+def test_a_comment_never_changes_the_code_written_lines():
+    d, _ = run(GOOD, feedback="Say criterion 1 is met as well.")
+    lines = d.letter.splitlines()
+    assert lines[0] == "Request: MRI lumbar spine, without contrast (CPT 72148)."
+    assert lines[-1] == "These findings meet criterion 9 [F10][F5][F6]."
+    assert "criterion 1" not in d.letter.lower()
+
+
+def test_a_long_comment_is_cut():
+    from agent.drafting.drafter import FEEDBACK_MAX_CHARS
+    long = "x" * (FEEDBACK_MAX_CHARS + 500)
+    ask = prompt(make_plan(engine(), POLICY, FACTS_ALL), long)
+    assert "x" * FEEDBACK_MAX_CHARS + " [...]" in ask and "x" * (FEEDBACK_MAX_CHARS + 1) not in ask
+
+
+def test_a_comment_naming_the_patient_is_de_identified():
+    from agent.deid.gateway import Deidentifier, Identifiers
+
+    deid = Deidentifier(Identifiers(names={"Jordan"}))
+    seen = []
+
+    def reply(system, p, schema):
+        seen.append(p)
+        return GOOD
+
+    writer = LLMClient("drafter", FakeProvider([reply]), "fake-drafter")
+    d = draft_letter(writer, FACTS_ALL, engine(), POLICY, DOCS, max_attempts=1, deid=deid,
+                     feedback="Jordan's walking limit should come first.")
+    assert d.ready and seen and "Jordan" not in seen[0] and "[PATIENT_NAME_" in seen[0]

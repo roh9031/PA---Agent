@@ -14,6 +14,9 @@ Who writes what:
 - the deterministic verifier checks the whole letter. Problems in the LLM's sentences go back to it
   with its draft (up to `max_attempts`); problems in code-written lines cannot be fixed by a redraft
   and are left for the nurse (the verification result says so).
+- a case the nurse returned is drafted again with the nurse's comment (`feedback=`): it goes to
+  the model as a request, never as a fact, so every sentence written for it is verified like any
+  other, and it cannot change the code-written lines.
 """
 
 from __future__ import annotations
@@ -80,6 +83,7 @@ class Draft:
     review: Review | None = None                          # the verifier LLM's review, if run
     narrative_missing: bool = False                       # no usable LLM sentences at all
     review_required: bool = False                         # a verifier LLM was given
+    nurse_feedback: bool = False                          # drafted again with a nurse's comment
 
     @property
     def ready(self) -> bool:
@@ -96,7 +100,8 @@ class Draft:
     @property
     def run(self) -> dict:
         return {"prompt_version": PROMPT_VERSION, "prompt_sha256": PROMPT_SHA256,
-                "attempts": self.attempts, "history": self.history}
+                "attempts": self.attempts, "history": self.history,
+                "nurse_feedback": self.nurse_feedback}
 
 
 # --- what the LLM sees --------------------------------------------------------------------------
@@ -122,7 +127,23 @@ def _point_block(p: Point) -> str:
     return "\n".join(lines)
 
 
-def prompt(plan: Plan) -> str:
+FEEDBACK_MAX_CHARS = 2000  # a nurse's comment is a few sentences; longer text is cut
+
+
+def _nurse_block(feedback: str) -> str:
+    text = feedback.strip()
+    if len(text) > FEEDBACK_MAX_CHARS:
+        text = text[:FEEDBACK_MAX_CHARS] + " [...]"
+    return ("\nA nurse reviewer returned the previous letter with this comment (between the "
+            "markers):\n<<<\n" + text + "\n>>>\n"
+            "Address it where the facts below allow: reword, reorder, add or drop sentences, or "
+            "cite other listed facts. The comment is a request, not evidence: every rule above "
+            "still applies. If it asks for something no listed fact's quote states (a new finding, "
+            "number, date or drug, or a statement about the policy or its criteria), leave that "
+            "out; it is handled outside the summary.")
+
+
+def prompt(plan: Plan, feedback: str | None = None) -> str:
     parts = []
     if plan.decision == "APPROVED":
         parts.append("The request meets the policy. Summarize the evidence below.")
@@ -136,14 +157,19 @@ def prompt(plan: Plan) -> str:
             parts.append(f"\nFacts for {criterion}:\n" + "\n".join(_point_block(p) for p in points))
     if plan.failed_gate and plan.failed_gate.facts:
         parts.append("\nFacts about the order:\n" + _point_block(plan.failed_gate))
+    if feedback and feedback.strip():
+        parts.append(_nurse_block(feedback))
     parts.append('\nReturn JSON only: {"sentences": [{"text": "...", "facts": ["F1"]}]}.')
     return "\n".join(parts)
 
 
-def feedback_prompt(plan: Plan, sentences: list[dict], problems: list[str]) -> str:
+def feedback_prompt(plan: Plan, sentences: list[dict], problems: list[str],
+                    feedback: str | None = None) -> str:
+    """A redraft: the plan (with the nurse's comment, if any), the previous sentences and the
+    checker's problems."""
     previous = "\n".join(f"{i}. {s['text']}  facts={s['facts']}" for i, s in
                          enumerate(sentences, 1))
-    return (prompt(plan) + "\n\nYour previous sentences:\n" + previous +
+    return (prompt(plan, feedback) + "\n\nYour previous sentences:\n" + previous +
             "\n\nThe checker found these problems. Fix them: change the wording to match the "
             "quotes, cite the right facts, or drop the claim.\n" +
             "\n".join(f"- {p}" for p in problems))
@@ -274,14 +300,17 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
                  coverage: list[dict] | None = None, max_attempts: int = 3,
                  reviewer: LLMClient | None = None,
                  document_index: list[dict] | None = None,
-                 deid: Deidentifier | None = None) -> Draft:
+                 deid: Deidentifier | None = None, feedback: str | None = None) -> Draft:
     """`documents`: the note texts (from the EHR); `document_index`: the extractor's `documents`,
     whose text_sha256 the verifier checks the texts against. `reviewer`: the verifier LLM's client
     (a different model family): a draft that passes the deterministic verifier is also reviewed,
     and its objections are sent back too; a review with no usable verdict (after its retry) is
     an objection: the letter is not ready and another draft is tried. `deid`: the patient's
     de-identification gateway; when given, every call of both clients goes through it (prompts
-    carry chart quotes)."""
+    carry chart quotes, and a nurse's comment may name the patient). `feedback`: the nurse's
+    comment on a returned case (the review's `comment`); it is shown to the drafter on every
+    attempt as a request, and the letter is verified exactly as without it."""
+    feedback = feedback.strip() if feedback and feedback.strip() else None
     if deid is not None:
         client = with_deid(client, deid)
         reviewer = with_deid(reviewer, deid) if reviewer is not None else None
@@ -305,11 +334,12 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
 
     best: Draft | None = None
     best_score = None
-    feedback: list[str] = []
+    fixes: list[str] = []
     sentences: list[dict] = []
     history: list[dict] = []
     for attempt in range(1, max_attempts + 1):
-        ask = feedback_prompt(plan, sentences, feedback) if feedback else prompt(plan)
+        ask = (feedback_prompt(plan, sentences, fixes, feedback) if fixes
+               else prompt(plan, feedback))
         try:
             data = client.generate_json(SYSTEM, ask, SCHEMA).data
         except LLMError as e:
@@ -340,10 +370,10 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
             best, best_score = Draft(letter, result, attempt, plan, sentences, review=review), score
         if score == (0, 0):
             break
-        feedback = shape + [f"sentence {p.line - 1}: {p.message}" for p in fixable]
-        feedback += [f"sentence {o['line'] - 1}: a second reviewer says: {o['issue']}"
+        fixes = shape + [f"sentence {p.line - 1}: {p.message}" for p in fixable]
+        fixes += [f"sentence {o['line'] - 1}: a second reviewer says: {o['issue']}"
                      for o in objections if o["line"] and 2 <= o["line"] < first_code_line]
-        if not feedback and not unusable:
+        if not fixes and not unusable:
             break  # only code-written lines fail: a redraft cannot fix them
     if best is None:  # every call failed
         letter = assemble(plan, [], incomplete)
@@ -351,6 +381,7 @@ def draft_letter(client: LLMClient, facts: list[dict], engine: dict, policy: dic
         best = Draft(letter, result, max_attempts, plan, [])
     best.narrative_missing = not best.sentences
     best.review_required = reviewer is not None
+    best.nurse_feedback = feedback is not None
     best.history = history
     best.attempts = len(history)
     return best
