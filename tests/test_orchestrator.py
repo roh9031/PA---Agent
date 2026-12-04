@@ -214,3 +214,14 @@ def test_a_letter_the_verifier_rejects_goes_out_flagged_instead_of_stopping(monk
 def test_the_drafter_and_verifier_use_the_settings_they_were_measured_with():
     assert pipeline.STEP_SETTINGS["drafter"] == {"temperature": 0}
     assert pipeline.STEP_SETTINGS["verifier"] == {"temperature": 0, "max_tokens": 16000}
+
+
+@pytest.mark.skipif(not (BUILT / "mri-0001.json").exists(), reason="built bundles are local only")
+def test_on_step_reports_each_step_with_its_output():
+    bundle = json.loads((BUILT / "mri-0001.json").read_text(encoding="utf-8"))
+    pid = next(e["resource"]["id"] for e in bundle["entry"]
+               if e["resource"]["resourceType"] == "Patient")
+    seen = []
+    run_case(CaseRequest("mri-0001", f"Patient/{pid}", "ServiceRequest/not-this-one"),
+             from_bundle_files(BUILT), _fake_clients({}), on_step=lambda n, o: seen.append(n))
+    assert seen == ["chart", "extract"]  # the engine step failed, so it reported nothing

@@ -144,11 +144,13 @@ class Run:
 
 
 def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
-             policy: dict | None = None) -> Run:
+             policy: dict | None = None,
+             on_step: Callable[[str, object], None] | None = None) -> Run:
     """Chart to review packet for one case. Returns the Run; run.packet is None if a step failed
     (run.steps says which and why). A letter that did not pass verification is not a stop: its
     step is recorded as failed and the packet goes out flagged LETTER_NOT_VERIFIED, so a person
-    sees the case (problems in code-written lines cannot be fixed by a redraft)."""
+    sees the case (problems in code-written lines cannot be fixed by a redraft).
+    on_step(name, output) is called after each step that produced an output (progress, tests)."""
     from mcp_servers.payer_policy.integrity import load_policy
     policy = policy or load_policy(POLICY_PATH)
     run = Run(request)
@@ -170,6 +172,8 @@ def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
         run.steps.append({"step": name, "ok": soft[0] if soft else True, "detail": detail,
                           "seconds": round(time.monotonic() - start, 2),
                           "model_calls": clients.calls() - calls})
+        if on_step is not None:
+            on_step(name, out)
         return out
 
     try:
