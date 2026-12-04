@@ -25,3 +25,6 @@ data/releases/
 
 # extraction eval reports and the LLM response cache
 eval/runs/
+
+# pip install -e . metadata
+*.egg-info/
