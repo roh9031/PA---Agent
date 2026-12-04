@@ -24,7 +24,8 @@ Case status:
     received -> in_review | blocked          (packet delivered; blocked = failed integrity)
     in_review -> approved | returned | needs_info | escalated
     needs_info, escalated -> approved | returned (and each other)
-    returned, blocked -> in_review | blocked  (the agent delivers a revised packet)
+    returned, blocked, needs_info -> in_review | blocked  (the agent delivers a revised packet;
+                                     for needs_info, once the chart has new documents)
     approved -> payer_pended | payer_approved | payer_denied | payer_error   (submission)
     payer_pended -> payer_approved | payer_denied | payer_error              (polling)
 
@@ -53,7 +54,7 @@ ACTIONS = ("approve", "return", "request_info", "escalate")
 STATUS_AFTER = {"approve": "approved", "return": "returned", "request_info": "needs_info",
                 "escalate": "escalated"}
 REVIEWABLE = {"in_review", "needs_info", "escalated"}
-ACCEPTS_PACKET = {"received", "returned", "blocked", "in_review"}
+ACCEPTS_PACKET = {"received", "returned", "blocked", "in_review", "needs_info"}
 PAYER_STATUS = {"approved": "payer_approved", "approved_in_part": "payer_approved",
                 "modified": "payer_approved", "denied": "payer_denied", "pended": "payer_pended",
                 "error": "payer_error", "unknown": "payer_pended"}
