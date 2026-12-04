@@ -637,7 +637,9 @@ def test_conflicts_never_change_unaffected_specs():
     for p in SPEC_FILES:
         s = json.loads(p.read_text("utf-8"))
         if "expected" in s and not s["documentation"].get("conflicts"):
-            assert s["expected"]["flags"] == []
+            # other flags (a non-billable order code, ground truth 1.6) are not conflicts
+            assert not [f for f in s["expected"]["flags"]
+                        if f.startswith("conflicting_evidence:")], s["case_id"]
 
 
 def test_mri_0007_onset_conflict_is_resolvable_and_flagged():
