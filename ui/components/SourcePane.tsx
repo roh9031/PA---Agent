@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties } from "react";
+
+import { PaneDivider } from "@/components/PaneDivider";
 
 import { isNoteFact, isResourceFact, type Fact, type SourceDoc } from "@/lib/api";
 import { day } from "@/lib/format";
 import { segment } from "@/lib/marks";
+import { DOCLIST, useStoredSplit } from "@/lib/split";
 
 const STATE_TEXT: Record<string, string> = {
   verified: "Quote matches the note exactly",
@@ -37,6 +40,8 @@ export function SourcePane({
   onSelect: (factId: string) => void;
 }) {
   const noteRef = useRef<HTMLDivElement>(null);
+  const sourceRef = useRef<HTMLDivElement>(null);
+  const [listShare, setListShare] = useStoredSplit(DOCLIST);
   const doc = documents.find((d) => d.doc_id === docId) ?? documents[0];
   const cited = useMemo(() => new Set(citedIds), [citedIds]);
   const selectedFact = facts.find((f) => f.fact_id === selected) ?? null;
@@ -71,7 +76,7 @@ export function SourcePane({
   if (!doc && !record) return <p className="source__empty">This packet has no source documents.</p>;
 
   return (
-    <div className="source">
+    <div className="source" ref={sourceRef} style={{ "--list": listShare } as CSSProperties}>
       <ul className="doclist" aria-label="Source documents">
         {documents.map((d) => (
           <li key={d.doc_id}>
@@ -91,6 +96,14 @@ export function SourcePane({
           </li>
         ))}
       </ul>
+      <PaneDivider
+        value={listShare}
+        onChange={setListShare}
+        container={sourceRef}
+        spec={DOCLIST}
+        orientation="horizontal"
+        label="Resize the document list and the note"
+      />
 
       <div className="source__fact" aria-live="polite">
         {selectedFact ? (

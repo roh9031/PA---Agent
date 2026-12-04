@@ -45,6 +45,14 @@ result. Its sentences go through the verifier; problems in them are sent back wi
 code-written lines (e.g. a "not documented" line that contradicts the extractor's coverage, which
 comes from upstream) cannot be fixed by a redraft and are left flagged for the nurse.
 
+**A case the nurse returned** is drafted again with the review's comment:
+`draft_letter(..., feedback=case["review"]["comment"])`. The comment is shown to the model on every
+attempt as a request (reword, reorder, add or drop sentences), never as evidence: the letter is
+verified exactly as without it, so a comment asking for something no quote states is left out
+after the verifier flags it, and the code-written lines (request, conclusions, recommendation) do
+not change. With `deid=` the comment is de-identified too. Without a comment the prompt is
+unchanged, so saved replies still replay; `draft.run["nurse_feedback"]` records that one was used.
+
 Model: `DRAFTER_PROVIDER` / `DRAFTER_MODEL` (`.env`). The verifier LLM must be a different family.
 
 | File | |

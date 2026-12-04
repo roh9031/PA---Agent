@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { readStored, writeStored } from "@/lib/split";
+
 const KEY = "pa-review.reviewer";
 const EVENT = "pa-review:reviewer";
 
@@ -9,7 +11,7 @@ const EVENT = "pa-review:reviewer";
 export function useReviewer(): [string, (name: string) => void] {
   const [name, setName] = useState("");
   useEffect(() => {
-    const read = () => setName(window.localStorage.getItem(KEY) ?? "");
+    const read = () => setName(readStored(KEY) ?? "");
     read();
     window.addEventListener(EVENT, read);
     window.addEventListener("storage", read);
@@ -19,7 +21,8 @@ export function useReviewer(): [string, (name: string) => void] {
     };
   }, []);
   const save = useCallback((next: string) => {
-    window.localStorage.setItem(KEY, next);
+    writeStored(KEY, next);
+    setName(next); // also when storage is blocked
     window.dispatchEvent(new Event(EVENT));
   }, []);
   return [name, save];
