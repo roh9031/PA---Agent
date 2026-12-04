@@ -206,7 +206,10 @@ def extract_note(client: LLMClient, note: Note) -> tuple[list[dict], list[dict],
 # --- code rules on the model's facts (no model call) ------------------------------------------
 
 REHAB_NOTE = re.compile(r"physical therap|chiroprac|\bPT\b|\bDC\b", re.IGNORECASE)
-INITIAL_EVAL = re.compile(r"initial|\bIE\b|\beval|\bexam", re.IGNORECASE)
+# an initial evaluation only: not a re-evaluation, a progress exam or a discharge exam
+INITIAL_EVAL = re.compile(r"\binitial\s+(?:eval|exam|assess|consult|visit)|(?-i:\bIE\b)|"
+                          r"\bnew[- ]p(?:atien)?t\s+(?:eval|exam|assess|consult|visit)|"
+                          r"\beval(?:uation)?\s*(?:and|&|/)\s*plan of care", re.IGNORECASE)
 PMH_LINE = re.compile(r"^\s*(?:PMH|PSH|past (?:medical|surgical) h(?:istory|x)|medical hx|hx)\b",
                       re.IGNORECASE)
 
@@ -218,24 +221,20 @@ def _rehab_note(note: Note) -> bool:
 
 def initial_evaluation_visits(note: Note, facts: list[dict]) -> list[dict]:
     """A PT / chiropractic initial evaluation is also the course's first visit. The model often
-    files it only as an `evaluation`; this adds the `rehab_visit` it implies, on the same verified
-    span (marked derived), unless a rehab visit already covers that span."""
-    if not _rehab_note(note):
+    files it only as an `evaluation`; this adds the one `rehab_visit` it implies, on the verified
+    span of the first evaluation fact that names an initial evaluation (marked derived). One note
+    is one visit: nothing is added when the model already gave a rehab visit from this note, from
+    whatever line (C1(a) counts visits, so a second one from the same note would inflate it)."""
+    if not _rehab_note(note) or any(f["type"] == "rehab_visit" for f in facts):
         return []
-    visits = {(f["source"]["char_start"], f["source"]["char_end"]) for f in facts
-              if f["type"] in ("rehab_visit", "rehab_course")}
-    out = []
     for f in facts:
-        s = (f["source"]["char_start"], f["source"]["char_end"])
-        if f["type"] != "evaluation" or s in visits or not INITIAL_EVAL.search(f["quote"]):
-            continue
-        out.append({"type": "rehab_visit", "source": dict(f["source"]), "quote": f["quote"],
-                    "value": {"text": "rehab visit (initial evaluation)", "count": None,
-                              "date_of_note": f["value"].get("date_of_note"),
-                              "derived": "initial_evaluation"}})
-        out[-1]["value"] = {k: v for k, v in out[-1]["value"].items() if v is not None}
-        visits.add(s)
-    return out
+        if f["type"] == "evaluation" and INITIAL_EVAL.search(f["quote"]):
+            value = {"text": "rehab visit (initial evaluation)",
+                     "date_of_note": f["value"].get("date_of_note"),
+                     "derived": "initial_evaluation"}
+            return [{"type": "rehab_visit", "source": dict(f["source"]), "quote": f["quote"],
+                     "value": {k: v for k, v in value.items() if v is not None}}]
+    return []
 
 
 def in_pmh_section(text: str, start: int) -> bool:
@@ -245,13 +244,37 @@ def in_pmh_section(text: str, start: int) -> bool:
     return bool(PMH_LINE.match(line))
 
 
-# Background notes in the window (Synthea visits for other problems) never carry evidence: a note
-# with none of these words is not sent to the model (measured on the 27 dev cases: it skips all 67
-# background notes and none of the 125 with answer-key evidence; dev-measured, so the extractor
-# records every note it skipped).
-RELEVANT = re.compile(r"low(?:er)? back|\bLBP\b|lumb|\bL[1-5]\b|\bL[1-5]-|\bS1\b|sciatic|radicul|"
-                      r"\bback\b[^.\n]{0,30}\bpain|back ?ache|spinal|spine|\bSLR\b|straight[- ]leg|"
-                      r"physical therap|chiroprac|\bMRI\b|(?-i:\bPT\b)", re.IGNORECASE)
+# The note prefilter. A note in the window is sent to the model when it has back-pain wording OR
+# any wording of what criteria 2-10 rest on, so a skipped note carries no evidence for any
+# criterion and coverage may still say not_found for it. The criterion terms matter for background
+# notes (Synthea visits for other problems): they can name the cancer, HIV, immunosuppressant,
+# fever or weight loss behind C3 / C4 / C6 without a word about the back, and the gold never covers
+# them, so the dev check alone could not show they are safe to skip. Only notes with neither are
+# skipped (listed in run.notes_filtered).
+BACK_TERMS = (r"low(?:er)? back|\bLBP\b|lumb|\bL[1-5]\b|\bL[1-5]-|\bS1\b|sciatic|radicul|"
+              r"\bback\b[^.\n]{0,30}\bpain|back ?ache|spinal|spine|\bSLR\b|straight[- ]leg|"
+              r"physical therap|chiroprac|\bMRI\b|(?-i:\bPT\b)")
+CRITERION_TERMS = (
+    # C2: neurological deficit
+    r"bladder|bowel|urinary|urine|fecal|incontinen|saddle|cauda equina|numb|tingl|paresthe|"
+    r"sensory|weakness|foot drop|reflex|clonus|babinski|spastic|gait|"
+    # C3: malignancy, unexplained weight loss
+    r"cancer|carcinoma|malignan|neoplas|tumou?r|metasta|lymphoma|leuk(?:a)?emia|myeloma|sarcoma|"
+    r"oncolog|chemo|radiation|radiotherap|weight loss|lost weight|lost \d+ ?(?:lb|pound|kg)|"
+    # C4: immunosuppression, inflammatory or demyelinating disease
+    r"immunosuppress|immunocompromis|transplant|steroid|prednison|methotrexate|tacrolimus|"
+    r"cyclosporin|mycophenol|azathioprin|rheumatoid|lupus|ankylosing|spondyl|multiple sclerosis|demyelinat|"
+    r"amyotrophic|human immunodeficiency|(?-i:\bHIV\b|\bAIDS\b|\bRA\b|\bSLE\b|\bMS\b|\bALS\b)|"
+    # C5: trauma
+    r"trauma|fractur|\bfall\b|\bfell\b|motor vehicle|\bMV[AC]\b|accident|injur|"
+    # C6: infection, IV drug use
+    r"fever|febrile|infect|osteomyel|discitis|abscess|sepsis|septic|bacterem|\bESR\b|"
+    r"sed(?:imentation)? rate|\bIV drug|intravenous drug|\bIVDU|inject\w* drug|heroin|"
+    # C7: prior surgery
+    r"surg|laminectomy|laminotomy|discectomy|fusion|hardware|post-?op|"
+    # C8-C10: imaging findings, cyst / mass, Paget
+    r"stenosis|claudication|syrinx|cyst|\bmass\b|lesion|schmorl|paget|bone scan")
+RELEVANT = re.compile(BACK_TERMS + "|" + CRITERION_TERMS, re.IGNORECASE)
 
 
 def relevant(note: Note) -> bool:

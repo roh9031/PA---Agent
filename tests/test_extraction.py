@@ -560,6 +560,63 @@ def test_prompts_go_through_the_deid_gateway():
     assert result["run"]["deid"] is True
     sent = " ".join(p for _, p in provider.prompts)
     assert "Quixby" not in sent and "Alanna" not in sent and "[PATIENT_NAME" in sent
+
+
+# --- PR #43 review: prefilter keeps background-condition notes, one derived visit per note ------
+
+def test_the_prefilter_keeps_notes_naming_background_conditions_without_back_words():
+    # what C3 / C4 / C6 rest on can sit in a background note that never mentions the back
+    kept = ["Patient has a history of malignant neoplasm of breast (disorder).",
+            "Hx HIV, on ART.", "Pt on methotrexate for rheumatoid arthritis.",
+            "Fever 38.9 C x2 days.", "Unintentional weight loss, lost 12 lb since spring.",
+            "s/p kidney transplant, tacrolimus.", "Multiple sclerosis follow-up.",
+            "Fell from a ladder last week.", "Urinary incontinence since Tuesday.",
+            "History of IV drug use.", "Prior laminectomy and fusion."]
+    for text in kept:
+        assert note_llm.relevant(_note(text, credential="MD", specialty="Primary care")), text
+    skipped = ["Flu sx x2 days, cough. Rest, fluids.",
+               "Ms. Lee here for a medication review. No complaints. Dental cleaning advised."]
+    for text in skipped:
+        assert not note_llm.relevant(_note(text, credential="MD", specialty="Primary care")), text
+
+
+def test_a_filtered_background_note_with_a_red_flag_word_is_sent_to_the_model():
+    bundle = small_bundle()
+    bundle["entry"].append(note_entry("zz-onc", "2026-02-25",
+                                      "Oncology f/u: metastatic carcinoma, on chemotherapy."))
+    result = extract_chart(load_chart(bundle), LLMClient("extractor", FakeProvider(
+        [{"facts": []}] * 3), "f"))
+    assert not result["run"]["notes_filtered"] and result["run"]["notes_read"] == 3
+
+
+def _visits(reply, text):
+    facts, _, _ = note_llm.extract_note(LLMClient("extractor", FakeProvider([reply]), "f"),
+                                        _note(text))
+    return [f for f in facts if f["type"] == "rehab_visit"]
+
+
+def test_no_derived_visit_when_the_model_gave_the_visit_from_another_line_of_the_note():
+    text = "PT INITIAL EVALUATION\nDOS 03/01/26  Visit 1\nLBP x3 wks."
+    reply = {"facts": [fact("evaluation", "PT INITIAL EVALUATION"),
+                       fact("rehab_visit", "DOS 03/01/26  Visit 1")]}
+    visits = _visits(reply, text)
+    assert len(visits) == 1 and "derived" not in visits[0]["value"]
+    # two initial-evaluation quotes in one note are still one visit
+    two = {"facts": [fact("evaluation", "PT INITIAL EVALUATION"),
+                     fact("evaluation", "PT IE today")]}
+    assert len(_visits(two, "PT INITIAL EVALUATION\nPT IE today, LBP.")) == 1
+
+
+def test_only_an_initial_evaluation_implies_the_first_visit():
+    for title in ("PT INITIAL EVALUATION", "Chiropractic initial examination", "PT IE - A. Lee, PT",
+                  "NEW PATIENT EXAM", "Evaluation and plan of care"):
+        visits = _visits({"facts": [fact("evaluation", title)]}, title + "\nLBP x3 wks.")
+        assert len(visits) == 1 and visits[0]["value"]["derived"] == "initial_evaluation", title
+    for title in ("PT re-eval", "Re-examination, visit 8", "Discharge exam", "PT evaluation note",
+                  "Exam: lumbar ROM limited", "Lumbar exam today"):
+        assert not _visits({"facts": [fact("evaluation", title)]}, title + "\nLBP."), title
+
+
 def test_order_diagnoses_are_icd10_with_snomed_apart_and_the_orderer_is_named():
     spec = json.loads((ROOT / "data" / "scenarios" / "mri-0104.json").read_text(encoding="utf-8"))
     spec["base_patient"] |= {"patient_file": "Alan10_Clean20_aaaa.json", "age_at_request": 30}

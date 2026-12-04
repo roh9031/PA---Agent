@@ -2445,23 +2445,12 @@
     }
   ],
   "run": {
-    "extractor_version": "0.3",
+    "extractor_version": "0.3.1",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
     "prompt_sha256": "f4ed02f654929130ba5a3b5004e1912a1eb0a795ff2565fee5300183fc7e8bc8",
     "calls": [
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1743,
-        "output_tokens": 5,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
       {
         "step": "extractor",
         "provider": "nvidia",
@@ -2493,7 +2482,7 @@
         "output_tokens": 1509,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.0
+        "latency_s": 0.01
       },
       {
         "step": "extractor",
@@ -2502,6 +2491,17 @@
         "model_version": "minimaxai/minimax-m3.1-flash",
         "input_tokens": 1859,
         "output_tokens": 3552,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1558,
+        "output_tokens": 1054,
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0

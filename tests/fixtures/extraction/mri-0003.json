@@ -1111,22 +1111,6 @@
     },
     {
       "fact_id": "F59",
-      "type": "rehab_visit",
-      "source": {
-        "kind": "note",
-        "doc_id": "DocumentReference/eb38652e-791e-5e85-a945-6e3a6023d247",
-        "char_start": 0,
-        "char_end": 26
-      },
-      "quote": "PT Initial Eval - 04/06/26",
-      "value": {
-        "text": "rehab visit (initial evaluation)",
-        "date_of_note": "2026-04-06",
-        "derived": "initial_evaluation"
-      }
-    },
-    {
-      "fact_id": "F60",
       "type": "symptom_onset",
       "value": {
         "present": true,
@@ -1148,7 +1132,7 @@
       "quote": "Onset 03/17/26, ~5 wks."
     },
     {
-      "fact_id": "F61",
+      "fact_id": "F60",
       "type": "pain_character",
       "value": {
         "present": true,
@@ -1167,7 +1151,7 @@
       "quote": "Low back pain that travels down R leg."
     },
     {
-      "fact_id": "F62",
+      "fact_id": "F61",
       "type": "evaluation",
       "value": {
         "present": true,
@@ -1190,7 +1174,7 @@
       "quote": "Visit 3 (POC began 04/06/26)"
     },
     {
-      "fact_id": "F63",
+      "fact_id": "F62",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -1214,7 +1198,7 @@
       "quote": "On meloxicam since PCP visit 03/22/26."
     },
     {
-      "fact_id": "F64",
+      "fact_id": "F63",
       "type": "adl_interference",
       "value": {
         "present": true,
@@ -1232,7 +1216,7 @@
       "quote": "Can't stand long enough to cook dinner."
     },
     {
-      "fact_id": "F65",
+      "fact_id": "F64",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -1250,7 +1234,7 @@
       "quote": "Working part-time hours now because of back."
     },
     {
-      "fact_id": "F66",
+      "fact_id": "F65",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -1268,7 +1252,7 @@
       "quote": "Stopped gardening."
     },
     {
-      "fact_id": "F67",
+      "fact_id": "F66",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1287,7 +1271,7 @@
       "quote": "TTP R lumbar paraspinals."
     },
     {
-      "fact_id": "F68",
+      "fact_id": "F67",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1306,7 +1290,7 @@
       "quote": "Lumbar flex limited, reproduces R leg sx."
     },
     {
-      "fact_id": "F69",
+      "fact_id": "F68",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1325,7 +1309,7 @@
       "quote": "SLR R +."
     },
     {
-      "fact_id": "F70",
+      "fact_id": "F69",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1347,7 +1331,7 @@
       "quote": "MMT 5/5 bilat LE."
     },
     {
-      "fact_id": "F71",
+      "fact_id": "F70",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1365,7 +1349,7 @@
       "quote": "Sensation intact, DTRs 2+ =."
     },
     {
-      "fact_id": "F72",
+      "fact_id": "F71",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1383,7 +1367,7 @@
       "quote": "Gait WNL."
     },
     {
-      "fact_id": "F73",
+      "fact_id": "F72",
       "type": "rehab_course",
       "value": {
         "present": true,
@@ -1406,7 +1390,7 @@
       "quote": "POC began 04/06/26"
     },
     {
-      "fact_id": "F74",
+      "fact_id": "F73",
       "type": "rehab_visit",
       "value": {
         "present": true,
@@ -1429,7 +1413,7 @@
       "quote": "Visit 3 (POC began 04/06/26)"
     },
     {
-      "fact_id": "F75",
+      "fact_id": "F74",
       "type": "symptom_onset",
       "value": {
         "present": true,
@@ -1451,7 +1435,7 @@
       "quote": "Onset 03/17/26, ~7 wks."
     },
     {
-      "fact_id": "F76",
+      "fact_id": "F75",
       "type": "pain_character",
       "value": {
         "present": true,
@@ -1470,7 +1454,7 @@
       "quote": "Low back pain that travels down R leg."
     },
     {
-      "fact_id": "F77",
+      "fact_id": "F76",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -1494,7 +1478,7 @@
       "quote": "On meloxicam since PCP visit 03/22/26."
     },
     {
-      "fact_id": "F78",
+      "fact_id": "F77",
       "type": "adl_interference",
       "value": {
         "present": true,
@@ -1512,7 +1496,7 @@
       "quote": "Can't stand long enough to cook dinner."
     },
     {
-      "fact_id": "F79",
+      "fact_id": "F78",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -1530,7 +1514,7 @@
       "quote": "Working part-time hours now because of back."
     },
     {
-      "fact_id": "F80",
+      "fact_id": "F79",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -1548,7 +1532,7 @@
       "quote": "Stopped gardening."
     },
     {
-      "fact_id": "F81",
+      "fact_id": "F80",
       "type": "symptom_course",
       "value": {
         "present": true,
@@ -1566,7 +1550,7 @@
       "quote": "States leg pain is getting worse, no relief from PT."
     },
     {
-      "fact_id": "F82",
+      "fact_id": "F81",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1585,7 +1569,7 @@
       "quote": "TTP R lumbar paraspinals."
     },
     {
-      "fact_id": "F83",
+      "fact_id": "F82",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1604,7 +1588,7 @@
       "quote": "Lumbar flex limited, reproduces R leg sx."
     },
     {
-      "fact_id": "F84",
+      "fact_id": "F83",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1623,7 +1607,7 @@
       "quote": "SLR R +."
     },
     {
-      "fact_id": "F85",
+      "fact_id": "F84",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1645,7 +1629,7 @@
       "quote": "MMT 5/5 bilat LE."
     },
     {
-      "fact_id": "F86",
+      "fact_id": "F85",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1663,7 +1647,7 @@
       "quote": "Sensation intact, DTRs 2+ =."
     },
     {
-      "fact_id": "F87",
+      "fact_id": "F86",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -1681,7 +1665,7 @@
       "quote": "Gait WNL."
     },
     {
-      "fact_id": "F88",
+      "fact_id": "F87",
       "type": "rehab_visit",
       "value": {
         "present": true,
@@ -1705,7 +1689,7 @@
       "quote": "Visit 5 (POC began 04/06/26)"
     },
     {
-      "fact_id": "F89",
+      "fact_id": "F88",
       "type": "rehab_course",
       "value": {
         "present": true,
@@ -1728,7 +1712,7 @@
       "quote": "POC began 04/06/26"
     },
     {
-      "fact_id": "F90",
+      "fact_id": "F89",
       "type": "symptom_course",
       "value": {
         "present": true,
@@ -1746,7 +1730,7 @@
       "quote": "Sx not responding to PT, functional goals not met."
     },
     {
-      "fact_id": "F91",
+      "fact_id": "F90",
       "type": "pain_score",
       "value": {
         "present": true,
@@ -1770,7 +1754,7 @@
       "quote": "pain 6/10 today"
     },
     {
-      "fact_id": "F92",
+      "fact_id": "F91",
       "type": "pain_character",
       "value": {
         "present": true,
@@ -1789,7 +1773,7 @@
       "quote": "still going down the R leg"
     },
     {
-      "fact_id": "F93",
+      "fact_id": "F92",
       "type": "symptom_course",
       "value": {
         "present": true,
@@ -1807,7 +1791,7 @@
       "quote": "still going down the R leg and getting worse"
     },
     {
-      "fact_id": "F94",
+      "fact_id": "F93",
       "type": "rehab_course",
       "value": {
         "present": true,
@@ -1831,7 +1815,7 @@
       "quote": "Done w/ PT, 5 visits 04/06/26-05/04/26, no relief"
     },
     {
-      "fact_id": "F95",
+      "fact_id": "F94",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -1855,7 +1839,7 @@
       "quote": "Meloxicam 03/22/26-05/16/26"
     },
     {
-      "fact_id": "F96",
+      "fact_id": "F95",
       "type": "medication_response",
       "value": {
         "present": true,
@@ -1880,7 +1864,7 @@
       "quote": "Meloxicam 03/22/26-05/16/26, no relief, stopped"
     },
     {
-      "fact_id": "F97",
+      "fact_id": "F96",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -1904,7 +1888,7 @@
       "quote": "Switched to gabapentin 300 mg PO TID 05/16/26, taking it"
     },
     {
-      "fact_id": "F98",
+      "fact_id": "F97",
       "type": "evaluation",
       "value": {
         "present": true,
@@ -1927,7 +1911,7 @@
       "quote": "05/31/26 14:00   G. Lindahl, DO"
     },
     {
-      "fact_id": "F99",
+      "fact_id": "F98",
       "type": "symptom_onset",
       "value": {
         "present": true,
@@ -1949,7 +1933,7 @@
       "quote": "LBP started 03/17/26"
     },
     {
-      "fact_id": "F100",
+      "fact_id": "F99",
       "type": "symptom_onset",
       "value": {
         "present": true,
@@ -1969,7 +1953,7 @@
       "quote": "~17 wks now"
     },
     {
-      "fact_id": "F101",
+      "fact_id": "F100",
       "type": "symptom_course",
       "value": {
         "present": true,
@@ -1987,7 +1971,7 @@
       "quote": "worse over time"
     },
     {
-      "fact_id": "F102",
+      "fact_id": "F101",
       "type": "symptom_course",
       "value": {
         "present": true,
@@ -2005,7 +1989,7 @@
       "quote": "worsening despite NSAID, gabapentin and PT"
     },
     {
-      "fact_id": "F103",
+      "fact_id": "F102",
       "type": "pain_character",
       "value": {
         "present": true,
@@ -2024,7 +2008,7 @@
       "quote": "Pain low back w/ radiation down the R leg."
     },
     {
-      "fact_id": "F104",
+      "fact_id": "F103",
       "type": "pain_score",
       "value": {
         "present": true,
@@ -2048,7 +2032,7 @@
       "quote": "8/10 today"
     },
     {
-      "fact_id": "F105",
+      "fact_id": "F104",
       "type": "pain_score",
       "value": {
         "present": true,
@@ -2073,7 +2057,7 @@
       "quote": "was 5/10 at first PCP visit 03/22/26"
     },
     {
-      "fact_id": "F106",
+      "fact_id": "F105",
       "type": "evaluation",
       "value": {
         "present": true,
@@ -2096,7 +2080,7 @@
       "quote": "first PCP visit 03/22/26"
     },
     {
-      "fact_id": "F107",
+      "fact_id": "F106",
       "type": "evaluation",
       "value": {
         "present": true,
@@ -2119,7 +2103,7 @@
       "quote": "07/12/26   G. Lindahl, DO"
     },
     {
-      "fact_id": "F108",
+      "fact_id": "F107",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -2145,7 +2129,7 @@
       "quote": "meloxicam 15 mg PO daily 03/22/26-05/16/26"
     },
     {
-      "fact_id": "F109",
+      "fact_id": "F108",
       "type": "medication_response",
       "value": {
         "present": true,
@@ -2166,7 +2150,7 @@
       "quote": "no relief"
     },
     {
-      "fact_id": "F110",
+      "fact_id": "F109",
       "type": "medication_trial",
       "value": {
         "present": true,
@@ -2192,7 +2176,7 @@
       "quote": "Gabapentin 300 mg PO TID 05/16/26-07/10/26"
     },
     {
-      "fact_id": "F111",
+      "fact_id": "F110",
       "type": "medication_response",
       "value": {
         "present": true,
@@ -2213,7 +2197,7 @@
       "quote": "partial relief only, stopped"
     },
     {
-      "fact_id": "F112",
+      "fact_id": "F111",
       "type": "rehab_course",
       "value": {
         "present": true,
@@ -2237,7 +2221,7 @@
       "quote": "PT x5 visits 04/06/26-05/04/26"
     },
     {
-      "fact_id": "F113",
+      "fact_id": "F112",
       "type": "medication_response",
       "value": {
         "present": true,
@@ -2256,7 +2240,7 @@
       "quote": "no relief"
     },
     {
-      "fact_id": "F114",
+      "fact_id": "F113",
       "type": "adl_interference",
       "value": {
         "present": true,
@@ -2274,7 +2258,7 @@
       "quote": "Can't stand at the stove long enough to cook dinner."
     },
     {
-      "fact_id": "F115",
+      "fact_id": "F114",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -2292,7 +2276,7 @@
       "quote": "Has cut back to part-time hours at work"
     },
     {
-      "fact_id": "F116",
+      "fact_id": "F115",
       "type": "activity_modification",
       "value": {
         "present": true,
@@ -2310,7 +2294,7 @@
       "quote": "stopped gardening"
     },
     {
-      "fact_id": "F117",
+      "fact_id": "F116",
       "type": "red_flag",
       "value": {
         "present": false,
@@ -2328,7 +2312,7 @@
       "quote": "no fever"
     },
     {
-      "fact_id": "F118",
+      "fact_id": "F117",
       "type": "red_flag",
       "value": {
         "present": false,
@@ -2346,7 +2330,7 @@
       "quote": "no wt loss"
     },
     {
-      "fact_id": "F119",
+      "fact_id": "F118",
       "type": "red_flag",
       "value": {
         "present": false,
@@ -2364,7 +2348,7 @@
       "quote": "no B/B sx"
     },
     {
-      "fact_id": "F120",
+      "fact_id": "F119",
       "type": "red_flag",
       "value": {
         "present": false,
@@ -2382,7 +2366,7 @@
       "quote": "no numbness/tingling"
     },
     {
-      "fact_id": "F121",
+      "fact_id": "F120",
       "type": "red_flag",
       "value": {
         "present": false,
@@ -2400,7 +2384,7 @@
       "quote": "no leg weakness"
     },
     {
-      "fact_id": "F122",
+      "fact_id": "F121",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2419,7 +2403,7 @@
       "quote": "Lumbar paraspinal TTP R>L."
     },
     {
-      "fact_id": "F123",
+      "fact_id": "F122",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2437,7 +2421,7 @@
       "quote": "Flexion painful."
     },
     {
-      "fact_id": "F124",
+      "fact_id": "F123",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2456,7 +2440,7 @@
       "quote": "SLR + R."
     },
     {
-      "fact_id": "F125",
+      "fact_id": "F124",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2477,7 +2461,7 @@
       "quote": "Strength 5/5 bilat LE"
     },
     {
-      "fact_id": "F126",
+      "fact_id": "F125",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2495,7 +2479,7 @@
       "quote": "DTR 2+ symmetric"
     },
     {
-      "fact_id": "F127",
+      "fact_id": "F126",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2513,7 +2497,7 @@
       "quote": "sensation intact"
     },
     {
-      "fact_id": "F128",
+      "fact_id": "F127",
       "type": "exam_finding",
       "value": {
         "present": true,
@@ -2531,7 +2515,7 @@
       "quote": "gait normal"
     },
     {
-      "fact_id": "F129",
+      "fact_id": "F128",
       "type": "order",
       "value": {
         "present": true,
@@ -2558,10 +2542,10 @@
         "F20",
         "F25",
         "F44",
-        "F60",
-        "F75",
-        "F99",
-        "F100"
+        "F59",
+        "F74",
+        "F98",
+        "F99"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2577,11 +2561,11 @@
       "kind": "symptom_course",
       "status": "found",
       "fact_ids": [
-        "F81",
-        "F90",
-        "F93",
-        "F101",
-        "F102"
+        "F80",
+        "F89",
+        "F92",
+        "F100",
+        "F101"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2599,10 +2583,10 @@
       "fact_ids": [
         "F26",
         "F45",
-        "F61",
-        "F76",
-        "F92",
-        "F103"
+        "F60",
+        "F75",
+        "F91",
+        "F102"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2623,9 +2607,9 @@
         "F6",
         "F7",
         "F27",
-        "F91",
-        "F104",
-        "F105"
+        "F90",
+        "F103",
+        "F104"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2649,10 +2633,10 @@
         "F18",
         "F42",
         "F56",
-        "F62",
-        "F98",
-        "F106",
-        "F107"
+        "F61",
+        "F97",
+        "F105",
+        "F106"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2673,12 +2657,12 @@
         "F23",
         "F43",
         "F46",
-        "F63",
-        "F77",
-        "F95",
-        "F97",
-        "F108",
-        "F110"
+        "F62",
+        "F76",
+        "F94",
+        "F96",
+        "F107",
+        "F109"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2694,10 +2678,10 @@
       "kind": "medication_response",
       "status": "found",
       "fact_ids": [
-        "F96",
-        "F109",
-        "F111",
-        "F113"
+        "F95",
+        "F108",
+        "F110",
+        "F112"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2719,13 +2703,12 @@
         "F11",
         "F12",
         "F57",
-        "F59",
+        "F72",
         "F73",
-        "F74",
+        "F87",
         "F88",
-        "F89",
-        "F94",
-        "F112"
+        "F93",
+        "F111"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2757,9 +2740,9 @@
       "fact_ids": [
         "F28",
         "F47",
-        "F64",
-        "F78",
-        "F114"
+        "F63",
+        "F77",
+        "F113"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2778,12 +2761,12 @@
         "F29",
         "F48",
         "F49",
+        "F64",
         "F65",
-        "F66",
+        "F78",
         "F79",
-        "F80",
-        "F115",
-        "F116"
+        "F114",
+        "F115"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -2814,7 +2797,7 @@
       "status": "found",
       "fact_ids": [
         "F24",
-        "F129"
+        "F128"
       ],
       "searched": [
         "DocumentReference/c18f69eb-096c-504b-9fa3-20126f61cbdf",
@@ -3293,7 +3276,7 @@
     }
   ],
   "run": {
-    "extractor_version": "0.3",
+    "extractor_version": "0.3.1",
     "provider": "nvidia",
     "model": "minimaxai/minimax-m3.1-flash",
     "prompt_version": "extractor-5",
@@ -3308,7 +3291,7 @@
         "output_tokens": 2150,
         "thinking_tokens": null,
         "attempts": 1,
-        "latency_s": 0.0
+        "latency_s": 0.01
       },
       {
         "step": "extractor",
@@ -3317,17 +3300,6 @@
         "model_version": "minimaxai/minimax-m3.1-flash",
         "input_tokens": 1630,
         "output_tokens": 1769,
-        "thinking_tokens": null,
-        "attempts": 1,
-        "latency_s": 0.0
-      },
-      {
-        "step": "extractor",
-        "provider": "nvidia",
-        "model": "minimaxai/minimax-m3.1-flash",
-        "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1836,
-        "output_tokens": 5,
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0
@@ -3348,8 +3320,8 @@
         "provider": "nvidia",
         "model": "minimaxai/minimax-m3.1-flash",
         "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1767,
-        "output_tokens": 5,
+        "input_tokens": 1673,
+        "output_tokens": 1901,
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0
@@ -3359,8 +3331,19 @@
         "provider": "nvidia",
         "model": "minimaxai/minimax-m3.1-flash",
         "model_version": "minimaxai/minimax-m3.1-flash",
-        "input_tokens": 1673,
-        "output_tokens": 1901,
+        "input_tokens": 1564,
+        "output_tokens": 1004,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1749,
+        "output_tokens": 3566,
         "thinking_tokens": null,
         "attempts": 1,
         "latency_s": 0.0

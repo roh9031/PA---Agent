@@ -22,8 +22,10 @@ from agent.extraction import structured
 from agent.extraction.chart import Chart, load_chart
 from agent.llm.client import LLMClient, LLMError, QuotaExhaustedError
 
-EXTRACTOR_VERSION = "0.3"  # 0.2: verified values, incomplete coverage, documents, window to as_of
+EXTRACTOR_VERSION = "0.3.1"
+# 0.2: verified values, incomplete coverage, documents, window to as_of
 # 0.3: note prefilter, de-id gateway, initial-evaluation rehab visits, PMH history marked
+# 0.3.1: prefilter also keeps notes with criterion 2-10 wording; one derived visit per note at most
 # One coverage record each: `not_found` is an answer, a missing record is a bug (design s4).
 REQUIRED_KINDS = ("symptom_onset", "symptom_course", "pain_character", "pain_score", "evaluation",
                   "medication_trial", "medication_response", "rehab_course",
@@ -36,10 +38,10 @@ FORBIDDEN_PARTS = (("data", "scenarios"), ("data", "notes"))
 
 def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None,
                   prefilter: bool = True, deid: bool = True) -> dict:
-    """prefilter: skip in-window notes with no back-pain wording (notes.relevant), listed in
-    run.notes_filtered. deid: every model call goes through the de-identification gateway
-    (agent/deid): the patient's identifiers are replaced before a prompt leaves and restored in
-    the reply, so quotes still verify against the real note."""
+    """prefilter: skip in-window notes with neither back-pain nor criterion 2-10 wording
+    (notes.relevant), listed in run.notes_filtered. deid: every model call goes through the
+    de-identification gateway (agent/deid): the patient's identifiers are replaced before a
+    prompt leaves and restored in the reply, so quotes still verify against the real note."""
     if max_notes is not None and max_notes < 1:
         raise ValueError("max_notes must be at least 1")
     if deid:
@@ -70,7 +72,8 @@ def extract_chart(chart: Chart, client: LLMClient, max_notes: int | None = None,
     searched_notes = [n.ref for n in read if n.ref not in failed_ids]
     read_ids = set(searched_notes)
     # failed or cut by max_notes; a note the prefilter skipped was read by code and found to carry
-    # no back-pain content, so it does not make absence incomplete
+    # no back-pain or criterion wording (history and red flags included), so it does not make
+    # absence incomplete
     unread = [n.ref for n in candidates if n.ref not in read_ids]
     coverage = []
     for kind in REQUIRED_KINDS:
