@@ -4,8 +4,13 @@
     -> drafter + deterministic verifier + LLM verifier (fake models) -> review packet
     -> nurse review API (approve with the packet revision) -> submission service -> mock payer
 
-This is a harness, not the orchestrator: the drafter and LLM verifier are fakes that cite the first
-few facts, so it shows the pieces fit together, not letter quality. It needs code that is not on
+This is a harness, not the orchestrator. By default the drafter and LLM verifier are fakes that
+cite the first few facts, which shows the pieces fit together, not letter quality. With
+--letters real they are the real models on the NVIDIA API (drafter MiniMax, verifier Nemotron:
+different families), through the de-identification gateway; every reply is saved in
+<data-root>/eval/runs/demo-letters-cache/ (gitignored), so a later run replays the same letters
+without a call. Real calls need NVIDIA_API_KEY in .env and --max-calls N; without it a letter
+that is not saved yet fails rather than call. It needs code that is not on
 main yet: the policy engine (policy-coding/mri-lumbar, #23), extractor 0.3 (#40, #43) and the
 nurse API / submission service (#14-#16, now on main). Run it from a local merge of those.
 
@@ -14,7 +19,7 @@ call a model, so a case whose replies are not cached stops at "extract". Dev cas
 
 Usage (from the repo root of the integration checkout):
     python scripts/demo/e2e_harness.py mri-0001 mri-0003 [--data-root PATH] [--cache PATH]
-        [--fixture] [--engine-only] [--api-url URL]
+        [--fixture] [--engine-only] [--api-url URL] [--letters fake|real] [--max-calls N]
 
 --data-root: the checkout holding data/synthea/built/ (default: this repo root)
 --cache:     the extractor reply cache (default: <data-root>/eval/runs/cache)
@@ -40,6 +45,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 EXTRACTOR_MODEL = "minimaxai/minimax-m3.1-flash"  # the model the cached replies were recorded with
+DRAFTER_MODEL = "minimaxai/minimax-m3.1-flash"     # P6's choices on the NVIDIA API
+VERIFIER_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 # short names for the order, as a nurse queue shows them (codes: verified_codes.json)
 CPT_DESCRIPTION = {"72148": "MRI lumbar spine without contrast",
                    "72149": "MRI lumbar spine with contrast",
@@ -105,7 +112,7 @@ def rationale(policy, engine, max_facts=5):
     return lines
 
 
-def build_packet(case, chart, ext, engine, draft, policy):
+def build_packet(case, chart, ext, engine, draft, policy, letters_detail="fake drafter and verifier"):
     cov = next(iter(chart.of_type("Coverage")), {})
     payer = (cov.get("payor") or [{}])[0].get("display") or "Capital Health Plan"
     member = cov.get("subscriberId") or (cov.get("identifier") or [{}])[0].get("value") or "?"
@@ -120,7 +127,7 @@ def build_packet(case, chart, ext, engine, draft, policy):
             for d in ext["documents"] if d["doc_id"] in cited]
     return {
         "case_id": case, "use_case": "mri_lumbar",
-        "produced_by": {"kind": "agent", "detail": "demo harness (fake drafter and verifier LLMs)"},
+        "produced_by": {"kind": "agent", "detail": f"demo harness ({letters_detail})"},
         "patient": {"id": chart.patient_id, "birth_date": chart.birth_date.isoformat(),
                     "gender": chart.sex},
         "coverage": {"id": "Coverage/" + cov.get("id", "?"), "payer_name": payer,
@@ -229,21 +236,37 @@ def run(case, args, policy):
     if args.engine_only:
         return True
 
+    if args.letters == "real":
+        from agent.deid.gateway import Deidentifier
+        letters = CachingProvider(llm.make_provider("nvidia", llm.dotenv(args.data_root / ".env")),
+                                  args.letters_cache,
+                                  max_calls=args.max_calls, use_cache=True, progress=None)
+        drafter = llm.LLMClient("drafter", letters, DRAFTER_MODEL)
+        reviewer = llm.LLMClient("verifier", letters, VERIFIER_MODEL, temperature=0)
+        deid = Deidentifier.from_chart(chart.resources.get(chart.patient_id) or {},
+                                       chart.of_type("Coverage"))
+    else:
+        letters = None
+        drafter = llm.LLMClient("drafter", llm.FakeProvider(fake_drafter), "fake-drafter")
+        reviewer = llm.LLMClient("verifier", llm.FakeProvider(fake_reviewer), "fake-verifier")
+        deid = None
     try:
-        draft = draft_letter(
-            llm.LLMClient("drafter", llm.FakeProvider(fake_drafter), "fake-drafter"),
-            ext["facts"], engine, policy, {n.ref: n.text for n in chart.notes},
-            coverage=ext["coverage"],
-            reviewer=llm.LLMClient("verifier", llm.FakeProvider(fake_reviewer), "fake-verifier"),
-            document_index=ext["documents"])
+        draft = draft_letter(drafter, ext["facts"], engine, policy,
+                             {n.ref: n.text for n in chart.notes}, coverage=ext["coverage"],
+                             reviewer=reviewer, document_index=ext["documents"], deid=deid)
     except Exception:  # noqa: BLE001 (a harness reports every failure)
         return step("drafter + verifiers", False, traceback.format_exc()[-600:])
     probs = draft.verification.problems
+    calls = (f", {letters.real_calls} model calls, {letters.cache_hits} replayed"
+             if letters else "")
     if not step("drafter + verifiers", draft.ready,
-                f"{draft.attempts} attempt(s), {len(probs)} problems"):
+                f"{args.letters} letter, {draft.attempts} attempt(s), {len(probs)} problems{calls}"
+                + ("" if draft.ready else f": {[p.as_dict() for p in probs[:4]]}")):
         return False
 
-    packet = build_packet(case, chart, ext, engine, draft, policy)
+    packet = build_packet(case, chart, ext, engine, draft, policy,
+                          f"drafter {DRAFTER_MODEL}, verifier {VERIFIER_MODEL}"
+                          if args.letters == "real" else "fake drafter and verifier")
     import jsonschema
     schema = json.loads((ROOT / "schemas/review_packet.schema.json").read_text(encoding="utf-8"))
     errs = list(jsonschema.Draft202012Validator(schema).iter_errors(packet))
@@ -301,8 +324,12 @@ def main(argv=None):
     p.add_argument("--fixture", action="store_true")
     p.add_argument("--engine-only", action="store_true")
     p.add_argument("--api-url")
+    p.add_argument("--letters", choices=["fake", "real"], default="fake")
+    p.add_argument("--max-calls", type=int, default=0,
+                   help="real drafter / verifier calls allowed (0: replay saved letters only)")
     args = p.parse_args(argv)
     args.cache = args.cache or args.data_root / "eval/runs/cache"
+    args.letters_cache = args.data_root / "eval/runs/demo-letters-cache"
 
     from mcp_servers.payer_policy.integrity import load_policy
     policy = load_policy(str(ROOT / "policies/mri_lumbar/chp_mri_lumbar_outpatient_com.json"))
