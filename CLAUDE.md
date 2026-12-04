@@ -75,14 +75,19 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
   `criteria_not_met`. **`DENIED` is the agent's recommendation ("criteria not met, route to physician
   reviewer"), not a final determination.**
 - **Policy encoding:** `policies/mri_lumbar/chp_mri_lumbar_outpatient_com.json` (`schemas/policy.schema.json`):
-  gates, then C1-C10 as `all` / `any` trees of leaves over the policy's own evidence types, three-valued.
+  gates (age, orderer, the back-pain frame), then C1-C10 as `all` / `any` trees of leaves over the
+  policy's own evidence types, three-valued; `policies/mri_lumbar/pdf_crosswalk.md` maps every PDF
+  requirement to its rule for sign-off.
   Each evidence type says how the engine finds it in the extractor's facts (fact types, `terms_any` /
   `terms_none` word lists, attribute filters): the extractor reports what the chart says, the policy
   decides what it means. ADR readings are parameters (0004, 0006), look-alikes that never count (0007,
   0008, 0010) or windows (0011); every rule has a `source_ref`, every open interpretation a
   `review_note`. `mcp_servers/payer_policy/integrity.py` checks cross-references; `scripts/validate_schemas.py`
   runs it on every policy. **`docs/design/policy-semantics.md` is normative for what each construct
-  means at run time**; `agent/criteria/match.py` implements its fact matching, and
+  means at run time**; the policy engine `agent/criteria/engine.py` (`evaluate(...)`) implements it,
+  `tests/test_policy_engine.py` checks each rule, `tests/test_engine_oracle.py` checks it against the
+  answer key on the dev cases (local fixtures in the gitignored `data/engine_oracle/`, built with
+  `scripts/build_engine_oracle.py`, dev only; the test skips without them, as in CI), and
   `tests/test_policy_terms.py` checks the word lists against real phrasing (add a row with every
   list change). Draft until reviewed against the PDF; bump `version` on every change; tune term lists
   on dev cases only.

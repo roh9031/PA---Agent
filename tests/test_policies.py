@@ -91,7 +91,8 @@ def test_gates_follow_adr_0005(mri):
     gates = {g["id"]: g for g in mri["gates"]}
     assert gates["G1_age"]["rule"]["value"]["test"] == {"gte": 13}
     assert gates["G1_age"]["on_fail"]["reason"] == "administrative_age_not_eligible"
-    assert gates["G2_orderer"]["rule"]["value"]["test"] == {"in": ["MD", "DO"]}
+    assert gates["G2_orderer"]["rule"]["value"] == {"attribute": "orderer", "select": "most_recent",
+                                                    "test": {"eq": "md_or_do"}}
     assert gates["G2_orderer"]["on_fail"]["reason"] == "administrative_orderer_not_eligible"
     assert mri["decision"]["criteria_not_met_reason"] == "criteria_not_met"
     assert mri["decision"]["gate_insufficient"] == "NEEDS_INFO"
@@ -125,6 +126,13 @@ def test_c1_windows_and_thresholds(mri):
     assert {"physiatry", "physical medicine", "emergency", "chiropractic"} <= none
 
 
+def test_c1_counts_only_care_since_the_onset(mri):
+    """Every windowed C1 leaf also requires the fact to be on or after the onset (this episode)."""
+    windowed = [n for n in _nodes(mri["criteria"][0]["rule"]) if "within_days" in n]
+    assert windowed and all(n.get("since") == {"evidence": "symptom_onset", "attribute": "onset_date"}
+                            for n in windowed), [n["id"] for n in windowed if "since" not in n]
+
+
 def test_conflicts_are_evaluated_per_value_adr_0009(mri):
     assert mri["evaluation"]["conflicting_evidence"] == "evaluate_each_value"
     assert mri["evaluation"]["drop_onset_after_first_care"] is True
@@ -149,7 +157,9 @@ def test_antalgic_gait_never_meets_c2_adr_0007(mri):
 
 def test_uti_explained_urinary_symptoms_never_meet_c2_adr_0008(mri):
     urinary = mri["evidence_types"]["urinary_symptoms"]
-    assert [e["evidence"] for e in urinary["excluded_by"]] == ["urinary_tract_infection"]
+    # ADR 0008: any documented non-neurological cause; the UTI and the others it names (BPH, ...).
+    assert [e["evidence"] for e in urinary["excluded_by"]] == ["urinary_tract_infection",
+                                                              "non_neurologic_urinary_cause"]
     assert {"uti", "urinary tract infection"} <= set(urinary["match"]["terms_none"])
 
 
@@ -162,7 +172,8 @@ def test_explained_weight_loss_never_meets_c3_adr_0010(mri):
 def test_trauma_window_is_90_days_inclusive_adr_0011(mri):
     rule = mri["criteria"][4]["rule"]
     assert rule["elapsed_days"] == {"attribute": "event_date", "select": "any", "test": {"lte": 90}}
-    assert "lifting" in mri["evidence_types"]["lumbar_trauma"]["match"]["terms_none"]
+    trauma = mri["evidence_types"]["lumbar_trauma"]
+    assert [e["evidence"] for e in trauma["excluded_by"]] == ["lifting_strain"]  # a strain fact
 
 
 def test_resolved_findings_do_not_count_for_c2(mri):
@@ -212,7 +223,9 @@ def test_structured_exam_wording_is_recognized(mri, finding):
     """FHIR-only exam evidence reaches the engine as a red_flag fact with the Observation's clinical
     text; every wording the chart uses must land on its evidence type."""
     from data.generators.chart_data import EXAM_RECORD
-    for _, text in EXAM_RECORD[finding].values():
+    for detail, (_, text) in EXAM_RECORD[finding].items():
+        if finding == "gait_abnormality" and detail is None:
+            continue  # the spec schema requires a named neurological gait (ADR 0007)
         assert _matches(mri, EXAM_EVIDENCE[finding], "red_flag", text), text
 
 
@@ -245,9 +258,12 @@ def test_c4_chemotherapy_counts_only_while_current(mri):
 
 def test_c5_trauma_must_not_be_elsewhere(mri):
     assert _matches(mri, "lumbar_trauma", "injury", "fell from a ladder onto lower back")
-    assert _matches(mri, "lumbar_trauma", "injury", "fell from a ladder")  # no site stated
+    assert _matches(mri, "lumbar_trauma", "injury", "fell from a ladder")  # no site: C5's where fails
     assert not _matches(mri, "lumbar_trauma", "injury", "fall with wrist fracture")
-    assert not _matches(mri, "lumbar_trauma", "injury", "strained back lifting boxes")
+    # A strain is a lifting_strain fact, which excludes the injury (excluded_by); a strain named
+    # with a fall or a collision is not one.
+    assert _matches(mri, "lifting_strain", "injury", "strained back lifting boxes")
+    assert not _matches(mri, "lifting_strain", "injury", "lumbar strain from a motor vehicle collision")
 
 
 def test_c6_infection_must_be_in_the_spine(mri):
@@ -381,7 +397,7 @@ def test_value_outside_the_attribute_enum(mri):
 
 def test_ordering_on_a_string_attribute(mri):
     _node(mri, "G2.credential")["value"]["test"] = {"gte": 3}
-    assert any("on 'credential', a string attribute" in p for p in _problems(mri))
+    assert any("on 'orderer', a string attribute" in p for p in _problems(mri))
 
 
 def test_derived_evidence_needs_a_window(mri):
@@ -394,9 +410,10 @@ def test_look_alike_must_be_enforced(mri):
     assert any("does_not_qualify 'antalgic_gait' is not enforced" in p for p in _problems(mri))
 
 
-def test_conflict_flag_needs_select_each(mri):
-    _node(mri, "C8.pain")["conflict_flag"] = "conflicting_evidence:pain"
-    assert any("conflict_flag needs a select each test" in p for p in _problems(mri))
+@pytest.mark.parametrize("flag", ["conflict_flag", "unstated_flag"])
+def test_flags_need_select_each(mri, flag):
+    _node(mri, "C8.pain")[flag] = "conflicting_evidence:pain"
+    assert any(f"{flag} needs a select each test" in p for p in _problems(mri))
 
 
 def test_since_needs_a_date_attribute(mri):
@@ -407,6 +424,11 @@ def test_since_needs_a_date_attribute(mri):
 def test_episode_care_names_evidence(mri):
     mri["evaluation"]["episode_care"][0]["evidence"] = "pt_visit"
     assert any("'pt_visit' is not an evidence type" in p for p in _problems(mri))
+
+
+def test_terms_apply_to_only_the_matched_types(mri):
+    mri["evidence_types"]["rehab_discharge_summary"]["match"]["terms_apply_to"] = ["evaluation"]
+    assert any("terms_apply_to names fact types" in p for p in _problems(mri))
 
 
 def test_load_policy_refuses_a_broken_policy(tmp_path, example):
@@ -423,3 +445,8 @@ def test_load_policy_refuses_a_schema_invalid_policy(tmp_path, example):
     path.write_text(json.dumps(example), encoding="utf-8")
     with pytest.raises(PolicyError, match="evaluation"):
         load_policy(path)
+
+
+def test_group_unstated_apart_must_be_a_group_by_attribute(mri):
+    _node(mri, "C1.c.response")["group_unstated_apart"] = ["side"]
+    assert any("group_unstated_apart names ['side']" in p for p in _problems(mri))
