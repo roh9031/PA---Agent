@@ -617,6 +617,27 @@ def test_only_an_initial_evaluation_implies_the_first_visit():
         assert not _visits({"facts": [fact("evaluation", title)]}, title + "\nLBP."), title
 
 
+def test_mention_gold_scores_family_and_resolved_history():
+    gold = [{"doc_id": "DocumentReference/n", "kind": "family_history:0", "quote": "FHx: mother w/ ca",
+             "start": 0, "end": 17},
+            {"doc_id": "DocumentReference/n", "kind": "resolved_history:1", "quote": "CES 2015",
+             "start": 20, "end": 28}]
+    facts = [{"fact_id": "F1", "type": "history", "quote": "FHx: mother w/ ca",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 0,
+                         "char_end": 17}},
+             {"fact_id": "F2", "type": "history", "quote": "CES 2015",
+              "value": {"subject": "patient", "temporality": "current"},
+              "source": {"kind": "note", "doc_id": "DocumentReference/n", "char_start": 20,
+                         "char_end": 28}}]
+    s = score([{"doc_id": "DocumentReference/n", "gold": gold, "briefed": []}],
+              {"facts": facts, "rejected": []}, [])
+    assert s["matched"] == 2
+    assert sorted(c["why"] for c in s["contradictions"]) == [
+        "a family member's condition extracted as the patient's",
+        "a resolved past problem extracted as current"]
+
+
 def test_order_diagnoses_are_icd10_with_snomed_apart_and_the_orderer_is_named():
     spec = json.loads((ROOT / "data" / "scenarios" / "mri-0104.json").read_text(encoding="utf-8"))
     spec["base_patient"] |= {"patient_file": "Alan10_Clean20_aaaa.json", "age_at_request": 30}
