@@ -1,0 +1,189 @@
+{
+  "case_id": "mri-3003",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-3003:note-4",
+    "docref": "urn:uuid:94cb60b9-3136-55d7-94d4-9d5c14b615ac",
+    "date": "2026-07-13",
+    "label": "PT discharge summary",
+    "kind": "rehab_discharge",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 59,
+    "sex": "female",
+    "birth_date": "1966-07-31",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 05/23/26, ~7 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: can't walk the dog around the block",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped volunteering at the food pantry",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-13",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: 05/28/26-06/22/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome_undocumented",
+      "text": "ibuprofen: response NOT documented, do not describe how well it worked",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 06/22/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-07-13",
+      "text": "PT visit #6 at this visit; course began 06/12/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits total, 06/12/26-07/13/26",
+      "required": true
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "this is the PT discharge summary: d/c from PT 07/13/26",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-07-13",
+      "quote": "PT visit #6 (POC started 06/12/26)",
+      "start": 55,
+      "end": 89
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 06/12/26-07/13/26",
+      "start": 154,
+      "end": 184
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "no relief from PT",
+      "start": 197,
+      "end": 214
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "sx have worsened over the course",
+      "start": 216,
+      "end": 248
+    },
+    {
+      "fact": "pain_score:2026-07-13",
+      "quote": "Pain 6/10 today",
+      "start": 250,
+      "end": 265
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "D/C from PT 07/13/26",
+      "start": 545,
+      "end": 565
+    },
+    {
+      "fact": "adl:0",
+      "quote": "can't walk the dog around the block",
+      "start": 273,
+      "end": 308
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "still off volunteering at the food pantry",
+      "start": 310,
+      "end": 351
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "63c3d75821b75f799bc68cf55e08d7b5c2b42b60aedccb543ad9520bcac9ed71",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:00:21+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

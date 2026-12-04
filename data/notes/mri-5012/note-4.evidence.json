@@ -1,0 +1,217 @@
+{
+  "case_id": "mri-5012",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-5012:note-4",
+    "docref": "urn:uuid:0cb76464-3643-5bde-965d-10726085bdf6",
+    "date": "2026-07-03",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1964-04-14",
+    "problems": [
+      "Essential hypertension"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "amLODIPine 2.5 MG Oral Tablet",
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Cow's milk (substance)",
+      "Eggs (edible) (substance)",
+      "Grass pollen (substance)",
+      "Mold (organism)",
+      "Shellfish (substance)",
+      "Tree pollen (substance)",
+      "Wheat (substance)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 06/13/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand long enough to shave",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up his evening walks with the dog",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-17",
+      "text": "pain 6/10 on 06/17/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-03",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-06-17:pcp",
+      "text": "seen by PCP 06/17/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 06/17/26-07/02/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 11/10/25: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 07/03/26: significant new postop symptoms",
+      "required": true
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar laminectomy at L3-L4 on 11/10/25",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-07-03",
+      "quote": "Rates pain 7/10",
+      "start": 48,
+      "end": 63
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "reports the pain is worsening",
+      "start": 68,
+      "end": 97
+    },
+    {
+      "fact": "evaluation:2026-06-17:pcp",
+      "quote": "Last seen in primary care 06/17/26 for this problem",
+      "start": 100,
+      "end": 151
+    },
+    {
+      "fact": "medication:0",
+      "quote": "meloxicam 15 mg PO daily 06/17/26-07/02/26",
+      "start": 166,
+      "end": 208
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "meloxicam 15 mg PO daily 06/17/26-07/02/26, partial relief only",
+      "start": 166,
+      "end": 229
+    },
+    {
+      "fact": "finding:0",
+      "quote": "Pt had a lumbar laminectomy at L3-L4 on 11/10/25",
+      "start": 347,
+      "end": 395
+    },
+    {
+      "fact": "finding:1",
+      "quote": "these are significant new symptoms since that surgery",
+      "start": 409,
+      "end": 462
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "a lumbar laminectomy at L3-L4 on 11/10/25",
+      "start": 354,
+      "end": 395
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast; prior auth requested",
+      "start": 480,
+      "end": 533
+    }
+  ],
+  "typos": [
+    {
+      "typo": "appointmnet",
+      "correct": "appointment"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "6b1bc122cd4e2b245cb499ed02fe8e9fa1e1679f60d869eddc3f3612d2f0f0fe",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:47:56+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

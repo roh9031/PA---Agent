@@ -1,0 +1,207 @@
+{
+  "case_id": "mri-5007",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-5007:note-3",
+    "docref": "urn:uuid:8389d61d-bb75-58f4-bd43-fe558de6bb24",
+    "date": "2026-03-01",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "birth_date": "1983-12-12",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet",
+      "{7 (ethinyl estradiol 0.035 MG / norgestimate 0.18 MG Oral Tablet) / 7 (ethinyl estradiol 0.035 MG / norgestimate 0.215 MG Oral Tablet) / 7 (ethinyl estradiol 0.035 MG / norgestimate 0.25 MG Oral Tablet) / 7 (inert ingredients 1 MG Oral Tablet) } Pack [Trinessa 28 Day]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Wheat (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 02/22/26, 7 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot sit in a chair for more than 20 minutes",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: went back on medical leave from work",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-03-01",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-02-19:neurosurgery",
+      "text": "seen by neurosurg 02/19/26 for LBP",
+      "required": false
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 02/05/26: prior lumbar surgery",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 02/05/26: recent spinal surgery",
+      "required": false
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar discectomy at L5-S1 on 02/05/26",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-03-01",
+      "quote": "she rates it 7/10 today",
+      "start": 137,
+      "end": 160
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start ibuprofen 600 mg PO TID",
+      "start": 840,
+      "end": 869
+    },
+    {
+      "fact": "onset",
+      "quote": "The pain came on 02/22/26, 7 days ago",
+      "start": 37,
+      "end": 74
+    },
+    {
+      "fact": "pain_character",
+      "quote": "It is across the low back w/out radiation into the legs",
+      "start": 76,
+      "end": 131
+    },
+    {
+      "fact": "adl:0",
+      "quote": "she cannot sit in a chair for more than 20 minutes",
+      "start": 171,
+      "end": 221
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "She has gone back on medical leave from work",
+      "start": 223,
+      "end": 267
+    },
+    {
+      "fact": "evaluation:2026-02-19:neurosurgery",
+      "quote": "was reviewed by neurosurgery on 02/19/26",
+      "start": 344,
+      "end": 384
+    },
+    {
+      "fact": "finding:0",
+      "quote": "she had a lumbar discectomy at L5-S1 on 02/05/26",
+      "start": 291,
+      "end": 339
+    },
+    {
+      "fact": "finding:1",
+      "quote": "she had a lumbar discectomy at L5-S1 on 02/05/26",
+      "start": 291,
+      "end": 339
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "a lumbar discectomy at L5-S1 on 02/05/26",
+      "start": 299,
+      "end": 339
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "07de67b04363293020f1770b86ed77f292024f1de581d125eaa6998a8b974f96",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:42:25+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

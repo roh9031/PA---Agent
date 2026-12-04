@@ -1,0 +1,138 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2007,
+  "description": "C1 chiropractic threshold: exactly 3 chiropractic visits with a discharge summary after 10 weeks of axial LBP; everything else in Pathway 1 met, an MD in pain management orders.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "boundary:rehab_visits_3",
+    "source:both"
+  ],
+  "mri_request_date": "2026-05-28",
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 65
+    },
+    "age_at_request": 60,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": "Fernando603_Feliciano160_030e0c31-c672-7f21-9a2a-2ecb6953456b.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pain_management"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 65,
+        "score": 5
+      },
+      {
+        "days_before_request": 9,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot mow the lawn"
+    ],
+    "activity_modification": [
+      "gave up his weekly golf round"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 65
+    },
+    {
+      "specialty": "pain_management",
+      "days_before_request": 9
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 65,
+      "end_days_before_request": 15,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        45,
+        38,
+        31
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.5",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 60 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 70 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 50 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 3 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pain_management, pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: APPROVED; met C1"
+    ]
+  }
+}

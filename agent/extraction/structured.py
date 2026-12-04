@@ -14,9 +14,11 @@ import re
 from datetime import date, timedelta
 
 from agent.extraction import codes
-from agent.extraction.chart import Chart, day, practitioner, resolve, text_of
+from agent.extraction.chart import Chart, _ref_id, day, practitioner, resolve, text_of
 
 WEIGHT_WINDOW_DAYS = 730  # a weight trend needs a baseline from before the episode
+ICD10CM = "http://hl7.org/fhir/sid/icd-10-cm"
+SNOMED = "http://snomed.info/sct"
 # Conditions worth reporting from the base record, by name (Synthea's own codes are not in the
 # verified table): cancers, immune and inflammatory disease, demyelinating disease, infection
 # sources, drug use, bone disease, injuries, transplant.
@@ -84,8 +86,14 @@ def render(fact_type: str, value: dict) -> str:
         dx = f"; reason codes {', '.join(v['reason_codes'])}" if v.get("reason_codes") else ""
         dx += (f"; diagnoses {', '.join(v['diagnosis_codes'])}" if v.get("diagnosis_codes")
                else "")
+        dx += (f"; SNOMED {', '.join(v['diagnosis_snomed'])}" if v.get("diagnosis_snomed")
+               else "")
         who = ", ".join(x for x in (v.get("credential"), v.get("specialty")) if x)
-        return f"order CPT {v['cpt']} on {v['date']} by {who or 'unknown orderer'}{dx}"
+        # every value field is in the canonical quote, so verify_resource_fact checks it
+        name = v.get("practitioner") or ""
+        ref = f" [{v['practitioner_id']}]" if v.get("practitioner_id") else ""
+        by = (f"{name} ({who})" if name and who else name or who) or "unknown orderer"
+        return f"order CPT {v['cpt']} on {v['date']} by {by}{ref}{dx}"
     return v.get("text") or ""
 
 
@@ -221,13 +229,23 @@ def extract(chart: Chart) -> list[dict]:
     for r in chart.of_type("ServiceRequest"):
         if not _codes_of(r) & mri_cpt:
             continue
-        _, cred, spec = practitioner(chart, r.get("requester"))
+        name, cred, spec = practitioner(chart, r.get("requester"))
         reason = sorted(c.get("code") for rc in r.get("reasonCode", []) for c in rc.get("coding", []))
-        # the order's diagnoses: Conditions it links (reasonReference), e.g. low back pain M54.50
+        # the order's diagnoses: Conditions it links (reasonReference), e.g. low back pain M54.50.
+        # diagnosis_codes holds ICD-10-CM only (what a PA request carries); SNOMED goes apart.
         linked = [resolve(chart, ref) for ref in r.get("reasonReference", [])]
-        diagnoses = sorted({c.get("code") for cond in linked if cond for c in _coding(cond)
-                            if c.get("code")})
+        codings = [c for cond in linked if cond for c in _coding(cond) if c.get("code")]
+        icd = sorted({c["code"] for c in codings if c.get("system") == ICD10CM})
+        snomed = sorted({c["code"] for c in codings if c.get("system") == SNOMED})
+        # only a reference that resolves to a Practitioner in this chart (not a conditional
+        # Practitioner?identifier=... or a PractitionerRole requester)
+        ref = (r.get("requester") or {}).get("reference", "")
+        requester = _ref_id(ref) if ref.startswith(("Practitioner/", "urn:uuid:")) else ""
+        if requester and f"Practitioner/{requester}" not in chart.resources:
+            requester = ""
         add("order", {"date": (_when(r) or date.min).isoformat(), "cpt": next(iter(_codes_of(r) & mri_cpt)),
-                      "reason_codes": reason, "diagnosis_codes": diagnoses, "credential": cred,
-                      "specialty": spec}, r, "code")
+                      "reason_codes": reason, "diagnosis_codes": icd, "diagnosis_snomed": snomed,
+                      "credential": cred, "specialty": spec, "practitioner": name or None,
+                      "practitioner_id": f"Practitioner/{requester}" if requester else None},
+            r, "code")
     return facts

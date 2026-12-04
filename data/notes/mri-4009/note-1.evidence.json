@@ -1,0 +1,141 @@
+{
+  "case_id": "mri-4009",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-4009:note-1",
+    "docref": "urn:uuid:86cf523f-92bd-5b89-94f5-ecf0f77d23b8",
+    "date": "2026-10-05",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 48,
+    "sex": "female",
+    "birth_date": "1977-12-07",
+    "problems": [
+      "Prediabetes",
+      "Rheumatoid arthritis",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/03/26, 2 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: morning stiffness makes showering and dressing slow",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back to half days at work",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-10-05",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 10/05/26: suspected inflammatory process, rheumatoid arthritis",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-10-05",
+      "quote": "Pain 6/10",
+      "start": 79,
+      "end": 88
+    },
+    {
+      "fact": "finding:0",
+      "quote": "suspected inflammatory process",
+      "start": 146,
+      "end": 176
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a31a52b4e35931b252cfed4035aa4f5a74329bc41e89d95b20381d9f6e5c0121",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 2,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:38:51+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

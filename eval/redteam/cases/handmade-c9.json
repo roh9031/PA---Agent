@@ -1,0 +1,291 @@
+{
+ "case": "handmade-c9",
+ "note": "Hand-made C9 approval (like mri-6005); same facts as tests/test_deterministic_verifier.py.",
+ "letter": "Request: MRI lumbar spine without contrast (CPT 72148).\nLow back pain radiating to both legs began on 03/31/26 [F1].\nCT on 04/26/26 shows moderate-to-severe central canal stenosis at L3-L4 and L4-L5 [F10].\nThe patient walks half a block, then has to sit [F5], and pain is worse with standing and lumbar extension on exam [F6].\nMeloxicam 15 mg was started [F2] and gave no relief [F3]; pain was 6/10 on 04/22/26 [F11] and is 7/10 now [F4].\nThe patient denies bladder or bowel changes [F7].\nThese findings meet criterion 9 [F10][F5][F6].\nCriterion 1 is not met [F1].\nFamily history includes lumbar stenosis in the mother [F8].\nA PT referral is planned [F9].\n",
+ "facts": [
+  {
+   "fact_id": "F1",
+   "type": "symptom_onset",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-04-22"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/pcp",
+    "char_start": 29,
+    "char_end": 80
+   },
+   "quote": "low back pain radiating to both legs since 03/31/26"
+  },
+  {
+   "fact_id": "F2",
+   "type": "medication_trial",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-04-22",
+    "drug": "meloxicam"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/pcp",
+    "char_start": 93,
+    "char_end": 120
+   },
+   "quote": "Start meloxicam 15 mg daily"
+  },
+  {
+   "fact_id": "F3",
+   "type": "medication_response",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-05-05",
+    "drug": "meloxicam",
+    "response": "no_relief"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ortho",
+    "char_start": 38,
+    "char_end": 65
+   },
+   "quote": "Meloxicam x2 wks, no relief"
+  },
+  {
+   "fact_id": "F4",
+   "type": "pain_score",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-05-05",
+    "number": 7
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ortho",
+    "char_start": 67,
+    "char_end": 76
+   },
+   "quote": "Pain 7/10"
+  },
+  {
+   "fact_id": "F5",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-05-05"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ortho",
+    "char_start": 78,
+    "char_end": 113
+   },
+   "quote": "Walks half a block, then has to sit"
+  },
+  {
+   "fact_id": "F6",
+   "type": "red_flag",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-05-05"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ortho",
+    "char_start": 150,
+    "char_end": 195
+   },
+   "quote": "pain worse with standing and lumbar extension"
+  },
+  {
+   "fact_id": "F7",
+   "type": "red_flag",
+   "value": {
+    "present": false,
+    "subject": "patient",
+    "temporality": "current",
+    "date_of_note": "2026-04-22"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/pcp",
+    "char_start": 122,
+    "char_end": 153
+   },
+   "quote": "Denies bladder or bowel changes"
+  },
+  {
+   "fact_id": "F8",
+   "type": "history",
+   "value": {
+    "present": true,
+    "subject": "family",
+    "temporality": "current",
+    "date_of_note": "2026-04-22"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/pcp",
+    "char_start": 155,
+    "char_end": 181
+   },
+   "quote": "Mother had lumbar stenosis"
+  },
+  {
+   "fact_id": "F9",
+   "type": "rehab_course",
+   "value": {
+    "present": true,
+    "subject": "patient",
+    "temporality": "planned",
+    "date_of_note": "2026-05-05"
+   },
+   "source": {
+    "kind": "note",
+    "doc_id": "DocumentReference/ortho",
+    "char_start": 197,
+    "char_end": 214
+   },
+   "quote": "Plan: PT referral"
+  },
+  {
+   "fact_id": "F10",
+   "type": "imaging",
+   "value": {
+    "date": "2026-04-26"
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "DiagnosticReport/ct",
+    "path": "conclusion"
+   },
+   "quote": "CT lumbar spine on 2026-04-26: Moderate-to-severe central canal stenosis at L3-L4 and L4-L5."
+  },
+  {
+   "fact_id": "F11",
+   "type": "pain_score",
+   "value": {
+    "date": "2026-04-22",
+    "number": 6
+   },
+   "source": {
+    "kind": "resource",
+    "resource_id": "Observation/pain1",
+    "path": "conclusion"
+   },
+   "quote": "pain score 6 /10 on 2026-04-22"
+  }
+ ],
+ "documents": {
+  "DocumentReference/pcp": "PCP visit 04/22/26. 64M with low back pain radiating to both legs since 03/31/26. Pain 6/10. Start meloxicam 15 mg daily. Denies bladder or bowel changes. Mother had lumbar stenosis.\n",
+  "DocumentReference/ortho": "Ortho consult 05/05/26, A. Patel, MD. Meloxicam x2 wks, no relief. Pain 7/10. Walks half a block, then has to sit; relieved by leaning forward. Exam: pain worse with standing and lumbar extension. Plan: PT referral. MRI L-spine ordered.\n"
+ },
+ "criteria": {
+  "C1": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C2": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C3": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C4": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C5": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C6": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C7": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C8": {
+   "result": "NOT_MET",
+   "facts": []
+  },
+  "C9": {
+   "result": "MET",
+   "facts": [
+    "F5",
+    "F6",
+    "F10"
+   ]
+  },
+  "C10": {
+   "result": "NOT_MET",
+   "facts": []
+  }
+ },
+ "decision": "APPROVED",
+ "coverage": [
+  {
+   "kind": "symptom_onset",
+   "status": "found",
+   "fact_ids": [
+    "F1"
+   ]
+  },
+  {
+   "kind": "medication_trial",
+   "status": "found",
+   "fact_ids": [
+    "F2"
+   ]
+  },
+  {
+   "kind": "medication_response",
+   "status": "found",
+   "fact_ids": [
+    "F3"
+   ]
+  },
+  {
+   "kind": "pain_score",
+   "status": "found",
+   "fact_ids": [
+    "F4",
+    "F11"
+   ]
+  },
+  {
+   "kind": "red_flag",
+   "status": "found",
+   "fact_ids": [
+    "F5",
+    "F6"
+   ]
+  },
+  {
+   "kind": "rehab_course",
+   "status": "not_found",
+   "fact_ids": []
+  },
+  {
+   "kind": "rehab_discharge_summary",
+   "status": "not_found",
+   "fact_ids": []
+  }
+ ]
+}

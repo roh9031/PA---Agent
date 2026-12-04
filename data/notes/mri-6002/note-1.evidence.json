@@ -1,0 +1,130 @@
+{
+  "case_id": "mri-6002",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-6002:note-1",
+    "docref": "urn:uuid:2f246dc7-e1e5-5b9c-bd0c-1755434d2f4b",
+    "date": "2026-02-09",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "male",
+    "birth_date": "1980-02-03",
+    "problems": [
+      "Impacted molars",
+      "Limited social contact"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Social isolation"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/21/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot stand to cook dinner",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up golf",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-02-09",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-02-09",
+      "quote": "Pain 4/10 per pt",
+      "start": 49,
+      "end": 65
+    },
+    {
+      "fact": "adl:0",
+      "quote": "standing long enough to cook dinner is not manageable",
+      "start": 76,
+      "end": 129
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "he has stopped playing golf",
+      "start": 148,
+      "end": 175
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "4faffc20af123d01decdfd7b32b33e7d474d813cef81f4df2eb76733a6fbdd9c",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:54:47+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

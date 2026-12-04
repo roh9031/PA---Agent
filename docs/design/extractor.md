@@ -452,7 +452,9 @@ Code only; the prompt is still `extractor-5`, so the milestone was rescored from
   latest clinical date in the chart (never before the order). A follow-up pain score between the
   order and the submission now counts (C8 decides on the latest score).
 - **Structured path:** the order's diagnoses come from the Conditions it links (`reasonReference`,
-  e.g. M54.50) as `diagnosis_codes`, besides any `reasonCode`; history and injury Conditions are
+  e.g. M54.50) as `diagnosis_codes` (ICD-10-CM only, what a PA request carries; SNOMED codes go to
+  `diagnosis_snomed`), besides any `reasonCode`; the order fact also names the orderer
+  (`practitioner`, `practitioner_id`) for the review packet; history and injury Conditions are
   matched by verified code as well as by words (Paget's is coded "Osteitis deformans of
   vertebrae"); `medicationReference` is resolved; a lab with no value no longer crashes.
 - **`documents`**: every note with date, type, title, author, credential, specialty, service,
@@ -489,6 +491,30 @@ and auto-check as the dev notes (provider `claude-code-session`), report only ca
 auto-check result and problem types, and never open the extractor, drafter, verifier or de-id code.
 Neither author read the notes. The extractor's prompt and code were tuned on dev cases only, so a
 later held-out run on these cases is not contaminated by the people who built the extractor.
+
+### Unseen dev cases (2026-12-02)
+
+**Extractor on 10 new dev cases** (P3-P6 sprint specs mri-3001, 3008, 3013, 4004, 4006, 4012,
+5011, 6005, 6012, 6013; prompt `extractor-5`, extractor 0.2; none of these notes existed when
+the prompt was tuned): 366/374 gold quotes (97.9%), 177/181 gold facts, 100% quote validity,
+0 contradictions, 6/6 FHIR evidence, 71 notes read, none failed. That is higher than on the 16
+cases the prompt was tuned on (94.4%), so the general-rules approach held on these cases.
+mri-7011 (P7 vague-notes trap) was also run but is left out of these numbers: its answer-key rule
+for unquantified rehab visits is being changed (the builder will treat such a course as outside
+care, mentioned in notes with no FHIR visits).
+- **The only missed fact (4 cases), one pattern:** the first visit of a PT / chiropractic course,
+  charted as an initial evaluation ("PT INITIAL EVALUATION", "CHIROPRACTIC INITIAL EXAMINATION"),
+  is typed `evaluation`, not `rehab_visit`, despite prompt 5's rule. In these cases every visit is
+  also in FHIR, so the structured path still finds it and no C1(a) result changes; a course
+  documented only in notes would lose that visit. A targeted prompt fix is planned.
+- **Not in the gold (6 facts), true PMH from the base patient's record:** PMH lines such as
+  "PMH: prediabetes" or "PMH: hip OA, s/p appendectomy", extracted as `history`. The note writer
+  is given the patient's Synthea problem list as context (the PATIENT block of its prompt) and
+  charts it, but the gold only covers the facts a note is briefed with, so these count as made-up
+  candidates although they are true.
+
+The policy engine on this output (all dev cases) is reported once #23 is on main, with the command
+to reproduce it.
 
 ## 11. Not in scope here
 

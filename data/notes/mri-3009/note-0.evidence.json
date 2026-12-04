@@ -1,0 +1,171 @@
+{
+  "case_id": "mri-3009",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-3009:note-0",
+    "docref": "urn:uuid:fa16cf69-2a93-51a5-b6ef-951869a0c42e",
+    "date": "2026-01-20",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Brian Osei",
+      "credential": "NP",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 64,
+    "sex": "male",
+    "birth_date": "1961-12-17",
+    "problems": [
+      "Anemia",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 01/15/26, 5 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down L leg",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble standing at his workbench",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: cut back on shifts",
+      "required": true
+    },
+    {
+      "id": "activity_modification:1",
+      "text": "activity mod: stopped weekend fishing trips",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-01-20",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x5d, onset 01/15/26",
+      "start": 41,
+      "end": 64
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain radiating down L leg",
+      "start": 66,
+      "end": 91
+    },
+    {
+      "fact": "pain_score:2026-01-20",
+      "quote": "6/10 today",
+      "start": 112,
+      "end": 122
+    },
+    {
+      "fact": "adl:0",
+      "quote": "trouble standing at his workbench",
+      "start": 124,
+      "end": 157
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has cut back on shifts",
+      "start": 159,
+      "end": 181
+    },
+    {
+      "fact": "activity_modification:1",
+      "quote": "stopped weekend fishing trips",
+      "start": 183,
+      "end": 212
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 400 mg PO TID",
+      "start": 498,
+      "end": 521
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stres",
+      "correct": "stress"
+    },
+    {
+      "typo": "fevr",
+      "correct": "fever"
+    },
+    {
+      "typo": "weaknes",
+      "correct": "weakness"
+    },
+    {
+      "typo": "intct",
+      "correct": "intact"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "2235aeb4e1215fc465da6f3f2fc8278c8c82b265c4125bd8e123f0453a7e5f01",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:07:39+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

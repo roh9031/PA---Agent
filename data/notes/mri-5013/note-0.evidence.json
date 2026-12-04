@@ -1,0 +1,115 @@
+{
+  "case_id": "mri-5013",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-5013:note-0",
+    "docref": "urn:uuid:460c9188-555c-56a0-b510-81d7d8db5ac3",
+    "date": "2024-02-23",
+    "label": "Operative note",
+    "kind": "procedure",
+    "source": "spine_surgery_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Ingrid Solberg",
+      "credential": "MD",
+      "specialty": "Spine surgery"
+    },
+    "encounter": {
+      "service": "Spine surgery",
+      "start": "07:30",
+      "end": "15:00",
+      "facility": null
+    },
+    "related": "Procedure performed: lumbar fusion",
+    "related_key": "procedures:0",
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 52,
+    "sex": "female",
+    "birth_date": "1972-01-21",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Lack of access to transportation",
+      "Reports of violence in the environment",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Sepsis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "finding:0",
+      "text": "Finding on 02/23/24: prior lumbar surgery",
+      "required": true
+    },
+    {
+      "id": "chart:procedures:0",
+      "text": "lumbar fusion at L4-L5 on 02/23/24",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "finding:0",
+      "quote": "PROCEDURE PERFORMED: lumbar fusion at L4-L5 on 02/23/24.",
+      "start": 16,
+      "end": 72
+    },
+    {
+      "fact": "chart:procedures:0",
+      "quote": "lumbar fusion at L4-L5 on 02/23/24",
+      "start": 37,
+      "end": 71
+    }
+  ],
+  "typos": [
+    {
+      "typo": "benifits",
+      "correct": "benefits"
+    },
+    {
+      "typo": "transfered",
+      "correct": "transferred"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "a126b4a8d01ec517d70ed22e934deea4544aed86cc8268c022f6dff5de544001",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:49:20+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

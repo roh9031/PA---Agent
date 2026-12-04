@@ -1,0 +1,146 @@
+{
+  "case_id": "mri-4001",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-4001:note-1",
+    "docref": "urn:uuid:8358188e-1734-50db-8de1-feb75dee6635",
+    "date": "2026-07-17",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "female",
+    "birth_date": "1965-05-21",
+    "problems": [
+      "Diabetes mellitus type 2",
+      "Essential hypertension",
+      "Loss of teeth",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Educated to high school level",
+      "Stress"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Chronic sinusitis",
+      "Recurrent urinary tract infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 07/13/26, 4 days ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: woken by back pain most nights",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped her morning walks",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-17",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": false
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 07/17/26: cancer history, breast",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: breast cancer since 03/20/22, resolved / in remission since 10/06/22",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-07-17",
+      "quote": "Pain 6/10",
+      "start": 91,
+      "end": 100
+    },
+    {
+      "fact": "finding:0",
+      "quote": "hx of breast cancer",
+      "start": 143,
+      "end": 162
+    },
+    {
+      "fact": "chart:history:0",
+      "quote": "hx of breast cancer (in remission)",
+      "start": 143,
+      "end": 177
+    }
+  ],
+  "typos": [
+    {
+      "typo": "confirmd",
+      "correct": "confirmed"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "102d65bd69f42f23476999cb0bf125faa12eca757b3dd5c1bba10e3e7226b961",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:29:39+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

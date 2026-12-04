@@ -1,0 +1,141 @@
+{
+  "case_id": "mri-6004",
+  "slot": {
+    "index": 1,
+    "slot_id": "mri-6004:note-1",
+    "docref": "urn:uuid:e98a8ff2-7f13-5068-8e69-0b8a19036a13",
+    "date": "2026-09-20",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": false,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 41,
+    "sex": "female",
+    "birth_date": "1984-11-07",
+    "problems": [
+      "Past pregnancy history of miscarriage",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "Terfenadine 60 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/02/26, ~3 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: must stop and rest after walking two blocks, legs feel heavy",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: leans on a shopping cart at the store",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-20",
+      "text": "pain 3/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: gabapentin 300 mg PO TID",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-09-20",
+      "quote": "Pain 3/10 per pt",
+      "start": 49,
+      "end": 65
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain going down both legs",
+      "start": 82,
+      "end": 107
+    },
+    {
+      "fact": "adl:0",
+      "quote": "she must stop and rest after walking two blocks and that her legs feel heavy",
+      "start": 118,
+      "end": 194
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "she leans on a shopping cart at the store",
+      "start": 205,
+      "end": 246
+    }
+  ],
+  "typos": [
+    {
+      "typo": "notifed",
+      "correct": "notified"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c46f68575c61fe094a65be1c1af8da3a7d5803303dfc2c0a69fbe92ede902ad5",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:57:40+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}
