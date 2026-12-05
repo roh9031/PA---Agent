@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7005",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7005,
+  "description": "Abbreviation trap: 9 weeks of radicular LBP with Pathway 1 fully met (6 PT visits with a discharge summary, two medication trials); the notes are written in heavy clinical shorthand ('PT x6, d/c summ rec'd', 'NSAID w/o relief'). APPROVED.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:abbreviations",
+    "source:both"
+  ],
+  "mri_request_date": "2025-11-17",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": 48,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Thomasine260_Shayla126_Cartwright189_f6f8b302-a0c1-2350-1671-af88f3185e3f.json"
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 63,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 60,
+        "score": 6
+      },
+      {
+        "days_before_request": 28,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a movie"
+    ],
+    "activity_modification": [
+      "stopped hiking"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        54,
+        47,
+        40,
+        33,
+        26,
+        19
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "abbreviated"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 48 y (>= 13) -> MET",
+      "Gate orderer: DO (MD/DO) -> MET",
+      "C1 duration: symptoms 63 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 50 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief, cyclobenzaprine 10 mg PO qHS: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: APPROVED; met C1"
+    ]
+  }
+}

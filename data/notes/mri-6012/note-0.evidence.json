@@ -1,0 +1,151 @@
+{
+  "case_id": "mri-6012",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6012:note-0",
+    "docref": "urn:uuid:e1c7b7ef-333d-5944-a312-af972ee78adb",
+    "date": "2026-08-26",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "birth_date": "1980-05-15",
+    "problems": [
+      "History of tubal ligation",
+      "Hyperlipidemia",
+      "Osteoarthritis of knee"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "Simvastatin 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 08/13/26, 13 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: aches after a full day at a desk",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: takes standing breaks",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-08-26",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 400 mg PO q6h PRN",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 08/13/26",
+      "start": 85,
+      "end": 103
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial LBP, no radiation into the legs",
+      "start": 114,
+      "end": 151
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Back aches after a full day at her desk",
+      "start": 153,
+      "end": 192
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has started taking standing breaks at work",
+      "start": 194,
+      "end": 236
+    },
+    {
+      "fact": "pain_score:2026-08-26",
+      "quote": "Pain 4/10",
+      "start": 238,
+      "end": 247
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "ibuprofen 400 mg PO q6h PRN, new Rx",
+      "start": 715,
+      "end": 750
+    }
+  ],
+  "typos": [
+    {
+      "typo": "workstaton",
+      "correct": "workstation"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "62473a3800b49104606e7ea33414cb539ff1a8211c9c37bb5245b41a333c1ee7",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-03T00:46:12+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

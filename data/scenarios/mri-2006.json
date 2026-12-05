@@ -1,0 +1,143 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2006",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2006,
+  "description": "C1 rehab-visit boundary, below the line: only 2 PT visits with a discharge summary (strict 1(a) reading, ADR 0004); everything else in Pathway 1 met (pair: mri-2005, 3 visits).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "boundary:rehab_visits_3",
+    "source:both"
+  ],
+  "mri_request_date": "2026-03-12",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 45
+    },
+    "age_at_request": 31,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Karyn217_Luettgen772_7f49fb84-47f0-4bad-c08a-bbd9aa4d278c.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 90,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 85,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot lift her toddler without leg pain"
+    ],
+    "activity_modification": [
+      "stopped her spin classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 85
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 85,
+      "end_days_before_request": 50,
+      "outcome": "partial"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 50,
+      "end_days_before_request": 10,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        40,
+        26
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 31 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 90 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 75 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 2 visits in last 6 months, discharge summary yes, facility not documented -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: neurology, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial, gabapentin 300 mg PO TID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-2008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 2008,
+  "description": "C1 6-month lookback, outside: a full PT course with a discharge summary that ended about 7 months ago (last visit 215 days before the request), none of it in the last 183 days; everything else in Pathway 1 met.",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "boundary:lookback_6_months",
+    "source:both"
+  ],
+  "mri_request_date": "2026-06-13",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 65
+    },
+    "age_at_request": 60,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Jammie261_Eustolia154_Kuhn96_b979945b-4b33-f8d9-9c46-6725f5e599e9.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 260,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 255,
+        "score": 7
+      },
+      {
+        "days_before_request": 170,
+        "score": 7
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs to sit down halfway through grocery shopping"
+    ],
+    "activity_modification": [
+      "stopped babysitting her grandchildren"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 255
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 170
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 170,
+      "end_days_before_request": 100,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 100,
+      "end_days_before_request": 30,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        250,
+        243,
+        236,
+        229,
+        222,
+        215
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 60 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 260 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 140 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 0 visits in last 6 months, discharge summary yes, facility not documented -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: neurosurgery, pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief, cyclobenzaprine 10 mg PO qHS: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

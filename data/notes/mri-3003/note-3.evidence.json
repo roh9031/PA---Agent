@@ -1,0 +1,139 @@
+{
+  "case_id": "mri-3003",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-3003:note-3",
+    "docref": "urn:uuid:624f6f3e-4b7d-5491-a072-460f8f9bbcbd",
+    "date": "2026-07-06",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Kenji Watanabe",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 59,
+    "sex": "female",
+    "birth_date": "1966-07-31",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Chronic sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 05/23/26, ~6 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down R leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: can't walk the dog around the block",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped volunteering at the food pantry",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "ibuprofen 400 mg PO TID: 05/28/26-06/22/26, stopped",
+      "required": false
+    },
+    {
+      "id": "medication:0:outcome_undocumented",
+      "text": "ibuprofen: response NOT documented, do not describe how well it worked",
+      "required": false
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: started 06/22/26, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2026-07-06",
+      "text": "PT visit #5 at this visit; course began 06/12/26",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2026-07-06",
+      "quote": "PT visit #5 (POC started 06/12/26)",
+      "start": 48,
+      "end": 82
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "continued worsening despite PT",
+      "start": 469,
+      "end": 499
+    },
+    {
+      "fact": "medication:1",
+      "quote": "On gabapentin 300 mg TID",
+      "start": 181,
+      "end": 205
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b89b3327593610fee6c6d952110c15f0d3d67a749f7646b8dea6ec0531a2197f",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T18:00:21+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

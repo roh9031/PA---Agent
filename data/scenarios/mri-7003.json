@@ -1,0 +1,134 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7003,
+  "description": "Family-history trap: 3 weeks of axial LBP; the PCP note records the patient's mother's breast cancer under family history, but the patient has no personal cancer history and no concern for malignancy is documented. C3 is not met; C1 fails on duration (DENIED).",
+  "tags": [
+    "pathway:C3",
+    "outcome:DENIED",
+    "trap:family_history",
+    "source:notes"
+  ],
+  "mri_request_date": "2026-01-09",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": 46,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Alfredo17_Dach178_f9a4062b-cf7d-6c56-833e-92961eee4bf6.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 17,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "woken when turning over in bed"
+    ],
+    "activity_modification": [
+      "stopped yoga classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 17
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 17,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 3,
+    "mentions": [
+      {
+        "mention": "family_history",
+        "topic": "cancer",
+        "detail": "mother, breast cancer at 58"
+      }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 21 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 12 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: cyclobenzaprine 10 mg PO qHS: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

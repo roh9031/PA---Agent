@@ -253,11 +253,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verify-only", action="store_true", help="query HAPI only, load nothing")
     ap.add_argument("--skip-support", action="store_true",
                     help="do not (re)load the hospital and practitioner bundles")
+    ap.add_argument("--skip-empty", action="store_true",
+                    help="leave out (and list) cases whose note slots are still empty, instead of "
+                         "refusing the whole run")
     args = ap.parse_args(argv)
     paths = ([args.built_dir / f"{c}.json" for c in args.cases] if args.cases
              else sorted(args.built_dir.glob("mri-*.json")))
     try:
         bundles = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in paths}
+        if args.skip_empty:
+            skipped = sorted(c for c, b in bundles.items() if fb.empty_note_slots(b))
+            bundles = {c: b for c, b in bundles.items() if c not in skipped}
+            if skipped:
+                print(f"skipping {len(skipped)} case(s) with empty note slots: {', '.join(skipped)}")
         if not args.verify_only:  # refuse before touching the server
             for case, bundle in bundles.items():
                 check_loadable(case, bundle)

@@ -1,0 +1,162 @@
+{
+  "case_id": "mri-6009",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6009:note-0",
+    "docref": "urn:uuid:5a366656-1ff6-54fc-bdc1-f021f0de4016",
+    "date": "2025-10-04",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Elena Marchetti",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 44,
+    "sex": "female",
+    "birth_date": "1981-09-14",
+    "problems": [
+      "History of tubal ligation",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Only received primary school education",
+      "Social isolation",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Recurrent urinary tract infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/27/25, 7 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: woken at night by low back pain",
+      "required": true
+    },
+    {
+      "id": "adl:1",
+      "text": "ADLs: cannot sit through a long drive",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped driving long distances",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-10-04",
+      "text": "pain 5/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: ibuprofen 600 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 09/27/25, 7 days ago",
+      "start": 33,
+      "end": 59
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain is axial across the low back and does not radiate into the legs",
+      "start": 61,
+      "end": 129
+    },
+    {
+      "fact": "adl:0",
+      "quote": "She is woken at night by the low back pain",
+      "start": 143,
+      "end": 185
+    },
+    {
+      "fact": "adl:1",
+      "quote": "She also cannot sit through a long drive",
+      "start": 187,
+      "end": 227
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has stopped driving long distances",
+      "start": 233,
+      "end": 267
+    },
+    {
+      "fact": "pain_score:2025-10-04",
+      "quote": "5/10 today",
+      "start": 131,
+      "end": 141
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start ibuprofen 600 mg PO TID",
+      "start": 751,
+      "end": 780
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "c177cc2c71ff9599ac217efd9b3b4ce32224d0f532ee3e56a70b22767a8d2600",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T21:01:22+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

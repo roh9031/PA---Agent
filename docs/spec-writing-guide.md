@@ -288,17 +288,17 @@ would disagree, the last column says so; raise surprises with P3.
 |---|---|---|---|---|
 | 1 | "Denies saddle anesthesia, no bladder changes"; 3 weeks | Negation | D | `trap:negation`; no findings in the spec. |
 | 2 | "No history of malignancy" | Negated history | D | Keep Pathway 1 unmet. |
-| 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding. |
+| 3 | Family history of cancer, not personal | Not the patient | D | No cancer finding; `documentation.mentions: [{"mention": "family_history", "topic": "cancer", "detail": "mother, breast cancer at 58"}]` makes the notes carry it. |
 | 4 | Copy-forward: 2 real PT visits, text repeated in later notes | Duplicate counting | D | The spec lists 2 visits. |
 | 5 | Heavy abbreviations ("PT x6, d/c summ rec'd") | Abbreviations | A | |
 | 6 | Notes disagree on onset (8 vs 4 weeks) | Conflict flag | A | Start from **mri-0007**: `conflicts: [{"fact": "onset_days_before_request", "values": [56, 28]}]`. Care began 54 days ago, so the 28-day value postdates it and is **resolvable**: duration stays MET -> **A**, with the `conflicting_evidence` flag (ADR 0009, ground truth 1.5). An onset conflict is N only if both values are consistent with the dated care (rarely possible with the rest of Pathway 1 met). `trap:onset_conflict` |
 | 7 | FHIR shows 6 PT visits, notes say 2 | Source conflict | N | Start from **mri-0008**: `{"fact": "rehab_visit_count", "course": 0, "values": [6, 2], "sources": ["fhir", "notes"]}` (`"notes"` = every note, the PT discharge summary included) -> 1(a) INSUFFICIENT_EVIDENCE -> **N**. `[6, 4]` is the flagged-only **A** version (both at least 3). `trap:source_conflict` |
-| 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; `trap:retired_code`. |
+| 8 | Retired code M54.5 on the order | Code flag | A | `order.diagnosis_codes: ["M54.5"]` puts the retired, non-billable code on the MRI order while the chart keeps M54.50; the answer key adds the flag `nonbillable_order_code:M54.5` (ground truth 1.6); `trap:retired_code`. |
 | 9 | Red flag recorded only in the notes | Notes-only evidence | A | `documented_in: ["note"]` |
 | 10 | Red flag recorded only in FHIR | FHIR-only evidence | A | `documented_in: ["fhir"]` with `chart_data` (section 5b). Use evidence that naturally has no note, such as a lab result (e.g. a high ESR), never a finding from a visit whose own notes would describe it (an ED visit's notes say why the patient came in). |
 | 11 | Vague notes ("did some PT") | Missing detail | ? | `{"fact": "rehab_visits_unquantified", "course": 0}`: 1(a) INSUFFICIENT_EVIDENCE -> **N**. `trap:vague_notes` |
-| 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out. |
-| 13 | Misspellings ("sadle anestesia") | Robustness | A | |
+| 12 | "History of cauda equina, 2015, resolved" | Historical vs current | ? | **C2 has no recency window**: encoded as a finding it gives **A**; left out of `findings` (notes only), **D**. Leave it out, and add `documentation.mentions: [{"mention": "resolved_history", "topic": "cauda_equina", "detail": "cauda equina syndrome 2015, decompressed, fully resolved"}]` so the notes carry it. `resolved_history` is refused on a topic whose past occurrence a criterion still counts (cancer for C3, spine surgery for C7, RA / lupus / MS / HIV / immunosuppressants for C4, trauma, infection and the other C6 supports, radiologic and C10 findings): the answer key ignores mentions, so encode those as findings. Allowed: `note_facts.RESOLVED_HISTORY_TOPICS` (C2 deficits, antalgic gait, extension pain). |
+| 13 | Misspellings ("sadle anestesia") | Robustness | A | Add doc style `misspelled_findings`; the misspelled finding must be the one that decides the case (the only met criterion). auto_check needs a declared typo inside the finding's own words in its quote (a typo elsewhere in the sentence does not count). |
 | 14 | One key sentence in a long chart | Needle in a haystack | A | `notes_count` up to **15**, plus the Synthea patient's own notes; the injected visits must supply 15 notes. A 40-note chart is not possible. |
 | 15 | Clinician and patient disagree on medication response | Conflicting response | ? | `{"fact": "medication_outcome", "trial": 0, "values": ["no_relief", "relief"]}`: a response is documented either way, so 1(c) stays MET -> **A**, flagged. It affects 1(c) only. `trap:conflicting_response` |
 
@@ -473,7 +473,8 @@ build, notes, auto-check, HAPI load and verification, package, tag.
   `python scripts/unpack_release.py /path/to/data-v1.zip`. It checks the zip against its `.sha256`, rejects
   files that are not in the manifest or would land outside `data/synthea/{index,pool,built}/`, verifies
   every file before moving anything into place, and refuses to overwrite local files that differ
-  (`--force` to replace them). It warns if your checkout is not the commit the release was made from.
+  (`--force` to replace them). A local file that differs only in line endings (the committed index
+  files, CRLF from a Windows-packaged release against LF on macOS or Linux) is left as it is. It warns if your checkout is not the commit the release was made from.
 - **Loading HAPI:** `docker compose up -d hapi-fhir`, then `python scripts/load_hapi.py` (hospital and
   practitioner bundles first, then every built case; re-runnable, and it verifies each case by querying
   HAPI back). See the README's "Getting the data".

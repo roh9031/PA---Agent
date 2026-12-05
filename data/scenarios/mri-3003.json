@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3003,
+  "description": "Needs info: C1 otherwise met (PCP and neurology evaluations, 6 PT visits with a discharge summary), but the response to both ibuprofen and gabapentin is never documented.",
+  "tags": [
+    "pathway:C1",
+    "outcome:NEEDS_INFO",
+    "source:both"
+  ],
+  "mri_request_date": "2026-11-09",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": 60,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Katy259_Katina266_Kautzer186_f24c4e9f-15e2-d361-ab07-f250ab722d54.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 170,
+    "pain_type": "radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 165,
+        "score": 4
+      },
+      {
+        "days_before_request": 119,
+        "score": 6
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "can't walk the dog around the block"
+    ],
+    "activity_modification": [
+      "stopped volunteering at the food pantry"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 165
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO TID",
+      "start_days_before_request": 165,
+      "end_days_before_request": 140,
+      "outcome": "undocumented"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 140,
+      "end_days_before_request": 30,
+      "outcome": "undocumented"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        150,
+        145,
+        140,
+        133,
+        126,
+        119
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward",
+      "missing_info"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "INSUFFICIENT_EVIDENCE",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "INSUFFICIENT_EVIDENCE",
+      "1d_function": "MET"
+    },
+    "expected_decision": "NEEDS_INFO",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 60 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 170 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 135 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: neurology, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 400 mg PO TID: undocumented, gabapentin 300 mg PO TID: undocumented -> INSUFFICIENT_EVIDENCE",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> INSUFFICIENT_EVIDENCE",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: NEEDS_INFO; C1 missing required documentation"
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7001",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 7001,
+  "description": "Negation trap: 3 weeks of axial LBP; the PCP's red-flag screen reads 'denies saddle anesthesia, no bladder or bowel changes' and the neuro exam is normal. No finding in the spec, so C2 is not met; C1 fails on duration and no rehab (DENIED).",
+  "tags": [
+    "pathway:C2",
+    "outcome:DENIED",
+    "trap:negation",
+    "source:notes"
+  ],
+  "mri_request_date": "2025-02-28",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 50
+    },
+    "age_at_request": 40,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Darron84_Steuber698_830c70e2-e25e-4570-934b-4e41e7d152f3.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "difficulty getting up from a chair"
+    ],
+    "activity_modification": [
+      "stopped lifting weights at the gym"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 3
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 40 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 21 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 14 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

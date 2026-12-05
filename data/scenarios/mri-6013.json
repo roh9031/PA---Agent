@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6013",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 6013,
+  "description": "Multi-pathway (P6 #13): 12 weeks of right radicular back pain with failed naproxen, cyclobenzaprine and 6 PT visits with a discharge summary (Pathway 1 met), plus new 3/5 right great-toe extension weakness on the orthopedic exam (Pathway 2 met).",
+  "tags": [
+    "pathway:C1",
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-10-19",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": 51,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Maurine401_Boyle917_670d4f10-f098-ffda-3db2-69ea47256b08.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 84,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 80,
+        "score": 6
+      },
+      {
+        "days_before_request": 40,
+        "score": 7
+      },
+      {
+        "days_before_request": 6,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot stand long enough to cook dinner"
+    ],
+    "activity_modification": [
+      "reduced to part-time hours"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 80
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 80,
+      "end_days_before_request": 40,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 60,
+      "end_days_before_request": 20,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "muscle_weakness",
+      "days_before_request": 6,
+      "documented_in": [
+        "fhir",
+        "note"
+      ],
+      "value": 3,
+      "detail": "great_toe_extension"
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 51 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 84 d (need > 42) -> MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 60 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial, cyclobenzaprine 10 mg PO qHS: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2 objective neuro deficit: muscle_weakness 3/5 -> MET",
+      "Decision: APPROVED; met C1, C2"
+    ]
+  }
+}

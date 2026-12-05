@@ -1,0 +1,147 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-6010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 6010,
+  "description": "C10 (P6 #10): 3 weeks of low back pain in a woman aged 30-45; X-ray shows a large L2 Schmorl's node of indeterminate acuity and the radiologist recommends MRI to assess for marrow edema. C1 fails on duration.",
+  "tags": [
+    "pathway:C10",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-10-19",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": 35,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Yi864_Abernathy524_454175c7-9692-11b7-f845-b57d2ebc7b41.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 12,
+        "score": 4
+      },
+      {
+        "days_before_request": 3,
+        "score": 4
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a two-hour class"
+    ],
+    "activity_modification": [
+      "stopped spin classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 12
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 12,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "schmorls_node_followup",
+      "days_before_request": 9,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 9,
+        "impression": "Large Schmorl's node at the L2 superior endplate, acuity indeterminate; MRI recommended to assess for marrow edema.",
+        "shows": [
+          "schmorls_node_followup"
+        ]
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 35 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 21 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 9 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C10 red-flag criterion: schmorls_node_followup -> MET",
+      "Decision: APPROVED; met C10"
+    ]
+  }
+}

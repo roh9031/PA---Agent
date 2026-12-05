@@ -1,0 +1,150 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3008",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 3008,
+  "description": "Denied: C1 clinical requirements met (chiropractic course with a discharge summary, PCP and orthopedics evaluations), but the MRI is ordered by the treating chiropractor (DC), failing the orderer gate.",
+  "tags": [
+    "gate:orderer",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-08-30",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 40
+    },
+    "age_at_request": 29,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Rhoda854_Holley125_Hackett68_acef3db0-5286-4f0e-ccc9-c787165cc995.json"
+  },
+  "order": {
+    "orderer_credential": "DC",
+    "orderer_specialty": "chiropractic"
+  },
+  "episode": {
+    "onset_days_before_request": 100,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 92,
+        "score": 6
+      },
+      {
+        "days_before_request": 50,
+        "score": 6
+      },
+      {
+        "days_before_request": 8,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "unable to sit through a full workday at a desk"
+    ],
+    "activity_modification": [
+      "stopped yoga classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 92
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 40
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 92,
+      "end_days_before_request": 60,
+      "outcome": "partial"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO QHS",
+      "start_days_before_request": 60,
+      "end_days_before_request": 30,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        85,
+        78,
+        71,
+        64,
+        50,
+        8
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "NOT_MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "administrative_orderer_not_eligible",
+    "flags": [],
+    "explanation": [
+      "Gate age: 29 y (>= 13) -> MET",
+      "Gate orderer: DC (not MD/DO) -> NOT_MET",
+      "C1 duration: symptoms 100 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 84 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 6 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: partial, cyclobenzaprine 10 mg PO QHS: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (administrative_orderer_not_eligible); gate failure overrides criteria C1 met. Route to physician reviewer."
+    ]
+  }
+}

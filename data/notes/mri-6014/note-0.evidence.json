@@ -1,0 +1,180 @@
+{
+  "case_id": "mri-6014",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-6014:note-0",
+    "docref": "urn:uuid:2bab5f93-1031-5d4a-b462-0d6eb191516f",
+    "date": "2025-11-09",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Jonah Whitaker",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "male",
+    "birth_date": "1964-08-31",
+    "problems": [
+      "Anemia",
+      "Atrial fibrillation",
+      "Essential hypertension",
+      "Metabolic syndrome X",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [
+      "Chlorpheniramine Maleate 2 MG/ML Oral Solution",
+      "Digoxin 0.125 MG Oral Tablet",
+      "Hydrochlorothiazide 25 MG Oral Tablet",
+      "Warfarin Sodium 5 MG Oral Tablet",
+      "amLODIPine 2.5 MG Oral Tablet",
+      "lisinopril 10 MG Oral Tablet",
+      "verapamil hydrochloride 80 MG Oral Tablet [Calan]"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Animal dander (substance)",
+      "Grass pollen (substance)",
+      "House dust mite (organism)",
+      "Latex (substance)",
+      "Mold (organism)",
+      "Tree pollen (substance)",
+      "Wheat (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/18/25, ~3 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has to sit after walking one block",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: gave up the daily walk",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-11-09",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: gabapentin 300 mg PO TID",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 10/18/25, ~3 wks ago",
+      "start": 33,
+      "end": 59
+    },
+    {
+      "fact": "pain_character",
+      "quote": "He has low back pain w/ radicular pain radiating down both legs",
+      "start": 61,
+      "end": 124
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "he feels it is worsening",
+      "start": 142,
+      "end": 166
+    },
+    {
+      "fact": "adl:0",
+      "quote": "He has to sit after walking one block",
+      "start": 168,
+      "end": 205
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has given up the daily walk",
+      "start": 211,
+      "end": 238
+    },
+    {
+      "fact": "pain_score:2025-11-09",
+      "quote": "6/10 today",
+      "start": 126,
+      "end": 136
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "Start gabapentin 300 mg PO TID",
+      "start": 931,
+      "end": 961
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "956cb52a465d8d6e6f843350c09f11e6e574bae57a330a005092a338ec1efbc1",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T21:03:16+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

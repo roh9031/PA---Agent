@@ -1,0 +1,178 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7014,
+  "description": "Needle in a haystack: a 15-note chart of 14 weeks of radicular LBP managed by physiatry alone (four physiatry visits, 8 PT visits with a discharge summary, two medication trials); one sentence in the physiatrist's ordering note documents severe, progressive sensory loss in the L5 dermatome. Every pain score is recorded at a physiatry or PT visit, so the chart holds no PCP contact for this episode: C1 is not met because physiatry is not an eligible 1(b) evaluator, and without the needle the answer is a denial. C2 is met from that one sentence (APPROVED).",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "trap:needle_in_haystack",
+    "source:notes"
+  ],
+  "mri_request_date": "2026-05-13",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 60
+    },
+    "age_at_request": 52,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Lucas404_Nieto461_d19c9670-4316-dd3c-52cb-4c1f8bc0c8b1.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "physiatry"
+  },
+  "episode": {
+    "onset_days_before_request": 98,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 95,
+        "score": 7
+      },
+      {
+        "days_before_request": 77,
+        "score": 7
+      },
+      {
+        "days_before_request": 60,
+        "score": 6
+      },
+      {
+        "days_before_request": 42,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit longer than 20 minutes at work"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "physiatry",
+      "days_before_request": 95
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 60
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 28
+    },
+    {
+      "specialty": "physiatry",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 95,
+      "end_days_before_request": 60,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 60,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        84,
+        77,
+        70,
+        63,
+        56,
+        49,
+        42,
+        35
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "sensory_loss_severe_persistent_or_progressive",
+      "days_before_request": 5,
+      "detail": "l5_dermatome",
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 15
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "NOT_MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 52 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 98 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 85 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 8 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: none -> NOT_MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2 objective neuro deficit: sensory_loss_severe_persistent_or_progressive -> MET",
+      "Decision: APPROVED; met C2"
+    ]
+  }
+}

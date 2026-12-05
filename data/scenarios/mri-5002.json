@@ -1,0 +1,167 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5002,
+  "description": "C5 trauma boundary, inside the 3-month window (P5 #2): a parcel delivery driver was rear-ended at a stoplight 90 days ago, seen in the ED that day (injury, normal X-ray), and still has axial back pain after a PCP visit and two medication trials; he has had no PT, so C1 fails on 1(a) (pair: mri-5003, 91 days).",
+  "tags": [
+    "pathway:C5",
+    "outcome:APPROVED",
+    "boundary:trauma_90_days",
+    "source:both"
+  ],
+  "mri_request_date": "2025-04-07",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": 46,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": "Monroe732_Adams676_0bea6cde-c5d5-1d0f-1cfa-9410164349ab.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 90,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 90,
+        "score": 8
+      },
+      {
+        "days_before_request": 62,
+        "score": 6
+      },
+      {
+        "days_before_request": 8,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through his delivery route without stopping to stretch"
+    ],
+    "activity_modification": [
+      "moved to a shorter local route"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "emergency_medicine",
+      "days_before_request": 90
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 62
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 8
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 90,
+      "end_days_before_request": 62,
+      "outcome": "partial"
+    },
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 62,
+      "end_days_before_request": 10,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "lumbar_trauma",
+      "days_before_request": 90,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "injuries": [
+      {
+        "injury": "lower_back_injury",
+        "mechanism": "motor_vehicle_collision",
+        "days_before_request": 90
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 90,
+        "shows": [],
+        "impression": "No acute fracture or malalignment of the lumbar spine."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 90 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 80 d (need >= 42) -> MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: partial, meloxicam 15 mg PO daily: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C5 red-flag criterion: lumbar_trauma; trauma 90 d ago (need <= 90) -> MET",
+      "Decision: APPROVED; met C5"
+    ]
+  }
+}

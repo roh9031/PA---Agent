@@ -1,0 +1,2519 @@
+{
+  "patient_id": "Patient/8eaf3b35-a0c3-960f-32dd-600d984c41b6",
+  "order_date": "2026-02-16",
+  "as_of": "2026-02-16",
+  "facts": [
+    {
+      "fact_id": "F1",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-01-20",
+        "number": 2,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/8eaf3b35-a0c3-960f-8561-4e71c5539275",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 2 /10 on 2026-01-20"
+    },
+    {
+      "fact_id": "F2",
+      "type": "vital",
+      "value": {
+        "date": "2026-01-20",
+        "number": 81.5,
+        "unit": "kg",
+        "test": "body weight"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/8eaf3b35-a0c3-960f-7b8d-dcb408031bab",
+        "path": "valueQuantity"
+      },
+      "quote": "body weight 81.5 kg on 2026-01-20"
+    },
+    {
+      "fact_id": "F3",
+      "type": "lab",
+      "value": {
+        "date": "2026-02-16",
+        "number": 72,
+        "unit": "mm/h",
+        "test": "ESR",
+        "flag": "High",
+        "low": 0,
+        "high": 15
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/4b85a5c9-e21e-58de-bcfe-e6824daca242",
+        "path": "valueQuantity"
+      },
+      "quote": "ESR 72 mm/h (High) on 2026-02-16"
+    },
+    {
+      "fact_id": "F4",
+      "type": "lab",
+      "value": {
+        "date": "2026-02-16",
+        "number": 85,
+        "unit": "mg/L",
+        "test": "CRP",
+        "flag": "High",
+        "low": 0,
+        "high": 10
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/52725dca-ac6e-5508-827e-4c01b0dc20d4",
+        "path": "valueQuantity"
+      },
+      "quote": "CRP 85 mg/L (High) on 2026-02-16"
+    },
+    {
+      "fact_id": "F5",
+      "type": "lab",
+      "value": {
+        "date": "2026-02-16",
+        "number": 14.2,
+        "unit": "10*3/uL",
+        "test": "WBC",
+        "flag": "High",
+        "low": 4.5,
+        "high": 11.0
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/97c16198-0a0b-5e36-bea4-35afc30d186a",
+        "path": "valueQuantity"
+      },
+      "quote": "WBC 14.2 10*3/uL (High) on 2026-02-16"
+    },
+    {
+      "fact_id": "F6",
+      "type": "vital",
+      "value": {
+        "date": "2026-02-09",
+        "number": 37.2,
+        "unit": "Cel",
+        "test": "temperature"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/f5c8c0b5-4a56-5474-ac38-638c9c74dc01",
+        "path": "valueQuantity"
+      },
+      "quote": "temperature 37.2 Cel on 2026-02-09"
+    },
+    {
+      "fact_id": "F7",
+      "type": "vital",
+      "value": {
+        "date": "2026-02-16",
+        "number": 38.7,
+        "unit": "Cel",
+        "test": "temperature"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/39da8817-900e-5e8d-8a05-d8ccc6f68053",
+        "path": "valueQuantity"
+      },
+      "quote": "temperature 38.7 Cel on 2026-02-16"
+    },
+    {
+      "fact_id": "F8",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-02-09",
+        "number": 7,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/1e43d14d-0178-56cc-97db-65db15532566",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 7 /10 on 2026-02-09"
+    },
+    {
+      "fact_id": "F9",
+      "type": "pain_score",
+      "value": {
+        "date": "2026-02-16",
+        "number": 9,
+        "unit": "/10",
+        "test": "pain score"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Observation/bcb2ebe4-da25-5ec2-a45a-5998efe893e8",
+        "path": "valueQuantity"
+      },
+      "quote": "pain score 9 /10 on 2026-02-16"
+    },
+    {
+      "fact_id": "F10",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-01-20",
+        "text": "General examination of patient (procedure)",
+        "encounter_class": "AMB",
+        "credential": "",
+        "specialty": "",
+        "practitioner": ""
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/8eaf3b35-a0c3-960f-d4d3-c8a0cce9421a",
+        "path": "serviceType"
+      },
+      "quote": "General examination of patient (procedure) on 2026-01-20"
+    },
+    {
+      "fact_id": "F11",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-02-09",
+        "text": "Primary care",
+        "encounter_class": "AMB",
+        "credential": "MD",
+        "specialty": "Primary care",
+        "practitioner": "Dr. Amara Okonkwo"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/5bef6193-1824-5621-9c68-62270895a767",
+        "path": "serviceType"
+      },
+      "quote": "Primary care on 2026-02-09 (MD, Primary care)"
+    },
+    {
+      "fact_id": "F12",
+      "type": "evaluation",
+      "value": {
+        "date": "2026-02-16",
+        "text": "Emergency medicine",
+        "encounter_class": "AMB",
+        "credential": "DO",
+        "specialty": "Emergency medicine",
+        "practitioner": "Dr. Nadia Haddad"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Encounter/1a880a65-b886-570c-99be-59151e886034",
+        "path": "serviceType"
+      },
+      "quote": "Emergency medicine on 2026-02-16 (DO, Emergency medicine)"
+    },
+    {
+      "fact_id": "F13",
+      "type": "symptom_onset",
+      "value": {
+        "date": "2026-02-06",
+        "text": "Low back pain",
+        "status": "Active",
+        "abated": null,
+        "codes": [
+          "279039007",
+          "M54.50"
+        ],
+        "subject": "patient",
+        "temporality": "current"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Condition/d250504b-5d6b-5fb8-8c89-75eeb1aa4f40",
+        "path": "onsetDateTime"
+      },
+      "quote": "Low back pain (Active), onset 2026-02-06"
+    },
+    {
+      "fact_id": "F14",
+      "type": "history",
+      "value": {
+        "date": "2022-01-10",
+        "text": "Intravenous drug user",
+        "status": "Active",
+        "abated": null,
+        "codes": [
+          "228388006"
+        ],
+        "subject": "patient",
+        "temporality": "current"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "Condition/04fad03c-10df-5b63-a551-8cf04b4884f6",
+        "path": "code"
+      },
+      "quote": "Intravenous drug user (Active), onset 2022-01-10"
+    },
+    {
+      "fact_id": "F15",
+      "type": "medication_trial",
+      "value": {
+        "date": "1996-01-03",
+        "drug": "Loratadine 5 MG Chewable Tablet",
+        "sig": "Take as needed.",
+        "status": "active",
+        "end": null,
+        "patient_reported": false,
+        "credential": "",
+        "specialty": "",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/8eaf3b35-a0c3-960f-bb3d-3ba1b79ede5e",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": "Loratadine 5 MG Chewable Tablet Take as needed., active, from 1996-01-03"
+    },
+    {
+      "fact_id": "F16",
+      "type": "medication_trial",
+      "value": {
+        "date": "1996-01-03",
+        "drug": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector",
+        "sig": "Take as needed.",
+        "status": "active",
+        "end": null,
+        "patient_reported": false,
+        "credential": "",
+        "specialty": "",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/8eaf3b35-a0c3-960f-1850-6a53935e1625",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector Take as needed., active, from 1996-01-03"
+    },
+    {
+      "fact_id": "F17",
+      "type": "medication_trial",
+      "value": {
+        "date": "2026-02-09",
+        "drug": "ibuprofen 400 MG Oral Tablet",
+        "sig": "PO q6h PRN",
+        "status": "completed",
+        "end": "2026-02-15",
+        "patient_reported": false,
+        "credential": "MD",
+        "specialty": "Primary care",
+        "immunosuppressant": false
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "MedicationRequest/caa85e02-35c7-5db9-b88e-3252e4e76983",
+        "path": "medicationCodeableConcept"
+      },
+      "quote": "ibuprofen 400 MG Oral Tablet PO q6h PRN, completed, from 2026-02-09 to 2026-02-15"
+    },
+    {
+      "fact_id": "F18",
+      "type": "order",
+      "value": {
+        "date": "2026-02-16",
+        "cpt": "72148",
+        "reason_codes": [],
+        "diagnosis_codes": [
+          "M54.50"
+        ],
+        "diagnosis_snomed": [
+          "279039007"
+        ],
+        "credential": "DO",
+        "specialty": "Emergency medicine",
+        "practitioner": "Dr. Nadia Haddad",
+        "practitioner_id": "Practitioner/e9247034-d129-5d89-ad37-27f22048bd6f"
+      },
+      "source": {
+        "kind": "resource",
+        "resource_id": "ServiceRequest/9fd59c27-1bad-559b-bebc-8eec0b9254c2",
+        "path": "code"
+      },
+      "quote": "order CPT 72148 on 2026-02-16 by Dr. Nadia Haddad (DO, Emergency medicine) [Practitioner/e9247034-d129-5d89-ad37-27f22048bd6f]; diagnoses M54.50; SNOMED 279039007"
+    },
+    {
+      "fact_id": "F19",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Lower back pain for 3 days",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 49,
+        "char_end": 72
+      },
+      "quote": "lower back pain x3 days"
+    },
+    {
+      "fact_id": "F20",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain 7/10",
+        "number": 7,
+        "unit": "/10",
+        "quote_dates": [
+          "2025-07-10"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 73,
+        "char_end": 82
+      },
+      "quote": "Pain 7/10"
+    },
+    {
+      "fact_id": "F21",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Mid low back pain",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 84,
+        "char_end": 96
+      },
+      "quote": "mid low back"
+    },
+    {
+      "fact_id": "F22",
+      "type": "pain_character",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No pain down the legs",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 98,
+        "char_end": 126
+      },
+      "quote": "no pain down the legs per pt"
+    },
+    {
+      "fact_id": "F23",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Standing in shower too painful",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 128,
+        "char_end": 171
+      },
+      "quote": "Says standing in the shower is too painful."
+    },
+    {
+      "fact_id": "F24",
+      "type": "vital",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Temperature 37.2 C",
+        "number": 37.2,
+        "unit": "C",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 172,
+        "char_end": 184
+      },
+      "quote": "Temp 37.2 C."
+    },
+    {
+      "fact_id": "F25",
+      "type": "history",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "History of IV drug use",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 185,
+        "char_end": 216
+      },
+      "quote": "Pt discloses hx of IV drug use."
+    },
+    {
+      "fact_id": "F26",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Loratadine",
+        "drug": "loratadine",
+        "drug_in": "quote",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 232,
+        "char_end": 242
+      },
+      "quote": "loratadine"
+    },
+    {
+      "fact_id": "F27",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Epi-pen",
+        "drug": "epi-pen",
+        "drug_in": "quote",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 244,
+        "char_end": 251
+      },
+      "quote": "epi-pen"
+    },
+    {
+      "fact_id": "F28",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Nursing intake visit",
+        "date": "2026-02-09",
+        "specialty": "Outpatient nursing",
+        "quote_dates": [
+          "2026-02-09"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "char_start": 0,
+        "char_end": 29
+      },
+      "quote": "Nursing Intake  02/09/26 0848"
+    },
+    {
+      "fact_id": "F29",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain onset",
+        "date": "2026-02-06",
+        "quote_dates": [
+          "2026-02-06"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 101,
+        "char_end": 133
+      },
+      "quote": "LBP started 02/06/26, 3 days ago"
+    },
+    {
+      "fact_id": "F30",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Central axial low back pain, no leg radiation",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 146,
+        "char_end": 212
+      },
+      "quote": "Pain is in the lower back, central, does not travel into the legs."
+    },
+    {
+      "fact_id": "F31",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain score today",
+        "number": 7,
+        "unit": "0-10",
+        "date": "2026-02-09",
+        "quote_dates": [
+          "2025-07-10"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 213,
+        "char_end": 224
+      },
+      "quote": "7/10 today."
+    },
+    {
+      "fact_id": "F32",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Primary care visit",
+        "date": "2026-02-09",
+        "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 19,
+        "char_end": 47
+      },
+      "quote": "02/09/26 | Amara Okonkwo, MD"
+    },
+    {
+      "fact_id": "F33",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Difficulty standing to shower",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 225,
+        "char_end": 318
+      },
+      "quote": "Hard to stand long enough to take a shower - has been sitting on the edge of the tub to wash."
+    },
+    {
+      "fact_id": "F34",
+      "type": "history",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "IV drug use since 2022",
+        "date_of_note": "2026-02-09",
+        "section": "pmh"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 319,
+        "char_end": 348
+      },
+      "quote": "Hx of IV drug use since 2022."
+    },
+    {
+      "fact_id": "F35",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No weight loss",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 404,
+        "char_end": 415
+      },
+      "quote": "no wt loss."
+    },
+    {
+      "fact_id": "F36",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No numbness, tingling or leg weakness",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 416,
+        "char_end": 454
+      },
+      "quote": "no numbness, tingling or leg weakness."
+    },
+    {
+      "fact_id": "F37",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No bowel/bladder changes or saddle numbness",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 455,
+        "char_end": 499
+      },
+      "quote": "no bowel/bladder changes or saddle numbness."
+    },
+    {
+      "fact_id": "F38",
+      "type": "injury",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No injury",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 135,
+        "char_end": 145
+      },
+      "quote": "no injury."
+    },
+    {
+      "fact_id": "F39",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No falls or injury",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 500,
+        "char_end": 519
+      },
+      "quote": "no falls or injury."
+    },
+    {
+      "fact_id": "F40",
+      "type": "vital",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Temperature",
+        "number": 37.2,
+        "unit": "C",
+        "date": "2026-02-09",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 742,
+        "char_end": 759
+      },
+      "quote": "T 37.2 C (99.0 F)"
+    },
+    {
+      "fact_id": "F41",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sitting forward in chair",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 765,
+        "char_end": 794
+      },
+      "quote": "NAD, sitting forward in chair"
+    },
+    {
+      "fact_id": "F42",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No deformity, bilateral paraspinal tenderness, painful flexion",
+        "side": "bilateral",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 801,
+        "char_end": 872
+      },
+      "quote": "no deformity, paraspinal tenderness lower lumbar bilat, flexion painful"
+    },
+    {
+      "fact_id": "F43",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise negative bilaterally",
+        "side": "bilateral",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 873,
+        "char_end": 887
+      },
+      "quote": "SLR neg bilat."
+    },
+    {
+      "fact_id": "F44",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Strength 5/5 bilateral lower extremities",
+        "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 888,
+        "char_end": 909
+      },
+      "quote": "Strength 5/5 bilat LE"
+    },
+    {
+      "fact_id": "F45",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "DTR 2+ symmetric",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 911,
+        "char_end": 927
+      },
+      "quote": "DTR 2+ symmetric"
+    },
+    {
+      "fact_id": "F46",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 929,
+        "char_end": 945
+      },
+      "quote": "sensation intact"
+    },
+    {
+      "fact_id": "F47",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Gait normal",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 947,
+        "char_end": 959
+      },
+      "quote": "gait normal."
+    },
+    {
+      "fact_id": "F48",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Ibuprofen prescribed",
+        "number": 400,
+        "unit": "mg",
+        "date": "2026-02-09",
+        "drug": "ibuprofen",
+        "drug_in": "quote",
+        "date_of_note": "2026-02-09"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "char_start": 1027,
+        "char_end": 1063
+      },
+      "quote": "ibuprofen 400 mg PO q6h PRN, Rx sent"
+    },
+    {
+      "fact_id": "F49",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain since early February",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 149,
+        "char_end": 168
+      },
+      "quote": "LBP since early Feb"
+    },
+    {
+      "fact_id": "F50",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain worsening daily",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 170,
+        "char_end": 192
+      },
+      "quote": "worse every day per pt"
+    },
+    {
+      "fact_id": "F51",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain 9/10",
+        "number": 9,
+        "unit": "10",
+        "quote_dates": [
+          "2025-09-10"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 194,
+        "char_end": 203
+      },
+      "quote": "Pain 9/10"
+    },
+    {
+      "fact_id": "F52",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Saw PCP",
+        "date": "2026-02-09",
+        "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 205,
+        "char_end": 221
+      },
+      "quote": "Saw PCP 02/09/26"
+    },
+    {
+      "fact_id": "F53",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Ibuprofen 400 mg q6h PRN",
+        "number": 400,
+        "unit": "mg",
+        "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 223,
+        "char_end": 270
+      },
+      "quote": "took ibuprofen 400 mg q6h PRN 02/09/26-02/15/26"
+    },
+    {
+      "fact_id": "F54",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No relief from ibuprofen",
+        "drug": "ibuprofen",
+        "response": "no_relief",
+        "drug_in": "context",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 272,
+        "char_end": 281
+      },
+      "quote": "no relief"
+    },
+    {
+      "fact_id": "F55",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Stopped ibuprofen yesterday",
+        "drug": "ibuprofen",
+        "drug_in": "context",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 283,
+        "char_end": 300
+      },
+      "quote": "stopped yesterday"
+    },
+    {
+      "fact_id": "F56",
+      "type": "vital",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Temperature 38.7 C, febrile",
+        "number": 38.7,
+        "unit": "C",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 302,
+        "char_end": 330
+      },
+      "quote": "T 38.7 C in triage - febrile"
+    },
+    {
+      "fact_id": "F57",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Patient reports fever",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 125,
+        "char_end": 147
+      },
+      "quote": "I think I have a fever"
+    },
+    {
+      "fact_id": "F58",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "IV drug use",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 332,
+        "char_end": 354
+      },
+      "quote": "Pt reports IV drug use"
+    },
+    {
+      "fact_id": "F59",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Concern for spinal infection",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 460,
+        "char_end": 488
+      },
+      "quote": "concern for spinal infection"
+    },
+    {
+      "fact_id": "F60",
+      "type": "history",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "IV drug use",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 332,
+        "char_end": 354
+      },
+      "quote": "Pt reports IV drug use"
+    },
+    {
+      "fact_id": "F61",
+      "type": "order",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "planned",
+        "text": "MRI L-spine without contrast ordered",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "char_start": 490,
+        "char_end": 528
+      },
+      "quote": "MRI L-spine w/o contrast ordered by MD"
+    },
+    {
+      "fact_id": "F62",
+      "type": "symptom_onset",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Low back pain began 02/06/26",
+        "date": "2026-02-06",
+        "quote_dates": [
+          "2026-02-06"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 190,
+        "char_end": 226
+      },
+      "quote": "LBP that began 02/06/26, 10 days ago"
+    },
+    {
+      "fact_id": "F63",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain steadily worsening since onset",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 288,
+        "char_end": 331
+      },
+      "quote": "has been getting steadily worse since onset"
+    },
+    {
+      "fact_id": "F64",
+      "type": "pain_character",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Midline lower back pain, no leg radiation",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 228,
+        "char_end": 282
+      },
+      "quote": "Pain is midline lower back, no radiation into the legs"
+    },
+    {
+      "fact_id": "F65",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Pain score 9/10",
+        "number": 9,
+        "unit": "0-10",
+        "date": "2026-02-16",
+        "quote_dates": [
+          "2025-09-10"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 334,
+        "char_end": 342
+      },
+      "quote": "9/10 now"
+    },
+    {
+      "fact_id": "F66",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Pain score 7/10 at PCP visit",
+        "number": 7,
+        "unit": "0-10",
+        "date": "2026-02-09",
+        "quote_dates": [
+          "2025-07-10",
+          "2026-02-09"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 344,
+        "char_end": 392
+      },
+      "quote": "Seen by his PCP for this on 02/09/26 (7/10 then)"
+    },
+    {
+      "fact_id": "F67",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Seen by PCP for low back pain",
+        "date": "2026-02-09",
+        "specialty": "Primary care",
+        "quote_dates": [
+          "2026-02-09"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 344,
+        "char_end": 380
+      },
+      "quote": "Seen by his PCP for this on 02/09/26"
+    },
+    {
+      "fact_id": "F68",
+      "type": "evaluation",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "ED visit",
+        "date": "2026-02-16",
+        "specialty": "Emergency medicine",
+        "quote_dates": [
+          "2026-02-16"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 36,
+        "char_end": 55
+      },
+      "quote": "Date: 02/16/26 0900"
+    },
+    {
+      "fact_id": "F69",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "Ibuprofen 400 mg q6h PRN",
+        "number": 400,
+        "unit": "mg",
+        "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 397,
+        "char_end": 465
+      },
+      "quote": "started on ibuprofen 400 mg q6h PRN, which he took 02/09/26-02/15/26"
+    },
+    {
+      "fact_id": "F70",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "historical",
+        "text": "No relief from ibuprofen; stopped",
+        "drug": "ibuprofen",
+        "response": "no_relief",
+        "drug_in": "context",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 466,
+        "char_end": 487
+      },
+      "quote": "w/ no relief, stopped"
+    },
+    {
+      "fact_id": "F71",
+      "type": "adl_interference",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Cannot stand in shower long enough to wash",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 489,
+        "char_end": 542
+      },
+      "quote": "He now can't stand in the shower long enough to wash."
+    },
+    {
+      "fact_id": "F72",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies bowel or bladder incontinence or retention",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 632,
+        "char_end": 677
+      },
+      "quote": "no bowel or bladder incontinence or retention"
+    },
+    {
+      "fact_id": "F73",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies saddle anesthesia",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 679,
+        "char_end": 699
+      },
+      "quote": "no saddle anesthesia"
+    },
+    {
+      "fact_id": "F74",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies numbness, tingling or leg weakness",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 584,
+        "char_end": 631
+      },
+      "quote": "ROS: denies numbness, tingling or leg weakness."
+    },
+    {
+      "fact_id": "F75",
+      "type": "red_flag",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Denies weight loss",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 712,
+        "char_end": 722
+      },
+      "quote": "no wt loss"
+    },
+    {
+      "fact_id": "F76",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Felt hot and sweaty at home last night",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 543,
+        "char_end": 582
+      },
+      "quote": "Felt hot and sweaty at home last night."
+    },
+    {
+      "fact_id": "F77",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "High concern for spinal infection",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1353,
+        "char_end": 1442
+      },
+      "quote": "High concern for spinal infection (vertebral osteomyelitis/discitis or epidural abscess)."
+    },
+    {
+      "fact_id": "F78",
+      "type": "history",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "History of IV drug use",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 160,
+        "char_end": 177
+      },
+      "quote": "hx of IV drug use"
+    },
+    {
+      "fact_id": "F79",
+      "type": "history",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "IV drug use since 2022",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 867,
+        "char_end": 898
+      },
+      "quote": "SOCIAL: IV drug use since 2022."
+    },
+    {
+      "fact_id": "F80",
+      "type": "vital",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Temperature 38.7 C",
+        "number": 38.7,
+        "unit": "C",
+        "date": "2026-02-16",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 928,
+        "char_end": 946
+      },
+      "quote": "T 38.7 C (101.7 F)"
+    },
+    {
+      "fact_id": "F81",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Ill appearing, diaphoretic",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 947,
+        "char_end": 978
+      },
+      "quote": "Gen: ill appearing, diaphoretic"
+    },
+    {
+      "fact_id": "F82",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Exquisite midline lumbar tenderness, paraspinal spasm",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 985,
+        "char_end": 1071
+      },
+      "quote": "exquisite midline tenderness over the lower lumbar spinous processes, paraspinal spasm"
+    },
+    {
+      "fact_id": "F83",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Range of motion limited by pain",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1073,
+        "char_end": 1093
+      },
+      "quote": "ROM limited by pain."
+    },
+    {
+      "fact_id": "F84",
+      "type": "exam_finding",
+      "value": {
+        "present": false,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Straight-leg raise negative bilaterally",
+        "side": "bilateral",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1094,
+        "char_end": 1108
+      },
+      "quote": "SLR neg bilat."
+    },
+    {
+      "fact_id": "F85",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "5/5 strength bilateral lower extremities",
+        "number": 5,
+        "unit": "5/5",
+        "side": "bilateral",
+        "quote_dates": [
+          "2025-05-05"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1116,
+        "char_end": 1137
+      },
+      "quote": "5/5 strength bilat LE"
+    },
+    {
+      "fact_id": "F86",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Sensation intact",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1139,
+        "char_end": 1155
+      },
+      "quote": "sensation intact"
+    },
+    {
+      "fact_id": "F87",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "DTRs 2+ symmetric",
+        "number": 2,
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1157,
+        "char_end": 1174
+      },
+      "quote": "DTRs 2+ symmetric"
+    },
+    {
+      "fact_id": "F88",
+      "type": "exam_finding",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Ambulates independently",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1176,
+        "char_end": 1200
+      },
+      "quote": "Ambulates independantly."
+    },
+    {
+      "fact_id": "F89",
+      "type": "lab",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "CRP 85 mg/L, high",
+        "number": 85,
+        "unit": "mg/L",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1208,
+        "char_end": 1223
+      },
+      "quote": "CRP 85 mg/L (H)"
+    },
+    {
+      "fact_id": "F90",
+      "type": "lab",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "WBC 14.2, high",
+        "number": 14.2,
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1225,
+        "char_end": 1237
+      },
+      "quote": "WBC 14.2 (H)"
+    },
+    {
+      "fact_id": "F91",
+      "type": "order",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "planned",
+        "text": "MRI L-spine w/o contrast ordered, prior auth requested, urgent",
+        "date": "2026-02-16",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "char_start": 1515,
+        "char_end": 1577
+      },
+      "quote": "MRI L-spine w/o contrast ordered, prior auth requested, urgent"
+    },
+    {
+      "fact_id": "F92",
+      "type": "symptom_course",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Back pain worsening each day",
+        "quote_dates": [
+          "2025-09-10"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 92,
+        "char_end": 177
+      },
+      "quote": "Back pain remains 9/10, pt states it has been getting worse each day since it started"
+    },
+    {
+      "fact_id": "F93",
+      "type": "pain_score",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Back pain",
+        "number": 9,
+        "unit": "/10",
+        "quote_dates": [
+          "2025-09-10"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 92,
+        "char_end": 114
+      },
+      "quote": "Back pain remains 9/10"
+    },
+    {
+      "fact_id": "F94",
+      "type": "medication_trial",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Ibuprofen",
+        "number": 400,
+        "unit": "mg q6h PRN",
+        "drug": "ibuprofen",
+        "drug_in": "quote",
+        "quote_dates": [
+          "2026-02-09",
+          "2026-02-15"
+        ],
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 182,
+        "char_end": 244
+      },
+      "quote": "the ibuprofen 400 mg q6h PRN he took from 02/09/26 to 02/15/26"
+    },
+    {
+      "fact_id": "F95",
+      "type": "medication_response",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "No relief",
+        "drug": "ibuprofen",
+        "response": "no_relief",
+        "drug_in": "context",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 278,
+        "char_end": 296
+      },
+      "quote": "gave him no relief"
+    },
+    {
+      "fact_id": "F96",
+      "type": "vital",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Temperature",
+        "number": 38.7,
+        "unit": "C",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 298,
+        "char_end": 324
+      },
+      "quote": "Still febrile, temp 38.7 C"
+    },
+    {
+      "fact_id": "F97",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Fever",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 298,
+        "char_end": 311
+      },
+      "quote": "Still febrile"
+    },
+    {
+      "fact_id": "F98",
+      "type": "red_flag",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Suspected spinal infection",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 357,
+        "char_end": 391
+      },
+      "quote": "MD suspects infection in the spine"
+    },
+    {
+      "fact_id": "F99",
+      "type": "lab",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "Labs drawn and sent",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 336,
+        "char_end": 355
+      },
+      "quote": "Labs drawn and sent"
+    },
+    {
+      "fact_id": "F100",
+      "type": "order",
+      "value": {
+        "present": true,
+        "subject": "patient",
+        "temporality": "current",
+        "text": "MRI L-spine w/o contrast",
+        "date_of_note": "2026-02-16"
+      },
+      "source": {
+        "kind": "note",
+        "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "char_start": 393,
+        "char_end": 425
+      },
+      "quote": "MRI L-spine w/o contrast ordered"
+    }
+  ],
+  "coverage": [
+    {
+      "kind": "symptom_onset",
+      "status": "found",
+      "fact_ids": [
+        "F13",
+        "F19",
+        "F29",
+        "F49",
+        "F62"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "symptom_course",
+      "status": "found",
+      "fact_ids": [
+        "F50",
+        "F63",
+        "F92"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "pain_character",
+      "status": "found",
+      "fact_ids": [
+        "F21",
+        "F30",
+        "F64"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "pain_score",
+      "status": "found",
+      "fact_ids": [
+        "F1",
+        "F8",
+        "F9",
+        "F20",
+        "F31",
+        "F51",
+        "F65",
+        "F66",
+        "F93"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "evaluation",
+      "status": "found",
+      "fact_ids": [
+        "F10",
+        "F11",
+        "F12",
+        "F28",
+        "F32",
+        "F52",
+        "F67",
+        "F68"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "medication_trial",
+      "status": "found",
+      "fact_ids": [
+        "F15",
+        "F16",
+        "F17",
+        "F26",
+        "F27",
+        "F48",
+        "F53",
+        "F69",
+        "F94"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "medication_response",
+      "status": "found",
+      "fact_ids": [
+        "F54",
+        "F55",
+        "F70",
+        "F95"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "rehab_course",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "rehab_discharge_summary",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "adl_interference",
+      "status": "found",
+      "fact_ids": [
+        "F23",
+        "F33",
+        "F71"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "activity_modification",
+      "status": "not_found",
+      "fact_ids": [],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "red_flag",
+      "status": "found",
+      "fact_ids": [
+        "F57",
+        "F58",
+        "F59",
+        "F76",
+        "F77",
+        "F97",
+        "F98"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    },
+    {
+      "kind": "order",
+      "status": "found",
+      "fact_ids": [
+        "F18",
+        "F61",
+        "F91",
+        "F100"
+      ],
+      "searched": [
+        "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+        "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+        "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+        "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+        "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+        "structured resources"
+      ]
+    }
+  ],
+  "rejected": [],
+  "value_dropped": [
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "kind": "medication_trial",
+      "quote": "took ibuprofen 400 mg q6h PRN 02/09/26-02/15/26",
+      "field": "date",
+      "value": "02/09/26-02/15/26",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "kind": "medication_response",
+      "quote": "stopped yesterday",
+      "field": "response",
+      "value": "no_relief",
+      "reason": "the quote has no wording for this response"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "medication_trial",
+      "quote": "started on ibuprofen 400 mg q6h PRN, which he took 02/09/26-02/15/26",
+      "field": "date",
+      "value": "2026-02-09 to 2026-02-15",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "red_flag",
+      "quote": "Felt hot and sweaty at home last night.",
+      "field": "date",
+      "value": "2026-02-15",
+      "reason": "2026-02-15 is neither in the quote nor the note's date"
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "kind": "history",
+      "quote": "SOCIAL: IV drug use since 2022.",
+      "field": "date",
+      "value": "2022",
+      "reason": "not a date"
+    },
+    {
+      "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+      "kind": "medication_trial",
+      "quote": "the ibuprofen 400 mg q6h PRN he took from 02/09/26 to 02/15/26",
+      "field": "date",
+      "value": "02/09/26 to 02/15/26",
+      "reason": "not a date"
+    }
+  ],
+  "documents": [
+    {
+      "doc_id": "DocumentReference/3feebaef-5050-6da9-d4ad-33c333330f32",
+      "date": "1995-12-21",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for problem (procedure)",
+      "text_sha256": "0add47620318947a4fde930359cfdd4a9fc8487bbf36c89550073e309d66c4ea",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/77944d3c-e324-f164-46ae-c959375623fc",
+      "date": "1996-01-03",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Encounter for problem (procedure)",
+      "text_sha256": "e23ddc6eb6e7a743c6b484b08313b97903e40813e5af74476eab4a7db00c9b00",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/c555bb3a-ac0f-2a0c-638a-b3f354718f3c",
+      "date": "2013-01-01",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "fd323c12b05ab6e446aa9e536530ae13192940ee5f7da08aadd2ab3e6ddedd68",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/5522f776-1bbe-353c-deb7-b5eeefa117dd",
+      "date": "2013-05-21",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Urgent care clinic (environment)",
+      "text_sha256": "b8d944d7b93b9517b5bb6393f2bd620b26f473af0326b19975da3fb4f1c6bd83",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/638aece3-0fbf-2b38-0bed-5212adf423f1",
+      "date": "2017-01-10",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "bfa3d44c22af8bc4ddca2579e6831d8ea779e76b355cb11cfc4c84c9962646ca",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/3781aa48-458e-bfaf-99e6-d9e67a877857",
+      "date": "2020-01-14",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "2952129aff55997eb98bc722e36ca559fdcba7de1b20d9df0e536e8be3f0f56f",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/1e1cbd3d-7a9a-4ad4-ed37-3959cecb7d6b",
+      "date": "2021-05-18",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "350386a90875bfe5bd608f0192141381d32109602477e6a069b210c49944e7cb",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/46aae42c-3f31-52c2-371c-34f109908f2c",
+      "date": "2021-06-15",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Administration of vaccine to produce active immunity (procedure)",
+      "text_sha256": "2922c416a89e0ec02a243cc83d91dac41485f60680cfc4f1bd64a587061aef66",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/8f257839-6180-040e-0076-3d03c0bc6dff",
+      "date": "2023-01-17",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "27668470e3e99480e5094cbcef5b5c623596836b8223fb7b31e17e009ff9800d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/536f423a-7fc7-a198-def9-c860d2c184e7",
+      "date": "2023-07-27",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "Emergency room admission (procedure)",
+      "text_sha256": "f506096df8dedf2cb30fdb38beab973a1e21c08e2d67855c94af65018fea1035",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79",
+      "date": "2026-01-20",
+      "type": "History and physical note",
+      "title": "",
+      "author": "",
+      "credential": "",
+      "specialty": "",
+      "service": "General examination of patient (procedure)",
+      "text_sha256": "4e6cc66ce83664d9b143a5727ad8be1c6d38608942cbc7ebe0b5acd0de72f78d",
+      "read": false
+    },
+    {
+      "doc_id": "DocumentReference/c57199b3-94a8-51f4-8647-92f7ad287833",
+      "date": "2026-02-09",
+      "type": "Nurse Outpatient Note",
+      "title": "Nursing intake note",
+      "author": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing",
+      "service": "Primary care",
+      "text_sha256": "ca4cde871fc12d80b3db212a2cc61acb30a9408c3eb883697cfe15d528416dc1",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/28226f6a-fac3-5ab4-a673-12c17a17c878",
+      "date": "2026-02-09",
+      "type": "Family medicine Outpatient Progress note",
+      "title": "PCP progress note",
+      "author": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care",
+      "service": "Primary care",
+      "text_sha256": "3ffd71487eaa7ed8af90ea018553b8862a6620ec1049e27f5400d31704f7bf91",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/5ae5700f-1ebb-55dd-8ee7-8b355a221adb",
+      "date": "2026-02-16",
+      "type": "Emergency medicine Emergency department Triage note",
+      "title": "ED triage note",
+      "author": "Grace Whitfield",
+      "credential": "RN",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "4115a883961df5808464cb46af66a414b1bd425ff2372c05edf5636834e5a40c",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/781dd99f-dd94-57a9-be39-b3341b836b2c",
+      "date": "2026-02-16",
+      "type": "Emergency department Note",
+      "title": "ED provider note",
+      "author": "Dr. Nadia Haddad",
+      "credential": "DO",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "657e0ac300294171d193e4a067c70f9799360ade06332f73a8aeda7f495d6b93",
+      "read": true
+    },
+    {
+      "doc_id": "DocumentReference/4a4fcf4f-9f07-50b2-ace9-5395aa9d754c",
+      "date": "2026-02-16",
+      "type": "Nurse Emergency department Note",
+      "title": "ED nursing note",
+      "author": "Grace Whitfield",
+      "credential": "RN",
+      "specialty": "Emergency medicine",
+      "service": "Emergency medicine",
+      "text_sha256": "9aeb203acd12ac3f97ab33ff1b6c81d0c4b470d1ec321fc2228abc56e0b18b20",
+      "read": true
+    }
+  ],
+  "run": {
+    "extractor_version": "0.3.1",
+    "provider": "nvidia",
+    "model": "minimaxai/minimax-m3.1-flash",
+    "prompt_version": "extractor-5",
+    "prompt_sha256": "f4ed02f654929130ba5a3b5004e1912a1eb0a795ff2565fee5300183fc7e8bc8",
+    "calls": [
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1508,
+        "output_tokens": 1130,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1747,
+        "output_tokens": 2303,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1584,
+        "output_tokens": 1509,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.01
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1859,
+        "output_tokens": 3552,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "extractor",
+        "provider": "nvidia",
+        "model": "minimaxai/minimax-m3.1-flash",
+        "model_version": "minimaxai/minimax-m3.1-flash",
+        "input_tokens": 1558,
+        "output_tokens": 1054,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "notes_read": 5,
+    "notes_failed": [],
+    "notes_unread": [],
+    "notes_filtered": [
+      "DocumentReference/dde84e66-9ca1-f52d-c575-8c94c6ba8e79"
+    ],
+    "notes_skipped": 10,
+    "deid": true
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4012",
+  "use_case": "mri_lumbar",
+  "split": "dev",
+  "seed": 4012,
+  "description": "C4 approval: 4 weeks of axial LBP in a woman with systemic lupus erythematosus diagnosed 6 years ago (injected history; no immunosuppressant injected); the rheumatologist suspects lupus-related inflammatory involvement and orders the MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C4",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2025-11-09",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 25,
+      "max": 60
+    },
+    "age_at_request": 46,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Angie214_Alaina222_Morar593_e9172ce0-d175-6974-45aa-f0942e751003.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "rheumatology"
+  },
+  "episode": {
+    "onset_days_before_request": 26,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 24,
+        "score": 5
+      },
+      {
+        "days_before_request": 7,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "needs help lifting her toddler"
+    ],
+    "activity_modification": [
+      "stopped her yoga classes"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "rheumatology",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 24,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "suspected_inflammatory_process",
+      "days_before_request": 24,
+      "detail": "lupus",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "lupus",
+        "onset_days_before_request": 2200
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 46 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 26 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 16 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: pcp, rheumatology -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C4 red-flag criterion: suspected_inflammatory_process -> MET",
+      "Decision: APPROVED; met C4"
+    ]
+  }
+}

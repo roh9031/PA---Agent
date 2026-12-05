@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7004",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7004,
+  "description": "Copy-forward trap: 10 weeks of radicular LBP with every Pathway 1 element met except the PT course, which had only 2 visits (with a discharge summary); the PT text is copied forward into later notes, so counting repeated text would overstate the visits. 1(a) is NOT_MET (DENIED).",
+  "tags": [
+    "pathway:C1",
+    "outcome:DENIED",
+    "trap:copy_forward",
+    "source:notes"
+  ],
+  "mri_request_date": "2026-06-09",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": 48,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Stewart672_Klocko335_242143e3-e21e-4137-b1c9-fda313eea7fd.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 7
+      },
+      {
+        "days_before_request": 35,
+        "score": 7
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot drive for more than 30 minutes"
+    ],
+    "activity_modification": [
+      "stopped cycling"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 35
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 66,
+      "end_days_before_request": 30,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        56,
+        49
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "copy_forward"
+    ],
+    "notes_count": 6
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "criteria_not_met",
+    "flags": [],
+    "explanation": [
+      "Gate age: 48 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 70 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 60 d (need >= 42) -> MET",
+      "C1(a) physical_therapy: 2 visits in last 6 months, discharge summary yes, facility not documented -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief, gabapentin 300 mg PO TID: partial -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Decision: DENIED (criteria_not_met); no criterion met. Route to physician reviewer."
+    ]
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "case_id": "mri-4002",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-4002:note-3",
+    "docref": "urn:uuid:c0bbc881-0bd2-58cd-bb3a-cbf933c319ce",
+    "date": "2026-01-07",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Rosa Iglesias",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 62,
+    "sex": "male",
+    "birth_date": "1963-09-23",
+    "problems": [
+      "Hyperlipidemia",
+      "Impacted molars",
+      "Localized, primary osteoarthritis of the hand",
+      "Loss of teeth"
+    ],
+    "social_history": [
+      "Has a criminal record",
+      "Only received primary school education"
+    ],
+    "medications": [
+      "Naproxen sodium 220 MG Oral Tablet",
+      "Simvastatin 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 12/09/25, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: has trouble getting up from a chair",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing golf",
+      "required": false
+    },
+    {
+      "id": "pain_score:2025-12-11",
+      "text": "pain 5/10 on 12/11/25",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-01-07",
+      "text": "pain 7/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2025-12-11:pcp",
+      "text": "seen by PCP 12/11/25 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "meloxicam 15 mg PO daily: 12/11/25-01/06/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "meloxicam -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 12/11/25: cancer history, prostate",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 01/07/26: suspected malignancy",
+      "required": true
+    },
+    {
+      "id": "chart:history:0",
+      "text": "History: prostate cancer since 11/20/22, resolved / in remission since 06/08/23",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "symptom_course",
+      "quote": "getting worse",
+      "start": 66,
+      "end": 79
+    },
+    {
+      "fact": "pain_score:2026-01-07",
+      "quote": "Pain score 7/10",
+      "start": 81,
+      "end": 96
+    },
+    {
+      "fact": "evaluation:2025-12-11:pcp",
+      "quote": "Last seen by PCP 12/11/25",
+      "start": 98,
+      "end": 123
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Meloxicam 15 mg daily from 12/11/25 to 01/06/26",
+      "start": 125,
+      "end": 172
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Meloxicam 15 mg daily from 12/11/25 to 01/06/26 - partial relief only",
+      "start": 125,
+      "end": 194
+    },
+    {
+      "fact": "finding:1",
+      "quote": "suspected malignancy",
+      "start": 229,
+      "end": 249
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 268,
+      "end": 314
+    }
+  ],
+  "typos": [
+    {
+      "typo": "reviewd",
+      "correct": "reviewed"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "b2cfdfcd83b1c3e20224156a1c7798443b0e449776b878c753dfea8cdeb14605",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:31:09+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

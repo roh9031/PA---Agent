@@ -1,0 +1,216 @@
+{
+  "case_id": "mri-6006",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-6006:note-4",
+    "docref": "urn:uuid:a729f0bf-e140-55c7-8d4d-6b4d828bd922",
+    "date": "2026-09-24",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Priya Raman",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 61,
+    "sex": "female",
+    "birth_date": "1965-03-16",
+    "problems": [
+      "Anemia",
+      "Diabetes mellitus type 2",
+      "Essential hypertension",
+      "History of appendectomy",
+      "Hypertriglyceridemia",
+      "Limited social contact",
+      "Metabolic syndrome X",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Reports of violence in the environment",
+      "Stress"
+    ],
+    "medications": [
+      "lisinopril 10 MG Oral Tablet"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Viral sinusitis"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 08/25/26, ~4 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: holds the rail on stairs",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: no longer walks the dog alone",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-08",
+      "text": "pain 5/10 on 09/08/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-24",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-09-08:pcp",
+      "text": "seen by PCP 09/08/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: 09/08/26-09/24/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "gabapentin -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 09/12/26: radiologic spinal stenosis",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 09/24/26: neurogenic claudication",
+      "required": true
+    },
+    {
+      "id": "finding:2",
+      "text": "Finding on 09/24/26: wide based gait or abnormal romberg",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 09/12/26. Impression: Severe central canal stenosis at L2-L3 with moderate stenosis at L3-L4.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-09-24",
+      "quote": "Rates pain 6/10 today",
+      "start": 47,
+      "end": 68
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "reports it is unchanged - not improving",
+      "start": 73,
+      "end": 112
+    },
+    {
+      "fact": "evaluation:2026-09-08:pcp",
+      "quote": "Last seen in primary care 09/08/26 for this",
+      "start": 115,
+      "end": 158
+    },
+    {
+      "fact": "medication:0",
+      "quote": "gabapentin 300 mg PO TID 09/08/26-09/24/26",
+      "start": 173,
+      "end": 215
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "gabapentin 300 mg PO TID 09/08/26-09/24/26, partial relief only",
+      "start": 173,
+      "end": 236
+    },
+    {
+      "fact": "finding:1",
+      "quote": "provider has documented neurogenic claudication",
+      "start": 364,
+      "end": 411
+    },
+    {
+      "fact": "finding:2",
+      "quote": "Her gait was noted to be wide-based coming in to the room and Romberg was unsteady on testing",
+      "start": 413,
+      "end": 506
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast; prior auth requested",
+      "start": 524,
+      "end": 570
+    }
+  ],
+  "typos": [
+    {
+      "typo": "schedualing",
+      "correct": "scheduling"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "541922b35e55e923e12a7da8b338cf8020a5242512a44461c7b796539638327c",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:57:41+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

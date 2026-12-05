@@ -1,0 +1,200 @@
+{
+  "case_id": "mri-6004",
+  "slot": {
+    "index": 4,
+    "slot_id": "mri-6004:note-4",
+    "docref": "urn:uuid:c534194b-2649-5776-9f8f-8a43957ab4d7",
+    "date": "2026-10-05",
+    "label": "Nursing intake note",
+    "kind": "nursing",
+    "source": "nursing_note",
+    "order_visit": true,
+    "author": {
+      "name": "Daniel Okafor",
+      "credential": "RN",
+      "specialty": "Outpatient nursing"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 41,
+    "sex": "female",
+    "birth_date": "1984-11-07",
+    "problems": [
+      "Normal pregnancy",
+      "Past pregnancy history of miscarriage",
+      "Unhealthy alcohol drinking behavior"
+    ],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "Terfenadine 60 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 09/02/26, ~5 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down both legs",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: must stop and rest after walking two blocks, legs feel heavy",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: leans on a shopping cart at the store",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-09-20",
+      "text": "pain 3/10 on 09/20/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-10-05",
+      "text": "pain 4/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-09-20:pcp",
+      "text": "seen by PCP 09/20/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "gabapentin 300 mg PO TID: 09/20/26-10/05/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "gabapentin -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 09/24/26: radiologic spondylolysis or spondylolisthesis, spondylolysis",
+      "required": false
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 10/05/26: neurogenic claudication",
+      "required": true
+    },
+    {
+      "id": "chart:imaging:0",
+      "text": "CT lumbar spine without contrast on 09/24/26. Impression: Bilateral L5 pars interarticularis defects consistent with spondylolysis, without significant listhesis.",
+      "required": false
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "pain_score:2026-10-05",
+      "quote": "Rates pain 4/10",
+      "start": 48,
+      "end": 63
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "reports no change - not improving",
+      "start": 68,
+      "end": 101
+    },
+    {
+      "fact": "evaluation:2026-09-20:pcp",
+      "quote": "Last seen in primary care 09/20/26 for this",
+      "start": 104,
+      "end": 147
+    },
+    {
+      "fact": "medication:0",
+      "quote": "gabapentin 300 mg PO TID 09/20/26-10/05/26",
+      "start": 162,
+      "end": 204
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "gabapentin 300 mg PO TID 09/20/26-10/05/26, no relief",
+      "start": 162,
+      "end": 215
+    },
+    {
+      "fact": "finding:1",
+      "quote": "MD has documented neurogenic claudication",
+      "start": 390,
+      "end": 431
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast; prior auth requested",
+      "start": 449,
+      "end": 495
+    }
+  ],
+  "typos": [
+    {
+      "typo": "appointmnet",
+      "correct": "appointment"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "3b5bbf43d60a2fa7bd2993f6f188a86c911693a5b11cef628e4441260f507390",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:57:40+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

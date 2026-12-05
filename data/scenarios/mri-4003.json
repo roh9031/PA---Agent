@@ -1,0 +1,151 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-4003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 4003,
+  "description": "C3 approval: 2.5 weeks of axial LBP in a patient with lung cancer diagnosed about a year ago and still under treatment (concurrent diagnosis, injected, not resolved); a DO orthopedist documents concern for spinal metastasis. No imaging support, so the cancer history alone supports the suspicion. C1 fails on duration.",
+  "tags": [
+    "pathway:C3",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-07-14",
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 70
+    },
+    "age_at_request": 64,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Karan473_Hahn503_962c8449-1781-a0a0-63f4-d954ac7b362b.json"
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 18,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 15,
+        "score": 6
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a full meal because of the pain"
+    ],
+    "activity_modification": [
+      "stopped driving long distances"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 15
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 15,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "cancer_history",
+      "days_before_request": 15,
+      "detail": "lung",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "suspected_malignancy",
+      "days_before_request": 3,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "lung_cancer",
+        "onset_days_before_request": 380
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 64 y (>= 13) -> MET",
+      "Gate orderer: DO (MD/DO) -> MET",
+      "C1 duration: symptoms 18 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 11 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: ibuprofen 600 mg PO TID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C3 red-flag criterion: cancer_history, suspected_malignancy; pain type axial -> MET",
+      "Decision: APPROVED; met C3"
+    ]
+  }
+}

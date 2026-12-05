@@ -1,0 +1,269 @@
+{
+  "case_id": "mri-5005",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-5005:note-2",
+    "docref": "urn:uuid:98af482a-bb5c-5834-a177-92d5b909904b",
+    "date": "2026-06-07",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Gregory Lindahl",
+      "credential": "DO",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 53,
+    "sex": "female",
+    "birth_date": "1973-05-16",
+    "problems": [
+      "Anemia",
+      "History of tubal ligation",
+      "Limited social contact",
+      "Past pregnancy history of miscarriage",
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Housing unsatisfactory",
+      "Received higher education",
+      "Social isolation"
+    ],
+    "medications": [
+      "diphenhydrAMINE Hydrochloride 25 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)"
+    ],
+    "omitted": []
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 05/22/26, ~2 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: cannot find a position to sleep in",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped her water aerobics class",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-05-24",
+      "text": "pain 6/10 on 05/24/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-06-07",
+      "text": "pain 8/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-05-24:pcp",
+      "text": "seen by PCP 05/24/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 05/24/26-06/06/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> no relief",
+      "required": true
+    },
+    {
+      "id": "finding:0",
+      "text": "Finding on 06/07/26: fever",
+      "required": true
+    },
+    {
+      "id": "finding:1",
+      "text": "Finding on 06/07/26: suspected spinal infection, disc space infection",
+      "required": true
+    },
+    {
+      "id": "chart:labs:0",
+      "text": "Lab 06/07/26: crp 41 mg/L (HIGH; ref 0-10)",
+      "required": true
+    },
+    {
+      "id": "chart:labs:1",
+      "text": "Lab 06/07/26: wbc 10.4 10*3/uL (normal; ref 4.5-11.0)",
+      "required": true
+    },
+    {
+      "id": "chart:vitals:0",
+      "text": "Temperature 05/24/26: 37.1 C (98.8 F)",
+      "required": false
+    },
+    {
+      "id": "chart:vitals:1",
+      "text": "Temperature 06/07/26: 38.3 C (100.9 F)",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o and w/ contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "Onset 05/22/26, ~2 wks ago",
+      "start": 43,
+      "end": 69
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Pain remains across the low back w/out radiation into the legs",
+      "start": 71,
+      "end": 133
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "the course is worsening despite treatment",
+      "start": 177,
+      "end": 218
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Still cannot find a position to sleep in",
+      "start": 384,
+      "end": 424
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "has not returned to her water aerobics class",
+      "start": 430,
+      "end": 474
+    },
+    {
+      "fact": "pain_score:2026-05-24",
+      "quote": "up from 6/10 at her last visit",
+      "start": 145,
+      "end": 175
+    },
+    {
+      "fact": "pain_score:2026-06-07",
+      "quote": "now 8/10",
+      "start": 135,
+      "end": 143
+    },
+    {
+      "fact": "evaluation:2026-05-24:pcp",
+      "quote": "Seen in primary care 05/24/26 for this",
+      "start": 220,
+      "end": 258
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen 500 mg PO BID 05/24/26-06/06/26",
+      "start": 265,
+      "end": 305
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "naproxen 500 mg PO BID 05/24/26-06/06/26 w/ no relief",
+      "start": 265,
+      "end": 318
+    },
+    {
+      "fact": "finding:0",
+      "quote": "She reports fevers at home over the last several days",
+      "start": 329,
+      "end": 382
+    },
+    {
+      "fact": "finding:1",
+      "quote": "Suspect spinal infection - concerned for disc space infection",
+      "start": 1035,
+      "end": 1096
+    },
+    {
+      "fact": "chart:labs:0",
+      "quote": "CRP 41 mg/L (H, ref 0-10)",
+      "start": 913,
+      "end": 938
+    },
+    {
+      "fact": "chart:labs:1",
+      "quote": "WBC 10.4 10*3/uL (ref 4.5-11.0)",
+      "start": 940,
+      "end": 971
+    },
+    {
+      "fact": "chart:vitals:1",
+      "quote": "Temp 38.3 C (100.9 F)",
+      "start": 658,
+      "end": 679
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o and w/ contrast ordered; prior auth requested",
+      "start": 1102,
+      "end": 1163
+    }
+  ],
+  "typos": [
+    {
+      "typo": "symetric",
+      "correct": "symmetric"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "9605baa49ec51ff267c2db14eed56fc8040804bc9b77d278d364a1f19d36b844",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T20:38:50+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

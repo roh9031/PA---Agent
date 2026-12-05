@@ -1,0 +1,156 @@
+{
+  "case_id": "mri-4015",
+  "slot": {
+    "index": 0,
+    "slot_id": "mri-4015:note-0",
+    "docref": "urn:uuid:dc8d9039-1fac-520a-8009-8905ccee9899",
+    "date": "2025-08-06",
+    "label": "PCP progress note",
+    "kind": "provider",
+    "source": "pcp_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Amara Okonkwo",
+      "credential": "MD",
+      "specialty": "Primary care"
+    },
+    "encounter": {
+      "service": "Primary care",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": true,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 46,
+    "sex": "male",
+    "birth_date": "1979-06-24",
+    "problems": [],
+    "social_history": [
+      "Received higher education"
+    ],
+    "medications": [
+      "Hydrocortisone 10 MG/ML Topical Cream",
+      "NDA020800 0.3 ML Epinephrine 1 MG/ML Auto-Injector",
+      "cetirizine hydrochloride 10 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Aspirin"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 08/04/25, 2 days ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "axial LBP, no radiation into legs",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: pain when getting in and out of the car",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped playing tennis",
+      "required": true
+    },
+    {
+      "id": "pain_score:2025-08-06",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "medication:0:start",
+      "text": "new Rx this visit: naproxen 500 mg PO BID",
+      "required": true
+    },
+    {
+      "id": "chart:background_meds:0",
+      "text": "Past medication: prednisone 20 mg PO daily, 08/26/21-08/31/21, course completed, NOT taken now (never list it as a current med)",
+      "required": false
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP x2 days, onset 08/04/25",
+      "start": 68,
+      "end": 95
+    },
+    {
+      "fact": "pain_character",
+      "quote": "Axial low back pain, no radiation into legs",
+      "start": 97,
+      "end": 140
+    },
+    {
+      "fact": "pain_score:2025-08-06",
+      "quote": "Pain 6/10 today",
+      "start": 142,
+      "end": 157
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Pain when getting in and out of the car",
+      "start": 159,
+      "end": 198
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "stopped playing tennis",
+      "start": 204,
+      "end": 226
+    },
+    {
+      "fact": "medication:0:start",
+      "quote": "naproxen 500 mg PO BID",
+      "start": 667,
+      "end": 689
+    }
+  ],
+  "typos": [
+    {
+      "typo": "stretchng",
+      "correct": "stretching"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "03b047579eb1ae1b6cf521f75fa8314975b97c262e16a63c9d0ea73e734b64a8",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:44:38+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

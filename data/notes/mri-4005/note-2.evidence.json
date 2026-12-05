@@ -1,0 +1,114 @@
+{
+  "case_id": "mri-4005",
+  "slot": {
+    "index": 2,
+    "slot_id": "mri-4005:note-2",
+    "docref": "urn:uuid:74774b10-b83d-57e5-acf6-58d743a81473",
+    "date": "2026-01-22",
+    "label": "Radiology report",
+    "kind": "radiology",
+    "source": "radiology_note",
+    "order_visit": false,
+    "author": {
+      "name": "Dr. Samuel Achterberg",
+      "credential": "MD",
+      "specialty": "Radiology"
+    },
+    "encounter": {
+      "service": "Radiology (XR lumbar spine, 2-3 views)",
+      "start": "11:00",
+      "end": "11:30",
+      "facility": null
+    },
+    "related": "Imaging impression: Ill-defined lytic lesion in the L4 vertebral body with cortical thinning, suspicious for neoplasm. No fracture. Further evaluation with MRI recommended.",
+    "related_key": "imaging:0",
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "birth_date": "1984-01-17",
+    "problems": [
+      "History of tubal ligation"
+    ],
+    "social_history": [
+      "Educated to high school level"
+    ],
+    "medications": [
+      "Terfenadine 60 MG Oral Tablet"
+    ],
+    "allergies": [
+      "Allergic disposition (finding)",
+      "Shellfish (substance)"
+    ],
+    "omitted": [
+      "Body mass index 30+ - obesity",
+      "Recurrent urinary tract infection"
+    ]
+  },
+  "facts": [
+    {
+      "id": "chart:imaging:0",
+      "text": "XR lumbar spine, 2-3 views on 01/22/26. Impression: Ill-defined lytic lesion in the L4 vertebral body with cortical thinning, suspicious for neoplasm. No fracture. Further evaluation with MRI recommended.",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "chart:imaging:0",
+      "quote": "Ill-defined lytic lesion in the L4 vertebral body w/ cortical thinning, suspicious in appearance",
+      "start": 534,
+      "end": 630
+    }
+  ],
+  "typos": [],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "cac2d58690ee96694b5e5e9d77064ce33325f3d89fbd44198ac8c3d1031bed34",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 3,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      },
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:34:16+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

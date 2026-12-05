@@ -1,0 +1,268 @@
+{
+  "case_id": "mri-3015",
+  "slot": {
+    "index": 5,
+    "slot_id": "mri-3015:note-5",
+    "docref": "urn:uuid:479e490d-0e75-57ad-95c5-b5b3fb3b2761",
+    "date": "2026-07-04",
+    "label": "Orthopedic consult note",
+    "kind": "provider",
+    "source": "ortho_note",
+    "order_visit": true,
+    "author": {
+      "name": "Dr. Claire Dubois",
+      "credential": "MD",
+      "specialty": "Orthopedics"
+    },
+    "encounter": {
+      "service": "Orthopedics",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 52,
+    "sex": "male",
+    "birth_date": "1974-01-15",
+    "problems": [
+      "Severe anxiety (panic)"
+    ],
+    "social_history": [
+      "Received higher education",
+      "Stress",
+      "Victim of intimate partner abuse"
+    ],
+    "medications": [],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 04/03/26, ~13 wks ago",
+      "required": true
+    },
+    {
+      "id": "pain_character",
+      "text": "radicular pain radiating down R leg",
+      "required": true
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: unchanged, not improving",
+      "required": true
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: can't stand long enough to cook a meal",
+      "required": true
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: stopped running",
+      "required": true
+    },
+    {
+      "id": "pain_score:2026-04-10",
+      "text": "pain 6/10 on 04/10/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-05-22",
+      "text": "pain 6/10 on 05/22/26",
+      "required": false
+    },
+    {
+      "id": "pain_score:2026-07-04",
+      "text": "pain 6/10 at this visit",
+      "required": true
+    },
+    {
+      "id": "evaluation:2026-04-10:pcp",
+      "text": "seen by PCP 04/10/26 for LBP",
+      "required": true
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: 04/10/26-05/08/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:0:outcome",
+      "text": "naproxen -> partial relief only",
+      "required": true
+    },
+    {
+      "id": "medication:1",
+      "text": "gabapentin 300 mg PO TID: 05/08/26-07/03/26, stopped",
+      "required": true
+    },
+    {
+      "id": "medication:1:outcome",
+      "text": "gabapentin -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:visits",
+      "text": "PT x6 visits 04/18/26-05/22/26, completed",
+      "required": true
+    },
+    {
+      "id": "rehab:0:facility",
+      "text": "PT at an outpatient PT clinic",
+      "required": false
+    },
+    {
+      "id": "rehab:0:outcome",
+      "text": "PT -> no relief",
+      "required": true
+    },
+    {
+      "id": "rehab:0:discharge_summary",
+      "text": "PT d/c summary 05/22/26 on file, reviewed",
+      "required": true
+    },
+    {
+      "id": "mri_order",
+      "text": "plan: MRI L-spine w/o contrast, prior auth requested",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "onset",
+      "quote": "LBP since 04/03/26 (~13 wks)",
+      "start": 113,
+      "end": 141
+    },
+    {
+      "fact": "pain_character",
+      "quote": "pain radiating down the R leg",
+      "start": 143,
+      "end": 172
+    },
+    {
+      "fact": "evaluation:2026-04-10:pcp",
+      "quote": "Seen by PCP 04/10/26",
+      "start": 174,
+      "end": 194
+    },
+    {
+      "fact": "medication:0",
+      "quote": "Naproxen 500 mg BID 04/10/26-05/08/26",
+      "start": 196,
+      "end": 233
+    },
+    {
+      "fact": "medication:0:outcome",
+      "quote": "Naproxen 500 mg BID 04/10/26-05/08/26 w/ partial relief only",
+      "start": 196,
+      "end": 256
+    },
+    {
+      "fact": "medication:1",
+      "quote": "Gabapentin 300 mg TID 05/08/26-07/03/26",
+      "start": 258,
+      "end": 297
+    },
+    {
+      "fact": "medication:1:outcome",
+      "quote": "Gabapentin 300 mg TID 05/08/26-07/03/26 w/ no relief",
+      "start": 258,
+      "end": 310
+    },
+    {
+      "fact": "rehab:0:visits",
+      "quote": "PT x6 visits 04/18/26-05/22/26",
+      "start": 325,
+      "end": 355
+    },
+    {
+      "fact": "rehab:0:facility",
+      "quote": "at an outpatient PT clinic",
+      "start": 356,
+      "end": 382
+    },
+    {
+      "fact": "rehab:0:outcome",
+      "quote": "PT x6 visits 04/18/26-05/22/26 at an outpatient PT clinic, no relief",
+      "start": 325,
+      "end": 393
+    },
+    {
+      "fact": "rehab:0:discharge_summary",
+      "quote": "PT d/c summary 05/22/26 reviewed",
+      "start": 395,
+      "end": 427
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "Sx unchanged, not improving",
+      "start": 429,
+      "end": 456
+    },
+    {
+      "fact": "pain_score:2026-07-04",
+      "quote": "Pain 6/10 today",
+      "start": 458,
+      "end": 473
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Can't stand long enough to cook a meal",
+      "start": 475,
+      "end": 513
+    },
+    {
+      "fact": "activity_modification:0",
+      "quote": "Stopped running",
+      "start": 515,
+      "end": 530
+    },
+    {
+      "fact": "mri_order",
+      "quote": "MRI L-spine w/o contrast, prior auth requested",
+      "start": 1053,
+      "end": 1099
+    }
+  ],
+  "typos": [
+    {
+      "typo": "anxous",
+      "correct": "anxious"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "f705c9fe73072529991ad30118acc2a1d611d3978aadb396c6dc523a7e9fa5bd",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T23:27:48+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

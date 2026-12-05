@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-5013",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 5013,
+  "description": "C7 approval (P5 #13): a florist in her fifties had an L4-L5 fusion 2 years ago; a month of new axial back pain led to an X-ray showing lucency around the L5 pedicle screws, concerning for loosening. The hardware concern is the support. C1 fails on duration.",
+  "tags": [
+    "pathway:C7",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": "2026-02-22",
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 50,
+      "max": 59
+    },
+    "age_at_request": 54,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": "Terina405_Howe413_1e2bccdc-0eef-6f69-5503-78f72cb212c3.json"
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
+    "laterality": "none",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 22,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot load or unload the dishwasher"
+    ],
+    "activity_modification": [
+      "hired help for the heavy deliveries at her shop"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 4,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "prior_lumbar_surgery",
+      "days_before_request": 730,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    },
+    {
+      "finding": "hardware_failure_concern",
+      "days_before_request": 10,
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "chart_data": {
+    "procedures": [
+      {
+        "procedure": "lumbar_fusion",
+        "days_before_request": 730,
+        "level": "L4-L5"
+      }
+    ],
+    "imaging": [
+      {
+        "study": "xray_lumbar",
+        "days_before_request": 10,
+        "shows": [
+          "hardware_failure_concern"
+        ],
+        "impression": "Postoperative L4-L5 posterior fusion. Lucency surrounding both L5 pedicle screws, concerning for hardware loosening. No fracture."
+      }
+    ]
+  },
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 5
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "NOT_MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [],
+    "explanation": [
+      "Gate age: 54 y (>= 13) -> MET",
+      "Gate orderer: MD (MD/DO) -> MET",
+      "C1 duration: symptoms 30 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 18 d (need >= 42) -> NOT_MET",
+      "C1(a) no PT or chiropractic course -> NOT_MET",
+      "C1(b) eligible evaluation in last 6 months: orthopedics, pcp -> MET",
+      "C1(c) medication trial with documented response: naproxen 500 mg PO BID: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C7 red-flag criterion: hardware_failure_concern, prior_lumbar_surgery; surgery 730 d ago -> MET",
+      "Decision: APPROVED; met C7"
+    ]
+  }
+}

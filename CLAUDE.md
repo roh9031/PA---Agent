@@ -74,6 +74,23 @@ Background docs: `README.md`, `docs/scope.md`, `docs/architecture.md`, `docs/dat
   Then any criterion `MET` -> `APPROVED`; else any `INSUFFICIENT_EVIDENCE` -> `NEEDS_INFO`; else `DENIED` /
   `criteria_not_met`. **`DENIED` is the agent's recommendation ("criteria not met, route to physician
   reviewer"), not a final determination.**
+- **Policy encoding:** `policies/mri_lumbar/chp_mri_lumbar_outpatient_com.json` (`schemas/policy.schema.json`):
+  gates (age, orderer, the back-pain frame), then C1-C10 as `all` / `any` trees of leaves over the
+  policy's own evidence types, three-valued; `policies/mri_lumbar/pdf_crosswalk.md` maps every PDF
+  requirement to its rule for sign-off.
+  Each evidence type says how the engine finds it in the extractor's facts (fact types, `terms_any` /
+  `terms_none` word lists, attribute filters): the extractor reports what the chart says, the policy
+  decides what it means. ADR readings are parameters (0004, 0006), look-alikes that never count (0007,
+  0008, 0010) or windows (0011); every rule has a `source_ref`, every open interpretation a
+  `review_note`. `mcp_servers/payer_policy/integrity.py` checks cross-references; `scripts/validate_schemas.py`
+  runs it on every policy. **`docs/design/policy-semantics.md` is normative for what each construct
+  means at run time**; the policy engine `agent/criteria/engine.py` (`evaluate(...)`) implements it,
+  `tests/test_policy_engine.py` checks each rule, `tests/test_engine_oracle.py` checks it against the
+  answer key on the dev cases (local fixtures in the gitignored `data/engine_oracle/`, built with
+  `scripts/build_engine_oracle.py`, dev only; the test skips without them, as in CI), and
+  `tests/test_policy_terms.py` checks the word lists against real phrasing (add a row with every
+  list change). Draft until reviewed against the PDF; bump `version` on every change; tune term lists
+  on dev cases only.
 - **Background conditions matter:** Synthea history can independently satisfy criteria 3, 4, 6, or 7 (cancer,
   RA, lupus, MS, HIV, immunosuppressants, spinal surgery). Base-patient selection must account for this or the
   ground truth is wrong.
@@ -122,6 +139,19 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   EOB `billablePeriod.end` runs a year past the encounter and `Provenance.recorded` is the generation date.
 - Findings take an optional `detail` from a per-finding vocabulary in the schema (e.g. `pathologic_reflexes`:
   babinski, chaddock, ...). It is clinical texture for the note writer only; `ground_truth.py` ignores it.
+- **`documentation.mentions`** (family_history / resolved_history, with a `topic` from the
+  note lexicon and free-text `detail`): conditions the notes name that are not the patient's
+  current problem (a mother's breast cancer, cauda equina 2015 resolved). The note writer charts
+  them with the history; auto_check allows the topic only in a clause with the cue (a relative;
+  resolved / a year / hx of); `ground_truth.py` ignores them, so resolved_history takes only
+  topics a past occurrence cannot satisfy (`note_facts.RESOLVED_HISTORY_TOPICS`: C2 deficits,
+  antalgic, extension pain; schema and `validate_schemas.py` refuse cancer, spine surgery, C4
+  conditions and the rest: encode those as findings). Doc style `misspelled_findings`
+  has finding words misspelled and declared as typos; auto_check reads a quote through its
+  declared typos and fails a finding with no quote whose typo is in the finding's own words. An imaging `impression` permits what
+  it states (not negates) from the report date on. A non-billable `order.diagnosis_codes`
+  entry (the retired M54.5) adds the flag `nonbillable_order_code:<code>` (ground truth 1.6;
+  the decision is unchanged).
 - If a spec allows a Synthea confounder (e.g. cancer history), it must also list the matching finding so the
   ground truth sees it.
 - **Lupus, MS, spinal surgery and IV drug use do not exist usably in the pool**, so the builder injects them
@@ -246,7 +276,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   structured output via `response_format` json_schema, not NIM's `nvext.guided_json`, which the hosted
   API rejects; `/v1/models` lists the whole catalogue, not what the key can call, so probe a model
   first; an HTTP 402 means credits are exhausted), plain HTTPS with the standard library. Structured JSON output only, retry with
-  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once), provider / model / tokens
+  backoff on 429 / 5xx (a 429 for an exhausted daily quota stops at once; a 503 / 529 overload
+  waits 30 s doubling to 300 s), provider / model / tokens
   recorded per call. Keys are only sent in headers, never printed or logged. **Tests use
   `FakeProvider`; `tests/conftest.py` blocks the client's HTTP function in every test.**
 - Note writer default: **`gemini-3.8-flash`** (free tier; Google publishes free-tier limits only in AI
@@ -270,7 +301,10 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   feedback, saving, provenance (provider `claude-code-session`, `--session-model`), embedding. Keep
   drafts out of the repo (scratchpad); only the accepted notes are committed. mri-0001..0008 and
   mri-0101..0108 were written this way (prompt `note-writer-5`, except mri-0001 notes 0-2 and 4:
-  `note-writer-4`). A
+  `note-writer-4`; prompt `note-writer-6` adds that a finding's category name, e.g. "suspected
+  malignancy", is never charted verbatim, only the clinician's phrasing; auto_check fails a
+  note from prompt 6 on that has one of `note_facts.CATEGORY_NAMES`, the prompt's own list;
+  existing notes keep their version and are not checked for it). A
   review fix to some notes: `--force --slots N ...` rewrites only those slots and keeps the rest.
 - `python -m data.generators.auto_check <case_id>`: the note names its author; evidence quotes verbatim and stating their fact;
   numbers, doses, drugs, dates, durations and visit counts match the spec; no forbidden or FHIR-only
@@ -296,7 +330,32 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   templated onset-date field with no narrated duration and no comment; it never reaches a note dated
   before it (the PT initial evaluation then states no onset).
 
-### Synthea pool facts
+#### Evidence extractor (`agent/extraction/`, design: `docs/design/extractor.md`)
+- Reads one FHIR bundle only (stand-in for the EHR MCP), strips `urn:pa-agent:*` tags and
+  identifiers, shows the model opaque note ids; **never reads `data/scenarios/` or `data/notes/`**
+  (an AST test enforces it). Structured resources become facts in code; notes inside the evidence
+  window get one LLM call each; quotes are located by code and span-checked
+  (`agent/verification/deterministic/spans.py`), never fuzzy-matched. Output:
+  `schemas/extraction_result.schema.json` (facts; found / not_found / incomplete coverage per
+  required kind; `documents` with `text_sha256`). **Every model value is checked by code
+  against its quote** (`agent/extraction/values.py`; unsupported fields go to `value_dropped`).
+  The window runs from 365 days before the order to `as_of` (the PA submission date, else the
+  latest clinical date). Facts cite real `Type/id`; `historical` = finished or past as of the
+  note, placed by `date`, `quote_dates` or `date_of_note` (design doc s10, v0.2). v0.3: notes with
+  neither back-pain nor criterion 2-10 wording (cancer, HIV, immunosuppressants, fever, weight
+  loss, neuro deficits, surgery, ...; 0.3.1) are not sent to the model (`run.notes_filtered`), so
+  `not_found` stays sound for history and red flags; every call goes through the de-id gateway; a
+  PT / chiro initial evaluation yields one `rehab_visit` unless the model already gave one from
+  that note; PMH-line history is marked `section: pmh` (scored as background, not made up).
+  Held-out numbers for v0.3 are final (nothing is tuned toward them).
+- Evaluation: `python -m eval.extraction.run <dev cases> [--dry-run] [--max-calls N]`, **dev cases
+  only** (`eval/extraction/cases.py` refuses test-split cases), responses cached in the gitignored
+  `eval/runs/cache/`; `report.json` is saved after every case and `progress.json` after every
+  real call. Iterate on mri-0001 and mri-0104; all 16 dev cases only for a milestone. Prompt
+  fixes are general rules, never wording from dev notes (a test checks the prompt quotes no
+  examples). Real output for P3 / P6 to build against: `tests/fixtures/extraction/` (dev only).
+
+## Synthea pool facts
 - Location: `data/synthea/raw_synthea/fhir/` (~5,900 patient bundles, ~24 GB) plus
   `hospitalInformation*.json` and `practitionerInformation*.json`. Regeneration settings and the exact command
   are in `data/synthea/README.md`.
@@ -319,7 +378,102 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   bundles into `data/releases/<name>.zip` with a manifest (git commit, per-file SHA-256, spec decisions,
   built-bundle validation and empty note slots) and a `.sha256` file; teammates restore it with
   `scripts/unpack_release.py <zip>`, which verifies every file and refuses unlisted or out-of-tree paths.
+  A local file that differs from the release only in line endings is kept as it is, never a clash: the
+  committed index files are tracked text, so a release packaged on Windows has them with CRLF and a
+  macOS / Linux checkout with LF.
   A full release is about 100 MB.
+
+## Submission MCP and mock payer
+- **Nothing reaches a payer without a nurse's approval of the exact letter being sent.**
+  `mcp_servers/submission/service.py` refuses a request unless `approval.nurse_approved` is `true`,
+  names the nurse, and `approval.letter_sha256` is the SHA-256 of `letter.text`; a letter edited after
+  approval must be reviewed again. The approval block is written by the nurse review step only, never
+  by an LLM step. The gate is in the service, so the MCP tools (`server.py`: `submit_prior_auth`,
+  `get_submission_status`) and the nurse API go through the same check. A refusal is a normal result
+  (`submitted: false`, `refused`, `problems`), never an exception.
+- **The request's approval block is only a claim; the review record decides.** A caller (the agent
+  included) can write `nurse_approved: true` and hash its own letter, so `SubmissionService` cannot
+  be built without `approvals`, a lookup of the nurse review step's record for a case
+  (`{approved_by, approved_at, letter_sha256}` or None). It submits only if that record exists, is
+  for this letter and equals the request's block. The nurse API passes its store; the MCP server
+  asks the nurse API (`approvals.py`, `NURSE_API_URL`); an unreadable record is a refusal.
+- `case_id` is `mri-NNNN` and a `submission_id` must be a plain id before it goes into a payer URL;
+  patterns are applied with `fullmatch` (`$` allows a trailing newline).
+- Contract: `schemas/submission_request.schema.json` (checked in code by
+  `pas_bundle.request_problems`; a test keeps the two in agreement). `pas_bundle.build_request_bundle`
+  is pure and deterministic (uuid5 of case id + key; `Bundle.identifier` carries the letter hash), so
+  a retried submission is recognised by the payer.
+- **Da Vinci PAS shape** (identifiers checked against hl7.org/fhir/us/davinci-pas v2.2.1, never typed
+  from memory): request = `collection` Bundle, Claim first, `Claim.use` preauthorization; response =
+  Bundle with the ClaimResponse first. **The decision is each item's review action** (X12 306: `A1`
+  certified in total, `A3` not certified, `A4` pended), not `ClaimResponse.outcome`, which is only
+  `complete` / `partial` (pended) / `error`; PAS does not use `queued`.
+- `mock_payer/` (FastAPI, `uvicorn mock_payer.app:app --port 8090`): `POST /Claim/$submit`,
+  `GET /ClaimResponse/{id}`. Its rules are administrative only and it must never read the criteria,
+  the specs or the answer key (a test checks): malformed -> HTTP 400; no covered CPT or a non-billable
+  diagnosis code (the retired M54.5) -> `error`; no supporting document -> `A3`; otherwise `A4`, then
+  `A1` after `MOCK_PAYER_PEND_READS` status reads. `X-Mock-Payer-Outcome` forces an outcome (tests and
+  demos only). State is in memory.
+- Audit events (`SubmissionService(audit=...)`) carry ids, the approver, hashes and outcomes, never
+  note text or the letter.
+- Service packages (`fastapi`, `uvicorn`, `httpx`, `mcp>=2,<3`: `MCPServer`, not the 1.x `FastMCP`) are
+  the `services` extra in `pyproject.toml` and are installed in CI. Their tests
+  `pytest.importorskip` them, so a spec author's plain install still passes.
+
+## Nurse review API
+- `api/` (FastAPI, `uvicorn api.app:app --port 8000`; rules in `api/review.py`, pure). The
+  orchestrator delivers a **review packet** (`schemas/review_packet.schema.json`: order,
+  recommendation, letter with `[F#]` tags, facts, source documents with `text_sha256`, the
+  extractor's coverage records as `evidence_coverage`) with `PUT /cases/{id}/packet`;
+  the nurse decides with `POST /cases/{id}/review` (`approve`, `return`, `request_info`, `escalate`);
+  `POST /cases/{id}/submit` sends an approved case through `SubmissionService`, whose approval
+  lookup is this API's review record (`GET /cases/{id}/approval` for the MCP server).
+- **The API re-runs the span check itself** (`review.integrity`, on delivery and on approval, with
+  `agent/verification/deterministic/spans.verify_span`): a letter that cites a missing fact or a
+  quote that is not the exact cited span makes the case `blocked`, whatever upstream verifiers said.
+  Uncited unverified facts are warnings. A **resource fact** (`source.kind: "resource"`, FHIR-only
+  evidence such as a lab) has no span: its quote must equal `agent/extraction/structured.render` of
+  its value. The record itself is not in the packet (open point in the design note).
+- **A review names the packet `revision` it is about.** Every delivered packet raises the revision;
+  a decision on an older one is a 409 `stale_revision`, so a nurse cannot approve a letter she
+  never saw. Delivery and review run one at a time (a lock in `create_app`).
+- **Citation tags are one fact per tag** (`[F2]`, `[F2][F3]`), as the drafter writes them. Any other
+  bracket that names a fact (`[F2, F3]`, `[ F2 ]`, `[f2]`, an unclosed `[F2`) is a malformed
+  citation and blocks the letter. `tests/fixtures/citation_tags.json` is the shared case list for
+  `review.read_tags` and the UI's `ui/lib/letter.ts`; change both parsers and that file together.
+- The packet check type-checks every field a later step reads (a malformed packet is a 422 with the
+  reason, never a 500; a test puts a wrong-typed value in every place) and offsets must satisfy
+  `0 <= char_start < char_end <= len(text)`.
+- Every decision names a reviewer; everything but a plain approval needs a comment, and so does
+  approving a packet the agent did not recommend for approval. The approval stores the SHA-256 of
+  the letter as approved (the nurse may edit it), which is what the Submission gate checks.
+- **The API never reads a scenario spec or the answer key** (a test checks). Demo data comes from
+  `scripts/load_demo_cases.py`, which builds `produced_by: demo_fixture` packets from **dev** cases
+  only (notes -> documents, gold evidence maps -> facts, computed labels -> recommendation) and PUTs
+  them to a running API; it refuses test-split cases. Demo packets are not agent output.
+- Cases are in memory (`api/store.py`, four methods; Postgres later); the audit trail is append-only
+  and holds no clinical text (`API_AUDIT_LOG` also writes it as JSON lines). No authentication yet.
+  Open contract questions for the orchestrator, drafter and verifier: `docs/design/api-ui-submission.md`.
+
+## Nurse review UI
+- `ui/` (Next.js 16 App Router, TypeScript, plain CSS; only `next`, `react`, `react-dom`):
+  `npm run dev` on port 3000, talking to the nurse API at `NEXT_PUBLIC_API_URL` (default
+  `http://localhost:8000`). Queue at `/`, review at `/cases/[id]`.
+- **`ui/DESIGN_SYSTEM.md` is the source of truth for how it looks and behaves**: read it before
+  adding a screen or component. Tokens are in `ui/app/globals.css`; never write a colour, size or
+  spacing value inline. Direction: paper and ink, IBM Plex (Sans for the interface, Serif for the
+  letter, Mono for source notes and ids), one accent, status as a word with a colour square, and
+  highlighter yellow used only for the quote behind the selected citation. No icon set, no pills,
+  no gradients.
+- The source note is rendered from the exact document text and cut by fact spans
+  (`ui/lib/marks.ts`), so offsets must index the same string everywhere (no whitespace
+  normalisation). Pure logic lives in `ui/lib/` with `node --test` tests (`npm test`; Node 24 runs
+  TypeScript directly, so there is no test framework). CI runs typecheck, tests and build.
+- The review screen sends the packet `revision` with every decision; on `stale_revision` it reloads
+  the case, clears the checked count and says so in the decision bar. A resource fact has no note:
+  its citation opens a "structured record" block instead. A malformed tag (`[F2, F3]`) is shown as
+  typed, never as a chip (`ui/lib/letter.ts`, tested against `tests/fixtures/citation_tags.json`).
+- Check UI changes in a real browser at 1440, 768 and 375 px before calling them done.
 
 ## Conventions
 - **Diagnosis coding for low back pain:** ICD-10-CM **M54.50** (Low back pain, unspecified) plus SNOMED CT
@@ -347,7 +501,8 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
   **required self-check against the policy PDF** (one line per spec in the PR), and **one approval
   from the author's review partner** (P1-P2, P3-P4, P5-P6, P7-P8) plus green tests before merging.
   P3 remains the contact for policy questions. After merge, the repo owner runs the batch
-  (`python scripts/run_batch.py`: selector, final labels, build, coverage) and commits the results to
+  (`python scripts/run_batch.py`: selector, final labels, build, re-embedding any saved notes into
+  the rebuilt bundles without a model call, coverage) and commits the results to
   `main` (the only direct commits). See `CONTRIBUTING.md`, `docs/teammate-quickstart.md` and
   `docs/spec-writing-guide.md`.
 - Before every push, run `bash scripts/ci_check.sh`: ruff, schema validation and pytest in a fresh
@@ -363,7 +518,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 
 ## Commands
 ```bash
-make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
+make up        # postgres, hapi-fhir (http://localhost:8080/fhir); the demo: docker compose --profile demo up --build
 make seed      # python scripts/load_hapi.py: load the unpacked release into HAPI and verify it
 make schemas   # validate schemas/*.schema.json against schemas/examples/
 make test      # pytest -q

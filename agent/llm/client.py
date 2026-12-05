@@ -58,6 +58,11 @@ class TransientError(LLMError):
     """A 5xx or network error worth retrying."""
 
 
+class OverloadedError(TransientError):
+    """HTTP 503 / 529: the provider's servers are busy. Load spikes last minutes, so the client
+    waits longer between these retries than after other errors (overload_base_delay)."""
+
+
 @dataclass
 class Response:
     """What a provider returns for one HTTP call."""
@@ -134,6 +139,8 @@ def _send(req: urllib.request.Request, url: str, timeout: float) -> tuple[dict, 
         if e.code == 429:
             raise RateLimitError(f"HTTP 429 from {_host(url)}: {detail}",
                                  _retry_after(e.headers, detail)) from None
+        if e.code in (503, 529):
+            raise OverloadedError(f"HTTP {e.code} from {_host(url)}: {detail}") from None
         if e.code >= 500:
             raise TransientError(f"HTTP {e.code} from {_host(url)}: {detail}") from None
         raise LLMError(f"HTTP {e.code} from {_host(url)}: {detail}") from None
@@ -364,6 +371,8 @@ class LLMClient:
     max_retries: int = 6
     base_delay: float = 2.0
     max_delay: float = 120.0
+    overload_base_delay: float = 30.0   # 503 / 529: 30, 60, 120, 240, 300, 300 s (~17 min)
+    overload_max_delay: float = 300.0
     sleep: Callable[[float], None] = time.sleep
     calls: list[CallRecord] = field(default_factory=list)
 
@@ -398,7 +407,11 @@ class LLMClient:
             except (RateLimitError, TransientError) as e:
                 if attempt > self.max_retries:
                     raise LLMError(f"{self.label}: giving up after {attempt} attempts: {e}") from None
-                wait = min(self.max_delay, self.base_delay * 2 ** (attempt - 1))
+                if isinstance(e, OverloadedError):
+                    wait = min(self.overload_max_delay,
+                               self.overload_base_delay * 2 ** (attempt - 1))
+                else:
+                    wait = min(self.max_delay, self.base_delay * 2 ** (attempt - 1))
                 if isinstance(e, RateLimitError) and e.retry_after:
                     wait = max(wait, e.retry_after)
                 self.sleep(wait * (1 + random.random() * 0.1))

@@ -1,0 +1,167 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-7015",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 7015,
+  "description": "Conflicting-response trap: the PCP charts no relief from meloxicam while the chiropractic discharge summary records the patient saying it helped; a response is documented either way, so 1(c) stays MET and Pathway 1 is met (APPROVED) with a conflicting_evidence flag.",
+  "tags": [
+    "pathway:C1",
+    "outcome:APPROVED",
+    "trap:conflicting_response",
+    "source:notes"
+  ],
+  "mri_request_date": "2026-01-17",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 55
+    },
+    "age_at_request": 40,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Cortez851_Bahringer146_f5402f98-9fc9-47f3-5d35-0d011cb57ff7.json"
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 70,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 66,
+        "score": 7
+      },
+      {
+        "days_before_request": 35,
+        "score": 6
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a one-hour meeting"
+    ],
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 66
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 66,
+      "end_days_before_request": 35,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 35,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        58,
+        51,
+        44,
+        37,
+        30
+      ],
+      "discharge_summary": true,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "contradictory"
+    ],
+    "notes_count": 5,
+    "conflicts": [
+      {
+        "fact": "medication_outcome",
+        "trial": 0,
+        "values": [
+          "no_relief",
+          "relief"
+        ],
+        "sources": [
+          "pcp_note",
+          "chiro_note"
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "MET"
+    },
+    "criteria_results": {
+      "C1": "MET",
+      "C2": "NOT_MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "MET",
+      "1a_rehab": "MET",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "APPROVED",
+    "denial_reason": null,
+    "flags": [
+      "conflicting_evidence:medication_outcome:0"
+    ],
+    "explanation": [
+      "Gate age: 40 y (>= 13) -> MET",
+      "Gate orderer: DO (MD/DO) -> MET",
+      "C1 duration: symptoms 70 d (need > 42) -> MET",
+      "C1 failed to improve: course unchanged -> MET",
+      "C1 treatment span in last 6 months: 58 d (need >= 42) -> MET",
+      "C1(a) chiropractic: 5 visits in last 6 months, discharge summary yes, facility not documented -> MET",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief, cyclobenzaprine 10 mg PO qHS: no_relief -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> MET",
+      "C2-C10: no qualifying red-flag findings -> NOT_MET",
+      "Conflicting documentation on medication_outcome (no_relief -> MET, relief -> MET): same result either way, flagged only (ADR 0009)",
+      "Decision: APPROVED; met C1"
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "case_id": "mri-3001",
+  "slot": {
+    "index": 3,
+    "slot_id": "mri-3001:note-3",
+    "docref": "urn:uuid:aca592e7-9896-5e89-870a-e2be41db3d70",
+    "date": "2025-11-29",
+    "label": "PT progress note",
+    "kind": "rehab_progress",
+    "source": "pt_note",
+    "order_visit": false,
+    "author": {
+      "name": "Maya Lindqvist",
+      "credential": "PT",
+      "specialty": "Physical therapy"
+    },
+    "encounter": {
+      "service": "Physical therapy",
+      "start": "09:00",
+      "end": "09:30",
+      "facility": null
+    },
+    "related": null,
+    "related_key": null,
+    "first_note": false,
+    "first_after": {}
+  },
+  "patient": {
+    "age": 49,
+    "sex": "male",
+    "birth_date": "1975-11-30",
+    "problems": [
+      "Prediabetes"
+    ],
+    "social_history": [
+      "Lack of access to transportation",
+      "Received higher education",
+      "Social isolation",
+      "Stress",
+      "Transport problem"
+    ],
+    "medications": [
+      "Vitamin B12 5 MG/ML Injectable Solution"
+    ],
+    "allergies": [],
+    "omitted": [
+      "Body mass index 30+ - obesity"
+    ]
+  },
+  "facts": [
+    {
+      "id": "onset",
+      "text": "LBP onset 10/25/25, ~5 wks ago",
+      "required": false
+    },
+    {
+      "id": "pain_character",
+      "text": "LBP w/ radicular pain radiating down L leg",
+      "required": false
+    },
+    {
+      "id": "symptom_course",
+      "text": "course despite treatment: worsening",
+      "required": false
+    },
+    {
+      "id": "adl:0",
+      "text": "ADLs: trouble getting in and out of the car",
+      "required": false
+    },
+    {
+      "id": "activity_modification:0",
+      "text": "activity mod: switched to light duty at work",
+      "required": false
+    },
+    {
+      "id": "medication:0",
+      "text": "naproxen 500 mg PO BID: started 11/01/25, ongoing",
+      "required": false
+    },
+    {
+      "id": "rehab:0:visit:2025-11-29",
+      "text": "PT visit #4 at this visit; course began 11/09/25",
+      "required": true
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "rehab:0:visit:2025-11-29",
+      "quote": "Visit 4",
+      "start": 37,
+      "end": 44
+    },
+    {
+      "fact": "symptom_course",
+      "quote": "pain trending worse",
+      "start": 390,
+      "end": 409
+    },
+    {
+      "fact": "adl:0",
+      "quote": "Car still hard to get in/out of",
+      "start": 130,
+      "end": 161
+    },
+    {
+      "fact": "medication:0",
+      "quote": "naproxen BID ongoing",
+      "start": 163,
+      "end": 183
+    },
+    {
+      "fact": "pain_character",
+      "quote": "LBP w/ pain down L leg",
+      "start": 80,
+      "end": 102
+    }
+  ],
+  "typos": [
+    {
+      "typo": "givn",
+      "correct": "given"
+    },
+    {
+      "typo": "improvment",
+      "correct": "improvement"
+    },
+    {
+      "typo": "vist",
+      "correct": "visit"
+    }
+  ],
+  "generation": {
+    "provider": "claude-code-session",
+    "model": "claude-opus-5-5",
+    "model_version": null,
+    "prompt_version": "note-writer-5",
+    "prompt_sha256": "e871428c030a71daf3f597f19cc12b0e8a6579dc88c6ae9d1b5cfcab3792f56a",
+    "system_prompt_sha256": "e81264ae755bdba177701952ac633955da574b1a92765d74d4243d68b6289a61",
+    "attempts": 1,
+    "usage": [
+      {
+        "step": "claude-code-session",
+        "provider": "claude-code-session",
+        "model": "claude-opus-5-5",
+        "model_version": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "thinking_tokens": null,
+        "attempts": 1,
+        "latency_s": 0.0
+      }
+    ],
+    "generated_at": "2026-12-02T17:25:05+00:00"
+  },
+  "auto_check": {
+    "errors": 0
+  }
+}

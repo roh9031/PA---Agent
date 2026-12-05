@@ -1,0 +1,148 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-3014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 3014,
+  "description": "Denied: DC orders the MRI; cauda equina (C2) is present but C1 is not met (30-day episode), so the orderer gate overrides only the red flag.",
+  "tags": [
+    "gate:orderer",
+    "outcome:DENIED",
+    "source:both"
+  ],
+  "mri_request_date": "2025-03-01",
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 35,
+      "max": 50
+    },
+    "age_at_request": 44,
+    "sex": "any",
+    "allowed_confounders": [],
+    "patient_file": "Shaun461_Carter549_ab63b23b-7c50-ee22-3604-4d96591c8fe8.json"
+  },
+  "order": {
+    "orderer_credential": "DC",
+    "orderer_specialty": "chiropractic"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 28,
+        "score": 5
+      },
+      {
+        "days_before_request": 10,
+        "score": 8
+      }
+    ],
+    "adl_interference": [
+      "unable to stand long enough to cook dinner"
+    ],
+    "activity_modification": [
+      "reduced to part-time hours",
+      "stopped gardening"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 28
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 28,
+      "end_days_before_request": 12,
+      "outcome": "no_relief"
+    },
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 28,
+      "end_days_before_request": 10,
+      "outcome": "intolerant"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "chiropractic",
+      "visits_days_before_request": [
+        24,
+        22,
+        10
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "cauda_equina_syndrome",
+      "days_before_request": 10,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "copy_forward"
+    ],
+    "notes_count": 4
+  },
+  "expected": {
+    "ground_truth_version": "1.6",
+    "config": {
+      "require_discharge_summary": true,
+      "require_named_pt_facility": false
+    },
+    "gates": {
+      "age": "MET",
+      "orderer": "NOT_MET"
+    },
+    "criteria_results": {
+      "C1": "NOT_MET",
+      "C2": "MET",
+      "C3": "NOT_MET",
+      "C4": "NOT_MET",
+      "C5": "NOT_MET",
+      "C6": "NOT_MET",
+      "C7": "NOT_MET",
+      "C8": "NOT_MET",
+      "C9": "NOT_MET",
+      "C10": "NOT_MET"
+    },
+    "c1_components": {
+      "duration": "NOT_MET",
+      "failed_to_improve": "MET",
+      "treatment_6_weeks": "NOT_MET",
+      "1a_rehab": "INSUFFICIENT_EVIDENCE",
+      "1b_evaluation": "MET",
+      "1c_medication": "MET",
+      "1d_function": "MET"
+    },
+    "expected_decision": "DENIED",
+    "denial_reason": "administrative_orderer_not_eligible",
+    "flags": [],
+    "explanation": [
+      "Gate age: 44 y (>= 13) -> MET",
+      "Gate orderer: DC (not MD/DO) -> NOT_MET",
+      "C1 duration: symptoms 30 d (need > 42) -> NOT_MET",
+      "C1 failed to improve: course worsening -> MET",
+      "C1 treatment span in last 6 months: 18 d (need >= 42) -> NOT_MET",
+      "C1(a) chiropractic: 3 visits in last 6 months, discharge summary no, facility not documented -> INSUFFICIENT_EVIDENCE",
+      "C1(b) eligible evaluation in last 6 months: pcp -> MET",
+      "C1(c) medication trial with documented response: meloxicam 15 mg PO daily: no_relief, gabapentin 300 mg PO TID: intolerant -> MET",
+      "C1(d) ADL interference / activity modification -> MET",
+      "C1 overall -> NOT_MET",
+      "C2 objective neuro deficit: cauda_equina_syndrome -> MET",
+      "Decision: DENIED (administrative_orderer_not_eligible); gate failure overrides criteria C2 met. Route to physician reviewer."
+    ]
+  }
+}
