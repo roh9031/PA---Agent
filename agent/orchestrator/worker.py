@@ -238,10 +238,14 @@ class Worker:
     def __init__(self, api: NurseAPI, charts: ChartSource, clients: Clients,
                  policy: dict | None = None, audit: AuditLog | None = None,
                  state: State | None = None, max_attempts: int = 3, retry_after: float = 60,
-                 clock: Callable[[], float] = time.time):
+                 clock: Callable[[], float] = time.time,
+                 runner: Callable[..., Run] | None = None):
         """max_attempts: runs of one case (for one status/revision/documents) before it is left
-        alone; retry_after: seconds before the second attempt (doubles after each one)."""
+        alone; retry_after: seconds before the second attempt (doubles after each one).
+        runner: None for pipeline.run_case, or graph.run_case_graph (the same steps as a
+        LangGraph graph)."""
         self.api, self.charts, self.clients, self.policy = api, charts, clients, policy
+        self.runner = runner
         self.audit = audit or AuditLog()
         self.state = state or State()
         self.max_attempts, self.retry_after, self._clock = max_attempts, retry_after, clock
@@ -338,8 +342,9 @@ class Worker:
             feedback: str | None = None, trigger: str = "manual", revision: int | None = None,
             on_step=None) -> Run:
         """run_case, with its record in the audit log."""
-        run = run_case(request, charts or self.charts, self.clients, self.policy,
-                       on_step=on_step, feedback=feedback)
+        runner = self.runner or run_case
+        run = runner(request, charts or self.charts, self.clients, self.policy,
+                     on_step=on_step, feedback=feedback)
         self.audit("run", request.case_id, trigger=trigger, revision_seen=revision,
                    feedback_used=feedback is not None,
                    as_of=request.as_of.isoformat() if request.as_of else None,
