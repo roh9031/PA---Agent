@@ -169,7 +169,7 @@ slots, which the HAPI loader refuses, so load data-v2 with `--skip-empty` (step 
 starting cases) is still valid.
 
 1. **Download** `data-v2.zip` and `data-v2.zip.sha256` from the shared drive (`data-v2.manifest.json`
-   is there too, for reference). Ask the repo owner for the folder link if you don't have it.
+   is there too, for reference). Folder link only shared with teammates not made public.
 2. **Check out the matching code** and unpack (it verifies the zip's checksum and every file, and puts
    them in the gitignored `data/synthea/{index,pool,built}/`):
    ```bash
