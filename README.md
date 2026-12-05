@@ -194,13 +194,13 @@ Contributing rules (branches, PRs, review partners, spec authoring): [CONTRIBUTI
 ## Team and ownership
 | Area | Built by |
 |---|---|
-| Synthetic data pipeline, evidence extractor and evaluation, orchestrator core, nurse UI and API | roh9031 (repo owner) |
+| Synthetic data pipeline, evidence extractor and evaluation, orchestrator core (Langgraph), minor changes in nurse UI and API | Rohini (repo owner) |
 | Drafter, both verifier layers, de-ID gateway, red team | Sonal |
 | Policy engine, policy JSON, Policy and Coding MCP servers | Kari |
-| Orchestrator worker | Cata |
+| Orchestrator worker | Catalina |
 | EHR MCP server | Khush |
-| Submission MCP and mock payer | Amiya |
-| Scenario spec packs (test cases) | Khush, Kari, Shanqin, Amiya, Sonal, Jaidev |
+| Submission MCP, mock payer, nurse ui and API | Amiya |
+| Scenario spec packs (test cases) | Rohini, Khush, Kari, Shanqin, Amiya, Sonal, Jaidev |
 
 ## Repo map
 `schemas/` contracts · `mcp_servers/` four MCP servers · `agent/` pipeline (extraction, criteria,
