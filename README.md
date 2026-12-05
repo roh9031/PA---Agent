@@ -24,7 +24,7 @@ commercial policy: 3 gates and 10 criteria.
 | Quote validity | **100%** of kept quotes found verbatim in the chart | Every quote span-checked in code |
 | Decisions | **43 / 47** match the answer key (91%) | Answer key computed from each case's spec by code independent of the agent |
 | Misses | All 4 confirmed as real agent errors, not bad test cases | Independent human review off the pipeline |
-| Letter verification (red team) | **221 / 221** injected errors caught; code alone 207 / 215 (96%); 0 false alarms | One planted error per letter, 3 dev letters |
+| Letter verification (red team) | **221 / 221** injected errors caught with both layers (one recorded run); code alone 207 / 221 (94%); 0 false alarms | One planted error per letter, 3 dev letters |
 
 Three of the four misses are background history the extractor did not pick up (a cancer history,
 an infection source, a prior surgery). These are extractor 0.3's final held-out numbers. Later fixes
@@ -49,7 +49,7 @@ that exact letter. Model replies were recorded once and replayed (0 network call
 | Target | Status |
 |---|---|
 | 0 fabricated facts in final packets | **Partly met**: 0 invented quotes (all 1,567 held-out quotes verbatim, 0 rejected; the API re-checks every cited quote). Not shown: the scorer flagged 12 verbatim quotes read as a claim the case does not have and 3 contradicted values, not yet reviewed (that needs the test notes), and only extractor output was measured, not final packets (`docs/design/extractor.md`) |
-| ≥95% catch rate on injected errors | **Met**: 100% with both layers (96% by code alone) |
+| ≥95% catch rate on injected errors | **Met**: 100% with both layers (one recorded run; 94% by code alone) |
 | ≥90% criteria agreement with gold labels | **Met**: 91% decision agreement on held-out cases |
 | Measured handling-time reduction vs a baseline | **Met**: 30-40 mins per case |
 | Recorded demo with a refusal and a blocked-error case | **Recorded** |
@@ -95,22 +95,47 @@ cd ui && npm install && cd ..
 ```
 
 **Each time**, one terminal per line, from the repo root (Windows paths; on macOS / Linux use
-`.venv/bin/python`):
+`.venv/bin/python`). This reads the charts from the bundle files, with no HAPI:
 ```bash
 .venv/Scripts/python -m uvicorn mock_payer.app:app --port 8090      # 1. mock payer
 .venv/Scripts/python -m uvicorn api.app:app --port 8000             # 2. nurse API
 cd ui && npm run dev                                                # 3. UI: http://localhost:3000
-.venv/Scripts/python -m agent.orchestrator serve --bundles data/synthea/built --max-calls 3 \
-    --replay-step extractor=eval/runs/cache \
-    --replay-step drafter=eval/runs/demo-letters-cache \
-    --replay-step verifier=eval/runs/demo-letters-cache              # 4. worker, polls every 10 s
-.venv/Scripts/python scripts/demo/intake_demo_cases.py              # 5. register the 4 demo cases
+.venv/Scripts/python scripts/demo/intake_demo_cases.py              # 4. register the 4 demo cases
+.venv/Scripts/python -m agent.orchestrator serve --graph --bundles data/synthea/built --max-calls 3     --replay-step extractor=eval/runs/cache     --replay-step drafter=eval/runs/demo-letters-cache     --replay-step verifier=eval/runs/demo-letters-cache              # 5. worker, polls every 10 s
 ```
+(On Windows PowerShell, put the worker command on one line, and if `npm` is blocked by the execution
+policy use `npm.cmd run dev`.)
 
-Within about 10 seconds the worker delivers the four packets and they appear in the queue. Recorded
-replies replay with no network. `--max-calls 3` lets "Return to agent" redraft live with any new
-comment (it needs `NVIDIA_API_KEY`); use `--max-calls 0` for a fully offline run. The API keeps cases
-in memory, so restarting it empties the queue: run step 5 again.
+Within about a minute the worker delivers the four packets and they appear in the queue. Recorded
+replies replay with no network. The API keeps cases in memory, so restarting it empties the queue:
+run step 4 again.
+
+- **`--graph`** runs each case as a LangGraph state machine (`agent/orchestrator/graph.py`); leave it
+  out for the plain Python runner. Both run the same five steps in the same fixed order and give the
+  same packet; `python -m agent.orchestrator graph` prints the graph as Mermaid.
+- **Return to agent works with any comment.** The letter is redrafted from what the nurse writes:
+  a comment with no recorded reply is a live call to the drafter and the verifier LLM (it needs
+  `NVIDIA_API_KEY` in `.env`), and `--max-calls 3` allows up to 3 real calls per step. With
+  `--max-calls 0` the run is fully offline, and only comments whose replies were recorded work. The
+  recorded one for mri-0001 is: *"Please lead with the physical therapy course and its discharge
+  summary, then the medication trials, and keep each sentence short."*
+
+**With HAPI** (the worker reads each chart from the EHR server instead of a file):
+```bash
+docker compose up -d hapi-fhir                          # FHIR base: http://localhost:8080/fhir
+.venv/Scripts/python scripts/load_hapi.py --skip-empty  # first time only, a few minutes
+```
+Then steps 1-4 as above, and the worker without `--bundles`:
+```bash
+.venv/Scripts/python -m agent.orchestrator serve --graph --max-calls 20     --replay-step extractor=eval/runs/cache     --replay-step drafter=eval/runs/demo-letters-cache     --replay-step verifier=eval/runs/demo-letters-cache
+```
+This is the real path (an EHR server queried over FHIR), and it is slower: HAPI is a Java server that
+takes a minute or two to start and needs a 2.5 GB heap, the first load of 73 cases takes a few
+minutes, and each chart is fetched by FHIR searches over HTTP rather than read from one file. HAPI
+keeps its data inside the container, so `docker compose down` empties it (`docker compose stop` /
+`docker start` keep it). HAPI charts name some Synthea note authors that the bundle files leave as
+"unknown", so the prompts differ from the bundle-file ones: if your reply cache has no HAPI replies,
+the first run makes live calls (hence `--max-calls 20`) and records them; after that it replays.
 
 **Without the worker:** `python scripts/demo/e2e_harness.py mri-0001 mri-0003 mri-0005 mri-0107`
 runs the same four cases in one process and prints every step, and `--api-url http://localhost:8000`
@@ -131,16 +156,8 @@ bundles, the reply caches and `.env` are mounted from your checkout, never copie
 memory, so the next start begins fresh). The ports are the same as above, so stop a localhost run first.
 
 HAPI is not part of the demo profile: its 2.5 GB heap does not fit next to it in Docker's default 4 GB,
-and the demo reads charts from the bundle files. Start it on its own with `docker compose up -d hapi-fhir`.
-
-**Charts from HAPI instead of bundle files:**
-```bash
-docker compose up -d postgres hapi-fhir      # FHIR base: http://localhost:8080/fhir
-.venv/Scripts/python scripts/load_hapi.py --skip-empty
-```
-Then start the worker without `--bundles`. HAPI charts name some Synthea note authors that the
-bundle files leave as "unknown", so their prompts differ from the recorded ones: allow
-`--max-calls` once to record them.
+and the demo reads charts from the bundle files, so Docker runs the no-HAPI path. To use HAPI, start
+it on its own (`docker compose up -d hapi-fhir`) and run the worker on localhost as above.
 
 ## Getting the data
 You do not need Synthea, the patient index or the builder: the repo owner publishes each data release as
@@ -194,7 +211,7 @@ Contributing rules (branches, PRs, review partners, spec authoring): [CONTRIBUTI
 ## Team and ownership
 | Area | Built by |
 |---|---|
-| Synthetic data pipeline, evidence extractor and evaluation, orchestrator core (Langgraph), minor changes in nurse UI and API | Rohini (repo owner) |
+| Synthetic data pipeline, evidence extractor and evaluation, orchestrator core (LangGraph), minor changes in nurse UI and API | Rohini (repo owner) |
 | Drafter, both verifier layers, de-ID gateway, red team | Sonal |
 | Policy engine, policy JSON, Policy and Coding MCP servers | Kari |
 | Orchestrator worker | Catalina |
