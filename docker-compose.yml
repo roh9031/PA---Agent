@@ -15,9 +15,16 @@ services:
     # loaded and verified against this image with scripts/load_hapi.py
     image: hapiproject/hapi@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e
     ports: ["8080:8080"]             # FHIR base: http://localhost:8080/fhir
+    environment:
+      # the default heap (a quarter of Docker's memory) runs out while load_hapi.py loads the
+      # larger cases; 2.5 GB loads all 74 data-v2 cases
+      JAVA_TOOL_OPTIONS: "-Xmx2500m"
 
   minio:
-    image: minio/minio:latest        # TODO: pin an exact version
+    # nothing uses it yet, and minio/minio no longer pulls from Docker Hub, so it only starts with
+    # `docker compose --profile storage up`; pin a working image before code depends on it
+    profiles: ["storage"]
+    image: minio/minio:latest
     command: server /data --console-address ":9001"
     env_file: .env
     ports: ["9000:9000", "9001:9001"]
