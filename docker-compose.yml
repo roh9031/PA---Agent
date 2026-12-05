@@ -1,4 +1,11 @@
-# Local dev stack. Services are added as each component is built.
+# Local dev stack.
+#   docker compose --profile demo up --build    the demo: payer, nurse API, worker, UI, intake
+#   docker compose up -d hapi-fhir              HAPI on its own (or --profile hapi)
+x-python: &python
+  build: {context: ., dockerfile: infra/docker/python.Dockerfile}
+  image: pa-agent-python
+  profiles: ["demo"]
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -14,6 +21,9 @@ services:
     # HAPI FHIR Server 8.12.0 (no version tag on Docker Hub, so pinned by digest); data-v1 was
     # loaded and verified against this image with scripts/load_hapi.py
     image: hapiproject/hapi@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e
+    # its 2.5 GB heap does not fit next to the demo in Docker's default 4 GB, and the demo reads
+    # charts from the built bundles, so it only starts when named or with --profile hapi
+    profiles: ["hapi"]
     ports: ["8080:8080"]             # FHIR base: http://localhost:8080/fhir
     environment:
       # the default heap (a quarter of Docker's memory) runs out while load_hapi.py loads the
@@ -30,7 +40,66 @@ services:
     ports: ["9000:9000", "9001:9001"]
     volumes: ["miniodata:/data"]
 
-  # Added later: ehr-mcp, coding-mcp, policy-mcp, submit-mcp, mock-payer, api, orchestrator, ui
+  # --- the demo (profile "demo"): the same five processes as the README's localhost steps -------
+  # Charts come from the built bundles and model replies from the replay caches, all mounted from
+  # the gitignored local data (unpack the data release and the demo caches first). The worker
+  # reads .env for its model settings, which are part of the replay cache keys. With --max-calls 3
+  # and the real .env, a "return to agent" whose comment has no saved reply makes live NVIDIA calls
+  # (your key, your quota); set --max-calls 0 for a fully offline run.
+  payer:
+    <<: *python
+    command: uvicorn mock_payer.app:app --host 0.0.0.0 --port 8090
+    ports: ["8090:8090"]
+
+  api:
+    <<: *python
+    command: uvicorn api.app:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    environment:
+      PAYER_BASE_URL: http://payer:8090
+    depends_on: [payer]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    <<: *python
+    command: >-
+      python -m agent.orchestrator serve --api http://api:8000 --bundles data/synthea/built
+      --max-calls 3 --replay-step extractor=eval/runs/cache
+      --replay-step drafter=eval/runs/demo-letters-cache
+      --replay-step verifier=eval/runs/demo-letters-cache
+    volumes:
+      - ./data/synthea/built:/app/data/synthea/built:ro
+      - ./eval/runs/cache:/app/eval/runs/cache
+      - ./eval/runs/demo-letters-cache:/app/eval/runs/demo-letters-cache
+      - ./.env:/app/.env:ro
+    environment:
+      # never send traces (chart text, not de-identified) to LangSmith (graph.py also turns it off)
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+    depends_on:
+      api: {condition: service_healthy}
+
+  intake:
+    # registers the four demo cases once, then exits
+    <<: *python
+    command: python scripts/demo/intake_demo_cases.py --api http://api:8000
+    volumes: ["./data/synthea/built:/app/data/synthea/built:ro"]
+    restart: "no"
+    depends_on:
+      api: {condition: service_healthy}
+
+  ui:
+    build:
+      context: .
+      dockerfile: infra/docker/ui.Dockerfile
+      args: {NEXT_PUBLIC_API_URL: "http://localhost:8000"}
+    image: pa-agent-ui
+    profiles: ["demo"]
+    ports: ["3000:3000"]
+    depends_on: [api]
 
 volumes:
   pgdata:
