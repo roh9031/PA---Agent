@@ -1,8 +1,9 @@
 # agent/orchestrator
 
 Runs one prior-authorization case through the agent in a fixed order. The LLM never picks what
-runs next (docs/architecture.md). A plain Python state machine for now; each step maps to one
-LangGraph node if we move to LangGraph later.
+runs next (docs/architecture.md). Two runners with the same steps and the same result: the plain
+Python one (`pipeline.run_case`, the default) and a LangGraph `StateGraph` (`graph.py`,
+`--graph`), where each step is one node.
 
 ```
 chart -> extract -> policy engine -> draft + verify (de-identified) -> review packet
@@ -13,6 +14,22 @@ _Status: the core (`pipeline.py`, `replay.py`) is on main: the four demo cases r
 payer through it (`scripts/demo/e2e_harness.py`), and a returned case is redrafted with the
 nurse's comment (`feedback=`). The worker (`worker.py`: intake, delivery, acting on the nurse's
 review) and the command line are on main too (below)._
+
+## LangGraph: `graph.run_case_graph` (`--graph`)
+The same five steps as LangGraph nodes, each running `run_case`'s own step function through
+`pipeline.record_step`, so the packet, the run record and every check are identical; only the
+control flow is LangGraph's:
+```
+START -> chart -> extract -> policy_engine -> draft_verify -> packet -> END
+            each node: "next" to the following node, or "stop" to END if its step failed
+```
+The edges are fixed (no LLM picks one). `run_case_graph` takes `run_case`'s arguments and returns
+the same `Run`; the worker and `run` use it with `--graph`, and
+`python -m agent.orchestrator graph` prints the graph as Mermaid. `tests/test_orchestrator_graph.py`
+checks that both runners give the same packet, step record and stops. Checked on the four demo
+cases, from bundle files and from HAPI, replay only: identical packets and records; through the
+worker (`serve --graph`) the four reached the nurse queue and a return was redrafted, approved and
+certified. Needs `langgraph` (in the `services` extra).
 
 ## The core: `pipeline.run_case`
 ```python

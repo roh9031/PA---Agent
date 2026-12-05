@@ -143,6 +143,33 @@ class Run:
                 "flags": (self.packet or {}).get("recommendation", {}).get("flags", [])}
 
 
+def record_step(run: Run, clients: Clients, on_step: Callable[[str, object], None] | None,
+                name: str, work: Callable[[], tuple]):
+    """Run one step and record it on `run` (status, detail, seconds, model calls). `work` returns
+    (output, detail) or (output, detail, False) for a step that failed but lets the run go on.
+    A failing step raises StepFailed after it is recorded. Shared by run_case and the LangGraph
+    version (graph.py), so both keep the same audit record."""
+    start, calls = time.monotonic(), clients.calls()
+    try:
+        out, detail, *soft = work()  # a third value False: failed, but the run goes on
+    except StepFailed as e:
+        run.steps.append({"step": name, "ok": False, "detail": str(e),
+                          "seconds": round(time.monotonic() - start, 2),
+                          "model_calls": clients.calls() - calls})
+        raise
+    except Exception as e:
+        run.steps.append({"step": name, "ok": False, "detail": f"{type(e).__name__}: {e}"[:500],
+                          "seconds": round(time.monotonic() - start, 2),
+                          "model_calls": clients.calls() - calls})
+        raise StepFailed(name) from e
+    run.steps.append({"step": name, "ok": soft[0] if soft else True, "detail": detail,
+                      "seconds": round(time.monotonic() - start, 2),
+                      "model_calls": clients.calls() - calls})
+    if on_step is not None:
+        on_step(name, out)
+    return out
+
+
 def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
              policy: dict | None = None,
              on_step: Callable[[str, object], None] | None = None,
@@ -160,25 +187,7 @@ def run_case(request: CaseRequest, charts: ChartSource, clients: Clients,
     run = Run(request)
 
     def step(name, work):
-        start, calls = time.monotonic(), clients.calls()
-        try:
-            out, detail, *soft = work()  # a third value False: failed, but the run goes on
-        except StepFailed as e:
-            run.steps.append({"step": name, "ok": False, "detail": str(e),
-                              "seconds": round(time.monotonic() - start, 2),
-                              "model_calls": clients.calls() - calls})
-            raise
-        except Exception as e:
-            run.steps.append({"step": name, "ok": False, "detail": f"{type(e).__name__}: {e}"[:500],
-                              "seconds": round(time.monotonic() - start, 2),
-                              "model_calls": clients.calls() - calls})
-            raise StepFailed(name) from e
-        run.steps.append({"step": name, "ok": soft[0] if soft else True, "detail": detail,
-                          "seconds": round(time.monotonic() - start, 2),
-                          "model_calls": clients.calls() - calls})
-        if on_step is not None:
-            on_step(name, out)
-        return out
+        return record_step(run, clients, on_step, name, work)
 
     try:
         chart = step("chart", lambda: _chart(request, charts))

@@ -9,6 +9,9 @@ The worker, polling the nurse API:
     python -m agent.orchestrator serve [--api http://localhost:8000] [--interval 10] [--once] \\
         [--audit eval/runs/orchestrator-audit.jsonl] [--state eval/runs/orchestrator-state.json]
 
+LangGraph: --graph (run or serve) runs each case as the LangGraph graph in graph.py, the same steps
+and checks; `python -m agent.orchestrator graph` prints it as Mermaid.
+
 Charts: --bundles DIR reads built bundles (<dir>/<case_id>.json, no HAPI); otherwise the EHR
 service on HAPI (--hapi, default $HAPI_BASE_URL or http://localhost:8080/fhir).
 
@@ -72,12 +75,26 @@ def make_charts(args):
                                                                       DEFAULT_BASE))))
 
 
+def make_runner(args):
+    if getattr(args, "graph", False):
+        from agent.orchestrator.graph import run_case_graph  # needs langgraph ([services] extra)
+        return run_case_graph
+    return None  # the worker's default, pipeline.run_case
+
+
+def cmd_graph(args) -> int:
+    from agent.orchestrator.graph import mermaid
+    print(mermaid())
+    return 0
+
+
 def cmd_run(args) -> int:
     request = CaseRequest(args.case_id, args.patient, args.order,
                           date.fromisoformat(args.as_of) if args.as_of else None)
     audit = worker.AuditLog(args.audit)
     api = worker.NurseAPI(args.deliver) if args.deliver else None
-    w = worker.Worker(api, make_charts(args), make_clients(args), audit=audit)
+    w = worker.Worker(api, make_charts(args), make_clients(args), audit=audit,
+                      runner=make_runner(args))
     print(f"=== {request.case_id}  {request.patient_id}  {request.service_request_id}  "
           f"as_of {request.as_of or 'chart latest date'}"
           + ("  (with the nurse's comment)" if args.feedback else ""))
@@ -114,7 +131,8 @@ def cmd_serve(args) -> int:
     api = worker.NurseAPI(args.api)
     w = worker.Worker(api, make_charts(args), make_clients(args),
                       audit=worker.AuditLog(args.audit), state=worker.State.load(args.state),
-                      max_attempts=args.max_attempts, retry_after=args.retry_after)
+                      max_attempts=args.max_attempts, retry_after=args.retry_after,
+                      runner=make_runner(args))
     if args.once:
         for outcome in w.poll():
             print(json.dumps(outcome, default=str))
@@ -140,6 +158,8 @@ def main(argv=None) -> int:
     common.add_argument("--audit", help="append the audit trail to this JSON-lines file",
                         default=os.environ.get("ORCHESTRATOR_AUDIT_LOG"))
     common.add_argument("-v", "--verbose", action="store_true")
+    common.add_argument("--graph", action="store_true",
+                        help="run each case as the LangGraph graph (graph.py); same steps")
     sub = p.add_subparsers(dest="command", required=True)
 
     r = sub.add_parser("run", parents=[common], help="one case, printing each step")
@@ -161,6 +181,9 @@ def main(argv=None) -> int:
     s.add_argument("--retry-after", type=float, default=60,
                    help="seconds before retrying a failed run (doubles each time)")
     s.set_defaults(func=cmd_serve)
+
+    g = sub.add_parser("graph", parents=[common], help="print the LangGraph graph (graph.py) as Mermaid")
+    g.set_defaults(func=cmd_graph)
 
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,

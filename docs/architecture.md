@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-Nurse UI -> Intake API -> Orchestrator (LangGraph state machine)
+Nurse UI -> Intake API -> Orchestrator (fixed-order state machine; plain Python or LangGraph, --graph)
                               |-- EHR MCP -------> HAPI FHIR (Synthea + generated data)
                               |-- Coding MCP ----> ICD-10/HCPCS/CPT subset + pgvector
                               |-- Policy MCP ----> reviewed policy JSON
