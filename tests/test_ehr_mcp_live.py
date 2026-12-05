@@ -34,15 +34,19 @@ def _hapi_up() -> bool:
 pytestmark = pytest.mark.skipif(not _hapi_up(), reason=f"no HAPI at {DEFAULT_BASE}")
 
 
-def dev_cases() -> list[tuple[str, str]]:
-    """(case_id, patient id) for every assigned dev spec."""
+def assigned_cases(split: str | None) -> list[tuple[str, str]]:
+    """(case_id, patient id) for every assigned spec, of one split or (None) of both."""
     out = []
     for path in sorted((ROOT / "data" / "scenarios").glob("mri-*.json")):
         spec = json.loads(path.read_text(encoding="utf-8"))
         pf = spec["base_patient"]["patient_file"]
-        if spec["split"] == "dev" and pf:
+        if pf and split in (None, spec["split"]):
             out.append((spec["case_id"], UUID.findall(pf)[-1]))
     return out
+
+
+def dev_cases() -> list[tuple[str, str]]:
+    return assigned_cases("dev")
 
 
 def injected(resources: list[dict]) -> list[dict]:
@@ -184,3 +188,29 @@ def test_get_chart_gives_load_chart_what_the_built_bundle_does(case_id, patient)
     name, credential, specialty = orderer(got)
     assert credential, f"{case_id}: the orderer has no credential"
     assert (name, credential, specialty) == orderer(want)
+
+
+@pytest.mark.parametrize("case_id,patient", assigned_cases(None))
+def test_get_chart_is_whole_for_every_loaded_case(case_id, patient):
+    """Every case in the running HAPI (data-v2: 73, both splits). Structure only: the chart's
+    notes and spec are never read here, so test-split content stays unseen."""
+    from mcp_servers.ehr.service import _literal_references
+
+    client = HapiClient()
+    loaded_patient(client, case_id, patient)
+    bundle = EHRService(client).get_chart(patient)
+    assert_clean(case_id, bundle)
+    resources = [e["resource"] for e in bundle["entry"]]
+    by_ref = {f"{r['resourceType']}/{r['id']}": r for r in resources}
+
+    missing = {r for r in _literal_references(resources) - set(by_ref)
+               if r.split("/")[0] in ("Practitioner", "Medication", "Organization", "Location")}
+    assert not missing, f"{case_id}: references to resources not in the chart: {sorted(missing)[:3]}"
+    text = json.dumps(bundle)
+    assert not re.search(r'"(managingOrganization|organization)": \{"identifier"', text), \
+        f"{case_id}: an identifier-only organization reference is left"
+
+    payers = {by_ref[p["reference"]].get("name") for r in resources
+              if r["resourceType"] == "Coverage" for p in r.get("payor", [])
+              if p.get("reference") in by_ref}
+    assert "Capital Health Plan" in payers, f"{case_id}: no Capital Health Plan payer ({payers})"

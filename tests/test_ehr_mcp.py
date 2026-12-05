@@ -107,7 +107,8 @@ class FakeHapi:
         me = f"Patient/{patient_id}"
         return [r for r in self.resources
                 if (r["resourceType"] == "Patient" and r["id"] == patient_id)
-                or (r.get("subject") or r.get("patient") or {}).get("reference") == me]
+                or (r.get("subject") or r.get("patient") or r.get("beneficiary")
+                    or {}).get("reference") == me]
 
     def search(self, rtype: str, params: dict) -> list[dict]:
         self.searches.append((rtype, params))
@@ -491,6 +492,7 @@ def test_get_document_text_without_text_or_with_real_ids():
 # --- get_chart -----------------------------------------------------------------------------------
 
 NPI = "http://hl7.org/fhir/sid/us-npi"
+SYNTHEA_ID = "https://github.com/synthetichealth/synthea"
 
 
 def chart_resources() -> list[dict]:
@@ -513,6 +515,10 @@ def chart_resources() -> list[dict]:
         {"resourceType": "PractitionerRole", "id": "role-gp",  # Synthea: by NPI only
          "practitioner": {"identifier": {"system": NPI, "value": "9999998997"},
                           "display": "Dr. Mica978 Lemke654"},
+         "organization": {"identifier": {"system": SYNTHEA_ID, "value": "org-uuid-1"},
+                          "display": "BETH ISRAEL PLYMOUTH"},
+         "location": [{"identifier": {"system": SYNTHEA_ID, "value": "loc-uuid-1"},
+                       "display": "BETH ISRAEL PLYMOUTH"}],
          "specialty": [{"text": "General Practice Physician"}]},
         {"resourceType": "PractitionerRole", "id": "role-other",  # someone else's role
          "practitioner": {"identifier": {"system": NPI, "value": "1111111111"}},
@@ -535,6 +541,25 @@ def chart_resources() -> list[dict]:
         medication("med-1", "naproxen sodium 500 MG Oral Tablet"),
         {"resourceType": "Provenance", "id": "prov", "patient": SUBJECT,
          "target": [{"reference": "Condition/" + BASE_ID}]},
+        # the payer: Coverage.payor -> the CHP Organization, which $everything leaves out
+        {"resourceType": "Coverage", "id": "cov", "meta": INJECTED_META, "beneficiary": SUBJECT,
+         "status": "active", "payor": [{"reference": "Organization/chp"}]},
+        {"resourceType": "Organization", "id": "chp", "meta": INJECTED_META,
+         "name": "Capital Health Plan",
+         "identifier": [{"system": "urn:pa-agent:payer", "value": "chp"}]},
+        # Synthea's hospital and clinic, reached only by identifier
+        {"resourceType": "Organization", "id": "org-bidmc", "name": "BETH ISRAEL PLYMOUTH",
+         "identifier": [{"system": SYNTHEA_ID, "value": "org-uuid-1"}]},
+        {"resourceType": "Location", "id": "loc-bidmc", "name": "BETH ISRAEL PLYMOUTH",
+         "identifier": [{"system": SYNTHEA_ID, "value": "loc-uuid-1"}],
+         "managingOrganization": {"identifier": {"system": SYNTHEA_ID, "value": "org-uuid-1"},
+                                  "display": "BETH ISRAEL PLYMOUTH"}},
+        {"resourceType": "Encounter", "id": "enc-er", "subject": SUBJECT,
+         "period": {"start": "2026-01-18T09:00:00+00:00"},
+         "location": [{"location": {"reference": "Location/loc-bidmc"}}]},
+        # an identifier nobody has: left as it is
+        {"resourceType": "Location", "id": "loc-orphan", "subject": SUBJECT,
+         "managingOrganization": {"identifier": {"system": SYNTHEA_ID, "value": "nobody"}}},
     ]
 
 
@@ -576,6 +601,50 @@ def test_get_chart_adds_what_everything_leaves_out_and_rewrites_synthea_roles():
     assert by_ref["ServiceRequest/sr-mri"]["requester"] == {"reference": "Practitioner/5365"}
     assert by_ref["DocumentReference/doc-gp"]["author"] == [{"reference": "Practitioner/4005"}]
     assert by_ref["Practitioner/5365"]["qualification"][0]["code"]["text"] == "MD"
+
+
+def test_get_chart_includes_the_payer_organization_and_locations():
+    bundle = EHRService(FakeHapi(chart_resources())).get_chart(PATIENT)
+    by_ref = {f"{e['resource']['resourceType']}/{e['resource']['id']}": e["resource"]
+              for e in bundle["entry"]}
+    # the payer name the packet needs, reached through Coverage.payor
+    cov = by_ref["Coverage/cov"]
+    assert by_ref[cov["payor"][0]["reference"]]["name"] == "Capital Health Plan"
+    assert "identifier" not in by_ref["Organization/chp"]  # its pa-agent identifier is stripped
+    # Synthea's identifier-only references become plain Type/id, and their targets are added
+    assert by_ref["Location/loc-bidmc"]["managingOrganization"] == {
+        "reference": "Organization/org-bidmc", "display": "BETH ISRAEL PLYMOUTH"}
+    role = by_ref["PractitionerRole/role-gp"]
+    assert role["organization"] == {"reference": "Organization/org-bidmc",
+                                    "display": "BETH ISRAEL PLYMOUTH"}
+    assert role["location"] == [{"reference": "Location/loc-bidmc",
+                                 "display": "BETH ISRAEL PLYMOUTH"}]
+    # an identifier no resource carries stays as it was
+    assert by_ref["Location/loc-orphan"]["managingOrganization"] == {
+        "identifier": {"system": SYNTHEA_ID, "value": "nobody"}}
+    # no Organization or Location reference points at a resource the bundle lacks
+    from mcp_servers.ehr.service import _literal_references
+    missing = _literal_references(by_ref.values()) - set(by_ref)
+    assert not {r for r in missing if r.split("/")[0] in ("Organization", "Location")}
+    assert_no_leak(bundle)
+
+
+def test_get_chart_identifier_lookups_are_not_kept_between_calls():
+    fake = FakeHapi(chart_resources())
+    svc = EHRService(fake)
+    svc.get_chart(PATIENT)
+    first = [s for s in fake.searches if s[0] in ("Organization", "Location")]
+    assert first and len(first) == len(set(map(str, first)))  # each identifier looked up once
+    svc.get_chart(PATIENT)
+    again = [s for s in fake.searches if s[0] in ("Organization", "Location")]
+    assert len(again) == 2 * len(first)  # looked up again: a reload can't leave them stale
+
+
+def test_from_env_reads_the_hapi_url():
+    assert EHRService.from_env({"HAPI_BASE_URL": "http://ehr.test/fhir/"}).client.base == \
+        "http://ehr.test/fhir"
+    svc = EHRService.from_env({})
+    assert svc.client.base == "http://localhost:8080/fhir" and svc.ids is None  # real ids
 
 
 def test_get_chart_keeps_the_npi_role_index_until_hapi_changes():

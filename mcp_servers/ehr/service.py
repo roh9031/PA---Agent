@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import base64
 import copy
+import os
 import urllib.parse
+from collections.abc import Mapping
 from datetime import date
 
-from mcp_servers.ehr.hapi_client import HapiClient, HapiError
+from mcp_servers.ehr.hapi_client import DEFAULT_BASE, HapiClient, HapiError
 from mcp_servers.ehr.sanitize import OpaqueIds, parse_reference, sanitize
 
 SOURCE_SYSTEM = "hapi-fhir"
@@ -39,7 +41,11 @@ OBSERVATION_CATEGORY_SYSTEM = "http://terminology.hl7.org/CodeSystem/observation
 # get_chart
 NPI_SYSTEM = "http://hl7.org/fhir/sid/us-npi"
 CONDITIONAL_PRACTITIONER = "Practitioner?identifier="
-CHART_FOLLOWED_TYPES = frozenset({"Practitioner", "Medication"})
+CHART_FOLLOWED_TYPES = frozenset({"Practitioner", "Medication", "Organization", "Location"})
+# Synthea points some references at their target by identifier only (no `reference`); the field
+# name says which type to look the identifier up in.
+IDENTIFIER_REFERENCE_FIELDS = {"managingOrganization": "Organization", "organization": "Organization",
+                               "payor": "Organization", "location": "Location"}
 CHART_EXCLUDED_TYPES = frozenset({"Provenance"})
 
 
@@ -53,6 +59,19 @@ class EHRService:
         self.ids = ids if ids is not None else (OpaqueIds() if opaque_ids else None)
         # get_chart's role index, with the HAPI fingerprint it was built from
         self._npi_roles: tuple[tuple, dict[str, list[dict]]] | None = None
+
+    @classmethod
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> EHRService:
+        """The service as the orchestrator (or the MCP server) should build it in process:
+        `HAPI_BASE_URL` (default http://localhost:8080/fhir), real ids. Nothing is contacted
+        until the first call.
+
+            from mcp_servers.ehr.service import EHRService
+            ehr = EHRService.from_env()
+            bundle = ehr.get_chart("Patient/<real id>")
+        """
+        env = os.environ if environ is None else environ
+        return cls(HapiClient(env.get("HAPI_BASE_URL") or DEFAULT_BASE))
 
     # --- ids ---------------------------------------------------------------------------------
 
@@ -226,7 +245,10 @@ class EHRService:
 
         - the patient and everything in their compartment ($everything, every page), with
           DocumentReference attachments byte-exact;
-        - every Practitioner and Medication those resources reference that $everything left out;
+        - every Practitioner, Medication, Organization and Location those resources reference that
+          $everything left out (the payer's Organization, which carries the payer name, included);
+        - identifier-only references (Synthea's Location.managingOrganization and
+          PractitionerRole.organization / .location) resolved to `Type/<id>`, their target added;
         - the PractitionerRoles of every Practitioner (the extractor's specialty source), found by
           `practitioner=` for ours and by NPI for Synthea's, whose roles point at the practitioner
           by identifier only (HAPI can't search that), rewritten to `Practitioner/<id>`;
@@ -243,21 +265,70 @@ class EHRService:
                 chart[f"{r['resourceType']}/{r.get('id', '')}"] = r
 
         self._resolve_conditional_practitioners(chart)
-        for ref in sorted(_literal_references(chart.values())):
-            rtype, rid = ref.split("/", 1)
-            if rtype in CHART_FOLLOWED_TYPES and ref not in chart:
-                found = self._read_or_none(rtype, rid)
-                if found is not None:
-                    chart[ref] = found
+        self._follow_references(chart)
         for practitioner in [r for r in chart.values() if r["resourceType"] == "Practitioner"]:
             for role in self._roles_of(practitioner):
                 chart[f"PractitionerRole/{role['id']}"] = role
+        # roles, locations and the newly added resources point at more organizations / locations;
+        # identifier lookups are remembered for this call only, so a HAPI reload never goes stale
+        lookups: dict[str, str | None] = {}
+        for _ in range(3):
+            if not (self._resolve_identifier_references(chart, lookups)
+                    | self._follow_references(chart)):
+                break
 
         resources = [sanitize(r, self.ids) for r in chart.values()]
         resources.sort(key=lambda r: (r["resourceType"], r.get("id", "")))
         # no `total`: FHIR allows it only on searchset and history bundles
         return {"resourceType": "Bundle", "type": "collection",
                 "entry": [{"resource": r} for r in resources]}
+
+    def _follow_references(self, chart: dict[str, dict]) -> bool:
+        """Add every Practitioner, Medication, Organization and Location a chart resource
+        references that isn't in the chart yet. True if anything was added."""
+        added = False
+        for ref in sorted(_literal_references(chart.values())):
+            rtype, rid = ref.split("/", 1)
+            if rtype in CHART_FOLLOWED_TYPES and ref not in chart:
+                found = self._read_or_none(rtype, rid)
+                if found is not None:
+                    chart[ref] = found
+                    added = True
+        return added
+
+    def _resolve_identifier_references(self, chart: dict[str, dict],
+                                       cache: dict[str, str | None]) -> bool:
+        """Identifier-only references (Synthea's Location.managingOrganization and
+        PractitionerRole.organization / .location) -> `Type/<id>`, in place, when exactly one
+        resource has that identifier; the display is kept. True if any reference changed."""
+        changed = False
+
+        def resolve(node, field: str | None) -> None:
+            nonlocal changed
+            if isinstance(node, dict):
+                ident = node.get("identifier")
+                rtype = node.get("type") or IDENTIFIER_REFERENCE_FIELDS.get(field or "")
+                if (isinstance(ident, dict) and "reference" not in node
+                        and rtype in CHART_FOLLOWED_TYPES
+                        and ident.get("system") and ident.get("value")):
+                    key = f"{rtype}?{ident['system']}|{ident['value']}"
+                    if key not in cache:
+                        hits = self.client.search(rtype, {
+                            "identifier": f"{ident['system']}|{ident['value']}"})
+                        cache[key] = hits[0]["id"] if len(hits) == 1 else None
+                    if cache[key] is not None:
+                        node.pop("identifier")
+                        node["reference"] = f"{rtype}/{cache[key]}"
+                        changed = True
+                for key, value in node.items():
+                    resolve(value, key)
+            elif isinstance(node, list):
+                for value in node:
+                    resolve(value, field)
+
+        for resource in list(chart.values()):
+            resolve(resource, None)
+        return changed
 
     def _read_or_none(self, rtype: str, rid: str) -> dict | None:
         try:
