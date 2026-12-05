@@ -48,7 +48,7 @@ that exact letter. Model replies were recorded once and replayed (0 network call
 
 | Target | Status |
 |---|---|
-| 0 fabricated facts in final packets | **Met**: every kept quote verbatim; the API re-checks each cited quote |
+| 0 fabricated facts in final packets | **Partly met**: 0 invented quotes (all 1,567 held-out quotes verbatim, 0 rejected; the API re-checks every cited quote). Not shown: the scorer flagged 12 verbatim quotes read as a claim the case does not have and 3 contradicted values, not yet reviewed (that needs the test notes), and only extractor output was measured, not final packets (`docs/design/extractor.md`) |
 | ≥95% catch rate on injected errors | **Met**: 100% with both layers (96% by code alone) |
 | ≥90% criteria agreement with gold labels | **Met**: 91% decision agreement on held-out cases |
 | Measured handling-time reduction vs a baseline | **Not met**: no timed baseline of manual review yet |
