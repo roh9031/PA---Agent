@@ -4,18 +4,19 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8006,
-  "description": "Tests denial when muscle weakness is graded 4/5.",
+  "description": "C2 weakness boundary, above the line: a teacher with 16 days of mild left radicular LBP; the orthopedist grades great toe extension 4/5 (FHIR and note), with otherwise intact strength and walking normally. 4/5 is above the <= 3 threshold, so C2 is not met; C1 fails on duration (pair: mri-8005, 3/5).",
   "tags": [
     "pathway:C2",
     "outcome:DENIED",
-    "source:notes"
+    "boundary:weakness_grade_3",
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 30,
+      "max": 50
     },
     "age_at_request": null,
     "sex": "any",
@@ -23,56 +24,66 @@
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 16,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "laterality": "left",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 14,
+        "score": 4
+      },
+      {
+        "days_before_request": 3,
+        "score": 4
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "stiff when standing up after grading papers"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "shortened evening walks"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 14
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 3
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 14,
+      "end_days_before_request": 3,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "muscle_weakness",
-      "days_before_request": 0,
+      "days_before_request": 3,
       "value": 4,
+      "detail": "great_toe_extension",
       "documented_in": [
+        "fhir",
         "note"
-      ],
-      "detail": "ankle_dorsiflexion"
+      ]
     }
   ],
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

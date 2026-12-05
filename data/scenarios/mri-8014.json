@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8014,
-  "description": "Tests denial for mild intermittent numbness without a qualifying neurologic deficit.",
+  "description": "Sensory decoy: a woman in her forties with 14 days of mild right-sided LBP and occasional brief tingling in the right thigh that comes and goes, with a normal neurological exam. Mild intermittent numbness is not severe, persistent or progressive sensory loss, so no C2 finding is encoded; C1 fails on duration. (The note writer cannot yet put the tingling in a note: no finding permits the sensory topic.)",
   "tags": [
     "pathway:C2",
     "outcome:DENIED",
@@ -14,54 +14,63 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 40,
+      "max": 55
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 14,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "laterality": "right",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 11,
+        "score": 4
+      },
+      {
+        "days_before_request": 4,
+        "score": 3
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "stiff getting out of bed in the morning"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "carrying lighter loads at the garden center"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 11
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
     }
   ],
   "medication_trials": [
     {
       "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "start_days_before_request": 11,
+      "end_days_before_request": 4,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [],
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
     "notes_count": 3
   }

@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8002,
-  "description": "Tests Pathway 2 approval for fecal incontinence.",
+  "description": "C2 bowel, outpatient: a 40-something nurse with 4 weeks of bilateral radicular LBP mentions two episodes of fecal soiling over the past week at her orthopedic visit; documented in the note only. Subacute, found in clinic, so prior auth. C1 fails on duration and no rehab.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -14,45 +14,55 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 38,
+      "max": 50
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
     "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_specialty": "orthopedics"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 28,
     "pain_type": "axial_and_radicular",
     "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 24,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "cannot finish a 12-hour shift on her feet"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "switched to desk shifts"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 24,
+      "end_days_before_request": 8,
       "outcome": "no_relief"
     }
   ],
@@ -60,7 +70,7 @@
   "findings": [
     {
       "finding": "fecal_incontinence",
-      "days_before_request": 0,
+      "days_before_request": 6,
       "documented_in": [
         "note"
       ]
@@ -68,9 +78,8 @@
   ],
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

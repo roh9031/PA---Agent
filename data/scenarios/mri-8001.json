@@ -4,67 +4,78 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8001,
-  "description": "Tests Pathway 2 approval for urinary retention.",
+  "description": "C2 bladder, outpatient: a retired machinist with 3 weeks of axial LBP and 10 days of a weak stream and incomplete emptying; at the PCP follow-up the exam and bladder scan document urinary retention (FHIR and note). A subacute deficit found in clinic, so prior auth rather than an emergency MRI. C1 fails on duration.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
-    "source:notes"
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 58,
+      "max": 70
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 10,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
     "laterality": "bilateral",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 18,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "has to get up four or five times a night to try to void"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped his morning walks"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 3,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "urinary_urgency_frequency_retention_or_overflow",
-      "days_before_request": 0,
+      "days_before_request": 3,
+      "detail": "retention",
       "documented_in": [
+        "fhir",
         "note"
-      ],
-      "detail": "retention"
+      ]
     }
   ],
   "documentation": {
@@ -72,6 +83,6 @@
       "clean",
       "negation"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

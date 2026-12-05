@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8003,
-  "description": "Tests Pathway 2 approval for saddle anesthesia.",
+  "description": "C2 saddle anesthesia, outpatient: a 30-something warehouse worker with 25 days of right radicular LBP reports patchy numbness of the buttocks and inner thighs when sitting on a bike seat; the neurosurgeon documents saddle anesthesia on exam (note only). Subacute, so prior auth. C1 fails on duration.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -14,53 +14,67 @@
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 30,
+      "max": 45
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 25,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
+    "laterality": "right",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 21,
+        "score": 6
+      },
+      {
+        "days_before_request": 12,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "cannot lift boxes at work"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 21
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 5
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 21,
+      "end_days_before_request": 6,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "saddle_anesthesia",
-      "days_before_request": 0,
+      "days_before_request": 5,
       "documented_in": [
         "note"
       ]
@@ -69,8 +83,8 @@
   "documentation": {
     "doc_style": [
       "clean",
-      "negation"
+      "abbreviated"
     ],
-    "notes_count": 3
+    "notes_count": 5
   }
 }

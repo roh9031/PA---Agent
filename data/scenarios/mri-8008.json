@@ -4,7 +4,7 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8008,
-  "description": "Tests Pathway 2 approval for ankle clonus.",
+  "description": "C2 clonus: a woman in her fifties with 30 days of LBP and new stiffness in both legs is referred to neurology, who finds sustained right ankle clonus (note only). C1 fails on duration and no rehab.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
@@ -18,41 +18,51 @@
       "max": 60
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
   },
   "episode": {
-    "onset_days_before_request": 10,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
     "laterality": "bilateral",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 22,
+        "score": 5
+      },
+      {
+        "days_before_request": 7,
+        "score": 6
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "legs feel heavy climbing the stairs at home"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped her water aerobics class"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 7
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 7,
       "outcome": "no_relief"
     }
   ],
@@ -60,7 +70,7 @@
   "findings": [
     {
       "finding": "clonus",
-      "days_before_request": 0,
+      "days_before_request": 7,
       "documented_in": [
         "note"
       ]
@@ -71,6 +81,6 @@
       "clean",
       "negation"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

@@ -4,74 +4,84 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8011,
-  "description": "Tests Pathway 2 approval for an ataxic gait.",
+  "description": "C2 neurological gait: a man in his sixties with 17 days of axial LBP has become unsteady on his feet; at the PCP recheck his gait is ataxic (FHIR and note). Meloxicam caused stomach upset and was stopped. C1 fails on duration and no rehab.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
-    "source:notes"
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 60,
+      "max": 70
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "male",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 10,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 17,
+    "pain_type": "axial",
     "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 14,
+        "score": 5
+      },
+      {
+        "days_before_request": 1,
+        "score": 5
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "holds the wall walking to the bathroom at night"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped mowing the lawn"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 14
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 1
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "meloxicam 15 mg PO daily",
+      "start_days_before_request": 14,
+      "end_days_before_request": 9,
+      "outcome": "intolerant"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "gait_abnormality",
-      "days_before_request": 0,
+      "days_before_request": 1,
+      "detail": "ataxic",
       "documented_in": [
+        "fhir",
         "note"
-      ],
-      "detail": "ataxic"
+      ]
     }
   ],
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

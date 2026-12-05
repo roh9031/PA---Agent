@@ -4,55 +4,65 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8004,
-  "description": "Tests Pathway 2 approval for cauda equina syndrome.",
+  "description": "C2 cauda equina, outpatient: a woman in her fifties with 34 days of bilateral leg pain, new urinary hesitancy and perineal tingling is seen by neurosurgery, who documents an incomplete cauda equina syndrome picture and orders MRI with and without contrast (note only). Subacute, so prior auth. C1 fails on duration.",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
     "source:notes"
   ],
   "mri_request_date": null,
-  "cpt": "72148",
+  "cpt": "72158",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 50,
+      "max": 65
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
   },
   "episode": {
-    "onset_days_before_request": 10,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 34,
+    "pain_type": "radicular",
     "laterality": "bilateral",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 30,
+        "score": 5
+      },
+      {
+        "days_before_request": 2,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "needs help getting in and out of the bath"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped volunteering at the library"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 30
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 2
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 30,
+      "end_days_before_request": 2,
       "outcome": "no_relief"
     }
   ],
@@ -60,7 +70,7 @@
   "findings": [
     {
       "finding": "cauda_equina_syndrome",
-      "days_before_request": 0,
+      "days_before_request": 2,
       "documented_in": [
         "note"
       ]
@@ -71,6 +81,6 @@
       "clean",
       "negation"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

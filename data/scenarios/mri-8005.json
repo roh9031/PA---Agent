@@ -4,11 +4,12 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8005,
-  "description": "Tests Pathway 2 approval for muscle weakness graded 3/5.",
+  "description": "C2 weakness boundary, at the line: 12 days of radicular LBP with ankle dorsiflexion weakness graded 3/5 on the PCP exam. C1 fails on duration (pair: mri-8006, 4/5).",
   "tags": [
     "pathway:C2",
     "outcome:APPROVED",
-    "source:notes"
+    "boundary:weakness_grade_3",
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
@@ -23,36 +24,46 @@
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 12,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
+    "laterality": "left",
     "symptom_course": "worsening",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 10,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 7
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "trips on the left foot on stairs"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "stopped driving"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 10
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
     }
   ],
   "medication_trials": [
     {
       "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
+      "start_days_before_request": 10,
+      "end_days_before_request": 2,
       "outcome": "no_relief"
     }
   ],
@@ -60,18 +71,18 @@
   "findings": [
     {
       "finding": "muscle_weakness",
-      "days_before_request": 0,
+      "days_before_request": 2,
       "value": 3,
+      "detail": "ankle_dorsiflexion",
       "documented_in": [
+        "fhir",
         "note"
-      ],
-      "detail": "ankle_dorsiflexion"
+      ]
     }
   ],
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
     "notes_count": 3
   }

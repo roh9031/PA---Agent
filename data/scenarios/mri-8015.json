@@ -4,74 +4,101 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8015,
-  "description": "Tests denial for urinary frequency attributable to a known UTI rather than a neurologic finding.",
+  "description": "Urinary decoy (ADR 0008): a woman in her late twenties or thirties with 11 days of axial LBP develops urinary frequency and burning; the PCP diagnoses a urinary tract infection (chart_data history) and charts the frequency as caused by it (FHIR and note). No suspected spinal infection, so the UTI supports nothing; C2 is not met and C1 fails on duration.",
   "tags": [
     "pathway:C2",
     "outcome:DENIED",
-    "source:notes"
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 26,
+      "max": 40
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
     "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_specialty": "pcp"
   },
   "episode": {
-    "onset_days_before_request": 10,
-    "pain_type": "axial_and_radicular",
+    "onset_days_before_request": 11,
+    "pain_type": "axial",
     "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 6,
+        "score": 4
+      },
+      {
+        "days_before_request": 2,
+        "score": 4
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "uncomfortable sitting through long meetings"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "paused her yoga classes"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 6
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
     }
   ],
   "medication_trials": [
     {
-      "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 6,
+      "end_days_before_request": 2,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "urinary_symptoms_non_neurologic",
-      "days_before_request": 0,
+      "days_before_request": 6,
+      "detail": "frequency",
       "documented_in": [
+        "fhir",
         "note"
-      ],
-      "detail": "frequency"
+      ]
+    },
+    {
+      "finding": "iv_drug_use_or_other_infection_source",
+      "days_before_request": 6,
+      "detail": "other_infection_source",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
     }
   ],
+  "chart_data": {
+    "history": [
+      {
+        "condition": "urinary_tract_infection",
+        "onset_days_before_request": 6
+      }
+    ]
+  },
   "documentation": {
     "doc_style": [
-      "clean",
-      "negation"
+      "clean"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }

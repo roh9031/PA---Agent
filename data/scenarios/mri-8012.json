@@ -4,64 +4,76 @@
   "use_case": "mri_lumbar",
   "split": "test",
   "seed": 8012,
-  "description": "Tests denial for antalgic gait without a qualifying neurologic gait abnormality.",
+  "description": "Antalgic-gait trap: a woman in her twenties or thirties with 9 days of right-sided LBP after moving apartments walks with a limp because the leg hurts to load (antalgic gait, FHIR and note); strength, reflexes and sensation are normal. A limp is not a neurological gait abnormality (ADR 0007), so C2 is not met; C1 fails on duration.",
   "tags": [
     "pathway:C2",
     "outcome:DENIED",
-    "source:notes"
+    "trap:antalgic_gait",
+    "source:both"
   ],
   "mri_request_date": null,
   "cpt": "72148",
   "base_patient": {
     "age_range": {
-      "min": 45,
-      "max": 60
+      "min": 25,
+      "max": 40
     },
     "age_at_request": null,
-    "sex": "any",
+    "sex": "female",
     "allowed_confounders": [],
     "patient_file": null
   },
   "order": {
-    "orderer_credential": "DO",
-    "orderer_specialty": "emergency_medicine"
+    "orderer_credential": "MD",
+    "orderer_specialty": "orthopedics"
   },
   "episode": {
-    "onset_days_before_request": 10,
+    "onset_days_before_request": 9,
     "pain_type": "axial_and_radicular",
-    "laterality": "bilateral",
-    "symptom_course": "worsening",
+    "laterality": "right",
+    "symptom_course": "unchanged",
     "pain_scores": [
       {
-        "days_before_request": 0,
-        "score": 9
+        "days_before_request": 8,
+        "score": 5
+      },
+      {
+        "days_before_request": 2,
+        "score": 5
       }
     ],
     "adl_interference": [
-      "unable to walk without assistance"
+      "sore getting in and out of the car"
     ],
-    "activity_modification": []
+    "activity_modification": [
+      "skipping her spin classes"
+    ]
   },
   "evaluations": [
     {
-      "specialty": "emergency_medicine",
-      "days_before_request": 0
+      "specialty": "pcp",
+      "days_before_request": 8
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 2
     }
   ],
   "medication_trials": [
     {
       "name": "ibuprofen 400 mg PO q6h PRN",
-      "start_days_before_request": 9,
-      "end_days_before_request": 1,
-      "outcome": "no_relief"
+      "start_days_before_request": 8,
+      "end_days_before_request": 2,
+      "outcome": "partial"
     }
   ],
   "rehab_courses": [],
   "findings": [
     {
       "finding": "antalgic_gait",
-      "days_before_request": 0,
+      "days_before_request": 2,
       "documented_in": [
+        "fhir",
         "note"
       ]
     }
@@ -71,6 +83,6 @@
       "clean",
       "negation"
     ],
-    "notes_count": 3
+    "notes_count": 4
   }
 }
