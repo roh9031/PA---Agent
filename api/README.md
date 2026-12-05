@@ -13,7 +13,7 @@ python scripts/load_demo_cases.py               # fill the queue with the 16 dev
 
 | Endpoint | |
 |---|---|
-| `POST /intake` | register an order for the agent to work on (`received`) |
+| `POST /intake` | register an order for the agent to work on (`received`): `patient_id`, `service_request_id`, `requested_by`, `case_id`, and optionally `submission_date` (YYYY-MM-DD, the orchestrator's `as_of`) |
 | `PUT /cases/{id}/packet` | the orchestrator delivers or revises a review packet (`schemas/review_packet.schema.json`) |
 | `GET /cases[?status=]` | the queue, as summaries |
 | `GET /cases/{id}` | packet, integrity check, review, submission |
@@ -60,7 +60,8 @@ python scripts/load_demo_cases.py               # fill the queue with the 16 dev
 - **The audit trail holds no clinical text**: ids, actors, hashes, statuses.
 
 Status: `received` -> `in_review` | `blocked` -> `approved` | `returned` | `needs_info` |
-`escalated` -> `payer_pended` | `payer_approved` | `payer_denied` | `payer_error`.
+`escalated` -> `payer_pended` | `payer_approved` | `payer_denied` | `payer_error`. A `returned`,
+`blocked` or `needs_info` case takes a revised packet (back to `in_review` | `blocked`).
 
 ## Demo cases
 `scripts/load_demo_cases.py` builds a packet for each **dev** case from its committed notes (the

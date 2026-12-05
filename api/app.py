@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import os
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -50,6 +50,9 @@ class Intake(BaseModel):
     service_request_id: str = Field(min_length=1)
     requested_by: str = Field(min_length=1)
     case_id: str = ""
+    # the PA submission date: the orchestrator's as_of (the evidence window ends that day).
+    # Optional; without it the agent uses the chart's latest clinical date.
+    submission_date: date | None = None
 
 
 class Review(BaseModel):
@@ -138,7 +141,7 @@ def create_app(store: MemoryStore | None = None, submission: SubmissionService |
             return problem(409, "case_exists", [f"case {case_id} already exists"])
         now = clock()
         case = {"case_id": case_id, "status": "received", "revision": 0,
-                "intake": body.model_dump() | {"at": now}, "packet": None, "integrity": None,
+                "intake": body.model_dump(mode="json") | {"at": now}, "packet": None, "integrity": None,
                 "review": None, "submission": None, "received_at": now, "updated_at": now}
         store.put(case)
         audit("case_received", case, requested_by=body.requested_by)
