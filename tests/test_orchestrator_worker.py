@@ -215,10 +215,59 @@ def test_an_ehr_that_cannot_be_reached_is_a_retry_not_a_failure(env):
         raise w.APIUnreachable("HAPI is down")
     worker.charts = down
     worker.poll()
-    assert env.runs == [] and not worker.state.failures
+    assert env.runs == [] and all(k.startswith("chart:") for k in worker.state.failures)
+    assert not any(f["final"] for f in worker.state.failures.values())  # never given up on
     worker.charts = lambda request: env.charts["p1"]
+    env.clock[0] += w.CHART_RETRY_AFTER
     worker.poll()
-    assert env.case()["status"] == "in_review"
+    assert env.case()["status"] == "in_review" and not worker.state.failures
+
+
+def test_a_chart_that_cannot_be_read_is_retried_later_and_other_cases_still_run(env):
+    env.intake("mri-0001")
+    env.intake("mri-0002")
+    worker = env.worker()
+
+    def charts(request):
+        if request.case_id == "mri-0001":
+            raise FileNotFoundError("data/synthea/built/mri-0001.json")  # not APIUnreachable
+        return copy.deepcopy(env.charts["p1"])
+    worker.charts = charts
+    done = worker.poll()                # no exception out of poll
+    assert [(d["event"], d["case_id"]) for d in done] == [
+        ("chart_unreadable", "mri-0001"), ("packet_delivered", "mri-0002")]
+    assert env.events("chart_unreadable")[0]["error"] == "FileNotFoundError"
+    worker.poll()                       # too soon: the chart is not read again
+    assert len(env.events("chart_unreadable")) == 1
+    worker.charts = lambda request: copy.deepcopy(env.charts["p1"])
+    env.clock[0] += w.CHART_RETRY_AFTER
+    worker.poll()
+    assert env.case("mri-0001")["status"] == "in_review"
+    assert not [k for k in worker.state.failures if k.startswith("chart:")]
+
+
+def test_an_unexpected_error_on_one_case_does_not_stop_the_poll_or_serve(env):
+    env.intake("mri-0001")
+    env.intake("mri-0002")
+    worker = env.worker()
+    real_handle = worker.handle
+
+    def handle(case_id):
+        if case_id == "mri-0001":
+            raise RuntimeError("a bug")
+        return real_handle(case_id)
+    worker.handle = handle
+    assert [d["case_id"] for d in worker.poll()] == ["mri-0002"]
+    assert env.events("case_error")[0] == env.events("case_error")[0] | {
+        "case_id": "mri-0001", "error": "RuntimeError"}
+    polls = []
+
+    def broken_poll():
+        polls.append(1)
+        raise RuntimeError("the whole poll failed")
+    worker.poll = broken_poll
+    worker.serve(interval=0, sleep=lambda s: None, stop=lambda: len(polls) >= 2)
+    assert len(polls) == 2              # serve kept going after the first failure
 
 
 def test_a_case_with_no_intake_ids_is_skipped_once(env):

@@ -20,8 +20,10 @@ Other statuses (in_review, blocked, approved, escalated, payer_*) are the nurse'
   again. With no memory of the case (a restart without --state), the current chart becomes the
   baseline: the worker only reacts to documents added from then on.
 
-The worker reads the chart itself (the same ChartSource as run_case) before each run, so an EHR
-that cannot be reached is a retry, not a failed case.
+The worker reads the chart itself (the same ChartSource as run_case) before each run, so a chart
+that cannot be read (HAPI down, a missing bundle file) is a retry, not a failed case: the case is
+tried again after CHART_RETRY_AFTER seconds, doubling up to CHART_RETRY_MAX. Any other error on one
+case is logged and the poll goes on to the next case; `serve` keeps polling after a poll fails.
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ log = logging.getLogger("agent.orchestrator.worker")
 # statuses the worker acts on; every other status belongs to the nurse or the payer
 WATCHED = ("received", "returned", "needs_info")
 RETRY_STATUS = {502, 503, 504}  # a proxy or a restarting API, worth another try
+CHART_RETRY_AFTER, CHART_RETRY_MAX = 10.0, 600.0  # seconds before reading a chart again
 
 Send = Callable[[str, str, dict | None], tuple[int, object]]
 
@@ -255,10 +258,15 @@ class Worker:
                 log.warning("cannot list %s cases: %s", status, exc)
                 continue
             for summary in summaries:
+                case_id = summary.get("case_id", "?")
                 try:
-                    outcome = self.handle(summary["case_id"])
+                    outcome = self.handle(case_id)
                 except APIUnreachable as exc:
-                    log.warning("%s: %s", summary["case_id"], exc)
+                    log.warning("%s: %s", case_id, exc)
+                    continue
+                except Exception as exc:  # one case never stops the others
+                    log.exception("%s: unexpected error, trying again next poll", case_id)
+                    self.audit("case_error", case_id, error=type(exc).__name__)
                     continue
                 if outcome is not None:
                     done.append(outcome)
@@ -269,7 +277,10 @@ class Worker:
               stop: Callable[[], bool] = lambda: False) -> None:
         log.info("polling %s every %.0fs", self.api.base_url, interval)
         while not stop():
-            self.poll()
+            try:
+                self.poll()
+            except Exception:  # the worker keeps running
+                log.exception("poll failed, polling again in %.0fs", interval)
             sleep(interval)
 
     def handle(self, case_id: str) -> dict | None:
@@ -288,7 +299,14 @@ class Worker:
             request = request_from(case)
         except ValueError as exc:
             return self._give_up(case, self._key(case), f"bad intake: {exc}")
-        bundle = self.charts(request)  # EHR errors propagate: retried next poll, not a failure
+        chart_key = "chart:" + self._key(case)
+        if not self._may_try(chart_key):
+            return None
+        try:
+            bundle = self.charts(request)
+        except Exception as exc:  # noqa: BLE001 (HAPI down, a missing file: retried, not failed)
+            return self._chart_unreadable(case, chart_key, exc)
+        self.state.failures.pop(chart_key, None)
         documents = document_fingerprint(bundle)
         feedback = None
         if status == "needs_info":
@@ -377,6 +395,17 @@ class Worker:
                   failed["step"], attempts, self.max_attempts, ", giving up" if final else "")
         return self.audit("run_failed", case["case_id"], step=failed["step"], attempts=attempts,
                           gave_up=final)
+
+    def _chart_unreadable(self, case: dict, key: str, exc: Exception) -> dict:
+        entry = self.state.failures.get(key) or {"attempts": 0}
+        attempts = entry["attempts"] + 1
+        wait = min(CHART_RETRY_AFTER * 2 ** (attempts - 1), CHART_RETRY_MAX)
+        self.state.failures[key] = {"attempts": attempts, "final": False,
+                                    "next_at": self._clock() + wait}
+        log.warning("%s: cannot read the chart (%s: %s), trying again in %.0fs", case["case_id"],
+                    type(exc).__name__, exc, wait)
+        return self.audit("chart_unreadable", case["case_id"], error=type(exc).__name__,
+                          attempts=attempts)
 
     def _give_up(self, case: dict, key: str, why: str) -> dict | None:
         if self.state.failures.get(key, {}).get("final"):
