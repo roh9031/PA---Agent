@@ -43,7 +43,9 @@ services:
   # --- the demo (profile "demo"): the same five processes as the README's localhost steps -------
   # Charts come from the built bundles and model replies from the replay caches, all mounted from
   # the gitignored local data (unpack the data release and the demo caches first). The worker
-  # reads .env for its model settings, which are part of the replay cache keys.
+  # reads .env for its model settings, which are part of the replay cache keys. With --max-calls 3
+  # and the real .env, a "return to agent" whose comment has no saved reply makes live NVIDIA calls
+  # (your key, your quota); set --max-calls 0 for a fully offline run.
   payer:
     <<: *python
     command: uvicorn mock_payer.app:app --host 0.0.0.0 --port 8090
@@ -73,6 +75,10 @@ services:
       - ./eval/runs/cache:/app/eval/runs/cache
       - ./eval/runs/demo-letters-cache:/app/eval/runs/demo-letters-cache
       - ./.env:/app/.env:ro
+    environment:
+      # never send traces (chart text, not de-identified) to LangSmith (graph.py also turns it off)
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
     depends_on:
       api: {condition: service_healthy}
 

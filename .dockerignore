@@ -18,3 +18,7 @@ eval/runs
 project_plan
 ui/node_modules
 ui/.next
+# editor and local agent settings (e.g. .claude/settings.local.json) never go into an image
+.vscode
+.claude
+**/*.local.*
