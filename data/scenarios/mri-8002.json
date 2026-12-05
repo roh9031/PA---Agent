@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8002",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8002,
+  "description": "C2 bowel, outpatient: a 40-something nurse with 4 weeks of bilateral radicular LBP mentions two episodes of fecal soiling over the past week at her orthopedic visit; documented in the note only. Subacute, found in clinic, so prior auth. C1 fails on duration and no rehab.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 38,
+      "max": 50
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "orthopedics"
+  },
+  "episode": {
+    "onset_days_before_request": 28,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 24,
+        "score": 6
+      },
+      {
+        "days_before_request": 6,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot finish a 12-hour shift on her feet"
+    ],
+    "activity_modification": [
+      "switched to desk shifts"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 24
+    },
+    {
+      "specialty": "orthopedics",
+      "days_before_request": 6
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 24,
+      "end_days_before_request": 8,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "fecal_incontinence",
+      "days_before_request": 6,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

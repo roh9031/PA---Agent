@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8010",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8010,
+  "description": "C2 spasticity: a woman in her thirties with 24 days of LBP and a stiff, catching feeling in both legs; neurology documents increased tone with spasticity in both lower limbs (note only) and orders MRI without then with contrast. C1 fails on duration and no rehab.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72158",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 24,
+    "pain_type": "axial_and_radicular",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 20,
+        "score": 5
+      },
+      {
+        "days_before_request": 4,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "struggles to keep up walking her children to school"
+    ],
+    "activity_modification": [
+      "stopped running"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 20
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "cyclobenzaprine 10 mg PO qHS",
+      "start_days_before_request": 20,
+      "end_days_before_request": 5,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "spasticity",
+      "days_before_request": 4,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 4
+  }
+}

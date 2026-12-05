@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8001",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8001,
+  "description": "C2 bladder, outpatient: a retired machinist with 3 weeks of axial LBP and 10 days of a weak stream and incomplete emptying; at the PCP follow-up the exam and bladder scan document urinary retention (FHIR and note). A subacute deficit found in clinic, so prior auth rather than an emergency MRI. C1 fails on duration.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 58,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 21,
+    "pain_type": "axial",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 18,
+        "score": 5
+      },
+      {
+        "days_before_request": 3,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "has to get up four or five times a night to try to void"
+    ],
+    "activity_modification": [
+      "stopped his morning walks"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 18
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 3
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 18,
+      "end_days_before_request": 3,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "urinary_urgency_frequency_retention_or_overflow",
+      "days_before_request": 3,
+      "detail": "retention",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 4
+  }
+}

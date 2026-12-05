@@ -1,0 +1,102 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8007",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8007,
+  "description": "C2 reflexes: a delivery driver with 19 days of right radicular LBP; two PT visits did not help, and at the PCP recheck the right Achilles reflex is absent against a normal left (FHIR and note). C1 fails on duration and fewer than 3 rehab visits.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "DO",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 19,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 16,
+        "score": 6
+      },
+      {
+        "days_before_request": 9,
+        "score": 6
+      },
+      {
+        "days_before_request": 2,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "cannot sit through a full delivery route"
+    ],
+    "activity_modification": [
+      "on light duty at work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 16
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 2
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "gabapentin 300 mg PO TID",
+      "start_days_before_request": 15,
+      "end_days_before_request": 2,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [
+    {
+      "kind": "physical_therapy",
+      "visits_days_before_request": [
+        12,
+        8
+      ],
+      "discharge_summary": false,
+      "outcome": "no_relief"
+    }
+  ],
+  "findings": [
+    {
+      "finding": "asymmetric_reflexes",
+      "days_before_request": 2,
+      "detail": "achilles_hyporeflexia",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "copy_forward"
+    ],
+    "notes_count": 5
+  }
+}

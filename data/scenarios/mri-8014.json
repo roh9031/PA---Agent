@@ -1,0 +1,77 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8014",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8014,
+  "description": "Sensory decoy: a woman in her forties with 14 days of mild right-sided LBP and occasional brief tingling in the right thigh that comes and goes, with a normal neurological exam. Mild intermittent numbness is not severe, persistent or progressive sensory loss, so no C2 finding is encoded; C1 fails on duration. (The note writer cannot yet put the tingling in a note: no finding permits the sensory topic.)",
+  "tags": [
+    "pathway:C2",
+    "outcome:DENIED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 40,
+      "max": 55
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pcp"
+  },
+  "episode": {
+    "onset_days_before_request": 14,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 11,
+        "score": 4
+      },
+      {
+        "days_before_request": 4,
+        "score": 3
+      }
+    ],
+    "adl_interference": [
+      "stiff getting out of bed in the morning"
+    ],
+    "activity_modification": [
+      "carrying lighter loads at the garden center"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 11
+    },
+    {
+      "specialty": "pcp",
+      "days_before_request": 4
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 400 mg PO q6h PRN",
+      "start_days_before_request": 11,
+      "end_days_before_request": 4,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [],
+  "documentation": {
+    "doc_style": [
+      "clean"
+    ],
+    "notes_count": 3
+  }
+}

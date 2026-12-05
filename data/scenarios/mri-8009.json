@@ -1,0 +1,88 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8009",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8009,
+  "description": "C2 pathologic reflex: a man in his sixties with 32 days of axial and left leg pain referred to pain management, who finds an upgoing left toe (Babinski sign, FHIR and note) before planning any injection. C1 fails on duration and no rehab.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:both"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 55,
+      "max": 70
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "pain_management"
+  },
+  "episode": {
+    "onset_days_before_request": 32,
+    "pain_type": "axial_and_radicular",
+    "laterality": "left",
+    "symptom_course": "unchanged",
+    "pain_scores": [
+      {
+        "days_before_request": 26,
+        "score": 7
+      },
+      {
+        "days_before_request": 9,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot stand long enough to cook dinner"
+    ],
+    "activity_modification": [
+      "gave up golf"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 26
+    },
+    {
+      "specialty": "pain_management",
+      "days_before_request": 9
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "naproxen 500 mg PO BID",
+      "start_days_before_request": 26,
+      "end_days_before_request": 10,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "pathologic_reflexes",
+      "days_before_request": 9,
+      "detail": "babinski",
+      "documented_in": [
+        "fhir",
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "abbreviated"
+    ],
+    "notes_count": 4
+  }
+}

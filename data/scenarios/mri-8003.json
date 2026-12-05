@@ -1,0 +1,90 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8003",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8003,
+  "description": "C2 saddle anesthesia, outpatient: a 30-something warehouse worker with 25 days of right radicular LBP reports patchy numbness of the buttocks and inner thighs when sitting on a bike seat; the neurosurgeon documents saddle anesthesia on exam (note only). Subacute, so prior auth. C1 fails on duration.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 30,
+      "max": 45
+    },
+    "age_at_request": null,
+    "sex": "male",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurosurgery"
+  },
+  "episode": {
+    "onset_days_before_request": 25,
+    "pain_type": "axial_and_radicular",
+    "laterality": "right",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 21,
+        "score": 6
+      },
+      {
+        "days_before_request": 12,
+        "score": 7
+      },
+      {
+        "days_before_request": 5,
+        "score": 7
+      }
+    ],
+    "adl_interference": [
+      "cannot lift boxes at work"
+    ],
+    "activity_modification": [
+      "stopped cycling to work"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 21
+    },
+    {
+      "specialty": "neurosurgery",
+      "days_before_request": 5
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 21,
+      "end_days_before_request": 6,
+      "outcome": "partial"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "saddle_anesthesia",
+      "days_before_request": 5,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "abbreviated"
+    ],
+    "notes_count": 5
+  }
+}

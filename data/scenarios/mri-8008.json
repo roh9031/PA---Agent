@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0",
+  "case_id": "mri-8008",
+  "use_case": "mri_lumbar",
+  "split": "test",
+  "seed": 8008,
+  "description": "C2 clonus: a woman in her fifties with 30 days of LBP and new stiffness in both legs is referred to neurology, who finds sustained right ankle clonus (note only). C1 fails on duration and no rehab.",
+  "tags": [
+    "pathway:C2",
+    "outcome:APPROVED",
+    "source:notes"
+  ],
+  "mri_request_date": null,
+  "cpt": "72148",
+  "base_patient": {
+    "age_range": {
+      "min": 45,
+      "max": 60
+    },
+    "age_at_request": null,
+    "sex": "female",
+    "allowed_confounders": [],
+    "patient_file": null
+  },
+  "order": {
+    "orderer_credential": "MD",
+    "orderer_specialty": "neurology"
+  },
+  "episode": {
+    "onset_days_before_request": 30,
+    "pain_type": "axial",
+    "laterality": "bilateral",
+    "symptom_course": "worsening",
+    "pain_scores": [
+      {
+        "days_before_request": 22,
+        "score": 5
+      },
+      {
+        "days_before_request": 7,
+        "score": 6
+      }
+    ],
+    "adl_interference": [
+      "legs feel heavy climbing the stairs at home"
+    ],
+    "activity_modification": [
+      "stopped her water aerobics class"
+    ]
+  },
+  "evaluations": [
+    {
+      "specialty": "pcp",
+      "days_before_request": 22
+    },
+    {
+      "specialty": "neurology",
+      "days_before_request": 7
+    }
+  ],
+  "medication_trials": [
+    {
+      "name": "ibuprofen 600 mg PO TID",
+      "start_days_before_request": 22,
+      "end_days_before_request": 7,
+      "outcome": "no_relief"
+    }
+  ],
+  "rehab_courses": [],
+  "findings": [
+    {
+      "finding": "clonus",
+      "days_before_request": 7,
+      "documented_in": [
+        "note"
+      ]
+    }
+  ],
+  "documentation": {
+    "doc_style": [
+      "clean",
+      "negation"
+    ],
+    "notes_count": 4
+  }
+}
