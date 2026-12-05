@@ -83,7 +83,8 @@ More: [docs/architecture.md](docs/architecture.md), [docs/scope.md](docs/scope.m
 
 **You need:** Python 3.11+, Node 24, the data release unpacked (see [Getting the data](#getting-the-data))
 and the demo reply caches (`demo-caches.zip` from the repo owner, unzipped at the repo root, giving
-`eval/runs/cache/` and `eval/runs/demo-letters-cache/`). Docker is only needed for HAPI.
+`eval/runs/cache/` and `eval/runs/demo-letters-cache/`). Docker is only needed for HAPI, or to run
+the whole demo in containers (next section).
 
 **Once:**
 ```bash
@@ -114,6 +115,23 @@ in memory, so restarting it empties the queue: run step 5 again.
 **Without the worker:** `python scripts/demo/e2e_harness.py mri-0001 mri-0003 mri-0005 mri-0107`
 runs the same four cases in one process and prints every step, and `--api-url http://localhost:8000`
 delivers them to a running API instead.
+
+### Or with Docker: one command
+
+**You need:** Docker Desktop, the data release unpacked, the demo caches unzipped and a `.env` (as
+above; no Python or Node install). Then, from the repo root:
+```bash
+docker compose --profile demo up --build      # UI: http://localhost:3000
+```
+This builds two images (`infra/docker/`: one for the Python services, one for the UI; about 2 minutes
+the first time, seconds after that) and starts the mock payer, the nurse API, the orchestrator worker
+and the UI, then registers the four demo cases; they reach the queue in under a minute. The built
+bundles, the reply caches and `.env` are mounted from your checkout, never copied into an image.
+`Ctrl+C` stops it; `docker compose --profile demo down` removes the containers (the API keeps cases in
+memory, so the next start begins fresh). The ports are the same as above, so stop a localhost run first.
+
+HAPI is not part of the demo profile: its 2.5 GB heap does not fit next to it in Docker's default 4 GB,
+and the demo reads charts from the bundle files. Start it on its own with `docker compose up -d hapi-fhir`.
 
 **Charts from HAPI instead of bundle files:**
 ```bash

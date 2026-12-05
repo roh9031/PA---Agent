@@ -1,0 +1,20 @@
+# Keep the build context small. Gitignored data is mounted at run time, never copied in.
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+.env
+data/synthea/pool
+data/synthea/built
+data/synthea/raw_synthea
+data/synthea/*.jar
+data/synthea/index/*.jsonl
+data/releases
+data/engine_oracle
+data/notes/.rejected
+data/reference/icd10cm/raw
+eval/runs
+project_plan
+ui/node_modules
+ui/.next

@@ -1,8 +1,8 @@
 .PHONY: up down seed test lint schemas migrate icd10cm
-up:        ## start local stack (postgres, hapi-fhir, minio)
-	docker compose up -d
+up:        ## start postgres and hapi-fhir (the demo: docker compose --profile demo up --build)
+	docker compose up -d postgres hapi-fhir
 down:
-	docker compose down
+	docker compose --profile hapi --profile demo down
 seed:      ## load the unpacked data release into HAPI (http://localhost:8080/fhir) and verify it
 	python scripts/load_hapi.py
 schemas:

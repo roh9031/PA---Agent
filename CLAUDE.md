@@ -518,7 +518,7 @@ note_writer (LLM) -> noise_injector -> auto_check -> human spot-review (~25%) ->
 
 ## Commands
 ```bash
-make up        # postgres, hapi-fhir (http://localhost:8080/fhir), minio
+make up        # postgres, hapi-fhir (http://localhost:8080/fhir); the demo: docker compose --profile demo up --build
 make seed      # python scripts/load_hapi.py: load the unpacked release into HAPI and verify it
 make schemas   # validate schemas/*.schema.json against schemas/examples/
 make test      # pytest -q
