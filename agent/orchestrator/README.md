@@ -29,7 +29,9 @@ the same `Run`; the worker and `run` use it with `--graph`, and
 checks that both runners give the same packet, step record and stops. Checked on the four demo
 cases, from bundle files and from HAPI, replay only: identical packets and records; through the
 worker (`serve --graph`) the four reached the nurse queue and a return was redrafted, approved and
-certified. Needs `langgraph` (in the `services` extra).
+certified. Needs `langgraph` (in the `services` extra). LangSmith tracing is switched off around
+every run whatever the environment says: the graph state holds chart text that is not
+de-identified (the de-ID gateway covers model calls only).
 
 ## The core: `pipeline.run_case`
 ```python

@@ -16,6 +16,7 @@ workflow, LLM only inside steps). The worker uses it with `--graph`:
 
 from __future__ import annotations
 
+import contextlib
 import itertools
 from collections.abc import Callable
 from functools import partial
@@ -88,10 +89,23 @@ def run_case_graph(request: CaseRequest, charts: ChartSource, clients: Clients,
     from mcp_servers.payer_policy.integrity import load_policy
     policy = policy or load_policy(pipeline.POLICY_PATH)
     run = Run(request)
-    final = build_graph(request, charts, clients, policy, run, on_step, feedback).invoke({})
+    graph = build_graph(request, charts, clients, policy, run, on_step, feedback)
+    with _no_tracing():
+        final = graph.invoke({})
     run.extraction, run.engine = final.get("extraction"), final.get("engine")
     run.packet = final.get("packet")
     return run
+
+
+def _no_tracing():
+    """LangSmith tracing off for the run, whatever the environment says (LANGSMITH_TRACING,
+    LANGCHAIN_TRACING_V2): the graph state holds the chart, notes and quotes, which are not
+    de-identified (the de-ID gateway covers model calls only), so it must never leave the machine."""
+    try:
+        from langsmith import tracing_context
+    except ImportError:  # langsmith not installed: nothing can trace
+        return contextlib.nullcontext()
+    return tracing_context(enabled=False)
 
 
 def mermaid() -> str:

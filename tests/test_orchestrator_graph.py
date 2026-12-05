@@ -135,3 +135,20 @@ def test_an_order_not_in_the_chart_stops_the_graph_at_the_engine():
 def test_graph_on_the_command_line_selects_the_langgraph_runner():
     assert make_runner(Namespace(graph=True)) is run_case_graph
     assert make_runner(Namespace(graph=False)) is None  # the worker's default: run_case
+
+
+def test_langsmith_tracing_is_off_during_a_run_even_if_the_environment_turns_it_on(monkeypatch):
+    ls = pytest.importorskip("langsmith")
+    from langsmith.run_helpers import get_tracing_context
+    from langsmith.utils import tracing_is_enabled
+    monkeypatch.setenv("LANGSMITH_TRACING", "true")
+    monkeypatch.setenv("LANGCHAIN_TRACING_V2", "true")
+    seen = []
+
+    def chart_source(r):
+        seen.append((get_tracing_context()["enabled"], tracing_is_enabled()))
+        raise ConnectionError("EHR down")
+    run_case_graph(CaseRequest("mri-0001", "Patient/x", "ServiceRequest/x"), chart_source,
+                   _clients({}))
+    assert tracing_is_enabled()  # the environment turns it on outside the run
+    assert seen == [(False, False)], ls.__version__
